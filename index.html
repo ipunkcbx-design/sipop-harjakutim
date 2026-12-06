@@ -8,8 +8,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Three.js CDN for interactive 3D Smart PoP -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <!-- Supabase JS v2 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- Google Fonts: Inter -->
@@ -684,7 +682,7 @@
                 </div>
               </div>
 
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card flex flex-col justify-between">
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-5 shadow-card flex flex-col justify-between min-w-0">
                 <div class="flex items-center justify-between mb-4">
                   <div>
                     <h2 class="font-semibold text-slate-900 text-base">Status Temuan &amp; Tindak Lanjut</h2>
@@ -699,7 +697,7 @@
             </div>
 
             <!-- Ringkasan Aktivitas Operasional Terbaru -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-5">
               <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
                 <div class="flex items-center justify-between mb-3 gap-2">
                   <div>
@@ -806,30 +804,23 @@
             <!-- DENAH VISUAL SHELTER 2D & PANEL INSPEKSI PERANGKAT -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
               <!-- Denah Visual Shelter 2D (Top-Down) -->
-              <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
+              <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-5 shadow-card min-w-0">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <div>
-                    <h3 class="font-semibold text-slate-900 text-base">Visual Shelter 3D (Tampilan Eksterior Interaktif)</h3>
-                    <p class="text-xs text-slate-400">Putar model untuk melihat shelter dari berbagai sisi. Buka atap untuk melihat perangkat di dalamnya.</p>
+                    <h3 class="font-semibold text-slate-900 text-base">Denah Visual Shelter 2D (Responsif untuk HP)</h3>
+                    <p class="text-xs text-slate-400">Tampilan denah menyesuaikan layar. Ketuk perangkat untuk melihat detail sensor.</p>
                   </div>
                   <button onclick="toggleShelterDoor()" id="doorToggleBtn" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition-colors cursor-pointer">
                     Pintu: TERKUNCI
                   </button>
                 </div>
 
-                <div class="rounded-xl bg-gradient-to-b from-sky-100 via-slate-100 to-stone-200 border border-slate-200/80 overflow-hidden relative">
-                  <div class="absolute top-3 left-3 z-10 flex flex-wrap gap-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-white/90 backdrop-blur text-[10px] font-bold text-slate-700 shadow">MODEL 3D • SMART PoP</span>
-                    <span class="px-2.5 py-1 rounded-lg bg-emerald-100/90 text-[10px] font-bold text-emerald-700">● Sensor aktif</span>
+                <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-2 sm:p-3 overflow-hidden">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-white text-[10px] font-bold text-slate-700 shadow-sm">DENAH 2D • SMART PoP</span>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-[10px] font-bold text-emerald-700">● Sensor aktif</span>
                   </div>
-                  <div class="absolute top-3 right-3 z-10 flex gap-1.5">
-                    <button onclick="toggleShelterRoof()" id="shelterRoofBtn" class="px-2.5 py-1.5 rounded-lg bg-white/90 text-[10px] font-semibold text-slate-700 shadow">Atap: ON</button>
-                    <button onclick="resetShelterCamera()" class="px-2.5 py-1.5 rounded-lg bg-white/90 text-[10px] font-semibold text-slate-700 shadow">Reset view</button>
-                  </div>
-                  <div id="smartPop3dStage" class="w-full h-[330px] sm:h-[460px] touch-none cursor-grab active:cursor-grabbing"></div>
-                  <div class="absolute bottom-3 left-3 z-10 px-2.5 py-1.5 rounded-lg bg-white/85 text-[10px] text-slate-600 shadow">Geser untuk memutar • Scroll untuk zoom • Ketuk perangkat untuk inspeksi</div>
-                </div>
-                <div class="hidden"><svg viewBox="0 0 740 360" class="w-full min-w-[560px] h-auto select-none">
+                  <svg viewBox="0 0 740 360" preserveAspectRatio="xMidYMid meet" class="block w-full h-auto max-w-full select-none">
                     <defs>
                       <pattern id="shelterFloorGrid" width="24" height="24" patternUnits="userSpaceOnUse">
                         <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7"/>
@@ -924,7 +915,8 @@
                       <text x="512" y="287" fill="#475569" font-size="10">Engine Coolant: 32 °C</text>
                       <text x="512" y="307" fill="#b45309" font-size="10" font-weight="600">Klik untuk detail Genset →</text>
                     </g>
-                  </svg></div>
+                  </svg>
+                </div>
               </div>
 
               <!-- Panel Inspeksi Sensor di Samping Denah -->
@@ -1615,7 +1607,6 @@ WHERE tanggal_open IS NULL;</pre>
 
       toggleSidebar(false);
       if (viewId === 'galeri') renderGaleriView();
-      if (viewId === 'smartpop') { initSmartPop3D(); if (smartPop3d) smartPop3d.renderer.setSize(smartPop3d.host.clientWidth, smartPop3d.host.clientHeight, false); }
     }
 
     function toggleSidebar(open) {
@@ -1748,173 +1739,7 @@ WHERE tanggal_open IS NULL;</pre>
     // =========================================================================
 
     // =========================================================================
-    // SMART POP 3D — MODEL SHELTER INTERAKTIF (GEOMETRI PROSEDURAL)
     // =========================================================================
-    let smartPop3d = null;
-    let smartPop3dMeshes = {};
-    let smartPop3dRoof = null;
-    let smartPop3dRaf = 0;
-    let smartPop3dDragging = false;
-    let smartPop3dPointer = null;
-    let smartPop3dMoved = false;
-    let smartPop3dTheta = -0.72;
-    let smartPop3dPhi = 1.08;
-    let smartPop3dRadius = 10.5;
-
-    function initSmartPop3D() {
-      const host = document.getElementById('smartPop3dStage');
-      if (!host || !window.THREE) return;
-      if (!smartPop3d) {
-        const T = window.THREE;
-        const scene = new T.Scene();
-        scene.background = new T.Color(0xdcecfb);
-        const camera = new T.PerspectiveCamera(38, 1, 0.1, 100);
-        const renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = T.PCFSoftShadowMap;
-        renderer.outputColorSpace = T.SRGBColorSpace;
-        host.innerHTML = '';
-        host.appendChild(renderer.domElement);
-        renderer.domElement.style.width = '100%';
-        renderer.domElement.style.height = '100%';
-        renderer.domElement.style.display = 'block';
-        scene.add(new T.HemisphereLight(0xffffff, 0x8a927e, 2.0));
-        const sun = new T.DirectionalLight(0xffffff, 2.1);
-        sun.position.set(5, 9, 6);
-        sun.castShadow = true;
-        sun.shadow.mapSize.set(1024, 1024);
-        scene.add(sun);
-        const ground = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshStandardMaterial({ color: 0xb4aa8d, roughness: 1 }));
-        ground.rotation.x = -Math.PI / 2;
-        ground.position.y = -0.13;
-        ground.receiveShadow = true;
-        scene.add(ground);
-        const base = new T.Mesh(new T.BoxGeometry(7.2, 0.22, 5.2), new T.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.9 }));
-        base.position.y = 0;
-        base.receiveShadow = true;
-        base.castShadow = true;
-        scene.add(base);
-        const floor = new T.Mesh(new T.BoxGeometry(6.8, 0.12, 4.8), new T.MeshStandardMaterial({ color: 0xd8d5c8, roughness: 0.95 }));
-        floor.position.y = 0.17;
-        floor.receiveShadow = true;
-        scene.add(floor);
-        const wallMat = new T.MeshStandardMaterial({ color: 0xe7e9e5, roughness: 0.88 });
-        const blueMat = new T.MeshStandardMaterial({ color: 0x087f9c, roughness: 0.55 });
-        // Bangunan luar shelter: dinding tertutup, pintu depan, jendela dan lis biru.
-        const backWall = new T.Mesh(new T.BoxGeometry(6.6, 2.65, 0.16), wallMat);
-        backWall.position.set(0, 1.52, -2.25); scene.add(backWall);
-        const leftWall = new T.Mesh(new T.BoxGeometry(0.16, 2.65, 4.5), wallMat);
-        leftWall.position.set(-3.25, 1.52, 0); scene.add(leftWall);
-        const rightWall = new T.Mesh(new T.BoxGeometry(0.16, 2.65, 4.5), wallMat);
-        rightWall.position.set(3.25, 1.52, 0); scene.add(rightWall);
-        const frontLeft = new T.Mesh(new T.BoxGeometry(2.45, 2.65, 0.18), wallMat);
-        frontLeft.position.set(-2.08, 1.52, 2.25); scene.add(frontLeft);
-        const frontRight = new T.Mesh(new T.BoxGeometry(2.45, 2.65, 0.18), wallMat);
-        frontRight.position.set(2.08, 1.52, 2.25); scene.add(frontRight);
-        const frontTop = new T.Mesh(new T.BoxGeometry(1.7, 0.42, 0.18), wallMat);
-        frontTop.position.set(0, 2.63, 2.25); scene.add(frontTop);
-        const lintel = new T.Mesh(new T.BoxGeometry(6.8, 0.22, 0.24), blueMat);
-        lintel.position.set(0, 2.82, 2.25); scene.add(lintel);
-        const sideTrim = new T.Mesh(new T.BoxGeometry(0.2, 2.7, 4.6), blueMat);
-        sideTrim.position.set(-3.2, 1.52, 0); scene.add(sideTrim);
-        const rearTrim = new T.Mesh(new T.BoxGeometry(6.75, 0.16, 0.22), blueMat);
-        rearTrim.position.set(0, 2.82, -2.25); scene.add(rearTrim);
-        const doorFrame = new T.Mesh(new T.BoxGeometry(1.32, 2.28, 0.12), blueMat);
-        doorFrame.position.set(0, 1.28, 2.36); scene.add(doorFrame);
-        const door = new T.Mesh(new T.BoxGeometry(1.12, 2.12, 0.08), new T.MeshStandardMaterial({ color: 0x176b58, roughness: 0.55 }));
-        door.position.set(0, 1.25, 2.44); scene.add(door);
-        const handle = new T.Mesh(new T.SphereGeometry(0.055, 12, 10), new T.MeshStandardMaterial({ color: 0xd6b56d, metalness: 0.7, roughness: 0.25 }));
-        handle.position.set(0.38, 1.2, 2.5); scene.add(handle);
-        const windowMat = new T.MeshStandardMaterial({ color: 0x83c9d8, roughness: 0.25, metalness: 0.15 });
-        const windowL = new T.Mesh(new T.BoxGeometry(0.82, 0.62, 0.055), windowMat);
-        windowL.position.set(-2.05, 1.85, 2.36); scene.add(windowL);
-        const windowR = new T.Mesh(new T.BoxGeometry(0.82, 0.62, 0.055), windowMat);
-        windowR.position.set(2.05, 1.85, 2.36); scene.add(windowR);
-        const roof = new T.Mesh(new T.BoxGeometry(7.12, 0.22, 5.28), new T.MeshStandardMaterial({ color: 0x6f8583, roughness: 0.7 }));
-        roof.position.set(0, 2.98, 0); roof.castShadow = true; roof.receiveShadow = true; scene.add(roof);
-        smartPop3dRoof = roof; roof.visible = true;
-        // Tangga depan dan bordes.
-        const stepMat = new T.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.9 });
-        const landing = new T.Mesh(new T.BoxGeometry(2.0, 0.16, 0.85), stepMat);
-        landing.position.set(0, 0.2, 2.85); scene.add(landing);
-        const step1 = new T.Mesh(new T.BoxGeometry(1.75, 0.16, 0.42), stepMat);
-        step1.position.set(0, 0.1, 3.28); scene.add(step1);
-        const step2 = new T.Mesh(new T.BoxGeometry(1.5, 0.14, 0.38), stepMat);
-        step2.position.set(0, 0.04, 3.66); scene.add(step2);
-        const divider = new T.Mesh(new T.BoxGeometry(0.12, 2.35, 4.35), new T.MeshStandardMaterial({ color: 0xb7c2c5 }));
-        divider.position.set(1.25, 1.35, 0); scene.add(divider);
-        function device(id, label, color, x, y, z, sx, sy, sz) {
-          const g = new T.Group(); g.position.set(x,y,z); g.userData.deviceId = id;
-          const m = new T.Mesh(new T.BoxGeometry(sx,sy,sz), new T.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.12 }));
-          m.castShadow = true; m.receiveShadow = true; m.userData.deviceId = id; g.add(m);
-          const top = new T.Mesh(new T.BoxGeometry(sx*0.82,0.045,sz*0.82), new T.MeshStandardMaterial({ color: 0xdce5e7, metalness: 0.35, roughness: 0.4 }));
-          top.position.y=sy/2+0.025; top.userData.deviceId=id; g.add(top);
-          const pin = new T.Mesh(new T.SphereGeometry(0.09,12,10), new T.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x063d1b }));
-          pin.position.set(sx*0.36,sy/2+0.16,sz*0.36); pin.userData.deviceId=id; g.add(pin);
-          scene.add(g); smartPop3dMeshes[id]=g;
-        }
-        device('rect','Rectifier',0x334155,-2.25,0.9,-1.15,0.72,1.55,0.72);
-        device('batt','Battery',0x8b5cf6,-0.95,0.62,-1.12,0.78,1.0,0.75);
-        device('ac1','AC 1',0x4f46e5,-2.45,1.95,-1.95,0.95,0.35,0.3);
-        device('ac2','AC 2',0x0284c7,-0.95,1.95,-1.95,0.95,0.35,0.3);
-        device('env_cctv','CCTV & Sensor',0x0ea5e9,0.35,1.9,-1.9,0.42,0.35,0.42);
-        device('ats','ATS',0x10b981,2.15,0.85,-1.2,0.85,1.45,0.7);
-        device('genset','Genset',0xf59e0b,2.15,0.68,0.65,1.25,1.05,1.55);
-        device('door','DoorLock',0x059669,0,1.05,2.22,0.55,1.35,0.08);
-        camera.position.set(8,6,8);
-        smartPop3d = { scene, camera, renderer, host, raycaster: new T.Raycaster(), pointer: new T.Vector2() };
-        const resize = () => {
-          const w = Math.max(host.clientWidth, 280), h = Math.max(host.clientHeight, 260);
-          camera.aspect = w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h,false);
-        };
-        new ResizeObserver(resize).observe(host); resize();
-        const canvas = renderer.domElement;
-        canvas.addEventListener('pointerdown', e => { smartPop3dDragging=true; smartPop3dMoved=false; smartPop3dPointer={x:e.clientX,y:e.clientY}; canvas.setPointerCapture(e.pointerId); });
-        canvas.addEventListener('pointermove', e => {
-          if (!smartPop3dDragging || !smartPop3dPointer) return;
-          const dx=e.clientX-smartPop3dPointer.x, dy=e.clientY-smartPop3dPointer.y;
-          if (Math.abs(dx)+Math.abs(dy)>2) smartPop3dMoved=true;
-          smartPop3dPointer={x:e.clientX,y:e.clientY};
-          smartPop3dTheta -= dx*0.008; smartPop3dPhi=Math.max(0.35,Math.min(1.48,smartPop3dPhi+dy*0.006));
-        });
-        canvas.addEventListener('pointerup', e => {
-          const moved=smartPop3dMoved;
-          smartPop3dDragging=false; smartPop3dPointer=null; smartPop3dMoved=false;
-          if (!moved) {
-            const rect=canvas.getBoundingClientRect();
-            smartPop3d.pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
-            smartPop3d.pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
-            smartPop3d.raycaster.setFromCamera(smartPop3d.pointer,camera);
-            const hits=smartPop3d.raycaster.intersectObjects(Object.values(smartPop3dMeshes),true);
-            if (hits.length) selectShelterDevice(hits[0].object.userData.deviceId);
-          }
-        });
-        canvas.addEventListener('wheel', e => { e.preventDefault(); smartPop3dRadius=Math.max(7,Math.min(16,smartPop3dRadius+e.deltaY*0.012)); }, {passive:false});
-        const animate=()=> {
-          smartPop3dRaf=requestAnimationFrame(animate);
-          const target=new T.Vector3(0,1.15,0);
-          camera.position.set(target.x+smartPop3dRadius*Math.sin(smartPop3dPhi)*Math.sin(smartPop3dTheta),target.y+smartPop3dRadius*Math.cos(smartPop3dPhi),target.z+smartPop3dRadius*Math.sin(smartPop3dPhi)*Math.cos(smartPop3dTheta));
-          camera.lookAt(target); renderer.render(scene,camera);
-        };
-        animate();
-      }
-      if (smartPop3d) {
-        smartPop3d.renderer.setSize(host.clientWidth,host.clientHeight,false);
-      }
-    }
-
-    function resetShelterCamera() {
-      smartPop3dTheta=-0.72; smartPop3dPhi=1.08; smartPop3dRadius=10.5;
-    }
-
-    function toggleShelterRoof() {
-      if (!smartPop3dRoof) return;
-      smartPop3dRoof.visible=!smartPop3dRoof.visible;
-      const btn=document.getElementById('shelterRoofBtn');
-      if (btn) btn.textContent='Atap: '+(smartPop3dRoof.visible?'ON':'OFF');
-    }
-
     function getShelterDevicesForSite(kodePop) {
       const prof = SHELTER_TELEMETRY_PROFILES[kodePop] || SHELTER_TELEMETRY_PROFILES['POP_1JKU001'];
       return [
