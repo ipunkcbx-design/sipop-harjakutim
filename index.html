@@ -2463,6 +2463,9 @@ WHERE tanggal_open IS NULL;</pre>
     function splitPhotos(v) {
       if (Array.isArray(v)) return v.flatMap(splitPhotos);
       if (v == null) return [];
+      // Kolom dokumentasi_foto di Supabase bertipe JSONB dan dapat
+      // berisi objek bertingkat seperti { after: [{ foto: "nama-file.jpg" }] }.
+      if (typeof v === 'object') return Object.values(v).flatMap(splitPhotos);
       return String(v).split(/[\n;,]+/).map(x => x.trim()).filter(Boolean);
     }
     function extractDriveId(v) {
