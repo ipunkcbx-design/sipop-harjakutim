@@ -515,6 +515,12 @@
                   </button>
                 </li>
                 <li>
+                  <button onclick="navigate('masterlokasi')" data-nav="masterlokasi" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.35 7-11a7 7 0 10-14 0c0 6.65 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <span>Master Lokasi GH/GD &amp; ZDT</span>
+                  </button>
+                </li>
+                <li>
                   <button onclick="navigate('smartpop')" data-nav="smartpop" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
                     <span class="flex items-center gap-3">
                       <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
@@ -769,6 +775,61 @@
                   </thead>
                   <tbody id="masterTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
                 </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW MASTER LOKASI GH/GD & ZDT -->
+          <section id="view-masterlokasi" class="hidden space-y-4">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Master Lokasi GH/GD &amp; ZDT</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Referensi lokasi operasional HARJAKUTIM • terpisah dari Master Site POP dan Smart PoP.</p>
+              </div>
+              <span id="masterLokasiCount" class="inline-flex w-fit px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">0 lokasi</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-card">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">GH / GD</div>
+                <div id="masterLokasiGhCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-card">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">ZDT</div>
+                <div id="masterLokasiZdtCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-card">
+                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Koordinat valid</div>
+                <div id="masterLokasiCoordCount" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+              </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-card space-y-3">
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="masterLokasiSearch" type="search" oninput="appState.masterLokasiPage=0;renderMasterLokasi()" placeholder="Cari kode, nama lokasi, area, akses..." class="min-w-0 flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"/>
+                <select id="masterLokasiType" onchange="appState.masterLokasiPage=0;renderMasterLokasi()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="ALL">Semua jenis</option><option value="GH_GD">GH / GD</option><option value="ZDT">ZDT</option>
+                </select>
+                <select id="masterLokasiArea" onchange="appState.masterLokasiPage=0;renderMasterLokasi()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="ALL">Semua area / zona</option>
+                </select>
+              </div>
+              <div id="masterLokasiNotice" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
+                Data master lokasi belum dimuat. Siapkan tabel Supabase <code>master_lokasi</code>, lalu impor CSV master lokasi.
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[760px]">
+                  <thead><tr class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                    <th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Kode Site</th><th class="px-3 py-3">Nama Lokasi</th><th class="px-3 py-3">Area / Zona</th><th class="px-3 py-3">Koordinat</th><th class="px-3 py-3">Akses / Kunci</th><th class="px-3 py-3">Peta</th>
+                  </tr></thead>
+                  <tbody id="masterLokasiTableBody" class="divide-y divide-slate-100 text-xs"><tr><td colspan="7" class="px-3 py-8 text-center text-slate-400">Belum ada data lokasi.</td></tr></tbody>
+                </table>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <span id="masterLokasiPageInfo" class="text-[11px] text-slate-500">0 data</span>
+                <div class="flex gap-2">
+                  <button onclick="changeMasterLokasiPage(-1)" class="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold disabled:opacity-40" id="masterLokasiPrev">Sebelumnya</button>
+                  <button onclick="changeMasterLokasiPage(1)" class="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold disabled:opacity-40" id="masterLokasiNext">Berikutnya</button>
+                </div>
               </div>
             </div>
           </section>
@@ -1466,6 +1527,7 @@ WHERE tanggal_open IS NULL;</pre>
       driveImageMap: { form_bb: {}, report_harian: {}, uji_kapasitas: {}, temuan: {} },
       bridgeStatus: { ok: false, totalMapped: 0, msg: 'Image Bridge belum dikonfigurasi' },
       lightboxList: [], lightboxIndex: 0,
+      masterLokasiPage: 0,
       data: JSON.parse(JSON.stringify(DEMO_DATA))
     };
 
@@ -1607,6 +1669,7 @@ WHERE tanggal_open IS NULL;</pre>
 
       toggleSidebar(false);
       if (viewId === 'galeri') renderGaleriView();
+      if (viewId === 'masterlokasi') loadMasterLokasi(false);
     }
 
     function toggleSidebar(open) {
@@ -2552,8 +2615,10 @@ WHERE tanggal_open IS NULL;</pre>
           trx_form_bb: resBb.data || [],
           trx_report_harian: resHarian.data || [],
           trx_uji_kapasitas: resUji.data || [],
-          trx_temuan: resTemuan.data || []
+          trx_temuan: resTemuan.data || [],
+          master_lokasi: []
         };
+        await loadMasterLokasi(false);
 
         const dataSourcePill = document.getElementById('dataSourcePill');
         const dataSourceDot = document.getElementById('dataSourceDot');
@@ -2573,6 +2638,88 @@ WHERE tanggal_open IS NULL;</pre>
         if (logBox) logBox.textContent = `Gagal terhubung: ${err.message}. Pastikan RLS Policy SELECT sudah aktif.`;
         showToast('Gagal menarik data Supabase');
       }
+    }
+
+    async function loadMasterLokasi(showMessage = false) {
+      if (!appState.supabaseClient) {
+        appState.data.master_lokasi = [];
+        renderMasterLokasi();
+        return;
+      }
+      const { data, error } = await appState.supabaseClient
+        .from('master_lokasi').select('*')
+        .order('jenis_lokasi', { ascending: true })
+        .order('kode_site', { ascending: true }).limit(5000);
+      if (error) {
+        appState.data.master_lokasi = [];
+        const notice = document.getElementById('masterLokasiNotice');
+        if (notice) {
+          notice.className = 'rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800';
+          notice.textContent = 'Tabel master_lokasi belum tersedia atau izin SELECT belum aktif. Jalankan SQL skema dan impor CSV melalui Supabase Dashboard.';
+        }
+        renderMasterLokasi();
+        if (showMessage) showToast('Master Lokasi belum terhubung: ' + error.message);
+        return;
+      }
+      appState.data.master_lokasi = data || [];
+      const notice = document.getElementById('masterLokasiNotice');
+      if (notice) {
+        notice.className = 'rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-800';
+        notice.textContent = 'Master lokasi tersinkron dari Supabase. Data ini hanya untuk referensi lokasi GH/GD dan ZDT.';
+      }
+      renderMasterLokasi();
+      if (showMessage) showToast('Master Lokasi berhasil diperbarui');
+    }
+
+    function renderMasterLokasi() {
+      const all = appState.data.master_lokasi || [];
+      const q = (document.getElementById('masterLokasiSearch')?.value || '').trim().toLowerCase();
+      const type = document.getElementById('masterLokasiType')?.value || 'ALL';
+      const area = document.getElementById('masterLokasiArea')?.value || 'ALL';
+      const areaSelect = document.getElementById('masterLokasiArea');
+      if (areaSelect) {
+        const current = areaSelect.value || 'ALL';
+        const areas = [...new Set(all.map(x => x.area_zona).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
+        areaSelect.innerHTML = '<option value="ALL">Semua area / zona</option>' + areas.map(a => '<option value="' + escapeMasterLokasi(a) + '">' + escapeMasterLokasi(a) + '</option>').join('');
+        areaSelect.value = areas.includes(current) ? current : 'ALL';
+      }
+      const gh = all.filter(x => x.jenis_lokasi === 'GH_GD').length;
+      const zdt = all.filter(x => x.jenis_lokasi === 'ZDT').length;
+      const valid = all.filter(x => x.status_koordinat === 'VALID' && x.latitude !== null && x.longitude !== null).length;
+      const setText = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
+      setText('masterLokasiCount', all.length.toLocaleString('id-ID') + ' lokasi');
+      setText('masterLokasiGhCount', gh.toLocaleString('id-ID'));
+      setText('masterLokasiZdtCount', zdt.toLocaleString('id-ID'));
+      setText('masterLokasiCoordCount', valid.toLocaleString('id-ID'));
+      let rows = all.filter(x => {
+        if (type !== 'ALL' && x.jenis_lokasi !== type) return false;
+        if (area !== 'ALL' && x.area_zona !== area) return false;
+        if (!q) return true;
+        return [x.kode_site,x.nama_lokasi,x.area_zona,x.akses,x.tipe_kunci,x.kode_kunci_1,x.kode_kunci_2].some(v => String(v || '').toLowerCase().includes(q));
+      });
+      const pageSize=50, pages=Math.max(1,Math.ceil(rows.length/pageSize));
+      appState.masterLokasiPage=Math.min(Math.max(0,appState.masterLokasiPage),pages-1);
+      const start=appState.masterLokasiPage*pageSize, shown=rows.slice(start,start+pageSize);
+      const tbody=document.getElementById('masterLokasiTableBody');
+      if (tbody) tbody.innerHTML = shown.length ? shown.map(x => {
+        const coord = x.latitude !== null && x.longitude !== null ? Number(x.latitude).toFixed(6)+', '+Number(x.longitude).toFixed(6) : (x.koordinat_asli || '-');
+        const access = [x.akses, x.tipe_kunci, x.kode_kunci_1, x.kode_kunci_2].filter(Boolean).join(' • ') || '-';
+        const map = x.latitude !== null && x.longitude !== null ? 'https://www.google.com/maps?q='+encodeURIComponent(x.latitude+','+x.longitude) : '';
+        return '<tr class="hover:bg-slate-50"><td class="px-3 py-3"><span class="px-2 py-1 rounded-full text-[10px] font-bold '+(x.jenis_lokasi==='ZDT'?'bg-violet-50 text-violet-700':'bg-sky-50 text-sky-700')+'">'+(x.jenis_lokasi==='ZDT'?'ZDT':'GH/GD')+'</span></td><td class="px-3 py-3 font-bold text-slate-900">'+escapeMasterLokasi(x.kode_site)+'</td><td class="px-3 py-3 text-slate-700">'+escapeMasterLokasi(x.nama_lokasi || '-')+'</td><td class="px-3 py-3 text-slate-600">'+escapeMasterLokasi(x.area_zona || '-')+'</td><td class="px-3 py-3 font-mono text-[11px]">'+escapeMasterLokasi(coord)+'</td><td class="px-3 py-3 text-slate-600">'+escapeMasterLokasi(access)+'</td><td class="px-3 py-3">'+(map?'<a class="text-indigo-600 font-semibold" target="_blank" rel="noopener noreferrer" href="'+map+'">Maps ↗</a>':'-')+'</td></tr>';
+      }).join('') : '<tr><td colspan="7" class="px-3 py-10 text-center text-slate-400">Tidak ada data yang cocok. Pastikan CSV sudah diimpor ke Supabase.</td></tr>';
+      setText('masterLokasiPageInfo', rows.length ? 'Menampilkan '+(start+1)+'–'+Math.min(start+pageSize,rows.length)+' dari '+rows.length+' lokasi' : '0 lokasi');
+      const prev=document.getElementById('masterLokasiPrev'), next=document.getElementById('masterLokasiNext');
+      if(prev) prev.disabled=appState.masterLokasiPage<=0;
+      if(next) next.disabled=appState.masterLokasiPage>=pages-1;
+    }
+
+    function escapeMasterLokasi(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function changeMasterLokasiPage(delta) {
+      appState.masterLokasiPage += delta;
+      renderMasterLokasi();
     }
 
     function switchToDemoMode() {
@@ -2776,6 +2923,7 @@ WHERE tanggal_open IS NULL;</pre>
     function renderAllViews() {
       renderOverview();
       renderMasterTable();
+      renderMasterLokasi();
       selectSmartPopSite(appState.selectedShelterCode);
       renderFormBbTable();
       renderHarianTable();
