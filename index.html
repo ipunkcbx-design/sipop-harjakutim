@@ -2646,10 +2646,26 @@ WHERE tanggal_open IS NULL;</pre>
         renderMasterLokasi();
         return;
       }
-      const { data, error } = await appState.supabaseClient
-        .from('master_lokasi').select('*')
-        .order('jenis_lokasi', { ascending: true })
-        .order('kode_site', { ascending: true }).limit(5000);
+      // Supabase REST dapat membatasi hasil per request (umumnya 1.000 baris).
+      // Ambil bertahap agar seluruh GH/GD dan ZDT terbaca, bukan hanya 1.000 baris pertama.
+      const batchSize = 1000;
+      let data = [];
+      let error = null;
+      let from = 0;
+      while (true) {
+        const result = await appState.supabaseClient
+          .from('master_lokasi').select('*')
+          .order('id', { ascending: true })
+          .range(from, from + batchSize - 1);
+        if (result.error) {
+          error = result.error;
+          break;
+        }
+        const batch = result.data || [];
+        data = data.concat(batch);
+        if (batch.length < batchSize) break;
+        from += batchSize;
+      }
       if (error) {
         appState.data.master_lokasi = [];
         const notice = document.getElementById('masterLokasiNotice');
