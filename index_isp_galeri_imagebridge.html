@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIPOP — Sistem Informasi &amp; Pemantauan POP Jakutim</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 2px 10px -2px rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.02)',
+            'soft': '0 14px 32px -6px rgba(79, 70, 229, 0.12), 0 4px 12px -3px rgba(15, 23, 42, 0.05)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f4f7fb;
+      color: #0f172a;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .shelter-node { transition: transform 0.15s ease, filter 0.15s ease; }
+    .shelter-node:hover { filter: brightness(0.97); }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ======================================================================= -->
+  <!-- 1. GERBANG LOGIN & ROLE-BASED ACCESS CONTROL (RBAC)                     -->
+  <!-- ======================================================================= -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-100 via-indigo-50/70 to-sky-100/60">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-slate-200/90 shadow-soft overflow-hidden">
+      <!-- Header Brand Login -->
+      <div class="px-6 pt-6 pb-5 border-b border-slate-100 flex items-center justify-between gap-3 bg-gradient-to-r from-white to-indigo-50/40">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Logo Kustom SVG SIPOP Tema Maintenance -->
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-950 via-indigo-600 to-sky-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 ring-1 ring-white/20 shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
+              <path d="M23 9.5H14.5C12.0147 9.5 10 11.5147 10 14C10 16.4853 12.0147 18.5 14.5 18.5H19.5C21.9853 18.5 24 20.5147 24 23C24 25.4853 21.9853 27.5 19.5 27.5H11" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="24" cy="9.5" r="2.4" fill="#34D399" stroke="#1E1B4B" stroke-width="1"/>
+              <circle cx="27" cy="27" r="6.8" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2"/>
+              <path d="M29.4 24.6a2 2 0 0 1-2.7 2.7l-2.4 2.4a.75.75 0 0 1-1-1l2.4-2.4a2 2 0 0 1 2.7-2.7l1.15 1.15.95.95 1.2-1.1z" fill="#38BDF8"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-slate-900 tracking-tight text-lg leading-none">SIPOP</div>
+            <div class="text-[11px] font-medium text-slate-500 leading-tight mt-1">Sistem Informasi &amp; Pemantauan POP Jakutim</div>
+          </div>
+        </div>
+
+        <!-- Logo PLN Icon Plus -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs shrink-0" title="PLN Icon Plus • HARJAKUTIM">
+          <svg class="w-6 h-7 shrink-0" viewBox="0 0 64 76" fill="none">
+            <rect width="64" height="76" rx="6" fill="#FFF200"/>
+            <path d="M12 28c5-3 10-3 15 0s10 3 15 0 7-2 10 0" stroke="#00AEEF" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M12 40c5-3 10-3 15 0s10 3 15 0 7-2 10 0" stroke="#00AEEF" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M12 52c5-3 10-3 15 0s10 3 15 0 7-2 10 0" stroke="#00AEEF" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M35 8L21 41h13L27 68l19-35H33L35 8z" fill="#ED1C24"/>
+          </svg>
+          <div class="leading-none">
+            <div class="text-[13px] font-black tracking-wide text-[#00AEEF] leading-none">PLN</div>
+            <div class="text-[10px] font-semibold tracking-tight text-[#115E6E] mt-0.5 leading-none">Icon Plus</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Peran & Form Login -->
+      <div class="p-6 space-y-5">
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pilih Jenis Akses Masuk</label>
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
+            <button type="button" id="tabRoleUser" onclick="selectLoginRole('user')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <span>User / Viewer</span>
+            </button>
+            <button type="button" id="tabRoleAdmin" onclick="selectLoginRole('admin')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span>Admin ISP</span>
+            </button>
+          </div>
+          <p id="roleHintText" class="text-[11px] text-slate-500 mt-2">
+            Akses <strong>User / Viewer</strong> (<code>ispjakutim</code>): Pemantauan seluruh dashboard &amp; laporan PDF tanpa akses menu konfigurasi database/TL.
+          </p>
+        </div>
+
+        <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+            <input id="loginUsername" type="text" required autocomplete="username" placeholder="Contoh: ispjakutim, admin, atau purnomosidi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition-all" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="loginPassword" class="block text-xs font-semibold text-slate-700">Kata Sandi</label>
+              <button type="button" onclick="togglePasswordVisibility()" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">Tampilkan</button>
+            </div>
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition-all" />
+          </div>
+
+          <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
+
+          <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-600/25 transition-all cursor-pointer">
+            Masuk sebagai User / Viewer
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 2. DASHBOARD OPERASIONAL UTAMA                                          -->
+  <!-- ======================================================================= -->
+  <div id="appShell" class="hidden">
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 z-30 bg-slate-900/30 backdrop-blur-xs hidden lg:hidden transition-opacity"></div>
+
+    <div class="min-h-screen flex">
+      <!-- LEFT SIDEBAR -->
+      <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200/80 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+        <div>
+          <!-- Brand Sidebar -->
+          <div class="px-4 pt-4 pb-4 flex items-center justify-between border-b border-slate-100">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-950 via-indigo-600 to-sky-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 ring-1 ring-white/20 shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
+                  <path d="M23 9.5H14.5C12.0147 9.5 10 11.5147 10 14C10 16.4853 12.0147 18.5 14.5 18.5H19.5C21.9853 18.5 24 20.5147 24 23C24 25.4853 21.9853 27.5 19.5 27.5H11" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="24" cy="9.5" r="2.4" fill="#34D399" stroke="#1E1B4B" stroke-width="1"/>
+                  <circle cx="27" cy="27" r="6.8" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2"/>
+                  <path d="M29.4 24.6a2 2 0 0 1-2.7 2.7l-2.4 2.4a.75.75 0 0 1-1-1l2.4-2.4a2 2 0 0 1 2.7-2.7l1.15 1.15.95.95 1.2-1.1z" fill="#38BDF8"/>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="font-extrabold text-slate-900 tracking-tight text-base leading-none">SIPOP</div>
+                <div class="text-[10px] font-medium text-slate-500 leading-tight mt-1">Sistem Informasi &amp; Pemantauan POP Jakutim</div>
+              </div>
+            </div>
+            <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Navigasi -->
+          <nav class="px-3.5 py-4 space-y-5 overflow-y-auto max-h-[calc(100vh-195px)]">
+            <div>
+              <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Utama</div>
+              <ul class="space-y-1">
+                <li>
+                  <button onclick="navigate('overview')" data-nav="overview" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-indigo-50/90 text-indigo-600 cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                    <span>Overview</span>
+                  </button>
+                </li>
+                <li>
+                  <button onclick="navigate('master')" data-nav="master" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <span class="flex items-center gap-3">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                      <span>Master Site</span>
+                    </span>
+                    <span id="navMasterCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tabular-nums">8</span>
+                  </button>
+                </li>
+                <li>
+                  <button onclick="navigate('smartpop')" data-nav="smartpop" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <span class="flex items-center gap-3">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                      <span>Smart PoP &amp; ATS</span>
+                    </span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Operasional</div>
+              <ul class="space-y-1">
+                <li>
+                  <button onclick="navigate('formbb')" data-nav="formbb" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    <span>PM ISP (Form BB)</span>
+                  </button>
+                </li>
+                <li>
+                  <button onclick="navigate('harian')" data-nav="harian" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Report Harian</span>
+                  </button>
+                </li>
+                <li>
+                  <button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    <span>Uji Kapasitas</span>
+                  </button>
+                </li>
+                <li>
+                  <button onclick="navigate('temuan')" data-nav="temuan" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <span class="flex items-center gap-3">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                      <span>Temuan &amp; TL</span>
+                    </span>
+                    <span id="navTemuanBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-600 tabular-nums">3</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <!-- ADMINISTRASI (KHUSUS ADMIN ISP) -->
+            <div id="adminConfigMenuGroup">
+              <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Administrasi</div>
+              <ul class="space-y-1">
+                <li>
+                  <button onclick="navigate('supabase')" data-nav="supabase" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <span class="flex items-center gap-3 min-w-0">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21 3.582 4-8 4s-8-1.79-8-4"/></svg>
+                      <span class="truncate">Supabase &amp; Akun</span>
+                    </span>
+                    <span id="sidebarDbDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          
+              <li>
+                <button onclick="navigate('galeri')" data-nav="galeri" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                  <span class="flex items-center gap-3"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Galeri Dokumentasi</span>
+                  <span id="navGaleriBadge" class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">0</span>
+                </button>
+              </li>
+</nav>
+        </div>
+
+        <!-- Bottom Info Card -->
+        <div class="p-4">
+          <div class="rounded-2xl bg-gradient-to-b from-slate-50 to-indigo-50/70 border border-slate-200/70 p-3.5 text-center">
+            <div class="text-xs font-bold text-slate-800">Basecamp ISP</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">SBU Jakarta Banten • HARJAKUTIM</div>
+            <button id="sidebarAdminCta" onclick="navigate('supabase')" class="mt-2.5 w-full py-1.5 px-3 rounded-lg bg-white hover:bg-indigo-50 text-indigo-600 border border-indigo-200/80 text-xs font-semibold transition-colors cursor-pointer">
+              Atur Koneksi Live
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+        <!-- TOP HEADER -->
+        <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3">
+          <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+              <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+
+              <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input id="globalSearch" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Cari kode POP, nama site, NO WO, tiket temuan..." class="w-full pl-10 pr-14 py-2 rounded-xl bg-slate-50/90 border border-slate-200/90 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition-all" />
+                <kbd class="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 bg-white border border-slate-200 rounded-md">Ctrl K</kbd>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+              <!-- Pill Status Sumber Data -->
+              <button onclick="handleDataSourceClick()" id="dataSourcePill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100/70 transition-colors cursor-pointer">
+                <span id="dataSourceDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span id="dataSourceText">Mode Simulasi Jakutim</span>
+              </button>
+
+              <!-- Filter Tipe Building -->
+              <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-700 shadow-2xs">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                <select id="categoryFilter" onchange="applyFilters()" class="bg-transparent focus:outline-none cursor-pointer">
+                  <option value="ALL">Semua Building</option>
+                  <option value="SHELTER">Shelter</option>
+                  <option value="NON_SHELTER">Non-Shelter / Indoor / ODC</option>
+                </select>
+              </div>
+
+              <!-- Sync Data -->
+              <button onclick="syncNow()" id="syncBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs shadow-indigo-600/20 transition-all cursor-pointer">
+                <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span class="hidden sm:inline">Sync Data</span>
+              </button>
+
+              <!-- Role Badge & Logout -->
+              <div class="flex items-center gap-1.5 pl-2 border-l border-slate-200/90">
+                <span id="headerRoleBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                  <span id="headerRoleLabel">Admin</span>
+                </span>
+                <button onclick="logoutUser()" title="Keluar dari akun" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-xs font-semibold transition-colors cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                  <span class="hidden md:inline">Keluar</span>
+                </button>
+              </div>
+
+              <!-- Logo PLN Icon Plus Pojok Kanan Atas -->
+              <div class="hidden sm:flex items-center pl-2 border-l border-slate-200/90" title="PLN Icon Plus • HARJAKUTIM">
+                <div class="flex items-center gap-2 px-2 py-1 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
+                  <svg class="w-7 h-8 shrink-0" viewBox="0 0 64 76" fill="none">
+                    <rect width="64" height="76" rx="6" fill="#FFF200"/>
+                    <path d="M12 28c5-3 10-3 15 0s10 3 15 0 7-2 10 0" stroke="#00AEEF" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M12 40c5-3 10-3 15 0s10 3 15 0 7-2 10 0" stroke="#00AEEF" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M12 52c5-3 10-3 15 0s10 3 15 0 7-2 10 0" stroke="#00AEEF" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M35 8L21 41h13L27 68l19-35H33L35 8z" fill="#ED1C24"/>
+                  </svg>
+                  <div class="leading-none pr-0.5">
+                    <div class="text-[15px] font-black tracking-wide text-[#00AEEF] leading-none">PLN</div>
+                    <div class="text-[11px] font-semibold tracking-tight text-[#115E6E] mt-0.5 leading-none">Icon Plus</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- PAGE VIEWS -->
+        <main class="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto space-y-6">
+
+          <!-- =============================================================== -->
+          <!-- VIEW 1: OVERVIEW                                                -->
+          <!-- =============================================================== -->
+          <section id="view-overview" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Overview Operasional POP Jakutim</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ringkasan site POP, pemantauan Smart PoP Shelter, kepatuhan Preventive Maintenance (Form BB), dan tindak lanjut temuan.</p>
+              </div>
+              <div class="text-xs text-slate-400 tabular-nums" id="lastSyncLabel">Terakhir diperbarui: Hari ini</div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
+                <div class="text-xs font-semibold text-slate-500">Total Site POP</div>
+                <div id="kpiTotalSite" class="text-2xl font-extrabold text-slate-900 tabular-nums mt-1">8</div>
+                <div class="text-[11px] text-emerald-600 font-semibold mt-1">100% Terpantau Aktif</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
+                <div class="text-xs font-semibold text-slate-500">Site Shelter (Smart PoP)</div>
+                <div id="kpiShelterCount" class="text-2xl font-extrabold text-indigo-600 tabular-nums mt-1">5</div>
+                <div class="text-[11px] text-indigo-600 font-semibold mt-1">Telemetri &amp; ATS Terhubung</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
+                <div class="text-xs font-semibold text-slate-500">Kepatuhan PM ISP</div>
+                <div id="kpiKepatuhanPm" class="text-2xl font-extrabold text-slate-900 tabular-nums mt-1">100%</div>
+                <div id="kpiPmSub" class="text-[11px] text-amber-600 font-semibold mt-1">5 Laporan Form BB Bulan Ini</div>
+              </div>
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
+                <div class="text-xs font-semibold text-slate-500">Temuan Aktif (Open/Progress)</div>
+                <div id="kpiTemuanOpen" class="text-2xl font-extrabold text-rose-600 tabular-nums mt-1">3</div>
+                <div class="text-[11px] text-slate-500 font-medium mt-1">Sinkron otomatis dari PM ISP</div>
+              </div>
+            </div>
+
+            <!-- Chart.js Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 class="font-semibold text-slate-900 text-base">Status Operasional Site &amp; Tipe Building</h2>
+                    <p class="text-xs text-slate-400">Sebaran infrastruktur Shelter vs Non-Shelter &amp; kesehatan baterai</p>
+                  </div>
+                  <button onclick="navigate('master')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Master Site →</button>
+                </div>
+                <div class="h-56 relative">
+                  <canvas id="chartSiteStatusBar"></canvas>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 class="font-semibold text-slate-900 text-base">Status Temuan &amp; Tindak Lanjut</h2>
+                    <p class="text-xs text-slate-400">Gabungan tiket <code>trx_temuan</code> &amp; temuan otomatis dari <code>PM ISP (Form BB)</code></p>
+                  </div>
+                  <button onclick="navigate('temuan')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Lihat List TL →</button>
+                </div>
+                <div class="h-56 relative flex items-center justify-center">
+                  <canvas id="chartTemuanDoughnut"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ringkasan Aktivitas Report Harian & Uji Kapasitas Terbaru -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="font-semibold text-slate-900 text-base">Report Harian Terbaru</h3>
+                    <p class="text-xs text-slate-400">Log pekerjaan lapangan &amp; tautan PDF terbaru</p>
+                  </div>
+                  <button onclick="navigate('harian')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Semua Report →</button>
+                </div>
+                <div id="overviewRecentHarian" class="divide-y divide-slate-100"></div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
+                <div class="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 class="font-semibold text-slate-900 text-base">Uji Kapasitas Baterai Terbaru</h3>
+                    <p class="text-xs text-slate-400">Hasil uji beban dummyload &amp; durasi backup POP</p>
+                  </div>
+                  <button onclick="navigate('ujikapasitas')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Detail Uji →</button>
+                </div>
+                <div id="overviewRecentUji" class="divide-y divide-slate-100"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 2: MASTER SITE                                             -->
+          <!-- =============================================================== -->
+          <section id="view-master" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Master Site POP HARJAKUTIM</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tombol <strong>Smart PoP →</strong> pada kolom Aksi hanya ditampilkan untuk site dengan <code>building</code> berstatus <strong>Shelter</strong>.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <input id="masterLocalSearch" type="text" oninput="renderMasterTable()" placeholder="Cari nama site / ID..." class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-indigo-500" />
+                <select id="masterBuildingFilter" onchange="renderMasterTable()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer">
+                  <option value="ALL">Semua Building</option>
+                  <option value="SHELTER">Shelter</option>
+                  <option value="NON_SHELTER">Non-Shelter / Indoor / ODC</option>
+                </select>
+                <span id="masterTotalPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">Total: 8 Site</span>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Kode POP</th>
+                      <th class="py-3.5 px-4">Nama Site POP</th>
+                      <th class="py-3.5 px-4">Wilayah / Area</th>
+                      <th class="py-3.5 px-4">Building</th>
+                      <th class="py-3.5 px-4">Koordinat</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="masterTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 3: SMART POP & ATS (DENAH SHELTER 2D INTERAKTIF)           -->
+          <!-- =============================================================== -->
+          <section id="view-smartpop" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Smart PoP &amp; ATS Genset Monitoring</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pemilihan eksklusif site berstatus <strong>Shelter</strong> dengan denah 2D interaktif &amp; inspeksi sensor real-time.</p>
+              </div>
+              <select id="smartPopSiteSelect" onchange="selectSmartPopSite(this.value)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 shadow-2xs focus:outline-none focus:border-indigo-500 cursor-pointer"></select>
+            </div>
+
+            <!-- Banner Info Shelter Aktif -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="spSiteTitle" class="font-bold text-slate-900 text-lg">POP Pluit</h2>
+                  <span id="spSiteCode" class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold tabular-nums">POP_1JKU001</span>
+                </div>
+                <p id="spSiteMeta" class="text-xs text-slate-500 mt-1">Building: Shelter • Area: Jakarta Utara • Koordinat: -6.1182, 106.7942</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold">8/8 Sensor Online</span>
+                <span id="spBannerRect" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-semibold tabular-nums">Rectifier: 49.0 Vdc (Float)</span>
+                <span id="spBannerTemp" class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 text-xs font-semibold tabular-nums">Suhu: 21.2 °C • RH 52%</span>
+              </div>
+            </div>
+
+            <!-- DENAH VISUAL SHELTER 2D & PANEL INSPEKSI PERANGKAT -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <!-- Denah Visual Shelter 2D (Top-Down) -->
+              <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 class="font-semibold text-slate-900 text-base">Denah Visual Shelter 2D (Top-Down Interaktif)</h3>
+                    <p class="text-xs text-slate-400">Klik perangkat pada denah untuk memeriksa detail sensor, atau klik Pintu / tombol untuk simulasi DoorLock</p>
+                  </div>
+                  <button onclick="toggleShelterDoor()" id="doorToggleBtn" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition-colors cursor-pointer">
+                    Pintu: TERKUNCI
+                  </button>
+                </div>
+
+                <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-3 overflow-x-auto">
+                  <svg viewBox="0 0 740 360" class="w-full min-w-[560px] h-auto select-none">
+                    <defs>
+                      <pattern id="shelterFloorGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7"/>
+                      </pattern>
+                    </defs>
+
+                    <!-- Dinding Luar Shelter -->
+                    <rect x="14" y="14" width="712" height="332" rx="16" fill="#ffffff" stroke="#64748b" stroke-width="3.5"/>
+                    <rect x="18" y="18" width="704" height="324" rx="13" fill="url(#shelterFloorGrid)"/>
+
+                    <!-- Dinding Sekat Pemisah Ruang Perangkat & Ruang Genset/ATS -->
+                    <line x1="478" y1="18" x2="478" y2="342" stroke="#64748b" stroke-width="3.5"/>
+                    <rect x="473" y="145" width="10" height="48" rx="3" fill="#cbd5e1"/>
+
+                    <!-- Header Zona Ruangan -->
+                    <text x="34" y="40" fill="#475569" font-size="11" font-weight="800" letter-spacing="0.06em">RUANG PERANGKAT UTAMA</text>
+                    <text x="496" y="40" fill="#475569" font-size="11" font-weight="800" letter-spacing="0.06em">RUANG GENSET &amp; ATS</text>
+
+                    <!-- Unit AC 1 -->
+                    <g onclick="selectShelterDevice('ac1')" class="shelter-node cursor-pointer">
+                      <rect x="34" y="56" width="132" height="46" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+                      <circle cx="50" cy="79" r="5" fill="#10b981"/>
+                      <text x="62" y="75" fill="#1e1b4b" font-size="11" font-weight="700">Unit AC 1 (Aktif)</text>
+                      <text x="62" y="90" fill="#4f46e5" font-size="10" font-weight="600">Set 19°C • ON</text>
+                    </g>
+
+                    <!-- Unit AC 2 -->
+                    <g onclick="selectShelterDevice('ac2')" class="shelter-node cursor-pointer">
+                      <rect x="178" y="56" width="132" height="46" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+                      <circle cx="194" cy="79" r="5" fill="#38bdf8"/>
+                      <text x="206" y="75" fill="#334155" font-size="11" font-weight="700">Unit AC 2</text>
+                      <text x="206" y="90" fill="#64748b" font-size="10" font-weight="600">Standby Rotasi</text>
+                    </g>
+
+                    <!-- Kamera CCTV & Sensor Suhu/Kelembaban -->
+                    <g onclick="selectShelterDevice('env_cctv')" class="shelter-node cursor-pointer">
+                      <rect x="322" y="56" width="140" height="46" rx="10" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="2"/>
+                      <circle cx="338" cy="79" r="5" fill="#0ea5e9"/>
+                      <text x="350" y="75" fill="#0c4a6e" font-size="11" font-weight="700">CCTV &amp; Temp/RH</text>
+                      <text id="svgTempLabel" x="350" y="90" fill="#0284c7" font-size="10" font-weight="600">21.2°C • 52% RH</text>
+                    </g>
+
+                    <!-- Rack Server & Rectifier Vertiv/Eaton -->
+                    <g onclick="selectShelterDevice('rect')" class="shelter-node cursor-pointer">
+                      <rect x="34" y="124" width="204" height="142" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+                      <rect x="46" y="136" width="180" height="28" rx="6" fill="#0f172a"/>
+                      <text id="svgRectHeader" x="56" y="154" fill="#38bdf8" font-size="11" font-weight="700">RECTIFIER 49.0 Vdc</text>
+                      <text x="48" y="182" fill="#0f172a" font-size="11" font-weight="700">Rack Server &amp; Vertiv/Eaton</text>
+                      <text id="svgRectLoad" x="48" y="199" fill="#10b981" font-size="10" font-weight="700">● Mode Float • Beban 86 A</text>
+                      <text x="48" y="216" fill="#64748b" font-size="10">OLT / Core Router / DWDM: ON</text>
+                      <text x="48" y="233" fill="#64748b" font-size="10">MCB Distribusi DC: ALL ON</text>
+                      <text x="48" y="250" fill="#4f46e5" font-size="10" font-weight="600">Klik untuk detail telemetri →</text>
+                    </g>
+
+                    <!-- Bank Baterai Lithium -->
+                    <g onclick="selectShelterDevice('batt')" class="shelter-node cursor-pointer">
+                      <rect x="252" y="124" width="210" height="142" rx="12" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
+                      <text x="268" y="150" fill="#4c1d95" font-size="11" font-weight="700">Bank Baterai Lithium</text>
+                      <rect x="268" y="162" width="178" height="16" rx="5" fill="#ddd6fe"/>
+                      <rect id="svgBattBar" x="268" y="162" width="169" height="16" rx="5" fill="#8b5cf6"/>
+                      <text id="svgBattSoc" x="268" y="196" fill="#5b21b6" font-size="11" font-weight="700">SOC 95% • 49.0 Vdc (Float)</text>
+                      <text x="268" y="214" fill="#64748b" font-size="10">2x 48V 100Ah Lithium Pack</text>
+                      <text id="svgBattBackup" x="268" y="231" fill="#64748b" font-size="10">Estimasi Backup: 4 Jam 40 Menit</text>
+                      <text x="268" y="250" fill="#7c3aed" font-size="10" font-weight="600">Klik untuk detail BMS →</text>
+                    </g>
+
+                    <!-- Pintu Masuk & Sensor DoorLock -->
+                    <g onclick="toggleShelterDoor()" class="shelter-node cursor-pointer">
+                      <rect id="svgDoorRect" x="195" y="338" width="98" height="14" rx="4" fill="#10b981"/>
+                      <circle id="svgDoorCircle" cx="244" cy="322" r="11" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+                      <text id="svgDoorLabel" x="244" y="302" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">Pintu Masuk • DoorLock (TERKUNCI)</text>
+                    </g>
+
+                    <!-- Panel ATS Deep Sea DSE 7320 MKII -->
+                    <g onclick="selectShelterDevice('ats')" class="shelter-node cursor-pointer">
+                      <rect x="496" y="56" width="212" height="96" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+                      <text x="512" y="80" fill="#064e3b" font-size="11" font-weight="700">ATS Deep Sea DSE 7320 MKII</text>
+                      <text x="512" y="99" fill="#059669" font-size="10" font-weight="700">● MODE AUTO • SUMBER PLN</text>
+                      <text x="512" y="117" fill="#475569" font-size="10">Mains: R 221V / S 220V / T 222V</text>
+                      <text x="512" y="135" fill="#047857" font-size="10" font-weight="600">Klik untuk inspeksi ATS →</text>
+                    </g>
+
+                    <!-- Genset 500 kVA -->
+                    <g onclick="selectShelterDevice('genset')" class="shelter-node cursor-pointer">
+                      <rect x="496" y="168" width="212" height="156" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+                      <text x="512" y="192" fill="#78350f" font-size="11" font-weight="700">Genset 500 kVA</text>
+                      <text x="512" y="210" fill="#d97706" font-size="10" font-weight="700">● STANDBY READY • BBM 88%</text>
+                      <rect x="512" y="222" width="180" height="12" rx="4" fill="#fde68a"/>
+                      <rect id="svgFuelBar" x="512" y="222" width="158" height="12" rx="4" fill="#f59e0b"/>
+                      <text id="svgGensetHours" x="512" y="253" fill="#475569" font-size="10">Running Hours: 142.5 Jam</text>
+                      <text x="512" y="270" fill="#475569" font-size="10">Aki Starter: 13.6 Vdc • Oli Normal</text>
+                      <text x="512" y="287" fill="#475569" font-size="10">Engine Coolant: 32 °C</text>
+                      <text x="512" y="307" fill="#b45309" font-size="10" font-weight="600">Klik untuk detail Genset →</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Panel Inspeksi Sensor di Samping Denah -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card flex flex-col justify-between">
+                <div id="shelterDeviceInspector" class="space-y-3"></div>
+                <div class="pt-4 mt-4 border-t border-slate-100 space-y-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pilih Cepat Komponen Denah</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    <button onclick="selectShelterDevice('rect')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">Rectifier</button>
+                    <button onclick="selectShelterDevice('batt')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">Baterai Lithium</button>
+                    <button onclick="selectShelterDevice('ats')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">ATS DSE 7320</button>
+                    <button onclick="selectShelterDevice('genset')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">Genset 500 kVA</button>
+                    <button onclick="selectShelterDevice('ac1')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">AC 1 &amp; 2</button>
+                    <button onclick="selectShelterDevice('env_cctv')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">CCTV &amp; Suhu</button>
+                    <button onclick="selectShelterDevice('door')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">DoorLock</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ringkasan Kartu Telemetri Bawah -->
+            <div id="smartDeviceList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 4: PM ISP (FORM BB)                                        -->
+          <!-- =============================================================== -->
+          <section id="view-formbb" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Preventive Maintenance ISP (Form BB)</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Setiap baris yang memiliki isi pada kolom <strong>Temuan</strong> (selain kosong/Nihil) otomatis masuk ke daftar <strong>Temuan &amp; TL</strong>.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="formBbCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">5 Laporan PM</span>
+                <a href="https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder PDF PM ISP ↗</a>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Tanggal &amp; No WO</th>
+                      <th class="py-3.5 px-4">Site POP</th>
+                      <th class="py-3.5 px-4">Pelaksana</th>
+                      <th class="py-3.5 px-4">Rectifier &amp; Baterai</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4">Temuan</th>
+                      <th class="py-3.5 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="formBbTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 5: REPORT HARIAN                                           -->
+          <!-- =============================================================== -->
+          <section id="view-harian" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Report Pekerjaan Harian Tim Lapangan</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Log aktivitas lapangan beserta tombol <strong>Buka PDF ↗</strong> (membaca <code>link_laporan_pdf</code> atau fallback <code>raw_payload</code>).</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="harianCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">5 Aktivitas</span>
+                <a href="https://drive.google.com/drive/folders/1meIl4iUzGmaOo8CcP-87yGVvSECzqUFE?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder PDF Laporan Harian ↗</a>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Tanggal</th>
+                      <th class="py-3.5 px-4">Site / Lokasi</th>
+                      <th class="py-3.5 px-4">Kegiatan &amp; Tindak Lanjut</th>
+                      <th class="py-3.5 px-4">Pelaksana</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4">Laporan PDF</th>
+                    </tr>
+                  </thead>
+                  <tbody id="harianTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 6: UJI KAPASITAS                                           -->
+          <!-- =============================================================== -->
+          <section id="view-ujikapasitas" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Uji Kapasitas Baterai &amp; Beban Rectifier</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Hasil pengujian dummyload, tegangan awal &amp; akhir discharge, durasi backup, serta kelayakan bank baterai.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="ujiCountPill" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-semibold tabular-nums">5 Bank Teruji</span>
+                <a href="https://drive.google.com/drive/folders/15Wy4sy9tm031qGrHjHXPN9dR_5NiTkgC?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder PDF Uji Baterai ↗</a>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Site POP</th>
+                      <th class="py-3.5 px-4">Merk / Kapasitas Bank</th>
+                      <th class="py-3.5 px-4">Tegangan Awal</th>
+                      <th class="py-3.5 px-4">Tegangan Akhir</th>
+                      <th class="py-3.5 px-4">Durasi Backup</th>
+                      <th class="py-3.5 px-4">Status Kelayakan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ujiTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 7: TEMUAN & TL (TAMPILAN LIST / TABEL TERPADU)             -->
+          <!-- =============================================================== -->
+          <section id="view-temuan" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Temuan Lapangan &amp; Tindak Lanjut (TL)</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tampilan list terpadu dari tabel <code>trx_temuan</code> dan sinkronisasi otomatis temuan <strong>PM ISP (Form BB)</strong>.</p>
+              </div>
+
+              <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
+                <button onclick="setTemuanStatusFilter('ALL')" data-tfilter="ALL" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-colors cursor-pointer">Semua</button>
+                <button onclick="setTemuanStatusFilter('Open')" data-tfilter="Open" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">Open</button>
+                <button onclick="setTemuanStatusFilter('On Progress')" data-tfilter="On Progress" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">On Progress</button>
+                <button onclick="setTemuanStatusFilter('Closed')" data-tfilter="Closed" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">Closed</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Tiket &amp; Tanggal</th>
+                      <th class="py-3.5 px-4">Site POP</th>
+                      <th class="py-3.5 px-4">Temuan &amp; Rekomendasi</th>
+                      <th class="py-3.5 px-4">Tindak Lanjut</th>
+                      <th class="py-3.5 px-4">Pelaksana</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="temuanTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 8: SUPABASE & AKUN (KHUSUS ADMIN ISP)                      -->
+          <!-- =============================================================== -->
+          <section id="view-supabase" class="hidden space-y-5">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Koneksi Supabase Live &amp; Manajemen Akun</h1>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Integrasi Supabase JS v2 (<code>engyuzaleykweuymexso.supabase.co</code>) &amp; pengelolaan kredensial lokal Admin ISP / User.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Konfigurasi Supabase -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card space-y-4">
+                <div>
+                  <h2 class="font-bold text-slate-900 text-base">Integrasi Supabase JS v2</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Masukkan <strong>Publishable / Anon Key</strong> untuk mengaktifkan auto-connect &amp; penyimpanan update TL secara live.</p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+                  <input id="sbUrlInput" type="text" value="https://engyuzaleykweuymexso.supabase.co" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Publishable / Anon Key</label>
+                  <input id="sbAnonInput" type="password" placeholder="sb_publishable_... atau eyJhbGciOiJIUzI1NiIs..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500" />
+                </div>
+
+                <div id="sbConnectionLog" class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
+                  Status: Siap dihubungkan ke Supabase Live.
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="connectLiveSupabase()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs cursor-pointer">
+                    Simpan &amp; Hubungkan Live
+                  </button>
+                  <button onclick="switchToDemoMode()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+                    Gunakan Mode Simulasi
+                  </button>
+                </div>
+
+                <!-- SQL RLS Helper -->
+                <div class="pt-3 border-t border-slate-100">
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">SQL RLS Policy (Read &amp; Update TL)</span>
+                    <button onclick="copyRlsSql()" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Salin SQL</button>
+                  </div>
+                  <pre id="rlsSqlSnippet" class="p-3 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto leading-relaxed">ALTER TABLE master_pop ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public Read Master" ON master_pop FOR SELECT USING (true);
+CREATE POLICY "Public Read FormBB" ON trx_form_bb FOR SELECT USING (true);
+CREATE POLICY "Public Read Harian" ON trx_report_harian FOR SELECT USING (true);
+CREATE POLICY "Public Read Uji" ON trx_uji_kapasitas FOR SELECT USING (true);
+CREATE POLICY "Public All Temuan" ON trx_temuan FOR ALL USING (true) WITH CHECK (true);
+
+-- Kolom tanggal mulai dan selesai tindak lanjut
+ALTER TABLE trx_temuan
+  ADD COLUMN IF NOT EXISTS tanggal_open timestamptz,
+  ADD COLUMN IF NOT EXISTS tanggal_closed timestamptz;
+
+-- Isi tanggal Open untuk tiket lama yang belum memiliki tanggal
+UPDATE trx_temuan
+SET tanggal_open = COALESCE(tanggal_open, tanggal_temuan, now())
+WHERE tanggal_open IS NULL;</pre>
+                </div>
+              </div>
+
+              <!-- Manajemen Kredensial Lokal -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card space-y-4">
+                <div>
+                  <h2 class="font-bold text-slate-900 text-base">Daftar &amp; Pengaturan Akun Lokal</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Kredensial aktif untuk akses User / Viewer dan Admin ISP HARJAKUTIM.</p>
+                </div>
+
+                <div id="accountListContainer" class="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden"></div>
+
+                <form onsubmit="handleUpdatePassword(event)" class="pt-3 border-t border-slate-100 space-y-3">
+                  <div class="text-xs font-bold text-slate-800">Ubah Kata Sandi Akun</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pilih Akun</label>
+                      <select id="manageAccountSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">
+                        <option value="ispjakutim">ispjakutim (User / Viewer)</option>
+                        <option value="admin">admin (Admin ISP)</option>
+                        <option value="purnomosidi">purnomosidi (Admin ISP)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kata Sandi Baru</label>
+                      <input id="manageNewPassword" type="text" required minlength="4" placeholder="Minimal 4 karakter" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800" />
+                    </div>
+                  </div>
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                    Perbarui Kata Sandi
+                  </button>
+                </form>
+              </div>
+            </div>
+          </section>
+
+        
+          <section id="view-galeri" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div><h1 class="text-xl sm:text-2xl font-bold text-slate-900">Galeri Dokumentasi ISP</h1><p class="text-xs sm:text-sm text-slate-500 mt-1">Foto dari Form BB, Report Harian, Uji Kapasitas, dan Temuan.</p></div>
+              <span id="galeriCountPill" class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">0 Foto</span>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="galeriCategoryFilter" onchange="renderGaleriView()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm"><option value="ALL">Semua kategori</option><option value="form_bb">Form BB</option><option value="report_harian">Report Harian</option><option value="uji_kapasitas">Uji Kapasitas</option><option value="temuan">Temuan</option></select>
+                <select id="galeriSiteFilter" onchange="renderGaleriView()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm"><option value="ALL">Semua Site POP</option></select>
+                <input id="galeriKeywordFilter" oninput="renderGaleriView()" placeholder="Cari site, WO, nama file..." class="px-3 py-2 rounded-xl border border-slate-200 text-sm"/>
+              </div>
+              <div class="border-t border-slate-100 pt-3">
+                <div class="flex flex-col sm:flex-row gap-2"><input id="imageBridgeUrlInput" value="https://script.google.com/macros/s/AKfycbxtkbVpMjdL8eK0ZsYur0fM0Wfv-k8HvVp-fg8kkP6z-hAC4_9pLrp5AZwrnNPhQ8aM/exec" placeholder="URL Web App Google Apps Script Image Bridge" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 text-xs"/><button onclick="saveAndTestImageBridge()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Simpan & Sinkronkan Foto</button><button onclick="resetImageBridgeDefault()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Kembalikan URL Default</button></div>
+                <p id="galeriBridgeStatusText" class="text-[11px] text-slate-500 mt-2">Image Bridge belum dikonfigurasi. Masukkan URL Web App Apps Script untuk memetakan nama file Drive.</p>
+              </div>
+            </div>
+            <div id="galeriGridContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          </section>
+</main>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL & UPDATE TINDAK LANJUT -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <span id="modalSubtitle" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">DETAIL</span>
+          <h3 id="modalTitle" class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Judul</h3>
+        </div>
+        <button onclick="closeModal()" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toastText">Berhasil diperbarui</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA SIMULASI OPERASIONAL POP JAKUTIM
+    // =========================================================================
+    const DEMO_DATA = {
+      master_pop: [
+        { kode_pop: 'POP_1JKU001', nama_pop: 'POP Pluit', nama_pop_lengkap: 'POP_1JKU001_SHELTER_PLUIT', building: 'Shelter', area: 'Jakarta Utara', koordinat: '-6.1182, 106.7942', status: 'Online' },
+        { kode_pop: 'POP_1JKU002', nama_pop: 'POP Muara Karang', nama_pop_lengkap: 'POP_1JKU002_SHELTER_MUARA_KARANG', building: 'Shelter', area: 'Jakarta Utara', koordinat: '-6.1135, 106.7789', status: 'Online' },
+        { kode_pop: 'POP_1JKU003', nama_pop: 'POP Sunter', nama_pop_lengkap: 'POP_1JKU003_SHELTER_SUNTER', building: 'Shelter', area: 'Jakarta Utara', koordinat: '-6.1384, 106.8631', status: 'Online' },
+        { kode_pop: 'POP_1JKU004', nama_pop: 'POP Tanjung Priok', nama_pop_lengkap: 'POP_1JKU004_SHELTER_TANJUNG_PRIOK', building: 'Shelter', area: 'Jakarta Utara', koordinat: '-6.1088, 106.8825', status: 'Online' },
+        { kode_pop: 'POP_1JKT001', nama_pop: 'POP Pulogadung', nama_pop_lengkap: 'POP_1JKT001_SHELTER_PULOGADUNG', building: 'Shelter', area: 'Jakarta Timur', koordinat: '-6.1835, 106.9122', status: 'Online' },
+        { kode_pop: 'POP_1JKP005', nama_pop: 'POP Kemayoran', nama_pop_lengkap: 'POP_1JKP005_INDOOR_KEMAYORAN', building: 'Indoor', area: 'Jakarta Pusat / Utara', koordinat: '-6.1562, 106.8485', status: 'Online' },
+        { kode_pop: 'POP_1JKT004', nama_pop: 'POP Cawang', nama_pop_lengkap: 'POP_1JKT004_INDOOR_CAWANG', building: 'Indoor', area: 'Jakarta Timur', koordinat: '-6.2458, 106.8712', status: 'Online' },
+        { kode_pop: 'ODC_1JKU008', nama_pop: 'POP Ancol', nama_pop_lengkap: 'ODC_1JKU008_ANCOL_MARINA', building: 'ODC', area: 'Jakarta Utara', koordinat: '-6.1224, 106.8315', status: 'Online' }
+      ],
+      trx_form_bb: [
+        {
+          no_wo: 'WO-BB-2026-0416',
+          tanggal_pelaksanaan: '2026-12-06T09:15:00+07:00',
+          nama_pelaksana: 'Rizky Pratama & Tim OSP 1',
+          nama_pop: 'POP Pluit',
+          kode_pop: 'POP_1JKU001',
+          building: 'Shelter',
+          rectifier_baterai: 'Vertiv 49.0 Vdc (Float) • Lithium SOC 95%',
+          status_pm: 'Selesai',
+          temuan: null,
+          rekomendasi: 'Pertahankan jadwal rotasi AC 1 & AC 2 setiap 12 jam.'
+        },
+        {
+          no_wo: 'WO-BB-2026-0415',
+          tanggal_pelaksanaan: '2026-12-05T14:00:00+07:00',
+          nama_pelaksana: 'Dimas Saputra & Tim OSP 2',
+          nama_pop: 'POP Pulogadung',
+          kode_pop: 'POP_1JKT001',
+          building: 'Shelter',
+          rectifier_baterai: 'Eaton 49.0 Vdc (Float) • Lithium SOC 91%',
+          status_pm: 'Selesai (Ada Temuan)',
+          temuan: 'Unit AC 2 mengalami high ampere pada kompresor, suhu ruang shelter sempat naik ke 26.1°C.',
+          rekomendasi: 'Lakukan pembersihan kondensor/evaporator AC 2 dan cek tekanan freon R32.'
+        },
+        {
+          no_wo: 'WO-BB-2026-0413',
+          tanggal_pelaksanaan: '2026-12-04T10:30:00+07:00',
+          nama_pelaksana: 'Fajar Nugroho & Tim OSP 1',
+          nama_pop: 'POP Sunter',
+          kode_pop: 'POP_1JKU003',
+          building: 'Shelter',
+          rectifier_baterai: 'Vertiv 49.0 Vdc (Float) • Lithium SOC 96%',
+          status_pm: 'Selesai',
+          temuan: 'Nihil',
+          rekomendasi: 'Pembersihan filter udara ruang genset secara berkala.'
+        },
+        {
+          no_wo: 'WO-BB-2026-0411',
+          tanggal_pelaksanaan: '2026-12-03T11:20:00+07:00',
+          nama_pelaksana: 'Hendra Wijaya & Tim OSP 3',
+          nama_pop: 'POP Muara Karang',
+          kode_pop: 'POP_1JKU002',
+          building: 'Shelter',
+          rectifier_baterai: 'Eaton 49.0 Vdc (Float) • Lithium SOC 94%',
+          status_pm: 'Selesai',
+          temuan: '',
+          rekomendasi: 'Kencangkan kembali baut terminal grounding bar.'
+        },
+        {
+          no_wo: 'WO-BB-2026-0409',
+          tanggal_pelaksanaan: '2026-12-02T15:10:00+07:00',
+          nama_pelaksana: 'Rizky Pratama & Tim OSP 1',
+          nama_pop: 'POP Ancol',
+          kode_pop: 'ODC_1JKU008',
+          building: 'ODC',
+          rectifier_baterai: 'Mini Rectifier 48.9 Vdc • VRLA SOC 88%',
+          status_pm: 'Selesai (Ada Temuan)',
+          temuan: 'Karet gasket pintu kabinet ODC Ancol mulai getas, berpotensi rembes saat hujan.',
+          rekomendasi: 'Penggantian karet seal pintu ODC.'
+        }
+      ],
+      trx_report_harian: [
+        {
+          tanggal_pelaksanaan: '2026-12-06T10:00:00+07:00',
+          lokasi_pop: 'POP Pluit',
+          deskripsi_pekerjaan: 'Preventive Maintenance Form BB & Inspeksi Panel ATS DSE 7320 MKII',
+          action_tindak_lanjut: 'Pengukuran rectifier Vertiv 49.0 Vdc float, baterai lithium, dan upload laporan PDF.',
+          pelaksana: 'Rizky Pratama & Tim OSP 1',
+          status_akhir: 'Closed',
+          link_laporan_pdf: ''
+        },
+        {
+          tanggal_pelaksanaan: '2026-12-05T15:30:00+07:00',
+          lokasi_pop: 'POP Pulogadung',
+          deskripsi_pekerjaan: 'Respon Alarm Suhu Shelter 26.1°C & Pengecekan Kompresor AC 2',
+          action_tindak_lanjut: 'Set AC 1 prioritas utama (19°C) dan jadwalkan maintenance vendor AC.',
+          pelaksana: 'Dimas Saputra',
+          status_akhir: 'On Progress',
+          link_laporan_pdf: ''
+        },
+        {
+          tanggal_pelaksanaan: '2026-12-04T14:15:00+07:00',
+          lokasi_pop: 'POP Tanjung Priok',
+          deskripsi_pekerjaan: 'Simulasi Auto-Start Genset 500 kVA & Pengecekan Tangki BBM',
+          action_tindak_lanjut: 'Transfer beban PLN ke Genset berjalan normal dalam 6 detik, BBM 88%.',
+          pelaksana: 'Fajar Nugroho',
+          status_akhir: 'Closed',
+          raw_payload: {
+            link_laporan_pdf: ''
+          }
+        },
+        {
+          tanggal_pelaksanaan: '2026-12-03T13:00:00+07:00',
+          lokasi_pop: 'POP Kemayoran',
+          deskripsi_pekerjaan: 'Perapihan Patchcord ODF & Pelabelan Core Backbone Jakutim',
+          action_tindak_lanjut: 'Seluruh port aktif terlabel sesuai dokumentasi aset.',
+          pelaksana: 'Hendra Wijaya',
+          status_akhir: 'Closed',
+          link_laporan_pdf: null
+        },
+        {
+          tanggal_pelaksanaan: '2026-12-02T16:10:00+07:00',
+          lokasi_pop: 'POP Cawang',
+          deskripsi_pekerjaan: 'Audit Beban Rectifier & Pemeriksaan MCB Distribusi DC',
+          action_tindak_lanjut: 'Beban stabil di 41% kapasitas modul, suhu kabinet normal.',
+          pelaksana: 'Rizky Pratama',
+          status_akhir: 'Closed',
+          link_laporan_pdf: ''
+        }
+      ],
+      trx_uji_kapasitas: [
+        {
+          nama_pop: 'POP Pluit',
+          kode_pop: 'POP_1JKU001',
+          merk_batre: 'Shoto Lithium 48V 200Ah (Bank 1)',
+          tegangan_awal_v: 49.0,
+          tegangan_akhir_v: 47.3,
+          total_backup_time: '04 Jam 40 Menit',
+          status_kelayakan: 'Layak (Good • SOH 97%)'
+        },
+        {
+          nama_pop: 'POP Muara Karang',
+          kode_pop: 'POP_1JKU002',
+          merk_batre: 'ZTE Lithium 48V 200Ah (Bank 1)',
+          tegangan_awal_v: 49.0,
+          tegangan_akhir_v: 47.1,
+          total_backup_time: '04 Jam 25 Menit',
+          status_kelayakan: 'Layak (Good • SOH 95%)'
+        },
+        {
+          nama_pop: 'POP Sunter',
+          kode_pop: 'POP_1JKU003',
+          merk_batre: 'Huawei Lithium 48V 200Ah (Bank 1)',
+          tegangan_awal_v: 49.0,
+          tegangan_akhir_v: 47.0,
+          total_backup_time: '04 Jam 15 Menit',
+          status_kelayakan: 'Layak (Good • SOH 94%)'
+        },
+        {
+          nama_pop: 'POP Tanjung Priok',
+          kode_pop: 'POP_1JKU004',
+          merk_batre: 'Narada VRLA 48V 300Ah (Bank 1)',
+          tegangan_awal_v: 48.9,
+          tegangan_akhir_v: 46.2,
+          total_backup_time: '03 Jam 10 Menit',
+          status_kelayakan: 'Monitoring (Fair • SOH 82%)'
+        },
+        {
+          nama_pop: 'POP Cawang',
+          kode_pop: 'POP_1JKT004',
+          merk_batre: 'Sacred Sun VRLA 48V 150Ah (Bank 1)',
+          tegangan_awal_v: 48.8,
+          tegangan_akhir_v: 45.2,
+          total_backup_time: '01 Jam 30 Menit',
+          status_kelayakan: 'Perlu Penggantian (SOH 68%)'
+        }
+      ],
+      trx_temuan: [
+        {
+          id_tiket: 'TMN-2026-091',
+          tanggal_temuan: '2026-12-01T11:00:00+07:00',
+          nama_pop: 'POP Cawang',
+          kode_pop: 'POP_1JKT004',
+          deskripsi_temuan: 'SOH Baterai Bank 1 turun ke 68% saat uji dummyload (tegangan drop di bawah 45.5V pada menit ke-85).',
+          rekomendasi: 'Pengajuan penggantian 1 bank baterai Lithium 48V 100Ah.',
+          tindak_lanjut: 'RAB penggantian baterai sudah diajukan ke tim Perencanaan HARJAKUTIM.',
+          pelaksana: 'Rizky Pratama',
+          status_tl: 'On Progress'
+        },
+        {
+          id_tiket: 'TMN-2026-084',
+          tanggal_temuan: '2026-11-24T09:30:00+07:00',
+          nama_pop: 'POP Tanjung Priok',
+          kode_pop: 'POP_1JKU004',
+          deskripsi_temuan: 'Sensor level BBM tangki harian genset 500 kVA sempat fluktuatif saat pengisian solar.',
+          rekomendasi: 'Kalibrasi ulang pelampung sensor fuel & bersihkan konektor modul ATS.',
+          tindak_lanjut: 'Kalibrasi selesai, pembacaan BBM stabil akurat di 88%.',
+          pelaksana: 'Fajar Nugroho',
+          status_tl: 'Closed'
+        }
+      ]
+    };
+
+    // Profil telemetri per site Shelter untuk Smart PoP & ATS
+    const SHELTER_TELEMETRY_PROFILES = {
+      'POP_1JKU001': { rectV: '49.0 Vdc', loadA: '86 A', soc: 95, soh: 97, backup: '4 Jam 40 Menit', temp: '21.2 °C', rh: '52%', fuel: 88, hours: '142.5 Jam', ac1: 'ON (19°C)', ac2: 'Standby' },
+      'POP_1JKU002': { rectV: '49.0 Vdc', loadA: '74 A', soc: 94, soh: 95, backup: '4 Jam 25 Menit', temp: '20.9 °C', rh: '50%', fuel: 91, hours: '118.0 Jam', ac1: 'ON (19°C)', ac2: 'Standby' },
+      'POP_1JKU003': { rectV: '49.0 Vdc', loadA: '92 A', soc: 96, soh: 94, backup: '4 Jam 15 Menit', temp: '21.5 °C', rh: '54%', fuel: 84, hours: '165.2 Jam', ac1: 'Standby', ac2: 'ON (19°C)' },
+      'POP_1JKU004': { rectV: '49.0 Vdc', loadA: '104 A', soc: 90, soh: 82, backup: '3 Jam 10 Menit', temp: '22.0 °C', rh: '55%', fuel: 88, hours: '210.4 Jam', ac1: 'ON (18°C)', ac2: 'Standby' },
+      'POP_1JKT001': { rectV: '49.0 Vdc', loadA: '98 A', soc: 91, soh: 92, backup: '3 Jam 55 Menit', temp: '24.8 °C', rh: '58%', fuel: 86, hours: '189.0 Jam', ac1: 'ON (18°C)', ac2: 'Alert High Amp' }
+    };
+
+    const DEFAULT_ACCOUNTS = [
+      { username: 'ispjakutim', password: 'multimedia', role: 'user', displayName: 'Tim Monitoring ISP Jakutim' },
+      { username: 'admin', password: 'JakutimJuara!!', role: 'admin', displayName: 'Administrator ISP HARJAKUTIM' },
+      { username: 'purnomosidi', password: 'JakutimJuara!!', role: 'admin', displayName: 'Purnomosidi (Admin ISP)' }
+    ];
+
+    let accountsStore = JSON.parse(localStorage.getItem('sipop_accounts_v5') || 'null') || JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+    accountsStore.forEach(acc => { if (acc.displayName) acc.displayName = acc.displayName.replace(/Admin OSP/g, 'Admin ISP').replace(/Administrator OSP/g, 'Administrator ISP'); });
+
+    // =========================================================================
+    // 2. STATE APLIKASI & SUPABASE CLIENT
+    // =========================================================================
+    const DEFAULT_SB_URL = 'https://engyuzaleykweuymexso.supabase.co';
+    const DEFAULT_IMAGE_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbxtkbVpMjdL8eK0ZsYur0fM0Wfv-k8HvVp-fg8kkP6z-hAC4_9pLrp5AZwrnNPhQ8aM/exec';
+    const DEFAULT_SB_KEY = localStorage.getItem('sipop_sb_key') || '';
+
+    const appState = {
+      authSession: JSON.parse(localStorage.getItem('sipop_auth_session_v5') || 'null'),
+      selectedLoginRole: 'user',
+      currentView: 'overview',
+      searchQuery: '',
+      categoryFilter: 'ALL',
+      temuanStatusFilter: 'ALL',
+      selectedShelterCode: 'POP_1JKU001',
+      selectedShelterDeviceId: 'rect',
+      shelterDoorLocked: true,
+      mode: 'demo',
+      sbUrl: localStorage.getItem('sipop_sb_url') || DEFAULT_SB_URL,
+      sbKey: DEFAULT_SB_KEY,
+      supabaseClient: null,
+      imageBridgeUrl: localStorage.getItem('sipop_image_bridge_url') || DEFAULT_IMAGE_BRIDGE_URL,
+      driveImageMap: { form_bb: {}, report_harian: {}, uji_kapasitas: {}, temuan: {} },
+      bridgeStatus: { ok: false, totalMapped: 0, msg: 'Image Bridge belum dikonfigurasi' },
+      lightboxList: [], lightboxIndex: 0,
+      data: JSON.parse(JSON.stringify(DEMO_DATA))
+    };
+
+    let chartSiteInstance = null;
+    let chartTemuanInstance = null;
+
+    // =========================================================================
+    // 3. FUNGSI LOGIN & RBAC
+    // =========================================================================
+    function selectLoginRole(role) {
+      appState.selectedLoginRole = role;
+      const tabUser = document.getElementById('tabRoleUser');
+      const tabAdmin = document.getElementById('tabRoleAdmin');
+      const hint = document.getElementById('roleHintText');
+      const btn = document.getElementById('loginSubmitBtn');
+
+      if (role === 'user') {
+        tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
+        tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
+        hint.innerHTML = 'Akses <strong>User / Viewer</strong> (<code>ispjakutim</code>): Pemantauan seluruh dashboard &amp; laporan PDF tanpa akses menu konfigurasi database/TL.';
+        btn.textContent = 'Masuk sebagai User / Viewer';
+      } else {
+        tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
+        tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
+        hint.innerHTML = 'Akses <strong>Admin ISP</strong> (<code>admin</code> / <code>purnomosidi</code>): Akses penuh manajemen TL, sinkronisasi Supabase Live, dan pengaturan akun.';
+        btn.textContent = 'Masuk sebagai Admin ISP';
+      }
+      document.getElementById('loginErrorBox').classList.add('hidden');
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errBox = document.getElementById('loginErrorBox');
+      const role = appState.selectedLoginRole;
+
+      const matched = accountsStore.find(acc =>
+        acc.role === role &&
+        acc.username.toLowerCase() === username.toLowerCase() &&
+        acc.password === password
+      );
+
+      if (matched) {
+        completeLogin(matched);
+      } else {
+        errBox.textContent = `Username atau kata sandi ${role === 'admin' ? 'Admin ISP' : 'User / Viewer'} tidak sesuai.`;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    function completeLogin(session) {
+      appState.authSession = session;
+      localStorage.setItem('sipop_auth_session_v5', JSON.stringify(session));
+      applyRoleUI();
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      navigate('overview');
+      renderAllViews();
+      showToast(`Selamat datang, ${session.displayName}`);
+
+      if (appState.sbUrl && appState.sbKey) {
+        connectLiveSupabase();
+      }
+    }
+
+    function applyRoleUI() {
+      const session = appState.authSession;
+      if (!session) return;
+      const isAdmin = session.role === 'admin';
+
+      const adminMenu = document.getElementById('adminConfigMenuGroup');
+      const sidebarCta = document.getElementById('sidebarAdminCta');
+      const badge = document.getElementById('headerRoleBadge');
+      const label = document.getElementById('headerRoleLabel');
+
+      if (isAdmin) {
+        adminMenu.classList.remove('hidden');
+        sidebarCta.classList.remove('hidden');
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80';
+        label.textContent = `Admin ISP • ${session.username}`;
+      } else {
+        adminMenu.classList.add('hidden');
+        sidebarCta.classList.add('hidden');
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200/80';
+        label.textContent = `User / Viewer • ${session.username}`;
+      }
+    }
+
+    function logoutUser() {
+      appState.authSession = null;
+      localStorage.removeItem('sipop_auth_session_v5');
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginErrorBox').classList.add('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      showToast('Anda telah keluar dari sistem');
+    }
+
+    function handleDataSourceClick() {
+      if (appState.authSession && appState.authSession.role === 'admin') {
+        navigate('supabase');
+      } else {
+        showToast(appState.mode === 'live' ? 'Terhubung ke Supabase Live' : 'Mode Simulasi Jakutim (Hubungi Admin ISP untuk koneksi Live)');
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVIGASI, MODAL & UTILITAS
+    // =========================================================================
+    function navigate(viewId) {
+      if (viewId === 'supabase' && (!appState.authSession || appState.authSession.role !== 'admin')) {
+        showToast('Menu Supabase & Akun hanya dapat diakses oleh Admin ISP');
+        return;
+      }
+
+      appState.currentView = viewId;
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.dataset.nav === viewId;
+        btn.classList.toggle('bg-indigo-50/90', isActive);
+        btn.classList.toggle('text-indigo-600', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+      });
+
+      toggleSidebar(false);
+      if (viewId === 'galeri') renderGaleriView();
+    }
+
+    function toggleSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebarBackdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2800);
+    }
+
+    function openModal(subtitle, title, htmlContent) {
+      document.getElementById('modalSubtitle').textContent = subtitle;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyRlsSql() {
+      const text = document.getElementById('rlsSqlSnippet').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('SQL RLS Policy berhasil disalin');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const searchEl = document.getElementById('globalSearch');
+        if (searchEl) searchEl.focus();
+      } else if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    function formatDateID(isoStr) {
+      if (!isoStr) return '-';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return String(isoStr);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function isStrictShelter(item) {
+      const raw = item.raw_payload || {};
+      const bld = String(item.building || raw.building || '').trim();
+      return bld.toLowerCase() === 'shelter' || bld.toLowerCase().includes('shelter');
+    }
+
+    // =========================================================================
+    // 5. SINKRONISASI OTOMATIS TEMUAN PM ISP (FORM BB) -> TEMUAN & TL
+    // =========================================================================
+    function getCombinedTemuanList() {
+      const baseTemuan = (appState.data.trx_temuan || []).map(t => ({
+        ...t,
+        _source: 'trx_temuan'
+      }));
+
+      const pmTemuan = (appState.data.trx_form_bb || [])
+        .filter(bb => {
+          const txt = String(bb.temuan || bb.catatan_temuan || '').trim().toLowerCase();
+          return txt && txt !== '-' && txt !== 'nihil' && txt !== 'tidak ada' && txt !== 'aman';
+        })
+        .filter(bb => {
+          const bbText = String(bb.temuan || bb.catatan_temuan || '').trim().toLowerCase();
+          const bbKode = String(bb.kode_pop || '').trim().toLowerCase();
+          return !baseTemuan.some(t =>
+            String(t.kode_pop || '').trim().toLowerCase() === bbKode &&
+            String(t.deskripsi_temuan || '').trim().toLowerCase().includes(bbText.slice(0, 22))
+          );
+        })
+        .map((bb, idx) => ({
+          id_tiket: bb.no_wo ? `PM-${bb.no_wo}` : `PM-BB-${idx + 1}`,
+          tanggal_temuan: bb.tanggal_pelaksanaan,
+          nama_pop: bb.nama_pop,
+          kode_pop: bb.kode_pop,
+          deskripsi_temuan: bb.temuan || bb.catatan_temuan,
+          rekomendasi: bb.rekomendasi || 'Perlu tindak lanjut tim OSP',
+          pelaksana: bb.nama_pelaksana,
+          status_tl: bb._local_status_tl || 'Open',
+          tanggal_open: bb._local_tanggal_open || bb.tanggal_pelaksanaan || null,
+          tanggal_closed: bb._local_tanggal_closed || null,
+          tindak_lanjut: bb._local_tindak_lanjut || 'Otomatis masuk dari laporan PM ISP (Form BB)',
+          _source: 'trx_form_bb',
+          _rawRef: bb
+        }));
+
+      return [...pmTemuan, ...baseTemuan];
+    }
+
+    function filterByGlobalAndCat(items, fields) {
+      const q = appState.searchQuery.trim().toLowerCase();
+      const cat = appState.categoryFilter;
+
+      return items.filter(item => {
+        if (cat === 'SHELTER' && !isStrictShelter(item)) return false;
+        if (cat === 'NON_SHELTER' && isStrictShelter(item)) return false;
+        if (!q) return true;
+        return fields.some(f => String(item[f] || '').toLowerCase().includes(q));
+      });
+    }
+
+    function handleGlobalSearch(val) {
+      appState.searchQuery = val;
+      renderAllViews();
+    }
+
+    function applyFilters() {
+      appState.categoryFilter = document.getElementById('categoryFilter').value;
+      renderAllViews();
+    }
+
+    // =========================================================================
+    // 6. SMART POP & ATS — DENAH VISUAL SHELTER 2D & SENSOR INSPECTOR
+    // =========================================================================
+    function getShelterDevicesForSite(kodePop) {
+      const prof = SHELTER_TELEMETRY_PROFILES[kodePop] || SHELTER_TELEMETRY_PROFILES['POP_1JKU001'];
+      return [
+        {
+          id: 'rect',
+          name: 'Rack Server & Rectifier Vertiv/Eaton',
+          type: 'DC Power System & Backbone Rack',
+          status: 'ONLINE',
+          stateText: `${prof.rectV} • Beban ${prof.loadA}`,
+          color: '#10b981',
+          metrics: [
+            ['Tegangan Output DC', `${prof.rectV} (Mode Float)`],
+            ['Arus Beban Perangkat', `${prof.loadA} (Utilisasi 43%)`],
+            ['Status Modul Rectifier', '3/3 Modul Aktif Normal'],
+            ['MCB Distribusi & OLT', 'Semua ON • Tidak Ada Trip']
+          ]
+        },
+        {
+          id: 'batt',
+          name: 'Bank Baterai Lithium 48V',
+          type: 'Battery Management System (BMS)',
+          status: 'ONLINE',
+          stateText: `SOC ${prof.soc}% • ${prof.rectV} (Float)`,
+          color: '#8b5cf6',
+          metrics: [
+            ['State of Charge (SOC)', `${prof.soc}%`],
+            ['State of Health (SOH)', `${prof.soh}%`],
+            ['Tegangan Floating', prof.rectV],
+            ['Estimasi Durasi Backup', prof.backup]
+          ]
+        },
+        {
+          id: 'ats',
+          name: 'Panel ATS Deep Sea DSE 7320 MKII',
+          type: 'Automatic Transfer Switch Controller',
+          status: 'AUTO',
+          stateText: 'Mode Auto • Sumber PLN Normal',
+          color: '#10b981',
+          metrics: [
+            ['Mode Controller', 'AUTO (Siap Transfer Otomatis)'],
+            ['Sumber Beban Aktif', 'PLN Main Supply'],
+            ['Tegangan 3-Fasa PLN', 'R: 221V • S: 220V • T: 222V'],
+            ['Waktu Transfer Delay', '6 Detik']
+          ]
+        },
+        {
+          id: 'genset',
+          name: 'Genset 500 kVA',
+          type: 'Backup Power Generator & Fuel Sensor',
+          status: 'STANDBY',
+          stateText: `BBM ${prof.fuel}% • ${prof.hours}`,
+          color: '#f59e0b',
+          metrics: [
+            ['Status Operasi', 'STANDBY READY'],
+            ['Level Tangki BBM', `${prof.fuel}% (Solar Terisi)`],
+            ['Running Hours', prof.hours],
+            ['Tegangan Aki Starter', '13.6 Vdc • Coolant 32 °C']
+          ]
+        },
+        {
+          id: 'ac1',
+          name: 'Unit AC 1 (Presisi Shelter)',
+          type: 'Smart IR Climate Control #1',
+          status: 'ON',
+          stateText: prof.ac1,
+          color: '#4f46e5',
+          metrics: [
+            ['Status Kompresor', prof.ac1],
+            ['Suhu Ruangan Shelter', prof.temp],
+            ['Jadwal Rotasi', 'Aktif Shift 1 (12 Jam)']
+          ]
+        },
+        {
+          id: 'ac2',
+          name: 'Unit AC 2 (Redundant Shelter)',
+          type: 'Smart IR Climate Control #2',
+          status: prof.ac2.includes('Alert') ? 'ALERT' : 'STANDBY',
+          stateText: prof.ac2,
+          color: prof.ac2.includes('Alert') ? '#ef4444' : '#0284c7',
+          metrics: [
+            ['Status Unit', prof.ac2],
+            ['Suhu Ruangan Shelter', prof.temp],
+            ['Mode Redundansi', 'Auto-Start jika suhu > 25 °C']
+          ]
+        },
+        {
+          id: 'env_cctv',
+          name: 'Kamera CCTV & Sensor Suhu/Kelembaban',
+          type: 'Environmental & Video Telemetry',
+          status: 'ONLINE',
+          stateText: `${prof.temp} • RH ${prof.rh}`,
+          color: '#0ea5e9',
+          metrics: [
+            ['Suhu Ruangan', prof.temp],
+            ['Kelembaban Relatif', prof.rh],
+            ['Kamera CCTV Dome', '1080p HD • Recording Aktif'],
+            ['Sensor Asap / Air', 'Normal (Aman)']
+          ]
+        },
+        {
+          id: 'door',
+          name: 'Pintu Masuk & Sensor DoorLock',
+          type: 'Smart Access & Magnetic Reed Switch',
+          status: appState.shelterDoorLocked ? 'LOCKED' : 'UNLOCKED',
+          stateText: appState.shelterDoorLocked ? 'TERKUNCI RAPAT' : 'TERBUKA (SIMULASI)',
+          color: appState.shelterDoorLocked ? '#10b981' : '#f59e0b',
+          metrics: [
+            ['Status Pintu Masuk', appState.shelterDoorLocked ? 'Terkunci Rapat (Magnetic)' : 'Terbuka (Remote Unlock ISP)'],
+            ['Akses Terakhir', 'Tim ISP HARJAKUTIM'],
+            ['Alarm Paksa (Tamper)', 'Tidak Ada Alarm']
+          ]
+        }
+      ];
+    }
+
+    function selectShelterDevice(deviceId) {
+      appState.selectedShelterDeviceId = deviceId;
+      const devices = getShelterDevicesForSite(appState.selectedShelterCode);
+      const dev = devices.find(d => d.id === deviceId) || devices[0];
+      const inspector = document.getElementById('shelterDeviceInspector');
+      if (!inspector) return;
+
+      const rowsHtml = dev.metrics.map(([k, v]) =>
+        `<div class="flex justify-between gap-2 py-1 border-b border-slate-200/60 last:border-0"><span class="text-slate-500">${k}</span><span class="font-bold text-slate-900 tabular-nums text-right">${v}</span></div>`
+      ).join('');
+
+      inspector.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">INSPEKSI SENSOR REAL-TIME</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: ${dev.color}18; color: ${dev.color}">${dev.status}</span>
+        </div>
+        <div>
+          <h4 class="text-base font-bold text-slate-900">${dev.name}</h4>
+          <p class="text-xs text-slate-500 mt-0.5">${dev.type}</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1 text-xs">
+          ${rowsHtml}
+        </div>
+      `;
+    }
+
+    function toggleShelterDoor() {
+      appState.shelterDoorLocked = !appState.shelterDoorLocked;
+      const btn = document.getElementById('doorToggleBtn');
+      const doorRect = document.getElementById('svgDoorRect');
+      const doorCircle = document.getElementById('svgDoorCircle');
+      const doorLabel = document.getElementById('svgDoorLabel');
+
+      if (appState.shelterDoorLocked) {
+        btn.textContent = 'Pintu: TERKUNCI';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition-colors cursor-pointer';
+        if (doorRect) doorRect.setAttribute('fill', '#10b981');
+        if (doorCircle) {
+          doorCircle.setAttribute('fill', '#ecfdf5');
+          doorCircle.setAttribute('stroke', '#10b981');
+        }
+        if (doorLabel) doorLabel.textContent = 'Pintu Masuk • DoorLock (TERKUNCI)';
+        showToast('DoorLock Shelter berhasil dikunci');
+      } else {
+        btn.textContent = 'Pintu: TERBUKA';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-xs font-semibold transition-colors cursor-pointer';
+        if (doorRect) doorRect.setAttribute('fill', '#f59e0b');
+        if (doorCircle) {
+          doorCircle.setAttribute('fill', '#fffbeb');
+          doorCircle.setAttribute('stroke', '#f59e0b');
+        }
+        if (doorLabel) doorLabel.textContent = 'Pintu Masuk • DoorLock (TERBUKA)';
+        showToast('Pintu Shelter dibuka (Simulasi Remote Access)');
+      }
+      selectShelterDevice('door');
+      renderSmartPopCards();
+    }
+
+    function openSmartPopFor(kodePop) {
+      navigate('smartpop');
+      const sel = document.getElementById('smartPopSiteSelect');
+      if (sel) sel.value = kodePop;
+      selectSmartPopSite(kodePop);
+    }
+
+    function selectSmartPopSite(kodePop) {
+      appState.selectedShelterCode = kodePop;
+      const site = appState.data.master_pop.find(s => s.kode_pop === kodePop) || appState.data.master_pop.find(s => isStrictShelter(s));
+      if (!site) return;
+
+      const prof = SHELTER_TELEMETRY_PROFILES[site.kode_pop] || SHELTER_TELEMETRY_PROFILES['POP_1JKU001'];
+      document.getElementById('spSiteTitle').textContent = site.nama_pop || site.nama_pop_lengkap || site.kode_pop;
+      document.getElementById('spSiteCode').textContent = site.kode_pop;
+      document.getElementById('spSiteMeta').textContent = `Building: ${site.building || 'Shelter'} • Area: ${site.area || 'Jakarta Utara'} • Koordinat: ${site.koordinat || '-'}`;
+      document.getElementById('spBannerRect').textContent = `Rectifier: ${prof.rectV} (Float)`;
+      document.getElementById('spBannerTemp').textContent = `Suhu: ${prof.temp} • RH ${prof.rh}`;
+
+      // Sinkronkan label SVG denah 2D
+      const svgTemp = document.getElementById('svgTempLabel');
+      const svgRectH = document.getElementById('svgRectHeader');
+      const svgRectL = document.getElementById('svgRectLoad');
+      const svgBattS = document.getElementById('svgBattSoc');
+      const svgBattB = document.getElementById('svgBattBackup');
+      const svgGenH = document.getElementById('svgGensetHours');
+      if (svgTemp) svgTemp.textContent = `${prof.temp} • ${prof.rh}`;
+      if (svgRectH) svgRectH.textContent = `RECTIFIER ${prof.rectV}`;
+      if (svgRectL) svgRectL.textContent = `● Mode Float • Beban ${prof.loadA}`;
+      if (svgBattS) svgBattS.textContent = `SOC ${prof.soc}% • ${prof.rectV} (Float)`;
+      if (svgBattB) svgBattB.textContent = `Estimasi Backup: ${prof.backup}`;
+      if (svgGenH) svgGenH.textContent = `Running Hours: ${prof.hours}`;
+
+      selectShelterDevice(appState.selectedShelterDeviceId || 'rect');
+      renderSmartPopCards();
+    }
+
+    function renderSmartPopCards() {
+      const listContainer = document.getElementById('smartDeviceList');
+      if (!listContainer) return;
+      const devices = getShelterDevicesForSite(appState.selectedShelterCode);
+      listContainer.innerHTML = devices.map(dev => `
+        <div onclick="selectShelterDevice('${dev.id}')" class="bg-white p-4 rounded-2xl border border-slate-200/80 hover:border-indigo-300 shadow-card flex items-start justify-between gap-2 cursor-pointer transition-colors">
+          <div>
+            <div class="text-xs font-bold text-slate-900">${dev.name}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${dev.type}</div>
+            <div class="text-xs font-semibold mt-2" style="color: ${dev.color}">${dev.stateText}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background-color: ${dev.color}18; color: ${dev.color}">${dev.status}</span>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. RENDER CHARTS & TABEL OPERASIONAL
+    // =========================================================================
+    function renderOverviewCharts(sites, tClosed, tProg, tOpen) {
+      if (typeof Chart === 'undefined') return;
+
+      const ctxSite = document.getElementById('chartSiteStatusBar');
+      if (ctxSite) {
+        if (chartSiteInstance) chartSiteInstance.destroy();
+        const shelterCnt = sites.filter(s => isStrictShelter(s)).length;
+        const nonShelterCnt = sites.length - shelterCnt;
+
+        chartSiteInstance = new Chart(ctxSite, {
+          type: 'bar',
+          data: {
+            labels: ['Shelter (Smart PoP)', 'Non-Shelter (Indoor/ODC)', 'Total Site Online'],
+            datasets: [{
+              label: 'Jumlah Site POP',
+              data: [shelterCnt, nonShelterCnt, sites.length],
+              backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981'],
+              borderRadius: 8,
+              barPercentage: 0.5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: '#f1f5f9' } },
+              x: { grid: { display: false }, ticks: { font: { size: 11, family: 'Inter' } } }
+            }
+          }
+        });
+      }
+
+      const ctxTem = document.getElementById('chartTemuanDoughnut');
+      if (ctxTem) {
+        if (chartTemuanInstance) chartTemuanInstance.destroy();
+        chartTemuanInstance = new Chart(ctxTem, {
+          type: 'doughnut',
+          data: {
+            labels: ['Open / Belum TL', 'On Progress', 'Closed / Selesai'],
+            datasets: [{
+              data: [tOpen, tProg, tClosed],
+              backgroundColor: ['#ef4444', '#4f46e5', '#10b981'],
+              borderWidth: 0,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: { position: 'right', labels: { boxWidth: 10, padding: 14, font: { size: 12, family: 'Inter' } } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderOverview() {
+      const sites = filterByGlobalAndCat(appState.data.master_pop, ['kode_pop', 'nama_pop', 'nama_pop_lengkap', 'building', 'area']);
+      const bb = filterByGlobalAndCat(appState.data.trx_form_bb, ['no_wo', 'nama_pop', 'kode_pop', 'nama_pelaksana', 'temuan']);
+      const allTemuan = getCombinedTemuanList();
+      const temuan = filterByGlobalAndCat(allTemuan, ['id_tiket', 'nama_pop', 'kode_pop', 'deskripsi_temuan']);
+
+      const shelterCount = sites.filter(s => isStrictShelter(s)).length;
+      document.getElementById('kpiTotalSite').textContent = sites.length;
+      document.getElementById('kpiShelterCount').textContent = shelterCount;
+      document.getElementById('kpiPmSub').textContent = `${bb.length} Laporan Form BB Bulan Ini`;
+
+      const tOpen = temuan.filter(t => String(t.status_tl || '').toLowerCase() === 'open').length;
+      const tProg = temuan.filter(t => String(t.status_tl || '').toLowerCase().includes('progress')).length;
+      const tClosed = temuan.filter(t => String(t.status_tl || '').toLowerCase() === 'closed').length;
+      document.getElementById('kpiTemuanOpen').textContent = tOpen + tProg;
+
+      document.getElementById('navMasterCount').textContent = appState.data.master_pop.length;
+      const openBadgeCount = allTemuan.filter(t => String(t.status_tl || '').toLowerCase() !== 'closed').length;
+      document.getElementById('navTemuanBadge').textContent = openBadgeCount;
+
+      renderOverviewCharts(sites, tClosed, tProg, tOpen);
+
+      // Ringkasan Report Harian Terbaru
+      const recentHarian = document.getElementById('overviewRecentHarian');
+      recentHarian.innerHTML = appState.data.trx_report_harian.slice(0, 3).map(r => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">${r.deskripsi_pekerjaan || '-'}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${r.lokasi_pop || '-'} • ${r.pelaksana || '-'}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${r.status_akhir === 'Closed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${r.status_akhir || 'Open'}</span>
+        </div>
+      `).join('');
+
+      // Ringkasan Uji Kapasitas Terbaru
+      const recentUji = document.getElementById('overviewRecentUji');
+      recentUji.innerHTML = appState.data.trx_uji_kapasitas.slice(0, 3).map(u => `
+        <div class="py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">${u.nama_pop || '-'} — ${u.merk_batre || '-'}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums">${u.tegangan_awal_v}V → ${u.tegangan_akhir_v}V • Backup: ${u.total_backup_time}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 bg-indigo-50 text-indigo-700">${u.status_kelayakan || '-'}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderMasterTable() {
+      const localQ = (document.getElementById('masterLocalSearch')?.value || '').trim().toLowerCase();
+      const localBld = document.getElementById('masterBuildingFilter')?.value || 'ALL';
+
+      let rows = filterByGlobalAndCat(appState.data.master_pop, ['kode_pop', 'nama_pop', 'nama_pop_lengkap', 'building', 'area', 'koordinat']);
+      if (localBld === 'SHELTER') rows = rows.filter(r => isStrictShelter(r));
+      if (localBld === 'NON_SHELTER') rows = rows.filter(r => !isStrictShelter(r));
+      if (localQ) {
+        rows = rows.filter(r =>
+          String(r.kode_pop || '').toLowerCase().includes(localQ) ||
+          String(r.nama_pop || '').toLowerCase().includes(localQ) ||
+          String(r.area || '').toLowerCase().includes(localQ)
+        );
+      }
+
+      document.getElementById('masterTotalPill').textContent = `Total: ${rows.length} Site`;
+      const tbody = document.getElementById('masterTableBody');
+
+      // Isi Dropdown Smart PoP HANYA dengan site berstatus building === 'Shelter'
+      const shelterOptions = appState.data.master_pop.filter(s => isStrictShelter(s));
+      const spSelect = document.getElementById('smartPopSiteSelect');
+      if (spSelect && shelterOptions.length > 0) {
+        const currentVal = spSelect.value || appState.selectedShelterCode;
+        spSelect.innerHTML = shelterOptions.map(s => `<option value="${s.kode_pop}">${s.kode_pop} • ${s.nama_pop || s.nama_pop_lengkap} (Shelter)</option>`).join('');
+        if (shelterOptions.some(s => s.kode_pop === currentVal)) {
+          spSelect.value = currentVal;
+        } else {
+          spSelect.value = shelterOptions[0].kode_pop;
+          appState.selectedShelterCode = shelterOptions[0].kode_pop;
+        }
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const shelter = isStrictShelter(r);
+        // Kolom Aksi HANYA menampilkan tombol 'Smart PoP ->' jika building === 'Shelter'
+        const actionCell = shelter
+          ? `<button onclick="openSmartPopFor('${r.kode_pop}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold transition-colors cursor-pointer">Smart PoP →</button>`
+          : '';
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-4 font-bold text-slate-900 tabular-nums">${r.kode_pop || '-'}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-800">${r.nama_pop || r.nama_pop_lengkap || '-'}</td>
+            <td class="py-3.5 px-4 text-slate-600 text-xs">${r.area || '-'}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${shelter ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-600'}">
+                ${r.building || '-'}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-mono text-slate-500">${r.koordinat || '-'}</td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                ${r.status || 'Online'}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-right">${actionCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderFormBbTable() {
+      const rows = filterByGlobalAndCat(appState.data.trx_form_bb, ['no_wo', 'nama_pop', 'kode_pop', 'nama_pelaksana', 'temuan']);
+      document.getElementById('formBbCountPill').textContent = `${rows.length} Laporan PM`;
+      const tbody = document.getElementById('formBbTableBody');
+
+      tbody.innerHTML = rows.map(r => {
+        const temuanTxt = String(r.temuan || r.catatan_temuan || '').trim();
+        const hasTemuan = temuanTxt && temuanTxt !== '-' && temuanTxt.toLowerCase() !== 'nihil';
+        const rectInfo = r.rectifier_baterai || `Rectifier ${r.tegangan_rectifier ?? '49.0'} Vdc • Baterai Normal`;
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-4 tabular-nums">
+              <div class="font-bold text-slate-900 text-xs">${formatDateID(r.tanggal_pelaksanaan)}</div>
+              <div class="text-[11px] text-slate-400">${r.no_wo || '-'}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold text-slate-800 text-xs">${r.nama_pop || '-'}</div>
+              <div class="text-[11px] text-slate-400">${r.kode_pop || '-'}</div>
+            </td>
+            <td class="py-3.5 px-4 text-slate-600 text-xs font-medium">${r.nama_pelaksana || '-'}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-700">${rectInfo}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${hasTemuan ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">
+                ${r.status_pm || (hasTemuan ? 'Selesai (Ada Temuan)' : 'Selesai')}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-xs max-w-xs">
+              ${hasTemuan
+                ? `<div class="font-semibold text-amber-700">${temuanTxt}</div>`
+                : `<span class="text-slate-400">Nihil</span>`}
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              ${hasTemuan
+                ? `<button onclick="navigate('temuan')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold cursor-pointer whitespace-nowrap">Lihat di Temuan &amp; TL →</button>`
+                : `<span class="text-xs text-slate-400">-</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderHarianTable() {
+      const rows = filterByGlobalAndCat(appState.data.trx_report_harian, ['lokasi_pop', 'deskripsi_pekerjaan', 'pelaksana', 'status_akhir']);
+      document.getElementById('harianCountPill').textContent = `${rows.length} Aktivitas`;
+      const tbody = document.getElementById('harianTableBody');
+
+      tbody.innerHTML = rows.map(r => {
+        const raw = r.raw_payload || {};
+        const pdfUrl = r.link_laporan_pdf || raw.link_laporan_pdf || raw.link_pdf || raw.file_pdf || '';
+        const pdfCell = pdfUrl
+          ? `<a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition-colors whitespace-nowrap">
+               <span>Buka PDF ↗</span>
+             </a>`
+          : `<span class="text-xs text-slate-400">-</span>`;
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-4 tabular-nums font-semibold text-slate-800 text-xs whitespace-nowrap">${formatDateID(r.tanggal_pelaksanaan)}</td>
+            <td class="py-3.5 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">${r.lokasi_pop || '-'}</td>
+            <td class="py-3.5 px-4 max-w-md">
+              <div class="text-xs font-semibold text-slate-800">${r.deskripsi_pekerjaan || '-'}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${r.action_tindak_lanjut || ''}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${r.pelaksana || '-'}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${r.status_akhir === 'Closed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${r.status_akhir || 'Open'}</span>
+            </td>
+            <td class="py-3.5 px-4">${pdfCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderUjiKapasitasTable() {
+      const rows = filterByGlobalAndCat(appState.data.trx_uji_kapasitas, ['nama_pop', 'kode_pop', 'merk_batre', 'status_kelayakan']);
+      document.getElementById('ujiCountPill').textContent = `${rows.length} Bank Teruji`;
+      const tbody = document.getElementById('ujiTableBody');
+
+      tbody.innerHTML = rows.map(r => {
+        const st = String(r.status_kelayakan || r.health_index_batre || '');
+        const badgeClass = st.toLowerCase().includes('layak') || st.toLowerCase().includes('good')
+          ? 'bg-emerald-50 text-emerald-700'
+          : st.toLowerCase().includes('penggantian') || st.toLowerCase().includes('degradasi')
+            ? 'bg-rose-50 text-rose-700'
+            : 'bg-amber-50 text-amber-700';
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-800 text-xs">${r.nama_pop || '-'}</div>
+              <div class="text-[11px] text-slate-400">${r.kode_pop || '-'}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs font-semibold text-slate-800">${r.merk_batre || '-'}</td>
+            <td class="py-3.5 px-4 text-xs font-semibold text-slate-700 tabular-nums">${r.tegangan_awal_v ?? '-'} Vdc</td>
+            <td class="py-3.5 px-4 text-xs font-bold text-indigo-600 tabular-nums">${r.tegangan_akhir_v ?? '-'} Vdc</td>
+            <td class="py-3.5 px-4 text-xs font-semibold text-slate-700 tabular-nums">${r.total_backup_time || '-'}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badgeClass}">${st || '-'}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setTemuanStatusFilter(status) {
+      appState.temuanStatusFilter = status;
+      document.querySelectorAll('.tfilter-btn').forEach(btn => {
+        const active = btn.dataset.tfilter === status;
+        btn.classList.toggle('bg-indigo-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+      renderTemuanTable();
+    }
+
+    function renderTemuanTable() {
+      const allTemuan = getCombinedTemuanList();
+      let rows = filterByGlobalAndCat(allTemuan, ['id_tiket', 'nama_pop', 'kode_pop', 'deskripsi_temuan', 'rekomendasi', 'pelaksana']);
+      if (appState.temuanStatusFilter !== 'ALL') {
+        rows = rows.filter(r => String(r.status_tl || '').toLowerCase() === appState.temuanStatusFilter.toLowerCase());
+      }
+
+      const tbody = document.getElementById('temuanTableBody');
+      if (!tbody) return;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 px-4 text-center text-xs text-slate-400">
+              Tidak ada data temuan pada filter status ini.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const st = String(r.status_tl || 'Open');
+        const stBadge = st.toLowerCase() === 'closed'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+          : st.toLowerCase().includes('progress')
+            ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80'
+            : 'bg-rose-50 text-rose-700 border-rose-200/80';
+
+        const sourceBadge = r._source === 'trx_form_bb'
+          ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600 text-[10px] font-bold">Dari PM ISP</span>`
+          : '';
+
+        const actionBtn = (appState.authSession && appState.authSession.role === 'admin')
+          ? `<button onclick="openUpdateTemuanModal('${encodeURIComponent(r.id_tiket || '')}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap">Update TL</button>`
+          : `<span class="text-xs text-slate-400">-</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors align-top">
+            <td class="py-3.5 px-4 tabular-nums">
+              <div class="font-bold text-slate-900 text-xs">${r.id_tiket || 'TIKET'}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Temuan: ${formatDateID(r.tanggal_temuan)}</div>
+              <div class="text-[11px] text-sky-700 mt-1">Open: ${formatDateID(r.tanggal_open || r.tanggal_temuan)}</div>
+              <div class="text-[11px] ${r.tanggal_closed ? 'text-emerald-700' : 'text-slate-400'} mt-0.5">Closed: ${r.tanggal_closed ? formatDateID(r.tanggal_closed) : 'Belum ditutup'}</div>
+              ${sourceBadge}
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-indigo-600 text-xs">${r.kode_pop || '-'}</div>
+              <div class="text-xs font-medium text-slate-800 max-w-[180px]">${r.nama_pop || '-'}</div>
+            </td>
+            <td class="py-3.5 px-4 max-w-xs">
+              <div class="text-xs font-semibold text-slate-800 leading-relaxed">${r.deskripsi_temuan || '-'}</div>
+              <div class="text-[11px] text-slate-500 mt-1"><span class="font-semibold text-slate-600">Rekomendasi:</span> ${r.rekomendasi || '-'}</div>
+            </td>
+            <td class="py-3.5 px-4 max-w-[220px] text-xs text-slate-600 leading-relaxed">
+              ${r.tindak_lanjut || '<span class="text-slate-400 italic">Belum ada update</span>'}
+            </td>
+            <td class="py-3.5 px-4 text-xs font-medium text-slate-700 whitespace-nowrap">
+              ${r.pelaksana || '-'}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full border text-xs font-semibold ${stBadge}">${st}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              ${actionBtn}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openUpdateTemuanModal(encodedTiket) {
+      const idTiket = decodeURIComponent(encodedTiket);
+      const item = getCombinedTemuanList().find(t => String(t.id_tiket) === idTiket);
+      if (!item) return;
+
+      openModal(
+        `UPDATE TINDAK LANJUT • ${item.id_tiket}`,
+        item.nama_pop || item.kode_pop,
+        `
+          <form onsubmit="submitUpdateTemuan(event, '${encodeURIComponent(idTiket)}')" class="space-y-4">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 space-y-1">
+              <div><strong>Temuan:</strong> ${item.deskripsi_temuan || '-'}</div>
+              <div class="text-sky-700"><strong>Tanggal Open:</strong> ${formatDateID(item.tanggal_open || item.tanggal_temuan)}</div>
+              <div class="${item.tanggal_closed ? 'text-emerald-700' : 'text-slate-400'}"><strong>Tanggal Closed:</strong> ${item.tanggal_closed ? formatDateID(item.tanggal_closed) : 'Belum ditutup'}</div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Status Tindak Lanjut</label>
+              <select id="modalStatusTl" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-800">
+                <option value="Open" ${item.status_tl === 'Open' ? 'selected' : ''}>Open</option>
+                <option value="On Progress" ${item.status_tl === 'On Progress' ? 'selected' : ''}>On Progress</option>
+                <option value="Closed" ${item.status_tl === 'Closed' ? 'selected' : ''}>Closed</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Catatan Tindak Lanjut</label>
+              <textarea id="modalCatatanTl" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800" placeholder="Tuliskan progres perbaikan atau keterangan close...">${item.tindak_lanjut || ''}</textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Simpan Tindak Lanjut</button>
+            </div>
+          </form>
+        `
+      );
+    }
+
+    async function submitUpdateTemuan(e, encodedTiket) {
+      e.preventDefault();
+      const idTiket = decodeURIComponent(encodedTiket);
+      const newStatus = document.getElementById('modalStatusTl').value;
+      const newCatatan = document.getElementById('modalCatatanTl').value.trim();
+
+      const item = getCombinedTemuanList().find(t => String(t.id_tiket) === idTiket);
+      if (!item) return;
+
+      const nowIso = new Date().toISOString();
+      const isClosed = newStatus.toLowerCase() === 'closed';
+      const tanggalOpen = item.tanggal_open || item.tanggal_temuan || nowIso;
+      // Simpan waktu saat status pertama kali diubah menjadi Closed.
+      // Jika tiket dibuka kembali, tanggal Closed dikosongkan.
+      const tanggalClosed = isClosed ? (item.tanggal_closed || nowIso) : null;
+
+      if (item._source === 'trx_form_bb' && item._rawRef) {
+        const payload = {
+          id_tiket: item.id_tiket,
+          tanggal_temuan: item.tanggal_temuan || null,
+          tanggal_open: tanggalOpen,
+          tanggal_closed: tanggalClosed,
+          nama_pop: item.nama_pop,
+          kode_pop: item.kode_pop,
+          deskripsi_temuan: item.deskripsi_temuan,
+          rekomendasi: item.rekomendasi,
+          pelaksana: item.pelaksana,
+          status_tl: newStatus,
+          tindak_lanjut: newCatatan
+        };
+
+        if (appState.mode === 'live' && appState.supabaseClient) {
+          const { error } = await appState.supabaseClient
+            .from('trx_temuan')
+            .insert([payload]);
+          if (error) {
+            showToast(`Gagal menyimpan ke Supabase: ${error.message}`);
+            return;
+          }
+        }
+
+        item._rawRef._local_status_tl = newStatus;
+        item._rawRef._local_tindak_lanjut = newCatatan;
+        item._rawRef._local_tanggal_open = tanggalOpen;
+        item._rawRef._local_tanggal_closed = tanggalClosed;
+      } else {
+        const payload = {
+          status_tl: newStatus,
+          tindak_lanjut: newCatatan,
+          tanggal_open: tanggalOpen,
+          tanggal_closed: tanggalClosed
+        };
+
+        if (appState.mode === 'live' && appState.supabaseClient && item.id) {
+          const { error } = await appState.supabaseClient
+            .from('trx_temuan')
+            .update(payload)
+            .eq('id', item.id);
+          if (error) {
+            showToast(`Gagal menyimpan ke Supabase: ${error.message}`);
+            return;
+          }
+        }
+
+        Object.assign(item, payload);
+      }
+
+      closeModal();
+      renderAllViews();
+      showToast(`Status tiket ${idTiket} diperbarui ke ${newStatus}`);
+    }
+
+    function renderAccountManager() {
+      const container = document.getElementById('accountListContainer');
+      if (!container) return;
+      container.innerHTML = accountsStore.map(acc => `
+        <div class="p-3 bg-slate-50/70 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold text-slate-900">${acc.displayName}</div>
+            <div class="text-slate-500 font-mono text-[11px]">username: ${acc.username}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-md font-bold text-[10px] ${acc.role === 'admin' ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'}">
+            ${acc.role === 'admin' ? 'Admin ISP' : 'User / Viewer'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function handleUpdatePassword(e) {
+      e.preventDefault();
+      const targetUser = document.getElementById('manageAccountSelect').value;
+      const newPass = document.getElementById('manageNewPassword').value.trim();
+      const acc = accountsStore.find(a => a.username === targetUser);
+      if (acc && newPass.length >= 4) {
+        acc.password = newPass;
+        localStorage.setItem('sipop_accounts_v5', JSON.stringify(accountsStore));
+        document.getElementById('manageNewPassword').value = '';
+        renderAccountManager();
+        showToast(`Kata sandi untuk ${targetUser} berhasil diperbarui`);
+      }
+    }
+
+    // =========================================================================
+    // 8. KONEKSI SUPABASE JS V2 LIVE & AUTO-CONNECT
+    // =========================================================================
+    async function connectLiveSupabase() {
+      const urlInput = document.getElementById('sbUrlInput');
+      const keyInput = document.getElementById('sbAnonInput');
+      const url = (urlInput ? urlInput.value.trim() : appState.sbUrl).replace(/\/$/, '');
+      const key = (keyInput && keyInput.value.trim()) ? keyInput.value.trim() : appState.sbKey;
+      const logBox = document.getElementById('sbConnectionLog');
+
+      if (!url || !key) {
+        if (logBox) logBox.textContent = 'Status: Publishable Key Supabase belum diisi.';
+        return;
+      }
+
+      if (typeof window.supabase === 'undefined') {
+        if (logBox) logBox.textContent = 'Library Supabase JS v2 belum termuat.';
+        return;
+      }
+
+      if (logBox) logBox.textContent = 'Menghubungkan ke Supabase JS v2 & menarik data seluruh tabel...';
+      try {
+        const sb = window.supabase.createClient(url, key);
+
+        const [resMaster, resBb, resHarian, resUji, resTemuan] = await Promise.all([
+          sb.from('master_pop').select('*').order('kode_pop', { ascending: true }).limit(2500),
+          sb.from('trx_form_bb').select('*').order('id', { ascending: false }).limit(1500),
+          sb.from('trx_report_harian').select('*').order('id', { ascending: false }).limit(1500),
+          sb.from('trx_uji_kapasitas').select('*').order('id', { ascending: false }).limit(1500),
+          sb.from('trx_temuan').select('*').order('id', { ascending: false }).limit(1500)
+        ]);
+
+        if (resMaster.error) throw resMaster.error;
+        if (resBb.error) throw resBb.error;
+        if (resHarian.error) throw resHarian.error;
+        if (resUji.error) throw resUji.error;
+        if (resTemuan.error) throw resTemuan.error;
+
+        localStorage.setItem('sipop_sb_url', url);
+        localStorage.setItem('sipop_sb_key', key);
+
+        appState.mode = 'live';
+        appState.sbUrl = url;
+        appState.sbKey = key;
+        appState.supabaseClient = sb;
+        appState.data = {
+          master_pop: resMaster.data || [],
+          trx_form_bb: resBb.data || [],
+          trx_report_harian: resHarian.data || [],
+          trx_uji_kapasitas: resUji.data || [],
+          trx_temuan: resTemuan.data || []
+        };
+
+        document.getElementById('dataSourcePill').className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 cursor-pointer';
+        document.getElementById('dataSourceDot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+        document.getElementById('dataSourceText').textContent = 'Supabase Live';
+        document.getElementById('sidebarDbDot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+
+        if (logBox) {
+          logBox.textContent = `Terhubung Live! Ditarik: ${appState.data.master_pop.length} Master POP, ${appState.data.trx_form_bb.length} Form BB, ${appState.data.trx_report_harian.length} Report Harian, ${appState.data.trx_uji_kapasitas.length} Uji Kapasitas, ${appState.data.trx_temuan.length} Temuan.`;
+        }
+        renderAllViews();
+        showToast('Data live Supabase berhasil dimuat');
+      } catch (err) {
+        if (logBox) logBox.textContent = `Gagal terhubung: ${err.message}. Pastikan RLS Policy SELECT sudah aktif.`;
+        showToast('Gagal menarik data Supabase');
+      }
+    }
+
+    function switchToDemoMode() {
+      appState.mode = 'demo';
+      appState.supabaseClient = null;
+      appState.data = JSON.parse(JSON.stringify(DEMO_DATA));
+      document.getElementById('dataSourcePill').className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 cursor-pointer';
+      document.getElementById('dataSourceDot').className = 'w-2 h-2 rounded-full bg-amber-500';
+      document.getElementById('dataSourceText').textContent = 'Mode Simulasi Jakutim';
+      document.getElementById('sidebarDbDot').className = 'w-2 h-2 rounded-full bg-amber-400';
+      document.getElementById('sbConnectionLog').textContent = 'Mode Simulasi aktif. Menampilkan data operasional HARJAKUTIM.';
+      renderAllViews();
+      showToast('Beralih ke Mode Simulasi Jakutim');
+    }
+
+    function syncNow() {
+      const icon = document.getElementById('syncIcon');
+      icon.classList.add('animate-spin');
+      setTimeout(() => {
+        icon.classList.remove('animate-spin');
+        const now = new Date();
+        document.getElementById('lastSyncLabel').textContent = `Terakhir diperbarui: Hari ini, ${now.toTimeString().slice(0, 5)} WIB`;
+        if (appState.sbUrl && appState.sbKey) {
+          connectLiveSupabase();
+        } else {
+          renderAllViews();
+          showToast('Dashboard diperbarui');
+        }
+      }, 450);
+    }
+
+    // ===== Galeri Dokumentasi & Google Drive Image Bridge =====
+    function splitPhotos(v) {
+      if (Array.isArray(v)) return v.flatMap(splitPhotos);
+      if (v == null) return [];
+      return String(v).split(/[\n;,]+/).map(x => x.trim()).filter(Boolean);
+    }
+    function extractDriveId(v) {
+      const m = String(v || '').match(/(?:\/file\/d\/|[?&]id=)([\w-]{15,})/);
+      return m ? m[1] : '';
+    }
+    function lookupMappedFile(name, cat) {
+      const keys = [cat, 'form_bb', 'report_harian', 'uji_kapasitas', 'temuan'];
+      for (const c of keys) { const map = appState.driveImageMap[c] || {}; const hit = Object.keys(map).find(k => k.toLowerCase() === String(name).toLowerCase()); if (hit) return map[hit]; }
+      return null;
+    }
+    function resolvePhotoEntry(raw, label, meta, cat) {
+      const rawPath = String(raw || '').trim(); if (!rawPath || rawPath === '-' || /^nihil$/i.test(rawPath)) return null;
+      const fileName = rawPath.split('/').pop().trim(); const mapped = lookupMappedFile(fileName, cat); const id = extractDriveId(rawPath);
+      let imgSrc = mapped?.thumbnailUrl || mapped?.thumbnail_url || ''; let driveUrl = mapped?.viewUrl || mapped?.webViewLink || '';
+      if (!imgSrc && id) imgSrc = `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
+      if (!driveUrl && id) driveUrl = `https://drive.google.com/file/d/${id}/view`;
+      if (!imgSrc && /^https?:\/\//i.test(rawPath) && /\.(jpe?g|png|webp)(\?|$)/i.test(rawPath)) imgSrc = rawPath;
+      if (!driveUrl && /^https?:\/\//i.test(rawPath)) driveUrl = rawPath;
+      return { label, rawPath, fileName, imgSrc, driveUrl: driveUrl || 'https://drive.google.com/drive/my-drive', category: cat, ...meta };
+    }
+    function getAllDocumentationPhotos() {
+      const out = []; const groups = [['trx_form_bb','form_bb','Form BB'],['trx_report_harian','report_harian','Report Harian'],['trx_uji_kapasitas','uji_kapasitas','Uji Kapasitas'],['trx_temuan','temuan','Temuan']];
+      groups.forEach(([key,cat,label]) => (appState.data[key] || []).forEach(row => {
+        const meta = { no_wo: row.no_wo || row.id_wo || row.id_uji || row.id || '-', nama_pop: row.nama_pop || row.lokasi_pop || row.site || '-', kode_pop: row.kode_pop || '-', tanggal: row.tanggal_pelaksanaan || row.tanggal || '', pelaksana: row.nama_pelaksana || row.pelaksana || '-' };
+        [row, row.raw_payload || row.raw || {}].forEach(source => Object.entries(source).forEach(([field,value]) => { if (!/(foto|photo|image|gambar|dokumentasi)/i.test(field)) return; splitPhotos(value).forEach(raw => { const p = resolvePhotoEntry(raw, `${label} • ${field.replace(/_/g,' ')}`, meta, cat); if (p) out.push(p); }); }));
+      }));
+      return out;
+    }
+    async function fetchImageBridgeCategory(category) {
+      const base = (appState.imageBridgeUrl || '').trim(); if (!base) return {};
+      const url = `${base}${base.includes('?') ? '&' : '?'}category=${encodeURIComponent(category)}`;
+      const response = await fetch(url); if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const json = await response.json(); return json?.files && typeof json.files === 'object' ? json.files : {};
+    }
+    async function syncImageBridgeAll(notify) {
+      const base = (appState.imageBridgeUrl || '').trim(); if (!base) { appState.bridgeStatus.msg = 'Masukkan URL Web App Apps Script Image Bridge terlebih dahulu.'; updateBridgeIndicators(); return; }
+      let total = 0, success = 0;
+      await Promise.all(['form_bb','report_harian','uji_kapasitas','temuan'].map(async c => { try { const files = await fetchImageBridgeCategory(c); appState.driveImageMap[c] = files; total += Object.keys(files).length; success++; } catch(e) {} }));
+      appState.bridgeStatus = { ok: success > 0, totalMapped: total, msg: success ? `Image Bridge tersambung: ${total} file terindeks.` : 'Belum berhasil membaca Image Bridge. Periksa URL, deployment, dan akses Web App.' };
+      updateBridgeIndicators(); renderGaleriView(); if (notify) showToast(appState.bridgeStatus.msg);
+    }
+    function updateBridgeIndicators() { const el = document.getElementById('galeriBridgeStatusText'); if (el) el.textContent = appState.bridgeStatus.msg; }
+    function saveAndTestImageBridge() { const el = document.getElementById('imageBridgeUrlInput'); appState.imageBridgeUrl = (el?.value || '').trim(); localStorage.setItem('sipop_image_bridge_url', appState.imageBridgeUrl); syncImageBridgeAll(true); }
+    function resetImageBridgeDefault() { appState.imageBridgeUrl = DEFAULT_IMAGE_BRIDGE_URL; localStorage.setItem('sipop_image_bridge_url', DEFAULT_IMAGE_BRIDGE_URL); const el = document.getElementById('imageBridgeUrlInput'); if (el) el.value = DEFAULT_IMAGE_BRIDGE_URL; appState.bridgeStatus.msg = 'URL default Image Bridge dipulihkan. Klik Simpan & Sinkronkan Foto untuk menguji koneksi.'; updateBridgeIndicators(); }
+    function renderGaleriView() {
+      const grid = document.getElementById('galeriGridContainer'); if (!grid) return;
+      const all = getAllDocumentationPhotos(); const badge = document.getElementById('navGaleriBadge'); if (badge) badge.textContent = all.length;
+      const site = document.getElementById('galeriSiteFilter'); const previous = site.value || 'ALL'; const sites = [...new Set(all.map(p => p.nama_pop).filter(x => x && x !== '-'))].sort();
+      site.innerHTML = '<option value="ALL">Semua Site POP</option>' + sites.map(x => `<option value="${String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}">${x}</option>`).join(''); site.value = sites.includes(previous) ? previous : 'ALL';
+      const cat = document.getElementById('galeriCategoryFilter').value; const kw = (document.getElementById('galeriKeywordFilter').value || '').toLowerCase();
+      const filtered = all.filter(p => (cat === 'ALL' || p.category === cat) && (site.value === 'ALL' || p.nama_pop === site.value) && (!kw || `${p.fileName} ${p.rawPath} ${p.nama_pop} ${p.no_wo} ${p.pelaksana}`.toLowerCase().includes(kw)));
+      document.getElementById('galeriCountPill').textContent = `${filtered.length} Foto`;
+      window.__filteredGaleriList = filtered;
+      if (!filtered.length) { grid.innerHTML = '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">Belum ada foto yang terdeteksi. Pastikan kolom foto pada data berisi URL Drive atau path/nama file yang terdaftar di Image Bridge.</div>'; return; }
+      grid.innerHTML = filtered.map((p,i) => `<button onclick="openPhotoGalleryModal(window.__filteredGaleriList,${i})" class="text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"><div class="h-44 bg-slate-100 flex items-center justify-center">${p.imgSrc ? `<img src="${p.imgSrc}" alt="${p.fileName}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=\'text-xs text-slate-500 p-4\'>Preview tidak tersedia — buka file Drive</span>'">` : '<span class="text-xs text-slate-500">Preview belum tersedia</span>'}</div><div class="p-3"><div class="text-[10px] uppercase tracking-wide text-indigo-600 font-bold">${p.category.replace(/_/g,' ')} • ${p.label}</div><div class="font-semibold text-sm text-slate-800 mt-1">${p.nama_pop} (${p.kode_pop})</div><div class="text-xs text-slate-500 mt-1">${p.no_wo} • ${p.fileName}</div></div></button>`).join('');
+    }
+    function openPhotoGalleryModal(list, idx=0) { if (!list?.length) return; appState.lightboxList = list; appState.lightboxIndex = Math.max(0,Math.min(idx,list.length-1)); renderLightboxSlide(); document.getElementById('photoLightboxModal').classList.remove('hidden'); }
+    function renderLightboxSlide() { const p=appState.lightboxList[appState.lightboxIndex]; if(!p)return; document.getElementById('lightboxBadge').textContent=p.label; document.getElementById('lightboxTitle').textContent=`${p.nama_pop} (${p.kode_pop})`; document.getElementById('lightboxCounter').textContent=`${appState.lightboxIndex+1} / ${appState.lightboxList.length}`; document.getElementById('lightboxCaption').textContent=p.fileName; document.getElementById('lightboxMeta').textContent=`WO: ${p.no_wo} • Tanggal: ${p.tanggal || '-'} • Pelaksana: ${p.pelaksana}`; document.getElementById('lightboxFilePath').textContent=p.rawPath; const img=document.getElementById('lightboxImg'); img.src=p.imgSrc || ''; img.classList.toggle('hidden',!p.imgSrc); document.getElementById('lightboxDriveLink').href=p.driveUrl; }
+    function navigatePhoto(d) { const n=appState.lightboxList.length; if(!n)return; appState.lightboxIndex=(appState.lightboxIndex+d+n)%n; renderLightboxSlide(); }
+    function closePhotoLightbox() { document.getElementById('photoLightboxModal').classList.add('hidden'); }
+
+    function renderAllViews() {
+      renderOverview();
+      renderMasterTable();
+      selectSmartPopSite(appState.selectedShelterCode);
+      renderFormBbTable();
+      renderHarianTable();
+      renderUjiKapasitasTable();
+      renderTemuanTable();
+      renderAccountManager();
+      renderGaleriView();
+      updateBridgeIndicators();
+    }
+
+    window.onload = function () {
+      document.getElementById('sbUrlInput').value = appState.sbUrl;
+      const bridgeInput = document.getElementById('imageBridgeUrlInput'); if (bridgeInput) bridgeInput.value = appState.imageBridgeUrl || '';
+      if (appState.sbKey) {
+        document.getElementById('sbAnonInput').value = appState.sbKey;
+      }
+
+      if (appState.authSession) {
+        applyRoleUI();
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        renderAllViews();
+        if (appState.sbUrl && appState.sbKey) {
+          connectLiveSupabase();
+        }
+      } else {
+        selectLoginRole('user');
+      }
+    };
+  </script>
+
+  <div id="photoLightboxModal" class="hidden fixed inset-0 z-[100] bg-slate-950/90 p-3 sm:p-6 overflow-y-auto">
+    <div class="max-w-5xl mx-auto bg-white rounded-2xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between p-4 border-b border-slate-200"><div class="min-w-0"><div id="lightboxBadge" class="text-[10px] text-indigo-600 font-bold"></div><div id="lightboxTitle" class="font-bold text-slate-900 truncate"></div></div><div class="flex items-center gap-2"><span id="lightboxCounter" class="text-xs text-slate-500"></span><button onclick="closePhotoLightbox()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-sm">Tutup ✕</button></div></div>
+      <div class="bg-slate-950 flex items-center justify-center min-h-[260px] max-h-[65vh]"><button onclick="navigatePhoto(-1)" class="p-3 text-white text-2xl">‹</button><img id="lightboxImg" class="max-w-[85%] max-h-[60vh] object-contain" alt="Dokumentasi POP"/><button onclick="navigatePhoto(1)" class="p-3 text-white text-2xl">›</button></div>
+      <div class="p-4 space-y-2"><div id="lightboxCaption" class="font-semibold text-sm"></div><div id="lightboxMeta" class="text-xs text-slate-500"></div><div id="lightboxFilePath" class="text-[11px] text-slate-400 break-all"></div><a id="lightboxDriveLink" target="_blank" rel="noopener noreferrer" class="inline-block text-xs text-indigo-600 font-semibold">Buka file di Google Drive ↗</a></div>
+    </div>
+  </div>
+</body>
+</html>
