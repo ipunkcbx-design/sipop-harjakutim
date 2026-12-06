@@ -2497,13 +2497,31 @@ WHERE tanggal_open IS NULL;</pre>
       return { label, rawPath, fileName, imgSrc, driveUrl: driveUrl || 'https://drive.google.com/drive/my-drive', category: cat, ...meta };
     }
     function getAllDocumentationPhotos() {
-      const out = []; const groups = [['trx_form_bb','form_bb','Form BB'],['trx_report_harian','report_harian','Report Harian'],['trx_uji_kapasitas','uji_kapasitas','Uji Kapasitas'],['trx_temuan','temuan','Temuan']];
+      const out = [];
+      const groups = [['trx_form_bb','form_bb','Form BB'],['trx_report_harian','report_harian','Report Harian'],['trx_uji_kapasitas','uji_kapasitas','Uji Kapasitas'],['trx_temuan','temuan','Temuan']];
       groups.forEach(([key,cat,label]) => (appState.data[key] || []).forEach(row => {
         const meta = { no_wo: row.no_wo || row.id_wo || row.id_uji || row.id || '-', nama_pop: row.nama_pop || row.lokasi_pop || row.site || '-', kode_pop: row.kode_pop || '-', tanggal: row.tanggal_pelaksanaan || row.tanggal || '', pelaksana: row.nama_pelaksana || row.pelaksana || '-' };
-        [row, row.raw_payload || row.raw || {}].forEach(source => Object.entries(source).forEach(([field,value]) => { if (!/(foto|photo|image|gambar|dokumentasi)/i.test(field)) return; splitPhotos(value).forEach(raw => { const p = resolvePhotoEntry(raw, `${label} • ${field.replace(/_/g,' ')}`, meta, cat); if (p) out.push(p); }); }));
+        const rowIdentity = String(row.id || row.no_wo || row.id_wo || row.id_uji || [meta.nama_pop, meta.tanggal].join('|'));
+        const seenInRow = new Set();
+        [row, row.raw_payload || row.raw || {}].forEach(source => Object.entries(source).forEach(([field,value]) => {
+          if (!/(foto|photo|image|gambar|dokumentasi)/i.test(field)) return;
+          splitPhotos(value).forEach(raw => {
+            const p = resolvePhotoEntry(raw, `${label} • ${field.replace(/_/g,' ')}`, meta, cat);
+            if (!p) return;
+            const driveId = extractDriveId(p.rawPath);
+            let canonical = driveId || p.fileName || p.rawPath;
+            try { canonical = decodeURIComponent(String(canonical)); } catch (_) {}
+            canonical = String(canonical).split('?')[0].split('/').pop().trim().toLowerCase();
+            const identity = `${rowIdentity}|${canonical}`;
+            if (seenInRow.has(identity)) return;
+            seenInRow.add(identity);
+            out.push(p);
+          });
+        }));
       }));
       return out;
     }
+
     async function fetchImageBridgeCategory(category) {
       const base = (appState.imageBridgeUrl || '').trim();
       if (!base) throw new Error('URL Image Bridge belum diatur.');
