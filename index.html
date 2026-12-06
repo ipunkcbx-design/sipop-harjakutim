@@ -1136,7 +1136,7 @@ WHERE tanggal_open IS NULL;</pre>
     // 2. STATE APLIKASI & SUPABASE CLIENT
     // =========================================================================
     const DEFAULT_SB_URL = 'https://engyuzaleykweuymexso.supabase.co';
-    const DEFAULT_IMAGE_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbxtkbVpMjdL8eK0ZsYur0fM0Wfv-k8HvVp-fg8kkP6z-hAC4_9pLrp5AZwrnNPhQ8aM/exec';
+    const DEFAULT_IMAGE_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbwJRo5qELYLgZoRpZAVdI4znUX9dXJGXePknvL_JYFf75yADvgy1ZQ1I_i2I1SnUZHh/exec';
     const DEFAULT_SB_KEY = localStorage.getItem('sipop_sb_key') || '';
 
     const appState = {
@@ -1153,12 +1153,14 @@ WHERE tanggal_open IS NULL;</pre>
       sbUrl: localStorage.getItem('sipop_sb_url') || DEFAULT_SB_URL,
       sbKey: DEFAULT_SB_KEY,
       supabaseClient: null,
-      imageBridgeUrl: localStorage.getItem('sipop_image_bridge_url') || DEFAULT_IMAGE_BRIDGE_URL,
+      imageBridgeUrl: DEFAULT_IMAGE_BRIDGE_URL,
       driveImageMap: { form_bb: {}, report_harian: {}, uji_kapasitas: {}, temuan: {} },
       bridgeStatus: { ok: false, totalMapped: 0, msg: 'Image Bridge belum dikonfigurasi' },
       lightboxList: [], lightboxIndex: 0,
       data: JSON.parse(JSON.stringify(DEMO_DATA))
     };
+
+    localStorage.setItem('sipop_image_bridge_url', DEFAULT_IMAGE_BRIDGE_URL);
 
     let chartSiteInstance = null;
     let chartTemuanInstance = null;
