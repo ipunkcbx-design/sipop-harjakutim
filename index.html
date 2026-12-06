@@ -164,7 +164,84 @@
         display: none;
       }
     }
-    @media (max-width: 639px) {\n      #headerPlnLogo { padding-left: 6px; border-left: 0; }\n      #headerPlnLogo > div { gap: 5px; padding: 4px 6px; border-radius: 10px; }\n      #headerPlnLogo svg { width: 21px; height: 25px; }\n      #headerPlnLogo .text-\\[15px\\] { font-size: 11px; }\n      #headerPlnLogo .text-\\[11px\\] { font-size: 8px; }\n      #headerRoleBadge { max-width: 175px; overflow: hidden; }\n      #headerRoleLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }\n    }\n    @media (max-width: 380px) {
+    @media (max-width: 639px) {\n      #headerPlnLogo { padding-left: 6px; border-left: 0; }\n      #headerPlnLogo > div { gap: 5px; padding: 4px 6px; border-radius: 10px; }\n      #headerPlnLogo svg { width: 21px; height: 25px; }\n      #headerPlnLogo .text-\\[15px\\] { font-size: 11px; }\n      #headerPlnLogo .text-\\[11px\\] { font-size: 8px; }\n      #headerRoleBadge { max-width: 175px; overflow: hidden; }\n      #headerRoleLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }\n    }\n
+    @media (max-width: 639px) {
+      header > div.max-w-\\[1440px\\] {
+        display: grid !important;
+        grid-template-columns: 44px minmax(0, 1fr);
+        grid-template-rows: 42px 42px;
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 8px;
+      }
+      header > div.max-w-\\[1440px\\] > div:first-child {
+        display: contents;
+      }
+      header > div.max-w-\\[1440px\\] > div:nth-child(2) {
+        display: contents;
+      }
+      header button[onclick="toggleSidebar(true)"] {
+        grid-column: 1;
+        grid-row: 1;
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      #headerPlnLogo {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        padding: 0;
+        border: 0;
+      }
+      #headerPlnLogo > div {
+        padding: 2px 5px;
+        border: 0;
+        box-shadow: none;
+        background: transparent;
+      }
+      #headerPlnLogo img {
+        width: 132px;
+        max-height: 34px;
+      }
+      #syncBtn {
+        grid-column: 1;
+        grid-row: 2;
+        width: 42px;
+        height: 40px;
+        padding: 0;
+        justify-content: center;
+      }
+      #headerAccountControls {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: end;
+        max-width: 100%;
+        min-width: 0;
+        padding-left: 0;
+        border-left: 0;
+      }
+      #headerRoleBadge {
+        max-width: min(190px, calc(100vw - 115px));
+        padding: 7px 9px;
+      }
+      #headerRoleLabel {
+        font-size: 11px;
+      }
+      #headerAccountControls button {
+        width: 40px;
+        height: 38px;
+        padding: 0;
+        justify-content: center;
+      }
+      header {
+        padding: 10px 14px !important;
+      }
+    }
+    @media (max-width: 380px) {
       #sidebar nav ul { gap: 7px; }
       #sidebar nav ul li button { min-height: 116px; padding: 9px 5px; font-size: 11px; }
       #sidebar nav ul li button > svg,
@@ -425,7 +502,7 @@
               </button>
 
               <!-- Role Badge & Logout -->
-              <div class="flex items-center gap-1.5 pl-2 border-l border-slate-200/90">
+              <div id="headerAccountControls" class="flex items-center gap-1.5 pl-2 border-l border-slate-200/90">
                 <span id="headerRoleBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
                   <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
                   <span id="headerRoleLabel">Admin</span>
