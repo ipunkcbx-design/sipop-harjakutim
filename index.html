@@ -574,17 +574,17 @@
               <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
                 <div class="text-xs font-semibold text-slate-500">Total Site POP</div>
                 <div id="kpiTotalSite" class="text-2xl font-extrabold text-slate-900 tabular-nums mt-1">8</div>
-                <div class="text-[11px] text-emerald-600 font-semibold mt-1">100% Terpantau Aktif</div>
+                <div class="text-[11px] text-slate-500 font-medium mt-1">Jumlah data pada Master Site</div>
               </div>
               <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
                 <div class="text-xs font-semibold text-slate-500">Site Shelter (Smart PoP)</div>
                 <div id="kpiShelterCount" class="text-2xl font-extrabold text-indigo-600 tabular-nums mt-1">5</div>
-                <div class="text-[11px] text-indigo-600 font-semibold mt-1">Telemetri &amp; ATS Terhubung</div>
+                <div class="text-[11px] text-slate-500 font-medium mt-1">Building Shelter pada Master Site</div>
               </div>
               <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
-                <div class="text-xs font-semibold text-slate-500">Kepatuhan PM ISP</div>
-                <div id="kpiKepatuhanPm" class="text-2xl font-extrabold text-slate-900 tabular-nums mt-1">100%</div>
-                <div id="kpiPmSub" class="text-[11px] text-amber-600 font-semibold mt-1">5 Laporan Form BB Bulan Ini</div>
+                <div class="text-xs font-semibold text-slate-500">Laporan PM ISP (Form BB)</div>
+                <div id="kpiKepatuhanPm" class="text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</div>
+                <div id="kpiPmSub" class="text-[11px] text-slate-500 font-medium mt-1">Jumlah laporan tersinkron</div>
               </div>
               <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
                 <div class="text-xs font-semibold text-slate-500">Temuan Aktif (Open/Progress)</div>
@@ -599,7 +599,7 @@
                 <div class="flex items-center justify-between mb-4">
                   <div>
                     <h2 class="font-semibold text-slate-900 text-base">Status Operasional Site &amp; Tipe Building</h2>
-                    <p class="text-xs text-slate-400">Sebaran infrastruktur Shelter vs Non-Shelter &amp; kesehatan baterai</p>
+                    <p class="text-xs text-slate-400">Sebaran Site POP berdasarkan tipe building</p>
                   </div>
                   <button onclick="navigate('master')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Master Site →</button>
                 </div>
@@ -612,7 +612,7 @@
                 <div class="flex items-center justify-between mb-4">
                   <div>
                     <h2 class="font-semibold text-slate-900 text-base">Status Temuan &amp; Tindak Lanjut</h2>
-                    <p class="text-xs text-slate-400">Gabungan tiket <code>trx_temuan</code> &amp; temuan otomatis dari <code>PM ISP (Form BB)</code></p>
+                    <p class="text-xs text-slate-400">Status tiket temuan dan tindak lanjut yang tercatat</p>
                   </div>
                   <button onclick="navigate('temuan')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Lihat List TL →</button>
                 </div>
@@ -1944,7 +1944,8 @@ WHERE tanggal_open IS NULL;</pre>
       const shelterCount = sites.filter(s => isStrictShelter(s)).length;
       document.getElementById('kpiTotalSite').textContent = sites.length;
       document.getElementById('kpiShelterCount').textContent = shelterCount;
-      document.getElementById('kpiPmSub').textContent = `${bb.length} Laporan Form BB Bulan Ini`;
+      document.getElementById('kpiKepatuhanPm').textContent = bb.length;
+      document.getElementById('kpiPmSub').textContent = 'Jumlah laporan Form BB tersinkron';
 
       const tOpen = temuan.filter(t => String(t.status_tl || '').toLowerCase() === 'open').length;
       const tProg = temuan.filter(t => String(t.status_tl || '').toLowerCase().includes('progress')).length;
