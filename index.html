@@ -2493,21 +2493,93 @@ WHERE tanggal_open IS NULL;</pre>
       return out;
     }
     async function fetchImageBridgeCategory(category) {
-      const base = (appState.imageBridgeUrl || '').trim(); if (!base) return {};
+      const base = (appState.imageBridgeUrl || '').trim();
+      if (!base) throw new Error('URL Image Bridge belum diatur.');
       const url = `${base}${base.includes('?') ? '&' : '?'}category=${encodeURIComponent(category)}`;
-      const response = await fetch(url); if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const json = await response.json(); return json?.files && typeof json.files === 'object' ? json.files : {};
+      const response = await fetch(url, { method: 'GET', cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const json = await response.json();
+      if (!json || json.ok !== true || !json.files || typeof json.files !== 'object') {
+        throw new Error(json?.error || 'Format respons Image Bridge tidak valid.');
+      }
+      return json.files;
     }
+
     async function syncImageBridgeAll(notify) {
-      const base = (appState.imageBridgeUrl || '').trim(); if (!base) { appState.bridgeStatus.msg = 'Masukkan URL Web App Apps Script Image Bridge terlebih dahulu.'; updateBridgeIndicators(); return; }
-      let total = 0, success = 0;
-      await Promise.all(['form_bb','report_harian','uji_kapasitas','temuan'].map(async c => { try { const files = await fetchImageBridgeCategory(c); appState.driveImageMap[c] = files; total += Object.keys(files).length; success++; } catch(e) {} }));
-      appState.bridgeStatus = { ok: success > 0, totalMapped: total, msg: success ? `Image Bridge tersambung: ${total} file terindeks.` : 'Belum berhasil membaca Image Bridge. Periksa URL, deployment, dan akses Web App.' };
-      updateBridgeIndicators(); renderGaleriView(); if (notify) showToast(appState.bridgeStatus.msg);
+      const base = (appState.imageBridgeUrl || '').trim();
+      if (!base) {
+        appState.bridgeStatus = { ok: false, totalMapped: 0, msg: 'Image Bridge belum dikonfigurasi.' };
+        updateBridgeIndicators();
+        if (notify) showToast(appState.bridgeStatus.msg);
+        return;
+      }
+
+      const categories = ['form_bb', 'report_harian', 'uji_kapasitas', 'temuan'];
+      const results = await Promise.allSettled(categories.map(category => fetchImageBridgeCategory(category)));
+      let total = 0;
+      const succeeded = [];
+      const failed = [];
+
+      results.forEach((result, index) => {
+        const category = categories[index];
+        if (result.status === 'fulfilled') {
+          const files = result.value;
+          appState.driveImageMap[category] = files;
+          total += Object.keys(files).length;
+          succeeded.push(category);
+        } else {
+          failed.push(`${category}: ${result.reason?.message || 'gagal dibaca'}`);
+        }
+      });
+
+      const ok = succeeded.length === categories.length;
+      const partial = succeeded.length > 0 && !ok;
+      const msg = ok
+        ? `Image Bridge aktif: ${total.toLocaleString('id-ID')} foto terindeks dari 4 kategori.`
+        : partial
+          ? `Image Bridge aktif sebagian: ${succeeded.length}/4 kategori, ${total.toLocaleString('id-ID')} foto. Periksa: ${failed.join(' • ')}`
+          : `Image Bridge gagal dibaca. ${failed.join(' • ')}`;
+
+      appState.bridgeStatus = {
+        ok: succeeded.length > 0,
+        totalMapped: total,
+        msg,
+        categories: { succeeded, failed }
+      };
+      updateBridgeIndicators();
+      renderGaleriView();
+      if (notify) showToast(msg);
     }
-    function updateBridgeIndicators() { const el = document.getElementById('galeriBridgeStatusText'); if (el) el.textContent = appState.bridgeStatus.msg; }
-    function saveAndTestImageBridge() { const el = document.getElementById('imageBridgeUrlInput'); appState.imageBridgeUrl = (el?.value || '').trim(); localStorage.setItem('sipop_image_bridge_url', appState.imageBridgeUrl); syncImageBridgeAll(true); }
-    function resetImageBridgeDefault() { appState.imageBridgeUrl = DEFAULT_IMAGE_BRIDGE_URL; localStorage.setItem('sipop_image_bridge_url', DEFAULT_IMAGE_BRIDGE_URL); const el = document.getElementById('imageBridgeUrlInput'); if (el) el.value = DEFAULT_IMAGE_BRIDGE_URL; appState.bridgeStatus.msg = 'URL default Image Bridge dipulihkan. Klik Simpan & Sinkronkan Foto untuk menguji koneksi.'; updateBridgeIndicators(); }
+
+    function updateBridgeIndicators() {
+      const el = document.getElementById('galeriBridgeStatusText');
+      if (el) {
+        el.textContent = appState.bridgeStatus.msg;
+        el.className = 'text-[11px] mt-2 ' + (appState.bridgeStatus.ok ? 'text-emerald-700' : 'text-amber-700');
+      }
+    }
+
+    function saveAndTestImageBridge() {
+      const el = document.getElementById('imageBridgeUrlInput');
+      const value = (el?.value || '').trim();
+      if (!value) {
+        showToast('URL Image Bridge belum diisi.');
+        return;
+      }
+      appState.imageBridgeUrl = value;
+      localStorage.setItem('sipop_image_bridge_url', value);
+      syncImageBridgeAll(true);
+    }
+
+    function resetImageBridgeDefault() {
+      appState.imageBridgeUrl = DEFAULT_IMAGE_BRIDGE_URL;
+      localStorage.setItem('sipop_image_bridge_url', DEFAULT_IMAGE_BRIDGE_URL);
+      const el = document.getElementById('imageBridgeUrlInput');
+      if (el) el.value = DEFAULT_IMAGE_BRIDGE_URL;
+      appState.bridgeStatus.msg = 'URL default Image Bridge dipulihkan. Jalankan sinkronisasi untuk menguji koneksi.';
+      updateBridgeIndicators();
+    }
+
     function renderGaleriView() {
       const grid = document.getElementById('galeriGridContainer'); if (!grid) return;
       const all = getAllDocumentationPhotos(); const badge = document.getElementById('navGaleriBadge'); if (badge) badge.textContent = all.length;
