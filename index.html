@@ -164,6 +164,13 @@
         display: none;
       }
     }
+    /* Dashboard visual hierarchy */
+    #view-overview > div:nth-child(2) > div { transition: box-shadow .18s ease, transform .18s ease; }
+    #view-overview > div:nth-child(2) > div:nth-child(1) { border-top: 3px solid #0ea5e9; }
+    #view-overview > div:nth-child(2) > div:nth-child(2) { border-top: 3px solid #6366f1; }
+    #view-overview > div:nth-child(2) > div:nth-child(3) { border-top: 3px solid #10b981; }
+    #view-overview > div:nth-child(2) > div:nth-child(4) { border-top: 3px solid #f43f5e; }
+    #view-overview > div:nth-child(2) > div:hover { box-shadow: 0 10px 24px -14px rgba(15,23,42,.28); }
     /* Responsive navigation and page layout */
     @media (max-width: 639px) {
       #headerMobileGrid { display:flex !important; flex-direction:column !important; gap:12px !important; }
