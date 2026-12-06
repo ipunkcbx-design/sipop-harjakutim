@@ -674,7 +674,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Report Pekerjaan Harian Tim Lapangan</h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Log aktivitas lapangan beserta tombol <strong>Buka PDF ↗</strong> (membaca <code>link_laporan_pdf</code> atau fallback <code>raw_payload</code>).</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Log aktivitas pekerjaan harian tim lapangan.</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span id="harianCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">5 Aktivitas</span>
@@ -692,7 +692,7 @@
                       <th class="py-3.5 px-4">Kegiatan &amp; Tindak Lanjut</th>
                       <th class="py-3.5 px-4">Pelaksana</th>
                       <th class="py-3.5 px-4">Status</th>
-                      <th class="py-3.5 px-4">Laporan PDF</th>
+                      <th class="py-3.5 px-4">No SID</th>
                     </tr>
                   </thead>
                   <tbody id="harianTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -1868,18 +1868,14 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     function renderHarianTable() {
-      const rows = filterByGlobalAndCat(appState.data.trx_report_harian, ['lokasi_pop', 'deskripsi_pekerjaan', 'pelaksana', 'status_akhir']);
+      const rows = filterByGlobalAndCat(appState.data.trx_report_harian, ['lokasi_pop', 'deskripsi_pekerjaan', 'pelaksana', 'status_akhir', 'no_sid', 'nomor_sid', 'sid', 'site_id']);
       document.getElementById('harianCountPill').textContent = `${rows.length} Aktivitas`;
       const tbody = document.getElementById('harianTableBody');
 
       tbody.innerHTML = rows.map(r => {
         const raw = r.raw_payload || {};
-        const pdfUrl = r.link_laporan_pdf || raw.link_laporan_pdf || raw.link_pdf || raw.file_pdf || '';
-        const pdfCell = pdfUrl
-          ? `<a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition-colors whitespace-nowrap">
-               <span>Buka PDF ↗</span>
-             </a>`
-          : `<span class="text-xs text-slate-400">-</span>`;
+        const noSid = r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id ||
+          raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
         return `
           <tr class="hover:bg-slate-50/80 transition-colors">
             <td class="py-3.5 px-4 tabular-nums font-semibold text-slate-800 text-xs whitespace-nowrap">${formatDateID(r.tanggal_pelaksanaan)}</td>
@@ -1892,7 +1888,7 @@ WHERE tanggal_open IS NULL;</pre>
             <td class="py-3.5 px-4 whitespace-nowrap">
               <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${r.status_akhir === 'Closed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${r.status_akhir || 'Open'}</span>
             </td>
-            <td class="py-3.5 px-4">${pdfCell}</td>
+            <td class="py-3.5 px-4 text-xs font-semibold text-slate-700 whitespace-nowrap">${noSid}</td>
           </tr>
         `;
       }).join('');
