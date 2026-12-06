@@ -2414,10 +2414,14 @@ WHERE tanggal_open IS NULL;</pre>
           trx_temuan: resTemuan.data || []
         };
 
-        document.getElementById('dataSourcePill').className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 cursor-pointer';
-        document.getElementById('dataSourceDot').className = 'w-2 h-2 rounded-full bg-emerald-500';
-        document.getElementById('dataSourceText').textContent = 'Supabase Live';
-        document.getElementById('sidebarDbDot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+        const dataSourcePill = document.getElementById('dataSourcePill');
+        const dataSourceDot = document.getElementById('dataSourceDot');
+        const dataSourceText = document.getElementById('dataSourceText');
+        if (dataSourcePill) dataSourcePill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 cursor-pointer';
+        if (dataSourceDot) dataSourceDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (dataSourceText) dataSourceText.textContent = 'Supabase Live';
+        const sidebarDbDot = document.getElementById('sidebarDbDot');
+        if (sidebarDbDot) sidebarDbDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
 
         if (logBox) {
           logBox.textContent = `Terhubung Live! Ditarik: ${appState.data.master_pop.length} Master POP, ${appState.data.trx_form_bb.length} Form BB, ${appState.data.trx_report_harian.length} Report Harian, ${appState.data.trx_uji_kapasitas.length} Uji Kapasitas, ${appState.data.trx_temuan.length} Temuan.`;
@@ -2434,11 +2438,16 @@ WHERE tanggal_open IS NULL;</pre>
       appState.mode = 'demo';
       appState.supabaseClient = null;
       appState.data = JSON.parse(JSON.stringify(DEMO_DATA));
-      document.getElementById('dataSourcePill').className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 cursor-pointer';
-      document.getElementById('dataSourceDot').className = 'w-2 h-2 rounded-full bg-amber-500';
-      document.getElementById('dataSourceText').textContent = 'Mode Simulasi Jakutim';
-      document.getElementById('sidebarDbDot').className = 'w-2 h-2 rounded-full bg-amber-400';
-      document.getElementById('sbConnectionLog').textContent = 'Mode Simulasi aktif. Menampilkan data operasional HARJAKUTIM.';
+      const dataSourcePill = document.getElementById('dataSourcePill');
+      const dataSourceDot = document.getElementById('dataSourceDot');
+      const dataSourceText = document.getElementById('dataSourceText');
+      if (dataSourcePill) dataSourcePill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 cursor-pointer';
+      if (dataSourceDot) dataSourceDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      if (dataSourceText) dataSourceText.textContent = 'Mode Simulasi Jakutim';
+      const sidebarDbDot = document.getElementById('sidebarDbDot');
+      if (sidebarDbDot) sidebarDbDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      const connectionLog = document.getElementById('sbConnectionLog');
+      if (connectionLog) connectionLog.textContent = 'Mode Simulasi aktif. Menampilkan data operasional HARJAKUTIM.';
       renderAllViews();
       showToast('Beralih ke Mode Simulasi Jakutim');
     }
