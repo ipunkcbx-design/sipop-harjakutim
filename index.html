@@ -10,6 +10,12 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Supabase JS v2 CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Leaflet + marker clustering for Master Lokasi global map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -813,10 +819,24 @@
                   <option value="ALL">Semua area / zona</option>
                 </select>
               </div>
+              <div class="rounded-2xl border border-slate-200 overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-3 bg-slate-50">
+                  <div>
+                    <div class="text-sm font-bold text-slate-800">Peta Global Lokasi</div>
+                    <div class="text-[11px] text-slate-500">Titik koordinat GH/GD dan ZDT dalam satu peta interaktif</div>
+                  </div>
+                  <div class="flex items-center gap-3 text-[11px] font-semibold">
+                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-sky-500"></i>GH/GD</span>
+                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-violet-600"></i>ZDT</span>
+                  </div>
+                </div>
+                <div id="masterLokasiMap" class="w-full bg-slate-100" style="height: min(62vh, 520px); min-height: 320px;"></div>
+                <div id="masterLokasiMapInfo" class="px-3 py-2 text-[11px] text-slate-500 bg-white border-t border-slate-100">Peta akan menampilkan lokasi yang memiliki koordinat valid.</div>
+              </div>
               <div id="masterLokasiNotice" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
                 Data master lokasi belum dimuat. Siapkan tabel Supabase <code>master_lokasi</code>, lalu impor CSV master lokasi.
               </div>
-              <div class="overflow-x-auto">
+              <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse min-w-[760px]">
                   <thead><tr class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
                     <th class="px-3 py-3">Jenis</th><th class="px-3 py-3">Kode Site</th><th class="px-3 py-3">Nama Lokasi</th><th class="px-3 py-3">Area / Zona</th><th class="px-3 py-3">Koordinat</th><th class="px-3 py-3">Akses / Kunci</th><th class="px-3 py-3">Peta</th>
@@ -824,6 +844,7 @@
                   <tbody id="masterLokasiTableBody" class="divide-y divide-slate-100 text-xs"><tr><td colspan="7" class="px-3 py-8 text-center text-slate-400">Belum ada data lokasi.</td></tr></tbody>
                 </table>
               </div>
+              <div id="masterLokasiMobileCards" class="md:hidden space-y-2"></div>
               <div class="flex items-center justify-between gap-3">
                 <span id="masterLokasiPageInfo" class="text-[11px] text-slate-500">0 data</span>
                 <div class="flex gap-2">
@@ -2687,6 +2708,57 @@ WHERE tanggal_open IS NULL;</pre>
       if (showMessage) showToast('Master Lokasi berhasil diperbarui');
     }
 
+    let masterLokasiMap = null;
+    let masterLokasiMarkerLayer = null;
+    let masterLokasiMapHasFit = false;
+
+    function renderMasterLokasiMap(rows) {
+      const mapEl = document.getElementById('masterLokasiMap');
+      if (!mapEl || typeof L === 'undefined') return;
+      if (!masterLokasiMap) {
+        masterLokasiMap = L.map(mapEl, { scrollWheelZoom: false }).setView([-6.2, 106.85], 10);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap'
+        }).addTo(masterLokasiMap);
+        masterLokasiMarkerLayer = L.markerClusterGroup({ chunkedLoading: true, showCoverageOnHover: false });
+        masterLokasiMap.addLayer(masterLokasiMarkerLayer);
+      }
+      const validRows = rows.filter(x => Number.isFinite(Number(x.latitude)) && Number.isFinite(Number(x.longitude)) &&
+        x.latitude !== null && x.longitude !== null && Math.abs(Number(x.latitude)) <= 90 && Math.abs(Number(x.longitude)) <= 180);
+      masterLokasiMarkerLayer.clearLayers();
+      const bounds = [];
+      validRows.forEach(x => {
+        const lat = Number(x.latitude), lng = Number(x.longitude);
+        const isZdt = x.jenis_lokasi === 'ZDT';
+        const color = isZdt ? '#7c3aed' : '#0284c7';
+        const marker = L.circleMarker([lat, lng], {
+          radius: 7, color: '#ffffff', weight: 2, fillColor: color, fillOpacity: 0.95
+        });
+        const access = [x.akses, x.tipe_kunci, x.kode_kunci_1, x.kode_kunci_2].filter(Boolean).join(' • ') || '-';
+        const popup = '<div style="min-width:190px">' +
+          '<div style="font-weight:800;color:' + color + ';margin-bottom:5px">' + (isZdt ? 'ZDT' : 'GH / GD') + '</div>' +
+          '<div style="font-weight:800;font-size:14px">' + escapeMasterLokasi(x.kode_site || '-') + '</div>' +
+          '<div style="margin:3px 0 7px">' + escapeMasterLokasi(x.nama_lokasi || '-') + '</div>' +
+          '<div style="font-size:12px;color:#64748b">' + escapeMasterLokasi(x.area_zona || '-') + '</div>' +
+          '<div style="font-size:12px;margin-top:6px">Akses: ' + escapeMasterLokasi(access) + '</div>' +
+          '<a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps?q=' + encodeURIComponent(lat + ',' + lng) + '" style="display:inline-block;margin-top:8px;color:#4f46e5;font-weight:700">Buka Google Maps ↗</a></div>';
+        marker.bindPopup(popup);
+        masterLokasiMarkerLayer.addLayer(marker);
+        bounds.push([lat, lng]);
+      });
+      const info = document.getElementById('masterLokasiMapInfo');
+      if (info) info.textContent = validRows.length.toLocaleString('id-ID') + ' titik koordinat valid ditampilkan dari hasil pencarian/filter.';
+      setTimeout(() => {
+        if (!masterLokasiMap) return;
+        masterLokasiMap.invalidateSize();
+        if (bounds.length && !masterLokasiMapHasFit) {
+          masterLokasiMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
+          masterLokasiMapHasFit = true;
+        }
+      }, 180);
+    }
+
     function renderMasterLokasi() {
       const all = appState.data.master_lokasi || [];
       const q = (document.getElementById('masterLokasiSearch')?.value || '').trim().toLowerCase();
@@ -2723,6 +2795,20 @@ WHERE tanggal_open IS NULL;</pre>
         const map = x.latitude !== null && x.longitude !== null ? 'https://www.google.com/maps?q='+encodeURIComponent(x.latitude+','+x.longitude) : '';
         return '<tr class="hover:bg-slate-50"><td class="px-3 py-3"><span class="px-2 py-1 rounded-full text-[10px] font-bold '+(x.jenis_lokasi==='ZDT'?'bg-violet-50 text-violet-700':'bg-sky-50 text-sky-700')+'">'+(x.jenis_lokasi==='ZDT'?'ZDT':'GH/GD')+'</span></td><td class="px-3 py-3 font-bold text-slate-900">'+escapeMasterLokasi(x.kode_site)+'</td><td class="px-3 py-3 text-slate-700">'+escapeMasterLokasi(x.nama_lokasi || '-')+'</td><td class="px-3 py-3 text-slate-600">'+escapeMasterLokasi(x.area_zona || '-')+'</td><td class="px-3 py-3 font-mono text-[11px]">'+escapeMasterLokasi(coord)+'</td><td class="px-3 py-3 text-slate-600">'+escapeMasterLokasi(access)+'</td><td class="px-3 py-3">'+(map?'<a class="text-indigo-600 font-semibold" target="_blank" rel="noopener noreferrer" href="'+map+'">Maps ↗</a>':'-')+'</td></tr>';
       }).join('') : '<tr><td colspan="7" class="px-3 py-10 text-center text-slate-400">Tidak ada data yang cocok. Pastikan CSV sudah diimpor ke Supabase.</td></tr>';
+      const mobileCards=document.getElementById('masterLokasiMobileCards');
+      if (mobileCards) mobileCards.innerHTML = shown.length ? shown.map(x => {
+        const coord = x.latitude !== null && x.longitude !== null ? Number(x.latitude).toFixed(6)+', '+Number(x.longitude).toFixed(6) : (x.koordinat_asli || '-');
+        const access = [x.akses, x.tipe_kunci, x.kode_kunci_1, x.kode_kunci_2].filter(Boolean).join(' • ') || '-';
+        const map = x.latitude !== null && x.longitude !== null ? 'https://www.google.com/maps?q='+encodeURIComponent(x.latitude+','+x.longitude) : '';
+        return '<article class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">' +
+          '<div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">' + (x.jenis_lokasi==='ZDT'?'ZDT':'GH / GD') + '</div><div class="font-extrabold text-slate-900 break-words">' + escapeMasterLokasi(x.kode_site || '-') + '</div></div>' +
+          '<span class="shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ' + (x.jenis_lokasi==='ZDT'?'bg-violet-50 text-violet-700':'bg-sky-50 text-sky-700') + '">' + (x.jenis_lokasi==='ZDT'?'ZDT':'GH/GD') + '</span></div>' +
+          '<div class="mt-2 text-sm text-slate-700 break-words">' + escapeMasterLokasi(x.nama_lokasi || '-') + '</div>' +
+          '<div class="mt-2 grid grid-cols-1 gap-1 text-xs text-slate-500"><div><b>Area:</b> ' + escapeMasterLokasi(x.area_zona || '-') + '</div><div class="break-all"><b>Koordinat:</b> ' + escapeMasterLokasi(coord) + '</div><div class="break-words"><b>Akses:</b> ' + escapeMasterLokasi(access) + '</div></div>' +
+          (map ? '<a class="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700" target="_blank" rel="noopener noreferrer" href="' + map + '">Buka Google Maps ↗</a>' : '') +
+          '</article>';
+      }).join('') : '<div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400">Tidak ada data yang cocok.</div>';
+      renderMasterLokasiMap(rows);
       setText('masterLokasiPageInfo', rows.length ? 'Menampilkan '+(start+1)+'–'+Math.min(start+pageSize,rows.length)+' dari '+rows.length+' lokasi' : '0 lokasi');
       const prev=document.getElementById('masterLokasiPrev'), next=document.getElementById('masterLokasiNext');
       if(prev) prev.disabled=appState.masterLokasiPage<=0;
