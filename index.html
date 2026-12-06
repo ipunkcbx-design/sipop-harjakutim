@@ -247,7 +247,19 @@
       #sidebar nav ul li button > svg,
       #sidebar nav ul li button > span > svg { width: 40px; height: 40px; flex-basis: 40px; }
     }
-  </style>
+  
+    @media (max-width: 639px) {
+      #headerMobileGrid { display: flex !important; flex-direction: column !important; gap: 12px !important; }
+      #headerTopRow { width: 100%; min-height: 44px; }
+      #headerPlnLogo { margin-left: auto; }
+      #headerPlnLogo img { width: 150px; max-height: 42px; }
+      #headerBottomRow { width: 100%; min-height: 42px; }
+      #headerAccountControls { margin-left: auto; }
+      #headerRoleBadge { max-width: calc(100vw - 145px); }
+      #headerRoleLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #syncBtn { min-width: 42px; min-height: 40px; justify-content: center; }
+    }
+</style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
@@ -471,53 +483,29 @@
       <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
         <!-- TOP HEADER -->
         <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 py-3">
-          <div id="headerMobileGrid" class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 shrink-0">
-              <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50">
+          <div id="headerMobileGrid" class="max-w-[1440px] mx-auto flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div id="headerTopRow" class="flex items-center justify-between min-w-0">
+              <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50" aria-label="Buka menu">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
               </button>
-            </div>
-
-            <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-              <!-- Pill Status Sumber Data -->
-              <button onclick="handleDataSourceClick()" id="dataSourcePill" style="display:none" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80 hover:bg-amber-100/70 transition-colors cursor-pointer">
-                <span id="dataSourceDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-                <span id="dataSourceText">Mode Simulasi Jakutim</span>
-              </button>
-
-              <!-- Filter Tipe Building -->
-              <div id="headerBuildingFilter" class="hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-700 shadow-2xs">
-                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                <select id="categoryFilter" onchange="applyFilters()" class="bg-transparent focus:outline-none cursor-pointer">
-                  <option value="ALL">Semua Building</option>
-                  <option value="SHELTER">Shelter</option>
-                  <option value="NON_SHELTER">Non-Shelter / Indoor / ODC</option>
-                </select>
+              <div id="headerPlnLogo" class="flex items-center shrink-0" title="PLN Icon Plus • HARJAKUTIM">
+                <img src="data:image/png;base64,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" alt="PLN Icon Plus" class="w-32 h-auto max-h-10 object-contain shrink-0" />
               </div>
-
-              <!-- Sync Data -->
-              <button onclick="syncNow()" id="syncBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs shadow-indigo-600/20 transition-all cursor-pointer">
-                <svg id="syncIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </div>
+            <div id="headerBottomRow" class="flex items-center justify-between gap-3 min-w-0">
+              <button onclick="syncNow()" id="syncBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-xs shadow-indigo-600/20 transition-all cursor-pointer shrink-0">
+                <svg id="syncIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 <span class="hidden sm:inline">Sync Data</span>
               </button>
-
-              <!-- Role Badge & Logout -->
-              <div id="headerAccountControls" class="flex items-center gap-1.5 pl-2 border-l border-slate-200/90">
-                <span id="headerRoleBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                  <span id="headerRoleLabel">Admin</span>
+              <div id="headerAccountControls" class="flex items-center gap-1.5 min-w-0">
+                <span id="headerRoleBadge" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 min-w-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
+                  <span id="headerRoleLabel" class="truncate">Admin</span>
                 </span>
-                <button onclick="logoutUser()" title="Keluar dari akun" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-xs font-semibold transition-colors cursor-pointer">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                  <span class="hidden md:inline">Keluar</span>
+                <button onclick="logoutUser()" title="Keluar dari akun" aria-label="Keluar dari akun" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-xs font-semibold transition-colors cursor-pointer shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                  <span class="hidden md:inline ml-1">Keluar</span>
                 </button>
-              </div>
-
-              <!-- Logo PLN Icon Plus Pojok Kanan Atas -->
-              <div id="headerPlnLogo" class="flex items-center pl-1 sm:pl-2 border-l border-slate-200/90 shrink-0" title="PLN Icon Plus • HARJAKUTIM">
-                <div class="flex items-center gap-2 px-2 py-1 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-                  <img src="data:image/png;base64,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" alt="PLN Icon Plus" class="w-28 h-auto max-h-9 object-contain shrink-0" />
-                </div>
               </div>
             </div>
           </div>
