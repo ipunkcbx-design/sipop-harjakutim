@@ -1749,6 +1749,13 @@ WHERE tanggal_open IS NULL;</pre>
       return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
     }
 
+    function isCustomerLocation(item) {
+      const raw = item.raw_payload || {};
+      const bld = String(item.building || raw.building || '').trim().toUpperCase();
+      const normalized = bld.replace(/[\\s\\/_-]+/g, '');
+      return ['GH', 'GD', 'GHGD', 'ZDT'].includes(normalized);
+    }
+
     function isStrictShelter(item) {
       const raw = item.raw_payload || {};
       const bld = String(item.building || raw.building || '').trim();
@@ -2188,7 +2195,10 @@ WHERE tanggal_open IS NULL;</pre>
       const localQ = (document.getElementById('masterLocalSearch')?.value || '').trim().toLowerCase();
       const localBld = document.getElementById('masterBuildingFilter')?.value || 'ALL';
 
-      let rows = filterByGlobalAndCat(appState.data.master_pop, ['kode_pop', 'nama_pop', 'nama_pop_lengkap', 'building', 'area', 'koordinat']);
+      // GH/GD dan ZDT adalah lokasi pelanggan, bukan site POP.
+      // Sembunyikan hanya dari daftar Master Site; record Supabase tidak dihapus.
+      let rows = filterByGlobalAndCat(appState.data.master_pop, ['kode_pop', 'nama_pop', 'nama_pop_lengkap', 'building', 'area', 'koordinat'])
+        .filter(r => !isCustomerLocation(r));
       if (localBld === 'SHELTER') rows = rows.filter(r => isStrictShelter(r));
       if (localBld === 'NON_SHELTER') rows = rows.filter(r => !isStrictShelter(r));
       if (localQ) {
