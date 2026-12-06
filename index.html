@@ -2340,6 +2340,8 @@ WHERE tanggal_open IS NULL;</pre>
         if (appState.sbUrl && appState.sbKey) {
           connectLiveSupabase();
         }
+        // Sinkronkan indeks foto dari Image Bridge saat aplikasi dibuka.
+        syncImageBridgeAll(false);
       } else {
         selectLoginRole('user');
       }
