@@ -622,26 +622,37 @@
               </div>
             </div>
 
-            <!-- Ringkasan Aktivitas Report Harian & Uji Kapasitas Terbaru -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Ringkasan Aktivitas Operasional Terbaru -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
               <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
-                <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center justify-between mb-3 gap-2">
+                  <div>
+                    <h3 class="font-semibold text-slate-900 text-base">PM ISP (Form BB) Terbaru</h3>
+                    <p class="text-xs text-slate-400">Pelaksanaan preventive maintenance terbaru</p>
+                  </div>
+                  <button onclick="navigate('formbb')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer whitespace-nowrap">Semua PM →</button>
+                </div>
+                <div id="overviewRecentPm" class="divide-y divide-slate-100"></div>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
+                <div class="flex items-center justify-between mb-3 gap-2">
                   <div>
                     <h3 class="font-semibold text-slate-900 text-base">Report Harian Terbaru</h3>
-                    <p class="text-xs text-slate-400">Log pekerjaan lapangan &amp; tautan PDF terbaru</p>
+                    <p class="text-xs text-slate-400">Log pekerjaan lapangan terbaru</p>
                   </div>
-                  <button onclick="navigate('harian')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Semua Report →</button>
+                  <button onclick="navigate('harian')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer whitespace-nowrap">Semua Report →</button>
                 </div>
                 <div id="overviewRecentHarian" class="divide-y divide-slate-100"></div>
               </div>
 
               <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
-                <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center justify-between mb-3 gap-2">
                   <div>
                     <h3 class="font-semibold text-slate-900 text-base">Uji Kapasitas Baterai Terbaru</h3>
-                    <p class="text-xs text-slate-400">Hasil uji beban dummyload &amp; durasi backup POP</p>
+                    <p class="text-xs text-slate-400">Hasil uji beban &amp; durasi backup POP</p>
                   </div>
-                  <button onclick="navigate('ujikapasitas')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Detail Uji →</button>
+                  <button onclick="navigate('ujikapasitas')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer whitespace-nowrap">Detail Uji →</button>
                 </div>
                 <div id="overviewRecentUji" class="divide-y divide-slate-100"></div>
               </div>
@@ -1957,6 +1968,30 @@ WHERE tanggal_open IS NULL;</pre>
       document.getElementById('navTemuanBadge').textContent = openBadgeCount;
 
       renderOverviewCharts(sites, tClosed, tProg, tOpen);
+
+      // Ringkasan PM ISP (Form BB) Terbaru
+      const recentPm = document.getElementById('overviewRecentPm');
+      if (recentPm) {
+        const latestPm = [...(appState.data.trx_form_bb || [])]
+          .filter(r => [r.no_wo, r.tanggal_pelaksanaan, r.nama_pop, r.kode_pop, r.nama_pelaksana]
+            .some(value => value !== null && value !== undefined && String(value).trim() !== ''))
+          .sort((a, b) => new Date(b.tanggal_pelaksanaan || 0) - new Date(a.tanggal_pelaksanaan || 0))
+          .slice(0, 3);
+        recentPm.innerHTML = latestPm.length ? latestPm.map(r => {
+          const finding = String(r.temuan || r.catatan_temuan || '').trim();
+          const hasFinding = finding && !['-', 'nihil', 'tidak ada', 'aman'].includes(finding.toLowerCase());
+          return `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${r.nama_pop || r.kode_pop || 'Site tidak tercantum'}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${formatDateID(r.tanggal_pelaksanaan)} • ${r.no_wo || 'No. WO -'}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 truncate">${r.nama_pelaksana || 'Pelaksana -'}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${hasFinding ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">${hasFinding ? 'Ada Temuan' : (r.status_pm || 'Nihil')}</span>
+            </div>
+          `;
+        }).join('') : '<div class="py-5 text-xs text-slate-400">Belum ada laporan PM ISP.</div>';
+      }
 
       // Ringkasan Report Harian Terbaru
       const recentHarian = document.getElementById('overviewRecentHarian');
