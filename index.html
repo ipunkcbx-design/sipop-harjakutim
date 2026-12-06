@@ -1888,7 +1888,7 @@ WHERE tanggal_open IS NULL;</pre>
         chartSiteInstance = new Chart(ctxSite, {
           type: 'bar',
           data: {
-            labels: ['Shelter (Smart PoP)', 'Non-Shelter (Indoor/ODC)', 'Total Site Online'],
+            labels: ['Shelter (Smart PoP)', 'Non-Shelter (Indoor/ODC)', 'Total Site POP'],
             datasets: [{
               label: 'Jumlah Site POP',
               data: [shelterCnt, nonShelterCnt, sites.length],
