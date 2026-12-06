@@ -1752,7 +1752,7 @@ WHERE tanggal_open IS NULL;</pre>
     function isCustomerLocation(item) {
       const raw = item.raw_payload || {};
       const bld = String(item.building || raw.building || '').trim().toUpperCase();
-      const normalized = bld.replace(/[\\s\\/_-]+/g, '');
+      const normalized = bld.replace(/[\s\/_-]+/g, '');
       return ['GH', 'GD', 'GHGD', 'ZDT'].includes(normalized);
     }
 
