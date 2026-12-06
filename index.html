@@ -1137,7 +1137,7 @@ WHERE tanggal_open IS NULL;</pre>
     // =========================================================================
     const DEFAULT_SB_URL = 'https://engyuzaleykweuymexso.supabase.co';
     const DEFAULT_IMAGE_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbwJRo5qELYLgZoRpZAVdI4znUX9dXJGXePknvL_JYFf75yADvgy1ZQ1I_i2I1SnUZHh/exec';
-    const DEFAULT_SB_KEY = localStorage.getItem('sipop_sb_key') || '';
+    const DEFAULT_SB_KEY = 'sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 
     const appState = {
       authSession: JSON.parse(localStorage.getItem('sipop_auth_session_v5') || 'null'),
@@ -1160,6 +1160,9 @@ WHERE tanggal_open IS NULL;</pre>
       data: JSON.parse(JSON.stringify(DEMO_DATA))
     };
 
+    // Simpan konfigurasi publik Supabase pada browser dan gunakan default yang sama di semua perangkat.
+    localStorage.setItem('sipop_sb_url', DEFAULT_SB_URL);
+    localStorage.setItem('sipop_sb_key', DEFAULT_SB_KEY);
     localStorage.setItem('sipop_image_bridge_url', DEFAULT_IMAGE_BRIDGE_URL);
 
     let chartSiteInstance = null;
