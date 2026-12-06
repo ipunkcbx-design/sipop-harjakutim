@@ -164,100 +164,136 @@
         display: none;
       }
     }
-    @media (max-width: 639px) {\n      #headerPlnLogo { padding-left: 6px; border-left: 0; }\n      #headerPlnLogo > div { gap: 5px; padding: 4px 6px; border-radius: 10px; }\n      #headerPlnLogo svg { width: 21px; height: 25px; }\n      #headerPlnLogo .text-\\[15px\\] { font-size: 11px; }\n      #headerPlnLogo .text-\\[11px\\] { font-size: 8px; }\n      #headerRoleBadge { max-width: 175px; overflow: hidden; }\n      #headerRoleLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }\n    }\n
+    /* Responsive navigation and page layout */
     @media (max-width: 639px) {
-      #headerMobileGrid {
-        display: grid !important;
-        grid-template-columns: 44px minmax(0, 1fr);
-        grid-template-rows: 42px 42px;
-        align-items: center;
-        column-gap: 10px;
-        row-gap: 8px;
+      #headerMobileGrid { display:flex !important; flex-direction:column !important; gap:12px !important; }
+      #headerTopRow, #headerBottomRow { width:100%; min-width:0; }
+      #headerTopRow { min-height:44px; }
+      #headerPlnLogo { margin-left:auto; padding:0; border:0; }
+      #headerPlnLogo img { width:150px; max-height:42px; }
+      #headerBottomRow { min-height:42px; }
+      #headerAccountControls { margin-left:auto; min-width:0; }
+      #headerRoleBadge { max-width:calc(100vw - 145px); padding:7px 9px; overflow:hidden; }
+      #headerRoleLabel { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; }
+      #syncBtn { min-width:42px; min-height:40px; justify-content:center; padding:0 10px; }
+      main { padding:14px !important; }
+      #view-overview { gap:18px; }
+      #view-overview h1 { font-size:21px; line-height:1.25; }
+      #view-overview > div:nth-child(2) { gap:10px; }
+      #view-overview > div:nth-child(2) > div {
+        min-height:112px;
+        padding:14px;
+        border-radius:18px;
+        box-shadow:0 2px 10px -3px rgba(15,23,42,.10);
       }
-      #headerMobileGrid > div:first-child {
-        display: contents;
+      #view-overview > div:nth-child(2) > div > div:first-child { font-size:11px; line-height:1.35; }
+      #view-overview > div:nth-child(2) > div > div:nth-child(2) { font-size:27px; line-height:1.1; margin-top:8px; }
+      #view-overview > div:nth-child(2) > div > div:last-child { font-size:10px; line-height:1.4; }
+      #view-overview .h-56 { height:220px; }
+      #view-overview .grid.grid-cols-1.lg\\:grid-cols-2 { gap:12px; }
+      #view-overview .rounded-2xl.border { border-radius:18px; }
+      #view-master .overflow-x-auto,
+      #view-formbb .overflow-x-auto,
+      #view-harian .overflow-x-auto,
+      #view-ujikapasitas .overflow-x-auto,
+      #view-temuan .overflow-x-auto { overflow:visible; }
+      #view-master table, #view-formbb table, #view-harian table,
+      #view-ujikapasitas table, #view-temuan table { display:block; width:100%; }
+      #view-master thead, #view-formbb thead, #view-harian thead,
+      #view-ujikapasitas thead, #view-temuan thead { display:none; }
+      #view-master tbody, #view-formbb tbody, #view-harian tbody,
+      #view-ujikapasitas tbody, #view-temuan tbody {
+        display:grid;
+        gap:12px;
+        padding:12px;
+        background:#f8fafc;
       }
-      #headerMobileGrid > div:nth-child(2) {
-        display: contents;
+      #view-master tbody tr, #view-formbb tbody tr, #view-harian tbody tr,
+      #view-ujikapasitas tbody tr, #view-temuan tbody tr {
+        display:block;
+        min-width:0;
+        padding:8px 12px;
+        border:1px solid #e2e8f0;
+        border-radius:16px;
+        background:#fff;
+        box-shadow:0 2px 8px -4px rgba(15,23,42,.14);
       }
-      header button[onclick="toggleSidebar(true)"] {
-        grid-column: 1;
-        grid-row: 1;
-        width: 42px;
-        height: 42px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0;
+      #view-master tbody td, #view-formbb tbody td, #view-harian tbody td,
+      #view-ujikapasitas tbody td, #view-temuan tbody td {
+        display:grid;
+        grid-template-columns:minmax(88px, 31%) minmax(0,1fr);
+        align-items:start;
+        gap:8px;
+        padding:8px 2px !important;
+        border:0;
+        border-bottom:1px solid #f1f5f9;
+        text-align:left !important;
+        max-width:none;
+        white-space:normal !important;
+        overflow-wrap:anywhere;
       }
-      #headerPlnLogo {
-        grid-column: 2;
-        grid-row: 1;
-        justify-self: end;
-        padding: 0;
-        border: 0;
+      #view-master tbody td:last-child, #view-formbb tbody td:last-child,
+      #view-harian tbody td:last-child, #view-ujikapasitas tbody td:last-child,
+      #view-temuan tbody td:last-child { border-bottom:0; }
+      #view-master tbody td::before, #view-formbb tbody td::before,
+      #view-harian tbody td::before, #view-ujikapasitas tbody td::before,
+      #view-temuan tbody td::before {
+        color:#94a3b8;
+        font-size:10px;
+        line-height:1.35;
+        font-weight:800;
+        letter-spacing:.04em;
+        text-transform:uppercase;
+        content:"Detail";
       }
-      #headerPlnLogo > div {
-        padding: 2px 5px;
-        border: 0;
-        box-shadow: none;
-        background: transparent;
-      }
-      #headerPlnLogo img {
-        width: 132px;
-        max-height: 34px;
-      }
-      #syncBtn {
-        grid-column: 1;
-        grid-row: 2;
-        width: 42px;
-        height: 40px;
-        padding: 0;
-        justify-content: center;
-      }
-      #headerAccountControls {
-        grid-column: 2;
-        grid-row: 2;
-        justify-self: end;
-        max-width: 100%;
-        min-width: 0;
-        padding-left: 0;
-        border-left: 0;
-      }
-      #headerRoleBadge {
-        max-width: min(190px, calc(100vw - 115px));
-        padding: 7px 9px;
-      }
-      #headerRoleLabel {
-        font-size: 11px;
-      }
-      #headerAccountControls button {
-        width: 40px;
-        height: 38px;
-        padding: 0;
-        justify-content: center;
-      }
-      header {
-        padding: 10px 14px !important;
-      }
+      #view-master tbody td:nth-child(1)::before { content:"Kode POP"; }
+      #view-master tbody td:nth-child(2)::before { content:"Nama Site"; }
+      #view-master tbody td:nth-child(3)::before { content:"Area"; }
+      #view-master tbody td:nth-child(4)::before { content:"Building"; }
+      #view-master tbody td:nth-child(5)::before { content:"Koordinat"; }
+      #view-master tbody td:nth-child(6)::before { content:"Status"; }
+      #view-master tbody td:nth-child(7)::before { content:"Aksi"; }
+      #view-formbb tbody td:nth-child(1)::before { content:"Tanggal / WO"; }
+      #view-formbb tbody td:nth-child(2)::before { content:"Site POP"; }
+      #view-formbb tbody td:nth-child(3)::before { content:"Pelaksana"; }
+      #view-formbb tbody td:nth-child(4)::before { content:"Rectifier / Baterai"; }
+      #view-formbb tbody td:nth-child(5)::before { content:"Status"; }
+      #view-formbb tbody td:nth-child(6)::before { content:"Temuan"; }
+      #view-formbb tbody td:nth-child(7)::before { content:"Aksi"; }
+      #view-harian tbody td:nth-child(1)::before { content:"Tanggal"; }
+      #view-harian tbody td:nth-child(2)::before { content:"Site / Lokasi"; }
+      #view-harian tbody td:nth-child(3)::before { content:"Kegiatan"; }
+      #view-harian tbody td:nth-child(4)::before { content:"Pelaksana"; }
+      #view-harian tbody td:nth-child(5)::before { content:"Status"; }
+      #view-harian tbody td:nth-child(6)::before { content:"INSIDEN NO."; }
+      #view-ujikapasitas tbody td:nth-child(1)::before { content:"Site POP"; }
+      #view-ujikapasitas tbody td:nth-child(2)::before { content:"Merk / Kapasitas"; }
+      #view-ujikapasitas tbody td:nth-child(3)::before { content:"Tegangan Awal"; }
+      #view-ujikapasitas tbody td:nth-child(4)::before { content:"Tegangan Akhir"; }
+      #view-ujikapasitas tbody td:nth-child(5)::before { content:"Durasi Backup"; }
+      #view-ujikapasitas tbody td:nth-child(6)::before { content:"Kelayakan"; }
+      #view-temuan tbody td:nth-child(1)::before { content:"Tiket / Tanggal"; }
+      #view-temuan tbody td:nth-child(2)::before { content:"Site POP"; }
+      #view-temuan tbody td:nth-child(3)::before { content:"Temuan"; }
+      #view-temuan tbody td:nth-child(4)::before { content:"Tindak Lanjut"; }
+      #view-temuan tbody td:nth-child(5)::before { content:"Pelaksana"; }
+      #view-temuan tbody td:nth-child(6)::before { content:"Status"; }
+      #view-temuan tbody td:nth-child(7)::before { content:"Aksi"; }
+      #view-temuan tbody td[colspan] { display:block; text-align:center !important; }
+      #view-temuan tbody td[colspan]::before { content:none; }
+      #galeriGridContainer { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+      #galeriGridContainer > button > div:first-child { height:124px; }
+      #galeriGridContainer > button .p-3 { padding:9px; }
+      #galeriGridContainer > button .font-semibold { font-size:11px; line-height:1.35; }
     }
     @media (max-width: 380px) {
-      #sidebar nav ul { gap: 7px; }
-      #sidebar nav ul li button { min-height: 116px; padding: 9px 5px; font-size: 11px; }
-      #sidebar nav ul li button > svg,
-      #sidebar nav ul li button > span > svg { width: 40px; height: 40px; flex-basis: 40px; }
-    }
-  
-    @media (max-width: 639px) {
-      #headerMobileGrid { display: flex !important; flex-direction: column !important; gap: 12px !important; }
-      #headerTopRow { width: 100%; min-height: 44px; }
-      #headerPlnLogo { margin-left: auto; }
-      #headerPlnLogo img { width: 150px; max-height: 42px; }
-      #headerBottomRow { width: 100%; min-height: 42px; }
-      #headerAccountControls { margin-left: auto; }
-      #headerRoleBadge { max-width: calc(100vw - 145px); }
-      #headerRoleLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      #syncBtn { min-width: 42px; min-height: 40px; justify-content: center; }
+      #sidebar nav ul { gap:7px; }
+      #sidebar nav ul li button { min-height:116px; padding:9px 5px; font-size:11px; }
+      #sidebar nav ul li button > svg, #sidebar nav ul li button > span > svg { width:40px; height:40px; flex-basis:40px; }
+      #galeriGridContainer { grid-template-columns:1fr; }
+      #galeriGridContainer > button > div:first-child { height:170px; }
+      #view-master tbody td, #view-formbb tbody td, #view-harian tbody td,
+      #view-ujikapasitas tbody td, #view-temuan tbody td { grid-template-columns:82px minmax(0,1fr); gap:6px; }
     }
 </style>
 </head>
@@ -2475,7 +2511,7 @@ WHERE tanggal_open IS NULL;</pre>
       document.getElementById('galeriCountPill').textContent = `${filtered.length} Foto`;
       window.__filteredGaleriList = filtered;
       if (!filtered.length) { grid.innerHTML = '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">Belum ada foto yang terdeteksi. Pastikan kolom foto pada data berisi URL Drive atau path/nama file yang terdaftar di Image Bridge.</div>'; return; }
-      grid.innerHTML = filtered.map((p,i) => `<button onclick="openPhotoGalleryModal(window.__filteredGaleriList,${i})" class="text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"><div class="h-44 bg-slate-100 flex items-center justify-center">${p.imgSrc ? `<img src="${p.imgSrc}" alt="${p.fileName}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=\'text-xs text-slate-500 p-4\'>Preview tidak tersedia — buka file Drive</span>'">` : '<span class="text-xs text-slate-500">Preview belum tersedia</span>'}</div><div class="p-3"><div class="text-[10px] uppercase tracking-wide text-indigo-600 font-bold">${p.category.replace(/_/g,' ')} • ${p.label}</div><div class="font-semibold text-sm text-slate-800 mt-1">${p.nama_pop} (${p.kode_pop})</div><div class="text-xs text-slate-500 mt-1">${p.no_wo} • ${p.fileName}</div></div></button>`).join('');
+      grid.innerHTML = filtered.map((p,i) => `<button onclick="openPhotoGalleryModal(window.__filteredGaleriList,${i})" class="text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"><div class="h-44 bg-slate-100 flex items-center justify-center">${p.imgSrc ? `<img src="${p.imgSrc}" alt="${p.fileName}" class="w-full h-full object-cover" loading="lazy" decoding="async" fetchpriority="low" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=\'text-xs text-slate-500 p-4\'>Preview tidak tersedia — buka file Drive</span>'">` : '<span class="text-xs text-slate-500">Preview belum tersedia</span>'}</div><div class="p-3"><div class="text-[10px] uppercase tracking-wide text-indigo-600 font-bold">${p.category.replace(/_/g,' ')} • ${p.label}</div><div class="font-semibold text-sm text-slate-800 mt-1">${p.nama_pop} (${p.kode_pop})</div><div class="text-xs text-slate-500 mt-1">${p.no_wo} • ${p.fileName}</div></div></button>`).join('');
     }
     function openPhotoGalleryModal(list, idx=0) { if (!list?.length) return; appState.lightboxList = list; appState.lightboxIndex = Math.max(0,Math.min(idx,list.length-1)); renderLightboxSlide(); document.getElementById('photoLightboxModal').classList.remove('hidden'); }
     function renderLightboxSlide() { const p=appState.lightboxList[appState.lightboxIndex]; if(!p)return; document.getElementById('lightboxBadge').textContent=p.label; document.getElementById('lightboxTitle').textContent=`${p.nama_pop} (${p.kode_pop})`; document.getElementById('lightboxCounter').textContent=`${appState.lightboxIndex+1} / ${appState.lightboxList.length}`; document.getElementById('lightboxCaption').textContent=p.fileName; document.getElementById('lightboxMeta').textContent=`WO: ${p.no_wo} • Tanggal: ${p.tanggal || '-'} • Pelaksana: ${p.pelaksana}`; document.getElementById('lightboxFilePath').textContent=p.rawPath; const img=document.getElementById('lightboxImg'); img.src=p.imgSrc || ''; img.classList.toggle('hidden',!p.imgSrc); document.getElementById('lightboxDriveLink').href=p.driveUrl; }
