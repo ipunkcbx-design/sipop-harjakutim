@@ -2045,7 +2045,14 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     function renderFormBbTable() {
-      const rows = filterByGlobalAndCat(appState.data.trx_form_bb, ['no_wo', 'nama_pop', 'kode_pop', 'nama_pelaksana', 'temuan']);
+      const rows = filterByGlobalAndCat(appState.data.trx_form_bb, ['no_wo', 'nama_pop', 'kode_pop', 'nama_pelaksana', 'temuan'])
+        .filter(r => {
+          // Sembunyikan baris placeholder yang tidak memiliki identitas laporan.
+          // Data di Supabase tidak dihapus.
+          const hasIdentity = [r.no_wo, r.tanggal_pelaksanaan, r.nama_pop, r.kode_pop, r.nama_pelaksana]
+            .some(value => value !== null && value !== undefined && String(value).trim() !== '');
+          return hasIdentity;
+        });
       document.getElementById('formBbCountPill').textContent = `${rows.length} Laporan PM`;
       const tbody = document.getElementById('formBbTableBody');
 
