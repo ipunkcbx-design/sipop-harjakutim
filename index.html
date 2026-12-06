@@ -176,6 +176,75 @@
     #view-overview > div:nth-child(2) > div:nth-child(3) { border-top: 3px solid #10b981; }
     #view-overview > div:nth-child(2) > div:nth-child(4) { border-top: 3px solid #f43f5e; }
     #view-overview > div:nth-child(2) > div:hover { box-shadow: 0 10px 24px -14px rgba(15,23,42,.28); }
+    /* Overview dashboard polish */
+    #view-overview > div:first-child #lastSyncLabel {
+      padding: 7px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      background: #fff;
+      white-space: nowrap;
+    }
+    #view-overview .grid.grid-cols-2.lg\\:grid-cols-4 > div {
+      min-width: 0;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    #view-overview .grid.grid-cols-2.lg\\:grid-cols-4 > div:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -16px rgba(15,23,42,.28);
+    }
+    #view-overview canvas { max-width: 100%; }
+    @media (max-width: 639px) {
+      #view-overview > div:first-child { align-items: flex-start; gap: 9px; }
+      #view-overview > div:first-child p { max-width: 100%; line-height: 1.5; }
+      #view-overview > div:first-child #lastSyncLabel { font-size: 10px; }
+      #view-overview .grid.grid-cols-2.lg\\:grid-cols-4 { gap: 10px; }
+      #view-overview .grid.grid-cols-2.lg\\:grid-cols-4 > div {
+        min-height: 116px;
+        padding: 13px;
+        border-radius: 17px;
+      }
+      #view-overview .grid.grid-cols-2.lg\\:grid-cols-4 > div > div:first-child {
+        min-height: 29px;
+        font-size: 10px;
+        line-height: 1.4;
+      }
+      #view-overview .grid.grid-cols-2.lg\\:grid-cols-4 > div > div:nth-child(2) {
+        font-size: 25px;
+        margin-top: 5px;
+      }
+      #view-overview .grid.grid-cols-2.lg\\:grid-cols-4 > div > div:last-child {
+        font-size: 9px;
+        line-height: 1.35;
+      }
+      #view-overview .grid.grid-cols-1.lg\\:grid-cols-2 > div {
+        padding: 15px;
+        min-width: 0;
+      }
+      #view-overview .grid.grid-cols-1.lg\\:grid-cols-2 h2 {
+        font-size: 14px;
+        line-height: 1.35;
+      }
+      #view-overview .grid.grid-cols-1.lg\\:grid-cols-2 button {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        font-size: 10px;
+      }
+      #view-overview .h-40 { height: 205px; }
+      #view-overview .h-44 { height: 215px; }
+      #view-overview #chartTemuanDoughnut {
+        max-width: 270px;
+        max-height: 210px;
+        margin: 0 auto;
+      }
+      #view-overview .grid.grid-cols-1.lg\\:grid-cols-3 > div {
+        padding: 15px;
+        min-width: 0;
+      }
+      #view-overview .grid.grid-cols-1.lg\\:grid-cols-3 h3 {
+        font-size: 14px;
+        line-height: 1.35;
+      }
+    }
     /* Responsive navigation and page layout */
     @media (max-width: 639px) {
       #headerMobileGrid { display:flex !important; flex-direction:column !important; gap:12px !important; }
