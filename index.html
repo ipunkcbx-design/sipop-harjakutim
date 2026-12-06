@@ -595,15 +595,15 @@
 
             <!-- Chart.js Charts -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-4">
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-card flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3 sm:mb-4 gap-2">
                   <div>
                     <h2 class="font-semibold text-slate-900 text-base">Status Operasional Site &amp; Tipe Building</h2>
                     <p class="text-xs text-slate-400">Sebaran Site POP berdasarkan tipe building</p>
                   </div>
                   <button onclick="navigate('master')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Master Site →</button>
                 </div>
-                <div class="h-56 relative">
+                <div class="h-40 sm:h-56 relative">
                   <canvas id="chartSiteStatusBar"></canvas>
                 </div>
               </div>
@@ -616,7 +616,7 @@
                   </div>
                   <button onclick="navigate('temuan')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Lihat List TL →</button>
                 </div>
-                <div class="h-56 relative flex items-center justify-center">
+                <div class="h-44 sm:h-56 relative flex items-center justify-center">
                   <canvas id="chartTemuanDoughnut"></canvas>
                 </div>
               </div>
@@ -1914,7 +1914,7 @@ WHERE tanggal_open IS NULL;</pre>
             plugins: { legend: { display: false } },
             scales: {
               y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: '#f1f5f9' } },
-              x: { grid: { display: false }, ticks: { font: { size: 11, family: 'Inter' } } }
+              x: { grid: { display: false }, ticks: { font: { size: window.innerWidth < 640 ? 9 : 11, family: 'Inter' }, maxRotation: 0, minRotation: 0 } }
             }
           }
         });
@@ -1939,7 +1939,7 @@ WHERE tanggal_open IS NULL;</pre>
             maintainAspectRatio: false,
             cutout: '66%',
             plugins: {
-              legend: { position: 'right', labels: { boxWidth: 10, padding: 14, font: { size: 12, family: 'Inter' } } }
+              legend: { position: window.innerWidth < 640 ? 'bottom' : 'right', labels: { boxWidth: 10, padding: window.innerWidth < 640 ? 10 : 14, font: { size: window.innerWidth < 640 ? 10 : 12, family: 'Inter' } } }
             }
           }
         });
