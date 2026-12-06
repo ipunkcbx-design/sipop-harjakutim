@@ -2482,7 +2482,23 @@ WHERE tanggal_open IS NULL;</pre>
     // =========================================================================
     // 8. KONEKSI SUPABASE JS V2 LIVE & AUTO-CONNECT
     // =========================================================================
+    let supabaseConnectInFlight = null;
+
     async function connectLiveSupabase() {
+      // Cegah beberapa klik Sync Data memicu query Supabase yang sama bersamaan.
+      if (supabaseConnectInFlight) {
+        showToast('Sinkronisasi sedang berjalan, mohon tunggu...');
+        return supabaseConnectInFlight;
+      }
+      supabaseConnectInFlight = performLiveSupabaseConnect();
+      try {
+        return await supabaseConnectInFlight;
+      } finally {
+        supabaseConnectInFlight = null;
+      }
+    }
+
+    async function performLiveSupabaseConnect() {
       const urlInput = document.getElementById('sbUrlInput');
       const keyInput = document.getElementById('sbAnonInput');
       const url = (urlInput ? urlInput.value.trim() : appState.sbUrl).replace(/\/$/, '');
@@ -2572,11 +2588,16 @@ WHERE tanggal_open IS NULL;</pre>
 
     function syncNow() {
       const icon = document.getElementById('syncIcon');
-      icon.classList.add('animate-spin');
+      if (supabaseConnectInFlight) {
+        showToast('Sinkronisasi sedang berjalan, mohon tunggu...');
+        return;
+      }
+      if (icon) icon.classList.add('animate-spin');
       setTimeout(() => {
-        icon.classList.remove('animate-spin');
+        if (icon) icon.classList.remove('animate-spin');
         const now = new Date();
-        document.getElementById('lastSyncLabel').textContent = `Terakhir diperbarui: Hari ini, ${now.toTimeString().slice(0, 5)} WIB`;
+        const syncLabel = document.getElementById('lastSyncLabel');
+        if (syncLabel) syncLabel.textContent = `Terakhir diperbarui: Hari ini, ${now.toTimeString().slice(0, 5)} WIB`;
         if (appState.sbUrl && appState.sbKey) {
           connectLiveSupabase();
         } else {
