@@ -883,10 +883,6 @@ WHERE tanggal_open IS NULL;</pre>
                 <select id="galeriSiteFilter" onchange="renderGaleriView()" class="px-3 py-2 rounded-xl border border-slate-200 text-sm"><option value="ALL">Semua Site POP</option></select>
                 <input id="galeriKeywordFilter" oninput="renderGaleriView()" placeholder="Cari site, WO, nama file..." class="px-3 py-2 rounded-xl border border-slate-200 text-sm"/>
               </div>
-              <div class="border-t border-slate-100 pt-3">
-                <div class="flex flex-col sm:flex-row gap-2"><input id="imageBridgeUrlInput" value="https://script.google.com/macros/s/AKfycbxtkbVpMjdL8eK0ZsYur0fM0Wfv-k8HvVp-fg8kkP6z-hAC4_9pLrp5AZwrnNPhQ8aM/exec" placeholder="URL Web App Google Apps Script Image Bridge" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 text-xs"/><button onclick="saveAndTestImageBridge()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Simpan & Sinkronkan Foto</button><button onclick="resetImageBridgeDefault()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Kembalikan URL Default</button></div>
-                <p id="galeriBridgeStatusText" class="text-[11px] text-slate-500 mt-2">Image Bridge belum dikonfigurasi. Masukkan URL Web App Apps Script untuk memetakan nama file Drive.</p>
-              </div>
             </div>
             <div id="galeriGridContainer" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
           </section>
