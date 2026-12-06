@@ -1925,7 +1925,6 @@ WHERE tanggal_open IS NULL;</pre>
       const site = appState.data.master_pop.find(s => s.kode_pop === kodePop) || appState.data.master_pop.find(s => isStrictShelter(s));
       if (!site) return;
 
-      initSmartPop3D();
       const prof = SHELTER_TELEMETRY_PROFILES[site.kode_pop] || SHELTER_TELEMETRY_PROFILES['POP_1JKU001'];
       document.getElementById('spSiteTitle').textContent = site.nama_pop || site.nama_pop_lengkap || site.kode_pop;
       document.getElementById('spSiteCode').textContent = site.kode_pop;
