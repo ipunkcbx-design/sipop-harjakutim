@@ -1615,6 +1615,7 @@ WHERE tanggal_open IS NULL;</pre>
 
       toggleSidebar(false);
       if (viewId === 'galeri') renderGaleriView();
+      if (viewId === 'smartpop') { initSmartPop3D(); if (smartPop3d) smartPop3d.renderer.setSize(smartPop3d.host.clientWidth, smartPop3d.host.clientHeight, false); }
     }
 
     function toggleSidebar(open) {
@@ -1755,6 +1756,7 @@ WHERE tanggal_open IS NULL;</pre>
     let smartPop3dRaf = 0;
     let smartPop3dDragging = false;
     let smartPop3dPointer = null;
+    let smartPop3dMoved = false;
     let smartPop3dTheta = -0.72;
     let smartPop3dPhi = 1.08;
     let smartPop3dRadius = 10.5;
@@ -1846,16 +1848,17 @@ WHERE tanggal_open IS NULL;</pre>
         };
         new ResizeObserver(resize).observe(host); resize();
         const canvas = renderer.domElement;
-        canvas.addEventListener('pointerdown', e => { smartPop3dDragging=true; smartPop3dPointer={x:e.clientX,y:e.clientY}; canvas.setPointerCapture(e.pointerId); });
+        canvas.addEventListener('pointerdown', e => { smartPop3dDragging=true; smartPop3dMoved=false; smartPop3dPointer={x:e.clientX,y:e.clientY}; canvas.setPointerCapture(e.pointerId); });
         canvas.addEventListener('pointermove', e => {
           if (!smartPop3dDragging || !smartPop3dPointer) return;
           const dx=e.clientX-smartPop3dPointer.x, dy=e.clientY-smartPop3dPointer.y;
+          if (Math.abs(dx)+Math.abs(dy)>2) smartPop3dMoved=true;
           smartPop3dPointer={x:e.clientX,y:e.clientY};
           smartPop3dTheta -= dx*0.008; smartPop3dPhi=Math.max(0.35,Math.min(1.48,smartPop3dPhi+dy*0.006));
         });
         canvas.addEventListener('pointerup', e => {
-          const moved=smartPop3dPointer && (Math.abs(e.clientX-smartPop3dPointer.x)+Math.abs(e.clientY-smartPop3dPointer.y)>5);
-          smartPop3dDragging=false; smartPop3dPointer=null;
+          const moved=smartPop3dMoved;
+          smartPop3dDragging=false; smartPop3dPointer=null; smartPop3dMoved=false;
           if (!moved) {
             const rect=canvas.getBoundingClientRect();
             smartPop3d.pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
