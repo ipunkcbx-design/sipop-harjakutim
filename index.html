@@ -164,7 +164,7 @@
         display: none;
       }
     }
-    @media (max-width: 380px) {
+    @media (max-width: 639px) {\n      #headerPlnLogo { padding-left: 6px; border-left: 0; }\n      #headerPlnLogo > div { gap: 5px; padding: 4px 6px; border-radius: 10px; }\n      #headerPlnLogo svg { width: 21px; height: 25px; }\n      #headerPlnLogo .text-\\[15px\\] { font-size: 11px; }\n      #headerPlnLogo .text-\\[11px\\] { font-size: 8px; }\n      #headerRoleBadge { max-width: 175px; overflow: hidden; }\n      #headerRoleLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }\n    }\n    @media (max-width: 380px) {
       #sidebar nav ul { gap: 7px; }
       #sidebar nav ul li button { min-height: 116px; padding: 9px 5px; font-size: 11px; }
       #sidebar nav ul li button > svg,
@@ -443,7 +443,7 @@
               </div>
 
               <!-- Logo PLN Icon Plus Pojok Kanan Atas -->
-              <div class="hidden sm:flex items-center pl-2 border-l border-slate-200/90" title="PLN Icon Plus • HARJAKUTIM">
+              <div id="headerPlnLogo" class="flex items-center pl-1 sm:pl-2 border-l border-slate-200/90 shrink-0" title="PLN Icon Plus • HARJAKUTIM">
                 <div class="flex items-center gap-2 px-2 py-1 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
                   <svg class="w-7 h-8 shrink-0" viewBox="0 0 64 76" fill="none">
                     <rect width="64" height="76" rx="6" fill="#FFF200"/>
@@ -1375,12 +1375,12 @@ WHERE tanggal_open IS NULL;</pre>
         adminMenu.classList.remove('hidden');
         sidebarCta.classList.remove('hidden');
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80';
-        label.textContent = `Admin ISP • ${session.username}`;
+        label.textContent = `Admin ISP • ID: ${session.username}`;
       } else {
         adminMenu.classList.add('hidden');
         sidebarCta.classList.add('hidden');
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200/80';
-        label.textContent = `User / Viewer • ${session.username}`;
+        label.textContent = `User / Viewer • ID: ${session.username}`;
       }
     }
 
