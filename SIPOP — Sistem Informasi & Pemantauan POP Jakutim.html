@@ -1,0 +1,1810 @@
+<!-- ... existing code ... -->
+    .shelter-node { transition: transform 0.15s ease, filter 0.15s ease; }
+    .shelter-node:hover { filter: brightness(0.97); }
+    .photo-thumb-card { transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease; }
+    .photo-thumb-card:hover { transform: translateY(-2px); }
+
+    /* Tampilan kartu responsif mobile untuk tabel operasional agar nyaman di ponsel lapangan */
+    @media (max-width: 639px) {
+      .mobile-card-table thead {
+        display: none;
+      }
+      .mobile-card-table tbody {
+        display: block;
+        padding: 0.75rem;
+      }
+      .mobile-card-table tbody tr {
+        display: block;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 1rem;
+        margin-bottom: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      }
+      .mobile-card-table tbody tr:last-child {
+        margin-bottom: 0;
+      }
+      .mobile-card-table tbody td {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.55rem 0.65rem;
+        text-align: right !important;
+        max-width: none !important;
+        border-bottom: 1px dashed #f1f5f9;
+      }
+      .mobile-card-table tbody td:last-child {
+        border-bottom: 0;
+        justify-content: flex-end;
+      }
+      .mobile-card-table tbody td::before {
+        content: attr(data-label);
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b;
+        text-align: left;
+        flex-shrink: 0;
+        padding-top: 2px;
+      }
+    }
+  </style>
+</head>
+<!-- ... existing code ... -->
+                    <span>Temuan &amp; TL</span>
+                    </span>
+                    <span id="navTemuanBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-600 tabular-nums">3</span>
+                  </button>
+                </li>
+                <li>
+                  <button onclick="navigate('galeri')" data-nav="galeri" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <span class="flex items-center gap-3">
+                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                      <span>Galeri Dokumentasi</span>
+                    </span>
+                    <span id="navGaleriBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 tabular-nums">0</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <!-- ADMINISTRASI (KHUSUS ADMIN ISP) -->
+<!-- ... existing code ... -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="mobile-card-table w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Kode POP</th>
+                      <th class="py-3.5 px-4">Nama Site POP</th>
+                      <th class="py-3.5 px-4">Wilayah / Area</th>
+                      <th class="py-3.5 px-4">Building</th>
+                      <th class="py-3.5 px-4">Koordinat</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="masterTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 3: SMART POP & ATS (DENAH SHELTER 2D INTERAKTIF)           -->
+<!-- ... existing code ... -->
+          <!-- =============================================================== -->
+          <!-- VIEW 4: PM ISP (FORM BB)                                        -->
+          <!-- =============================================================== -->
+          <section id="view-formbb" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Preventive Maintenance ISP (Form BB)</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Dokumentasi foto (<code>FORM BB_Images</code>) &amp; laporan PDF per baris terhubung otomatis ke Google Drive, serta baris bertemuan masuk ke <strong>Temuan &amp; TL</strong>.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="formBbCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">5 Laporan PM</span>
+                <span id="formBbBridgeBadge" class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 text-xs font-semibold tabular-nums">Image Bridge: Siap</span>
+                <button onclick="navigate('galeri')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold shadow-2xs transition-colors cursor-pointer">
+                  <span>Galeri Foto</span>
+                </button>
+                <a href="https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder PDF PM ISP ↗</a>
+              </div>
+            </div>
+
+            <!-- Filter Tanggal & Pencarian PM ISP -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-card flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-slate-600">Filter Periode:</span>
+                <input id="formBbMonthFilter" type="month" onchange="renderFormBbTable()" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500" title="Filter bulan PM" />
+                <input id="formBbDateFrom" type="date" onchange="renderFormBbTable()" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-indigo-500" title="Dari tanggal" />
+                <span class="text-xs text-slate-400">s/d</span>
+                <input id="formBbDateTo" type="date" onchange="renderFormBbTable()" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-indigo-500" title="Sampai tanggal" />
+                <button type="button" onclick="resetFormBbFilters()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">Reset Filter</button>
+              </div>
+              <div class="text-[11px] text-slate-500">
+                Folder Foto: <a href="https://drive.google.com/drive/folders/1evq5jytlbJcjRKrH6kEo2peO5MwL5KqX?hl=ID" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:underline">FORM BB_Images ↗</a>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="mobile-card-table w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Tanggal &amp; No WO</th>
+                      <th class="py-3.5 px-4">Site POP</th>
+                      <th class="py-3.5 px-4">Pelaksana</th>
+                      <th class="py-3.5 px-4">Rectifier &amp; Baterai</th>
+                      <th class="py-3.5 px-4">Dokumentasi</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4">Temuan</th>
+                      <th class="py-3.5 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="formBbTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 5: REPORT HARIAN                                           -->
+          <!-- =============================================================== -->
+          <section id="view-harian" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Report Harian Pekerjaan Lapangan</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Rekap pekerjaan tim HARJAKUTIM lengkap dengan dokumentasi foto kegiatan &amp; tautan PDF laporan.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="harianCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">0 Report</span>
+                <a href="https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder Report Harian ↗</a>
+              </div>
+            </div>
+
+            <!-- Filter Periode Report Harian -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-card flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-slate-600">Filter Periode:</span>
+                <input id="harianMonthFilter" type="month" onchange="renderHarianTable()" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500" title="Filter bulan report" />
+                <input id="harianDateFrom" type="date" onchange="renderHarianTable()" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-indigo-500" title="Dari tanggal" />
+                <span class="text-xs text-slate-400">s/d</span>
+                <input id="harianDateTo" type="date" onchange="renderHarianTable()" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-indigo-500" title="Sampai tanggal" />
+                <button type="button" onclick="resetHarianFilters()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">Reset Filter</button>
+              </div>
+              <div class="text-[11px] text-slate-500">Folder Foto: <code>REPORT HARIAN_Images</code></div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="mobile-card-table w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Tanggal &amp; WO</th>
+                      <th class="py-3.5 px-4">Lokasi POP</th>
+                      <th class="py-3.5 px-4">Deskripsi Pekerjaan</th>
+                      <th class="py-3.5 px-4">Pelaksana</th>
+                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4 text-right">Dokumentasi &amp; PDF</th>
+                    </tr>
+                  </thead>
+                  <tbody id="harianTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 6: UJI KAPASITAS BATERAI                                   -->
+          <!-- =============================================================== -->
+          <section id="view-ujikapasitas" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Uji Kapasitas Baterai POP</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Hasil uji beban dummyload, durasi backup baterai, dokumentasi foto, dan laporan PDF per site.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="ujiCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">0 Laporan Uji</span>
+                <a href="https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder PDF Uji Kapasitas ↗</a>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="mobile-card-table w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Tanggal Uji</th>
+                      <th class="py-3.5 px-4">Site POP</th>
+                      <th class="py-3.5 px-4">Merk &amp; Kapasitas</th>
+                      <th class="py-3.5 px-4">Tegangan Awal → Akhir</th>
+                      <th class="py-3.5 px-4">Backup Time</th>
+                      <th class="py-3.5 px-4">Kelayakan</th>
+                      <th class="py-3.5 px-4 text-right">Dokumentasi &amp; PDF</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ujiTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 7: TEMUAN & TINDAK LANJUT (TL)                             -->
+          <!-- =============================================================== -->
+          <section id="view-temuan" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Temuan Lapangan &amp; Tindak Lanjut (TL)</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Monitoring penyelesaian temuan lapangan lengkap dengan tanggal Open, progres TL, dan tanggal Closed.</p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button onclick="setTemuanFilter('ALL')" data-tfilter="ALL" class="tfilter-btn px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">Semua</button>
+                <button onclick="setTemuanFilter('OPEN')" data-tfilter="OPEN" class="tfilter-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">Open</button>
+                <button onclick="setTemuanFilter('PROGRESS')" data-tfilter="PROGRESS" class="tfilter-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">On Progress</button>
+                <button onclick="setTemuanFilter('CLOSED')" data-tfilter="CLOSED" class="tfilter-btn px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">Closed</button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="mobile-card-table w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <th class="py-3.5 px-4">Tiket &amp; Sumber</th>
+                      <th class="py-3.5 px-4">Site POP</th>
+                      <th class="py-3.5 px-4">Deskripsi Temuan</th>
+                      <th class="py-3.5 px-4">Tgl Open &amp; Closed</th>
+                      <th class="py-3.5 px-4">Status TL</th>
+                      <th class="py-3.5 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="temuanTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 7B: GALERI DOKUMENTASI FOTO KEGIATAN LAPANGAN              -->
+          <!-- =============================================================== -->
+          <section id="view-galeri" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Galeri Dokumentasi Kegiatan Tim ISP</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Kumpulan foto PM ISP (Form BB), Report Harian, Uji Kapasitas, dan Temuan dari Google Drive melalui <strong>Apps Script Image Bridge</strong>.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="galeriCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">0 Foto</span>
+                <button type="button" onclick="syncImageBridgeAll(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm cursor-pointer">
+                  <span>Muat Ulang dari Drive</span>
+                </button>
+                <a href="https://drive.google.com/drive/folders/1evq5jytlbJcjRKrH6kEo2peO5MwL5KqX?hl=ID" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold">Folder FORM BB_Images ↗</a>
+              </div>
+            </div>
+
+            <!-- Bar Filter Galeri -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="galeriCategoryFilter" onchange="renderGaleriView()" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer">
+                  <option value="ALL">Semua Kategori Modul</option>
+                  <option value="form_bb">PM ISP (Form BB)</option>
+                  <option value="report_harian">Report Harian</option>
+                  <option value="uji_kapasitas">Uji Kapasitas</option>
+                  <option value="temuan">Temuan &amp; TL</option>
+                </select>
+                <select id="galeriSiteFilter" onchange="renderGaleriView()" class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:border-indigo-500 cursor-pointer">
+                  <option value="ALL">Semua Site POP</option>
+                </select>
+                <input id="galeriKeywordFilter" type="text" oninput="renderGaleriView()" placeholder="Cari Rectifier, WO, kode POP, nama file..." class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-indigo-500" />
+                <button type="button" onclick="resetGaleriFilters()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">Reset</button>
+              </div>
+              <div id="galeriBridgeStatusText" class="text-[11px] font-medium text-slate-500">
+                Status Bridge: Menunggu sinkronisasi...
+              </div>
+            </div>
+
+            <!-- Grid Kartu Foto -->
+            <div id="galeriGridContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW 8: SUPABASE & AKUN (KHUSUS ADMIN ISP)                      -->
+          <!-- =============================================================== -->
+          <section id="view-supabase" class="hidden space-y-5">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Koneksi Supabase Live, Image Bridge Drive &amp; Manajemen Akun</h1>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Integrasi Supabase JS v2, endpoint Google Apps Script Image Bridge untuk foto Google Drive, &amp; pengelolaan akun lokal.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Konfigurasi Supabase -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card space-y-4">
+                <div>
+                  <h2 class="font-bold text-slate-900 text-base">Konfigurasi Database Supabase Live</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Hubungkan langsung ke project Supabase untuk membaca tabel operasional secara real-time.</p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Project URL</label>
+                  <input id="sbUrlInput" type="text" placeholder="https://xyz.supabase.co" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Supabase Anon Public Key</label>
+                  <input id="sbAnonInput" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500" />
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="saveAndConnectSupabase()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Simpan &amp; Hubungkan Live</button>
+                  <button type="button" onclick="switchToDemoMode()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Gunakan Mode Simulasi</button>
+                </div>
+              </div>
+
+              <!-- Konfigurasi Google Apps Script Image Bridge -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card space-y-4">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-bold text-slate-900 text-base">Google Apps Script Image Bridge (Drive)</h2>
+                    <span id="bridgeAdminPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700">Belum Diuji</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">Memetakan path relatif dari Google Sheet (misal <code>FORM BB_Images/WP112026020249.Foto Display Rectifier.101337.jpg</code>) ke <code>thumbnailUrl</code> dan <code>viewUrl</code> Google Drive.</p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">URL Web App Google Apps Script (<code>/exec</code>)</label>
+                  <input id="imageBridgeUrlInput" type="text" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:bg-white focus:border-indigo-500" />
+                </div>
+
+                <div id="imageBridgeStatusBox" class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1">
+                  <div>Endpoint terpasang untuk kategori: <code>form_bb</code>, <code>report_harian</code>, <code>uji_kapasitas</code>, dan <code>temuan</code>.</div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="saveAndTestImageBridge()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Simpan &amp; Uji Koneksi Bridge</button>
+                  <button type="button" onclick="resetImageBridgeDefault()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Reset URL Default</button>
+                </div>
+              </div>
+
+              <!-- Manajemen Kredensial Lokal -->
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card space-y-4 lg:col-span-2">
+                <div>
+                  <h2 class="font-bold text-slate-900 text-base">Manajemen Akun &amp; Kata Sandi Lokal (RBAC)</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Ubah kata sandi untuk akun <strong>User / Viewer</strong> atau <strong>Admin ISP</strong> yang tersimpan di browser ini.</p>
+                </div>
+                <div id="accountManagerList" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL & UPDATE TINDAK LANJUT -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div>
+          <div id="modalSubtitle" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">DETAIL DATA</div>
+          <h3 id="modalTitle" class="text-base font-bold text-slate-900 mt-0.5">Judul Modal</h3>
+        </div>
+        <button type="button" onclick="closeModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- MODAL LIGHTBOX GALERI FOTO DOKUMENTASI -->
+  <div id="photoLightboxModal" onclick="handleLightboxBackdropClick(event)" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/70">
+        <div class="min-w-0">
+          <div id="lightboxBadge" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">DOKUMENTASI FOTO</div>
+          <h3 id="lightboxTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">Judul Dokumentasi</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="stepLightboxPhoto(-1)" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">← Prev</button>
+          <span id="lightboxCounter" class="text-xs font-semibold text-slate-500 tabular-nums px-1">1 / 1</span>
+          <button type="button" onclick="stepLightboxPhoto(1)" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">Next →</button>
+          <button type="button" onclick="closePhotoLightbox()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer" title="Tutup">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div class="relative rounded-2xl bg-slate-950 border border-slate-800 min-h-[250px] sm:min-h-[380px] flex items-center justify-center overflow-hidden p-2">
+          <img id="lightboxImg" src="" alt="Dokumentasi Foto Lapangan" referrerpolicy="no-referrer" onload="onLightboxImageLoaded()" onerror="onLightboxImageError()" class="max-h-[55vh] w-auto max-w-full rounded-xl object-contain" />
+          <div id="lightboxFallbackBox" class="hidden max-w-md mx-auto text-center p-5 rounded-2xl bg-slate-900/95 border border-slate-700 text-slate-200 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Pratinjau Gambar Belum Terindeks / Perlu Buka Drive</div>
+            <p id="lightboxFallbackReason" class="text-xs text-slate-300 leading-relaxed">
+              File <code id="lightboxFallbackFileName" class="text-sky-300">foto.jpg</code> belum terpetakan oleh Google Apps Script Image Bridge atau izin folder Google Drive belum diset ke <strong>Anyone with the link — Viewer</strong>.
+            </p>
+            <a id="lightboxFallbackDriveBtn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+              Buka Folder / File di Google Drive ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Thumbnail Strip jika foto > 1 -->
+        <div id="lightboxThumbStrip" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="space-y-1 text-xs min-w-0">
+            <div id="lightboxCaption" class="font-bold text-slate-900 text-sm">Keterangan Foto</div>
+            <div id="lightboxFilePath" class="font-mono text-[11px] text-slate-600 truncate">FORM BB_Images/...</div>
+            <div id="lightboxMeta" class="text-slate-500 tabular-nums">Site • WO • Tanggal • Pelaksana</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="copyCurrentPhotoDriveLink()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Salin Link</button>
+            <a id="lightboxDriveLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+              <span>Buka di Google Drive ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-xl">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMessage">Notifikasi</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI FOLDER GOOGLE DRIVE & APPS SCRIPT IMAGE BRIDGE
+    // =========================================================================
+    const DEFAULT_IMAGE_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbxtkbVpMjdL8eK0ZsYur0fM0Wfv-k8HvVp-fg8kkP6z-hAC4_9pLrp5AZwrnNPhQ8aM/exec';
+
+    const DRIVE_FOLDER_LINKS = {
+      form_bb_images: 'https://drive.google.com/drive/folders/1evq5jytlbJcjRKrH6kEo2peO5MwL5KqX?hl=ID',
+      form_bb_pdf: 'https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link',
+      report_harian_pdf: 'https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link',
+      uji_kapasitas_pdf: 'https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link',
+      root_drive: 'https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link'
+    };
+
+    // =========================================================================
+    // 2. DATA SIMULASI OPERASIONAL POP JAKUTIM (TIM ISP & PATH FOTO FORM BB)
+    // =========================================================================
+    const DEMO_DATA = {
+      master_pop: [
+        { kode_pop: 'POP_1JKU001', nama_pop: 'POP Pluit', nama_pop_lengkap: 'POP_1JKU001_SHELTER_PLUIT', building: 'Shelter', area: 'Jakarta Utara', koordinat: '-6.1182, 106.7942', status: 'Online' },
+        { kode_pop: 'POP_1JKU002', nama_pop: 'POP Muara Karang', nama_pop_lengkap: 'POP_1JKU002_SHELTER_MUARA_KARANG', building: 'Shelter', area: 'Jakarta Utara', koordinat: '-6.1135, 106.7789', status: 'Online' },
+        { kode_pop: 'POP_1JKU003', nama_pop: 'POP Sunter', nama_pop_lengkap: 'POP_1JKU003_SHELTER_SUNTER', building: 'Shelter', area: 'Jakarta Utara', koordinat: '-6.1384, 106.8631', status: 'Online' },
+        { kode_pop: 'POP_1JKU004', nama_pop: 'POP Tanjung Priok', nama_pop_lengkap: 'POP_1JKU004_SHELTER_TANJUNG_PRIOK', building: 'Shelter', area: 'Jakarta Utara', koordinat: '-6.1088, 106.8825', status: 'Online' },
+        { kode_pop: 'POP_1JKT001', nama_pop: 'POP Pulogadung', nama_pop_lengkap: 'POP_1JKT001_SHELTER_PULOGADUNG', building: 'Shelter', area: 'Jakarta Timur', koordinat: '-6.1835, 106.9122', status: 'Online' },
+        { kode_pop: 'POP_1JKP005', nama_pop: 'POP Kemayoran', nama_pop_lengkap: 'POP_1JKP005_INDOOR_KEMAYORAN', building: 'Indoor', area: 'Jakarta Pusat / Utara', koordinat: '-6.1562, 106.8485', status: 'Online' },
+        { kode_pop: 'POP_1JKT004', nama_pop: 'POP Cawang', nama_pop_lengkap: 'POP_1JKT004_INDOOR_CAWANG', building: 'Indoor', area: 'Jakarta Timur', koordinat: '-6.2458, 106.8712', status: 'Online' },
+        { kode_pop: 'ODC_1JKU008', nama_pop: 'POP Ancol', nama_pop_lengkap: 'ODC_1JKU008_ANCOL_MARINA', building: 'ODC', area: 'Jakarta Utara', koordinat: '-6.1224, 106.8315', status: 'Online' }
+      ],
+      trx_form_bb: [
+        {
+          no_wo: 'WO-BB-2026-0416',
+          tanggal_pelaksanaan: '2026-12-06T09:15:00+07:00',
+          nama_pelaksana: 'Rizky Pratama & Tim ISP 1',
+          nama_pop: 'POP Pluit',
+          kode_pop: 'POP_1JKU001',
+          building: 'Shelter',
+          rectifier_baterai: 'Vertiv 49.0 Vdc (Float) • Lithium SOC 95%',
+          status_pm: 'Selesai',
+          temuan: null,
+          rekomendasi: 'Pertahankan jadwal rotasi AC 1 & AC 2 setiap 12 jam.',
+          foto_display_rectifier: 'FORM BB_Images/WP112026020249.Foto Display Rectifier.101337.jpg',
+          foto_rectifier: 'FORM BB_Images/WP112026020479.Foto Display Rectifier.093159.jpg',
+          foto_rck_rectifier: 'FORM BB_Images/WP112026020685.Foto Display Rectifier.070721.jpg',
+          link_pdf: DRIVE_FOLDER_LINKS.form_bb_pdf
+        },
+        {
+          no_wo: 'WO-BB-2026-0415',
+          tanggal_pelaksanaan: '2026-12-05T14:00:00+07:00',
+          nama_pelaksana: 'Dimas Saputra & Tim ISP 2',
+          nama_pop: 'POP Pulogadung',
+          kode_pop: 'POP_1JKT001',
+          building: 'Shelter',
+          rectifier_baterai: 'Eaton 49.0 Vdc (Float) • Lithium SOC 91%',
+          status_pm: 'Selesai (Ada Temuan)',
+          temuan: 'Unit AC 2 mengalami high ampere pada kompresor, suhu ruang shelter sempat naik ke 26.1°C.',
+          rekomendasi: 'Lakukan pembersihan kondensor/evaporator AC 2 dan cek tekanan freon R32.',
+          foto_display_rectifier: 'FORM BB_Images/POP_1CKG016_PULOGADUNG GI SHELTER.Foto Display Rectifier.jpg',
+          foto_rectifier: 'FORM BB_Images/WP112026020921.Foto Display Rectifier.051516.jpg',
+          link_pdf: DRIVE_FOLDER_LINKS.form_bb_pdf
+        },
+        {
+          no_wo: 'WO-BB-2026-0413',
+          tanggal_pelaksanaan: '2026-12-04T10:30:00+07:00',
+          nama_pelaksana: 'Fajar Nugroho & Tim ISP 1',
+          nama_pop: 'POP Sunter',
+          kode_pop: 'POP_1JKU003',
+          building: 'Shelter',
+          rectifier_baterai: 'Vertiv 49.0 Vdc (Float) • Lithium SOC 96%',
+          status_pm: 'Selesai',
+          temuan: 'Nihil',
+          rekomendasi: 'Pembersihan filter udara ruang genset secara berkala.',
+          foto_display_rectifier: 'FORM BB_Images/POP_1TJP10018_GH SD 27 SUNTER JAYA _13663131539464214605.Foto Display Rectifier.jpg',
+          foto_rck_rectifier: 'FORM BB_Images/WP112026020923.Foto Display Rectifier.082045.jpg',
+          link_pdf: DRIVE_FOLDER_LINKS.form_bb_pdf
+        },
+        {
+          no_wo: 'WO-BB-2026-0411',
+          tanggal_pelaksanaan: '2026-12-03T11:20:00+07:00',
+          nama_pelaksana: 'Andi Wijaya & Tim ISP 3',
+          nama_pop: 'POP Tanjung Priok',
+          kode_pop: 'POP_1JKU004',
+          building: 'Shelter',
+          rectifier_baterai: 'Huawei 49.0 Vdc (Float) • Lithium SOC 94%',
+          status_pm: 'Selesai (Ada Temuan)',
+          temuan: 'Sensor DoorLock pintu utama kadang terbaca terbuka sesaat akibat engsel magnetik kendor.',
+          rekomendasi: 'Kencangkan braket sensor magnetik DoorLock pada kusen pintu utama.',
+          foto_display_rectifier: 'FORM BB_Images/POP_1TJP10014_TANJUNG PRIUK UP3.Foto Display Rectifier.jpg',
+          foto_rectifier: 'FORM BB_Images/Wp112026021092.Foto Display Rectifier.053904.jpg',
+          link_pdf: DRIVE_FOLDER_LINKS.form_bb_pdf
+        },
+        {
+          no_wo: 'WO-BB-2026-0409',
+          tanggal_pelaksanaan: '2026-12-02T09:00:00+07:00',
+          nama_pelaksana: 'Rizky Pratama & Tim ISP 2',
+          nama_pop: 'POP Muara Karang',
+          kode_pop: 'POP_1JKU002',
+          building: 'Shelter',
+          rectifier_baterai: 'Vertiv 49.0 Vdc (Float) • Lithium SOC 97%',
+          status_pm: 'Selesai',
+          temuan: 'Nihil',
+          rekomendasi: 'Kondisi seluruh perangkat optimal.',
+          foto_display_rectifier: 'FORM BB_Images/Wp 112026021092.Foto Display Rectifier.083741.jpg',
+          link_pdf: DRIVE_FOLDER_LINKS.form_bb_pdf
+        }
+      ],
+      trx_report_harian: [
+        {
+          id_wo: 'RH-2026-1206-01',
+          tanggal: '2026-12-06T11:30:00+07:00',
+          lokasi_pop: 'POP Pluit (POP_1JKU001)',
+          kode_pop: 'POP_1JKU001',
+          deskripsi_pekerjaan: 'Pengecekan rutin Rectifier Vertiv, pengujian auto-start ATS Deep Sea DSE 7320 & kebersihan shelter.',
+          pelaksana: 'Tim ISP 1 (Rizky P.)',
+          status_akhir: 'Closed',
+          foto_dokumentasi: 'FORM BB_Images/WP112026020249.Foto Display Rectifier.101337.jpg',
+          link_pdf: DRIVE_FOLDER_LINKS.report_harian_pdf
+        },
+        {
+          id_wo: 'RH-2026-1205-04',
+          tanggal: '2026-12-05T16:15:00+07:00',
+          lokasi_pop: 'POP Pulogadung (POP_1JKT001)',
+          kode_pop: 'POP_1JKT001',
+          deskripsi_pekerjaan: 'Tindak lanjut awal pembersihan filter & evaporator Unit AC 2 pasca temuan high ampere.',
+          pelaksana: 'Tim ISP 2 (Dimas S.)',
+          status_akhir: 'Open',
+          foto_dokumentasi: 'FORM BB_Images/POP_1CKG016_PULOGADUNG GI SHELTER.Foto Display Rectifier.jpg',
+          link_pdf: DRIVE_FOLDER_LINKS.report_harian_pdf
+        },
+        {
+          id_wo: 'RH-2026-1204-02',
+          tanggal: '2026-12-04T15:00:00+07:00',
+          lokasi_pop: 'POP Kemayoran (POP_1JKP005)',
+          kode_pop: 'POP_1JKP005',
+          deskripsi_pekerjaan: 'Perapihan patchcord ODF & labelisasi jalur uplink core router indoor.',
+          pelaksana: 'Tim ISP 3 (Andi W.)',
+          status_akhir: 'Closed',
+          foto_dokumentasi: '',
+          link_pdf: DRIVE_FOLDER_LINKS.report_harian_pdf
+        }
+      ],
+      trx_uji_kapasitas: [
+        {
+          id_uji: 'UK-2026-088',
+          tanggal_uji: '2026-12-04T13:00:00+07:00',
+          kode_pop: 'POP_1JKU001',
+          nama_pop: 'POP Pluit',
+          merk_batre: 'Lithium LiFePO4 48V 200Ah (2 Bank)',
+          tegangan_awal_v: 49.0,
+          tegangan_akhir_v: 47.4,
+          total_backup_time: '4 Jam 40 Menit',
+          status_kelayakan: 'Laik Operasi',
+          foto_dokumentasi: 'FORM BB_Images/WP112026020479.Foto Display Rectifier.093159.jpg',
+          link_pdf: DRIVE_FOLDER_LINKS.uji_kapasitas_pdf
+        },
+        {
+          id_uji: 'UK-2026-087',
+          tanggal_uji: '2026-12-02T10:00:00+07:00',
+          kode_pop: 'POP_1JKU003',
+          nama_pop: 'POP Sunter',
+          merk_batre: 'Lithium LiFePO4 48V 200Ah (2 Bank)',
+          tegangan_awal_v: 49.0,
+          tegangan_akhir_v: 47.6,
+          total_backup_time: '4 Jam 52 Menit',
+          status_kelayakan: 'Laik Operasi',
+          foto_dokumentasi: 'FORM BB_Images/POP_1TJP10018_GH SD 27 SUNTER JAYA _13663131539464214605.Foto Display Rectifier.jpg',
+          link_pdf: DRIVE_FOLDER_LINKS.uji_kapasitas_pdf
+        },
+        {
+          id_uji: 'UK-2026-085',
+          tanggal_uji: '2026-11-29T14:30:00+07:00',
+          kode_pop: 'POP_1JKT004',
+          nama_pop: 'POP Cawang',
+          merk_batre: 'VRLA 48V 150Ah (1 Bank)',
+          tegangan_awal_v: 49.0,
+          tegangan_akhir_v: 45.8,
+          total_backup_time: '2 Jam 15 Menit',
+          status_kelayakan: 'Perlu Rekomendasi Penggantian',
+          foto_dokumentasi: '',
+          link_pdf: DRIVE_FOLDER_LINKS.uji_kapasitas_pdf
+        }
+      ],
+      trx_temuan: [
+        {
+          id_tiket: 'TMN-2026-091',
+          sumber_modul: 'Smart PoP & ATS',
+          kode_pop: 'POP_1JKU002',
+          nama_pop: 'POP Muara Karang',
+          deskripsi_temuan: 'Level BBM tangki harian Genset 500 kVA turun ke 68% pasca uji pemanasan rutin.',
+          tanggal_temuan: '2026-12-03T08:30:00+07:00',
+          tanggal_closed: null,
+          status_tl: 'On Progress',
+          catatan_tl: 'Pengajuan pengisian solar industri 200 liter dijadwalkan besok pagi.',
+          pic_tl: 'Koordinator Basecamp ISP'
+        },
+        {
+          id_tiket: 'TMN-2026-089',
+          sumber_modul: 'Uji Kapasitas',
+          kode_pop: 'POP_1JKT004',
+          nama_pop: 'POP Cawang',
+          deskripsi_temuan: 'Drop tegangan VRLA Bank 1 lebih cepat dari standar pada menit ke-120 saat uji dummyload.',
+          tanggal_temuan: '2026-11-29T16:00:00+07:00',
+          tanggal_closed: '2026-12-04T15:20:00+07:00',
+          status_tl: 'Closed',
+          catatan_tl: 'Sudah dilakukan penggantian 1 string baterai cadangan dan uji ulang tegangan stabil di 49.0 Vdc.',
+          pic_tl: 'Tim ISP 3'
+        }
+      ]
+    };
+
+    const SHELTER_TELEMETRY_PROFILES = {
+      'POP_1JKU001': { rectV: '49.0 Vdc', loadA: '86 A', soc: 95, backup: '4 Jam 40 Menit', temp: '21.2 °C', rh: '52%', fuel: 88, hours: '142.5 Jam', ac1: 'Set 19°C • ON', ac2: 'Standby Rotasi' },
+      'POP_1JKU002': { rectV: '49.0 Vdc', loadA: '79 A', soc: 97, backup: '5 Jam 05 Menit', temp: '20.8 °C', rh: '50%', fuel: 68, hours: '164.0 Jam', ac1: 'Standby Rotasi', ac2: 'Set 19°C • ON' },
+      'POP_1JKU003': { rectV: '49.0 Vdc', loadA: '92 A', soc: 96, backup: '4 Jam 52 Menit', temp: '21.5 °C', rh: '53%', fuel: 91, hours: '118.2 Jam', ac1: 'Set 19°C • ON', ac2: 'Standby Rotasi' },
+      'POP_1JKU004': { rectV: '49.0 Vdc', loadA: '84 A', soc: 94, backup: '4 Jam 30 Menit', temp: '22.0 °C', rh: '54%', fuel: 85, hours: '151.8 Jam', ac1: 'Set 20°C • ON', ac2: 'Standby Rotasi' },
+      'POP_1JKT001': { rectV: '49.0 Vdc', loadA: '98 A', soc: 91, backup: '4 Jam 10 Menit', temp: '23.4 °C', rh: '56%', fuel: 82, hours: '189.4 Jam', ac1: 'Set 18°C • ON', ac2: 'Cek Kompresor' }
+    };
+
+    // =========================================================================
+    // 3. STATE APLIKASI & RBAC
+    // =========================================================================
+    const DEFAULT_SB_URL = 'https://engyuzaleykweuymexso.supabase.co';
+    const DEFAULT_SB_KEY = localStorage.getItem('sipop_sb_key') || '';
+    const savedImageBridgeUrl = localStorage.getItem('sipop_image_bridge_url') || DEFAULT_IMAGE_BRIDGE_URL;
+
+    const appState = {
+      authSession: JSON.parse(localStorage.getItem('sipop_auth_session_v5') || 'null'),
+      selectedLoginRole: 'user',
+      currentView: 'overview',
+      searchQuery: '',
+      categoryFilter: 'ALL',
+      temuanStatusFilter: 'ALL',
+      selectedShelterCode: 'POP_1JKU001',
+      selectedShelterDeviceId: 'rect',
+      shelterDoorLocked: true,
+      mode: 'demo',
+      sbUrl: localStorage.getItem('sipop_sb_url') || DEFAULT_SB_URL,
+      sbKey: DEFAULT_SB_KEY,
+      imageBridgeUrl: savedImageBridgeUrl,
+      driveImageMap: {
+        form_bb: {},
+        report_harian: {},
+        uji_kapasitas: {},
+        temuan: {}
+      },
+      bridgeStatus: {
+        loaded: false,
+        ok: false,
+        totalMapped: 0,
+        lastMessage: 'Menunggu sinkronisasi Image Bridge...'
+      },
+      lightboxList: [],
+      lightboxIndex: 0,
+      supabaseClient: null,
+      data: JSON.parse(JSON.stringify(DEMO_DATA))
+    };
+
+    let chartSiteInstance = null;
+    let chartTemuanInstance = null;
+
+    // =========================================================================
+    // 4. OTENTIKASI RBAC (USER/VIEWER & ADMIN ISP)
+    // =========================================================================
+    function getStoredAccounts() {
+      const defaults = {
+        user: { username: 'ispjakutim', password: 'user123', role: 'user', label: 'User / Viewer' },
+        admin: { username: 'admin', password: '123', role: 'admin', label: 'Admin ISP' },
+        purnomosidi: { username: 'purnomosidi', password: '123', role: 'admin', label: 'Admin ISP (Purnomosidi)' }
+      };
+      const saved = JSON.parse(localStorage.getItem('sipop_rbac_accounts_v5') || 'null');
+      return saved ? { ...defaults, ...saved } : defaults;
+    }
+
+    function saveStoredAccounts(accounts) {
+      localStorage.setItem('sipop_rbac_accounts_v5', JSON.stringify(accounts));
+    }
+
+    function selectLoginRole(role) {
+      appState.selectedLoginRole = role;
+      const tabUser = document.getElementById('tabRoleUser');
+      const tabAdmin = document.getElementById('tabRoleAdmin');
+      const hint = document.getElementById('roleHintText');
+      const submitBtn = document.getElementById('loginSubmitBtn');
+      const errBox = document.getElementById('loginErrorBox');
+      if (errBox) errBox.classList.add('hidden');
+
+      if (role === 'admin') {
+        tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
+        tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
+        hint.innerHTML = 'Akses <strong>Admin ISP</strong> (<code>admin</code> / <code>purnomosidi</code>): Akses penuh seluruh operasional, update status TL, &amp; konfigurasi Supabase/Bridge.';
+        submitBtn.textContent = 'Masuk sebagai Admin ISP';
+      } else {
+        tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
+        tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
+        hint.innerHTML = 'Akses <strong>User / Viewer</strong> (<code>ispjakutim</code>): Pemantauan seluruh dashboard &amp; dokumentasi foto/PDF tanpa akses konfigurasi database/TL.';
+        submitBtn.textContent = 'Masuk sebagai User / Viewer';
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('loginPassword');
+      const btn = document.getElementById('togglePwBtn');
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Sembunyikan';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Tampilkan';
+      }
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const uname = (document.getElementById('loginUsername').value || '').trim().toLowerCase();
+      const pw = document.getElementById('loginPassword').value || '';
+      const errBox = document.getElementById('loginErrorBox');
+      const accounts = getStoredAccounts();
+
+      const matched = Object.values(accounts).find(acc => acc.username.toLowerCase() === uname && acc.password === pw);
+      if (!matched) {
+        errBox.textContent = 'Username atau kata sandi tidak sesuai. Periksa kembali kredensial Anda.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (appState.selectedLoginRole === 'admin' && matched.role !== 'admin') {
+        errBox.textContent = 'Akun ini terdaftar sebagai User / Viewer. Silakan pilih tab User / Viewer untuk masuk.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      appState.authSession = {
+        username: matched.username,
+        role: matched.role,
+        label: matched.label,
+        loginAt: new Date().toISOString()
+      };
+      localStorage.setItem('sipop_auth_session_v5', JSON.stringify(appState.authSession));
+
+      errBox.classList.add('hidden');
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      applyRoleUI();
+      renderAllViews();
+
+      if (appState.sbUrl && appState.sbKey) {
+        connectLiveSupabase();
+      }
+      syncImageBridgeAll(false);
+    }
+
+    function applyRoleUI() {
+      const session = appState.authSession;
+      if (!session) return;
+      const isAdmin = session.role === 'admin';
+      const adminMenu = document.getElementById('adminConfigMenuGroup');
+      const sidebarCta = document.getElementById('sidebarAdminCta');
+      const badge = document.getElementById('headerRoleBadge');
+      const label = document.getElementById('headerRoleLabel');
+
+      if (isAdmin) {
+        adminMenu.classList.remove('hidden');
+        sidebarCta.classList.remove('hidden');
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80';
+        label.textContent = `Admin ISP • ${session.username}`;
+      } else {
+        adminMenu.classList.add('hidden');
+        sidebarCta.classList.add('hidden');
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200/80';
+        label.textContent = `User / Viewer • ${session.username}`;
+        if (appState.currentView === 'supabase') {
+          navigate('overview');
+        }
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('sipop_auth_session_v5');
+      appState.authSession = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('loginPassword').value = '';
+      selectLoginRole('user');
+    }
+
+    // =========================================================================
+    // 5. GOOGLE APPS SCRIPT IMAGE BRIDGE & PARSER PATH GOOGLE DRIVE
+    // =========================================================================
+    async function fetchImageBridgeCategory(category) {
+      const baseUrl = (appState.imageBridgeUrl || '').trim();
+      if (!baseUrl) return {};
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const url = `${baseUrl}${sep}category=${encodeURIComponent(category)}`;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = await resp.json();
+      if (json && json.ok && json.files && typeof json.files === 'object') {
+        appState.driveImageMap[category] = json.files;
+        return json.files;
+      }
+      return {};
+    }
+
+    async function syncImageBridgeAll(notifyUser) {
+      const baseUrl = (appState.imageBridgeUrl || '').trim();
+      if (!baseUrl) return;
+
+      const categories = ['form_bb', 'report_harian', 'uji_kapasitas', 'temuan'];
+      let totalFiles = 0;
+      let anySuccess = false;
+
+      await Promise.all(categories.map(async (cat) => {
+        try {
+          const filesObj = await fetchImageBridgeCategory(cat);
+          const count = Object.keys(filesObj).length;
+          totalFiles += count;
+          anySuccess = true;
+        } catch (_err) {
+          // Biarkan kategori lain tetap berjalan jika salah satu kategori belum diisi folder ID
+        }
+      }));
+
+      appState.bridgeStatus = {
+        loaded: true,
+        ok: anySuccess,
+        totalMapped: totalFiles,
+        lastMessage: anySuccess
+          ? `Image Bridge aktif (${totalFiles} file terindeks dari Google Drive)`
+          : 'Image Bridge terhubung, menunggu konfigurasi folder ID di Apps Script'
+      };
+
+      updateImageBridgeIndicators();
+      renderAllViews();
+
+      if (notifyUser) {
+        showToast(anySuccess
+          ? `Sinkronisasi foto Drive selesai (${totalFiles} file terindeks)`
+          : 'Gagal memuat indeks foto dari Apps Script Image Bridge');
+      }
+    }
+
+    function updateImageBridgeIndicators() {
+      const { ok, totalMapped, lastMessage } = appState.bridgeStatus;
+      const bbBadge = document.getElementById('formBbBridgeBadge');
+      const galStatus = document.getElementById('galeriBridgeStatusText');
+      const adminPill = document.getElementById('bridgeAdminPill');
+      const adminBox = document.getElementById('imageBridgeStatusBox');
+
+      if (bbBadge) {
+        bbBadge.textContent = ok
+          ? `Drive Foto: ${totalMapped} Terindeks`
+          : 'Drive Foto: Mode Path';
+      }
+      if (galStatus) {
+        galStatus.textContent = lastMessage;
+      }
+      if (adminPill) {
+        adminPill.textContent = ok ? `Aktif (${totalMapped} File)` : 'Siap / Cek Folder ID';
+        adminPill.className = ok
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700';
+      }
+      if (adminBox) {
+        adminBox.innerHTML = `
+          <div class="font-semibold text-slate-800">${lastMessage}</div>
+          <div class="text-[11px] text-slate-500">URL Aktif: <span class="font-mono break-all">${appState.imageBridgeUrl}</span></div>
+        `;
+      }
+    }
+
+    function saveAndTestImageBridge() {
+      const inp = document.getElementById('imageBridgeUrlInput');
+      const val = (inp ? inp.value.trim() : '') || DEFAULT_IMAGE_BRIDGE_URL;
+      appState.imageBridgeUrl = val;
+      localStorage.setItem('sipop_image_bridge_url', val);
+      syncImageBridgeAll(true);
+    }
+
+    function resetImageBridgeDefault() {
+      appState.imageBridgeUrl = DEFAULT_IMAGE_BRIDGE_URL;
+      localStorage.setItem('sipop_image_bridge_url', DEFAULT_IMAGE_BRIDGE_URL);
+      const inp = document.getElementById('imageBridgeUrlInput');
+      if (inp) inp.value = DEFAULT_IMAGE_BRIDGE_URL;
+      syncImageBridgeAll(true);
+    }
+
+    function extractDriveFileIdFromUrl(str) {
+      if (!str) return '';
+      const s = String(str).trim();
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]{15,})/,
+        /[?&]id=([a-zA-Z0-9_-]{15,})/,
+        /\/d\/([a-zA-Z0-9_-]{15,})/
+      ];
+      for (const re of patterns) {
+        const m = s.match(re);
+        if (m && m[1]) return m[1];
+      }
+      return '';
+    }
+
+    function lookupMappedDriveFile(fileName, preferredCategory) {
+      if (!fileName) return null;
+      const cleanName = fileName.trim();
+      const lowerName = cleanName.toLowerCase();
+      const order = [preferredCategory, 'form_bb', 'report_harian', 'uji_kapasitas', 'temuan'].filter(Boolean);
+
+      for (const cat of order) {
+        const bucket = appState.driveImageMap[cat] || {};
+        if (bucket[cleanName]) return bucket[cleanName];
+        // Pencarian case-insensitive sebagai cadangan (misal Wp11... vs WP11...)
+        const foundKey = Object.keys(bucket).find(k => k.toLowerCase() === lowerName);
+        if (foundKey) return bucket[foundKey];
+      }
+      return null;
+    }
+
+    function resolveSinglePhotoEntry(rawEntry, label, meta, preferredCategory) {
+      if (!rawEntry) return null;
+      const cleaned = String(rawEntry).trim();
+      if (!cleaned || cleaned === '-' || cleaned.toLowerCase() === 'nihil' || cleaned.toLowerCase() === 'null') {
+        return null;
+      }
+
+      const fileName = cleaned.split('/').pop().trim();
+      const directId = extractDriveFileIdFromUrl(cleaned);
+      const mapped = lookupMappedDriveFile(fileName, preferredCategory);
+
+      let imgSrc = '';
+      let fallbackImgSrc = '';
+      let driveUrl = DRIVE_FOLDER_LINKS.form_bb_images;
+      let isMapped = false;
+
+      if (mapped) {
+        imgSrc = mapped.thumbnailUrl || '';
+        const mappedId = extractDriveFileIdFromUrl(mapped.thumbnailUrl || mapped.viewUrl);
+        fallbackImgSrc = mappedId ? `https://lh3.googleusercontent.com/d/${mappedId}=w1000` : '';
+        driveUrl = mapped.viewUrl || driveUrl;
+        isMapped = true;
+      } else if (directId) {
+        imgSrc = `https://drive.google.com/thumbnail?id=${directId}&sz=w1000`;
+        fallbackImgSrc = `https://lh3.googleusercontent.com/d/${directId}=w1000`;
+        driveUrl = cleaned.startsWith('http') ? cleaned : `https://drive.google.com/file/d/${directId}/view`;
+        isMapped = true;
+      } else if (cleaned.startsWith('http') && /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(cleaned)) {
+        imgSrc = cleaned;
+        driveUrl = cleaned;
+        isMapped = true;
+      }
+
+      return {
+        label: label || 'Dokumentasi Kegiatan',
+        rawPath: cleaned,
+        fileName,
+        imgSrc,
+        fallbackImgSrc,
+        driveUrl,
+        isMapped,
+        category: preferredCategory || 'form_bb',
+        no_wo: meta.no_wo || '-',
+        kode_pop: meta.kode_pop || '-',
+        nama_pop: meta.nama_pop || '-',
+        tanggal: meta.tanggal || '',
+        pelaksana: meta.pelaksana || '-'
+      };
+    }
+
+    function splitMultiPhotoField(val) {
+      if (!val) return [];
+      if (Array.isArray(val)) return val.flatMap(v => splitMultiPhotoField(v));
+      return String(val)
+        .split(/[\n,;]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function extractFormBbRowPhotos(row) {
+      const raw = row.raw_payload || {};
+      const meta = {
+        no_wo: row.no_wo || raw.no_wo || '-',
+        kode_pop: row.kode_pop || raw.kode_pop || '-',
+        nama_pop: row.nama_pop || raw.nama_pop || row.kode_pop || '-',
+        tanggal: row.tanggal_pelaksanaan || raw.tanggal_pelaksanaan || '',
+        pelaksana: row.nama_pelaksana || raw.nama_pelaksana || '-'
+      };
+
+      const fieldPairs = [
+        ['Foto Display Rectifier', row.foto_display_rectifier ?? raw.foto_display_rectifier ?? raw['Foto Display Rectifier']],
+        ['Foto Rectifier', row.foto_rectifier ?? raw.foto_rectifier ?? raw['Foto Rectifier']],
+        ['Foto Rack Rectifier', row.foto_rck_rectifier ?? raw.foto_rck_rectifier ?? raw['foto Rck Rectifier']],
+        ['Foto Baterai', row.foto_baterai ?? raw.foto_baterai ?? raw['Foto Baterai']],
+        ['Foto Shelter / AC', row.foto_ac ?? raw.foto_ac ?? raw['Foto AC']],
+        ['Dokumentasi PM', row.foto_dokumentasi ?? raw.foto_dokumentasi ?? row.link_foto ?? raw.link_foto]
+      ];
+
+      const photos = [];
+      const seenPaths = new Set();
+
+      fieldPairs.forEach(([label, fieldVal]) => {
+        splitMultiPhotoField(fieldVal).forEach(entry => {
+          if (seenPaths.has(entry)) return;
+          seenPaths.add(entry);
+          const resolved = resolveSinglePhotoEntry(entry, label, meta, 'form_bb');
+          if (resolved) photos.push(resolved);
+        });
+      });
+
+      return photos;
+    }
+
+    function extractReportHarianRowPhotos(row) {
+      const raw = row.raw_payload || {};
+      const meta = {
+        no_wo: row.id_wo || raw.id_wo || '-',
+        kode_pop: row.kode_pop || raw.kode_pop || '-',
+        nama_pop: row.lokasi_pop || raw.lokasi_pop || '-',
+        tanggal: row.tanggal || raw.tanggal || '',
+        pelaksana: row.pelaksana || raw.pelaksana || '-'
+      };
+      const rawField = row.foto_dokumentasi ?? raw.foto_dokumentasi ?? raw.foto ?? raw.link_foto;
+      return splitMultiPhotoField(rawField)
+        .map(entry => resolveSinglePhotoEntry(entry, 'Foto Report Harian', meta, 'report_harian'))
+        .filter(Boolean);
+    }
+
+    function extractUjiKapasitasRowPhotos(row) {
+      const raw = row.raw_payload || {};
+      const meta = {
+        no_wo: row.id_uji || raw.id_uji || '-',
+        kode_pop: row.kode_pop || raw.kode_pop || '-',
+        nama_pop: row.nama_pop || raw.nama_pop || '-',
+        tanggal: row.tanggal_uji || raw.tanggal_uji || '',
+        pelaksana: row.pelaksana || raw.pelaksana || 'Tim Uji Kapasitas ISP'
+      };
+      const rawField = row.foto_dokumentasi ?? raw.foto_dokumentasi ?? raw.foto ?? raw.link_foto;
+      return splitMultiPhotoField(rawField)
+        .map(entry => resolveSinglePhotoEntry(entry, 'Foto Uji Kapasitas', meta, 'uji_kapasitas'))
+        .filter(Boolean);
+    }
+
+    function getAllCollectedDocumentationPhotos() {
+      const list = [];
+      (appState.data.trx_form_bb || []).forEach(r => list.push(...extractFormBbRowPhotos(r)));
+      (appState.data.trx_report_harian || []).forEach(r => list.push(...extractReportHarianRowPhotos(r)));
+      (appState.data.trx_uji_kapasitas || []).forEach(r => list.push(...extractUjiKapasitasRowPhotos(r)));
+      return list;
+    }
+
+    // =========================================================================
+    // 6. LIGHTBOX & GALERI FOTO INTERAKTIF
+    // =========================================================================
+    function openPhotoGalleryModal(photoArray, startIndex = 0) {
+      if (!photoArray || photoArray.length === 0) {
+        showToast('Tidak ada foto pada baris ini');
+        return;
+      }
+      appState.lightboxList = photoArray;
+      appState.lightboxIndex = Math.max(0, Math.min(startIndex, photoArray.length - 1));
+      renderLightboxSlide();
+
+      const modal = document.getElementById('photoLightboxModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function openFormBbRowPhotos(noWo) {
+      const row = (appState.data.trx_form_bb || []).find(r => String(r.no_wo || '') === String(noWo || ''));
+      if (!row) return;
+      openPhotoGalleryModal(extractFormBbRowPhotos(row), 0);
+    }
+
+    function openHarianRowPhotos(idWo) {
+      const row = (appState.data.trx_report_harian || []).find(r => String(r.id_wo || '') === String(idWo || ''));
+      if (!row) return;
+      openPhotoGalleryModal(extractReportHarianRowPhotos(row), 0);
+    }
+
+    function openUjiRowPhotos(idUji) {
+      const row = (appState.data.trx_uji_kapasitas || []).find(r => String(r.id_uji || '') === String(idUji || ''));
+      if (!row) return;
+      openPhotoGalleryModal(extractUjiKapasitasRowPhotos(row), 0);
+    }
+
+    function renderLightboxSlide() {
+      const list = appState.lightboxList || [];
+      const item = list[appState.lightboxIndex];
+      if (!item) return;
+
+      document.getElementById('lightboxBadge').textContent = `${item.label} • ${item.no_wo}`;
+      document.getElementById('lightboxTitle').textContent = `${item.nama_pop} (${item.kode_pop})`;
+      document.getElementById('lightboxCounter').textContent = `${appState.lightboxIndex + 1} / ${list.length}`;
+      document.getElementById('lightboxCaption').textContent = `${item.label} — ${item.nama_pop}`;
+      document.getElementById('lightboxFilePath').textContent = item.rawPath;
+      document.getElementById('lightboxMeta').textContent = `WO: ${item.no_wo} • Tanggal: ${formatDateID(item.tanggal)} • Pelaksana: ${item.pelaksana}`;
+
+      const driveHref = item.driveUrl || DRIVE_FOLDER_LINKS.form_bb_images;
+      document.getElementById('lightboxDriveLink').href = driveHref;
+      document.getElementById('lightboxFallbackDriveBtn').href = driveHref;
+      document.getElementById('lightboxFallbackFileName').textContent = item.fileName || item.rawPath;
+
+      const img = document.getElementById('lightboxImg');
+      const fbBox = document.getElementById('lightboxFallbackBox');
+
+      if (item.imgSrc) {
+        fbBox.classList.add('hidden');
+        img.classList.remove('hidden');
+        img.dataset.lbStage = '0';
+        img.dataset.fallbackSrc = item.fallbackImgSrc || '';
+        img.src = item.imgSrc;
+      } else {
+        img.classList.add('hidden');
+        fbBox.classList.remove('hidden');
+      }
+
+      // Render thumbnail strip untuk pindah cepat antar foto pada WO yang sama
+      const strip = document.getElementById('lightboxThumbStrip');
+      if (strip) {
+        if (list.length <= 1) {
+          strip.innerHTML = '';
+        } else {
+          strip.innerHTML = list.map((p, idx) => `
+            <button type="button" onclick="selectLightboxIndex(${idx})" class="px-3 py-1.5 rounded-xl border text-left text-[11px] shrink-0 transition-all cursor-pointer ${idx === appState.lightboxIndex ? 'bg-indigo-50 border-indigo-500 text-indigo-700 font-bold' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'}">
+              <div class="truncate max-w-[160px]">${idx + 1}. ${p.label}</div>
+              <div class="text-[10px] text-slate-400 truncate max-w-[160px]">${p.fileName}</div>
+            </button>
+          `).join('');
+        }
+      }
+    }
+
+    function selectLightboxIndex(idx) {
+      appState.lightboxIndex = idx;
+      renderLightboxSlide();
+    }
+
+    function onLightboxImageLoaded() {
+      document.getElementById('lightboxFallbackBox').classList.add('hidden');
+      document.getElementById('lightboxImg').classList.remove('hidden');
+    }
+
+    function onLightboxImageError() {
+      const img = document.getElementById('lightboxImg');
+      const stage = img.dataset.lbStage || '0';
+      const fallbackSrc = img.dataset.fallbackSrc || '';
+
+      if (stage === '0' && fallbackSrc && img.src !== fallbackSrc) {
+        img.dataset.lbStage = '1';
+        img.src = fallbackSrc;
+        return;
+      }
+
+      img.classList.add('hidden');
+      document.getElementById('lightboxFallbackBox').classList.remove('hidden');
+    }
+
+    function stepLightboxPhoto(delta) {
+      const list = appState.lightboxList || [];
+      if (list.length === 0) return;
+      appState.lightboxIndex = (appState.lightboxIndex + delta + list.length) % list.length;
+      renderLightboxSlide();
+    }
+
+    function closePhotoLightbox() {
+      const modal = document.getElementById('photoLightboxModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleLightboxBackdropClick(e) {
+      if (e.target && e.target.id === 'photoLightboxModal') {
+        closePhotoLightbox();
+      }
+    }
+
+    function copyCurrentPhotoDriveLink() {
+      const list = appState.lightboxList || [];
+      const item = list[appState.lightboxIndex];
+      if (!item) return;
+      const textToCopy = item.driveUrl || item.rawPath;
+      const ta = document.createElement('textarea');
+      ta.value = textToCopy;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Tautan dokumentasi foto berhasil disalin');
+    }
+
+    function resetGaleriFilters() {
+      const catEl = document.getElementById('galeriCategoryFilter');
+      const siteEl = document.getElementById('galeriSiteFilter');
+      const kwEl = document.getElementById('galeriKeywordFilter');
+      if (catEl) catEl.value = 'ALL';
+      if (siteEl) siteEl.value = 'ALL';
+      if (kwEl) kwEl.value = '';
+      renderGaleriView();
+    }
+
+    function renderGaleriView() {
+      const grid = document.getElementById('galeriGridContainer');
+      const countPill = document.getElementById('galeriCountPill');
+      const navBadge = document.getElementById('navGaleriBadge');
+      const allPhotos = getAllCollectedDocumentationPhotos();
+
+      if (navBadge) navBadge.textContent = allPhotos.length;
+      if (!grid) return;
+
+      const catFilter = document.getElementById('galeriCategoryFilter')?.value || 'ALL';
+      const siteSelect = document.getElementById('galeriSiteFilter');
+      const kw = (document.getElementById('galeriKeywordFilter')?.value || '').trim().toLowerCase();
+      const globalQ = appState.searchQuery.trim().toLowerCase();
+
+      if (siteSelect) {
+        const prev = siteSelect.value || 'ALL';
+        const uniqueSites = [...new Set(allPhotos.map(p => p.nama_pop).filter(Boolean))].sort();
+        siteSelect.innerHTML = `<option value="ALL">Semua Site POP (${uniqueSites.length})</option>` +
+          uniqueSites.map(s => `<option value="${s}">${s}</option>`).join('');
+        siteSelect.value = uniqueSites.includes(prev) ? prev : 'ALL';
+      }
+      const selectedSite = siteSelect?.value || 'ALL';
+
+      const filtered = allPhotos.filter(p => {
+        if (catFilter !== 'ALL' && p.category !== catFilter) return false;
+        if (selectedSite !== 'ALL' && p.nama_pop !== selectedSite) return false;
+        if (kw) {
+          const hay = `${p.label} ${p.fileName} ${p.rawPath} ${p.nama_pop} ${p.kode_pop} ${p.no_wo} ${p.pelaksana}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        if (globalQ) {
+          const hayG = `${p.label} ${p.fileName} ${p.nama_pop} ${p.kode_pop} ${p.no_wo}`.toLowerCase();
+          if (!hayG.includes(globalQ)) return false;
+        }
+        return true;
+      });
+
+      if (countPill) countPill.textContent = `${filtered.length} Foto`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-12 px-4 text-center rounded-2xl bg-white border border-dashed border-slate-200 space-y-2">
+            <div class="text-sm font-bold text-slate-700">Tidak ada dokumentasi foto yang cocok dengan filter</div>
+            <p class="text-xs text-slate-500">Ubah filter kategori/site atau klik <strong>Muat Ulang dari Drive</strong> untuk menyinkronkan indeks foto terbaru.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p, idx) => {
+        const hasPreview = Boolean(p.imgSrc);
+        return `
+          <div class="photo-thumb-card rounded-2xl border border-slate-200/80 bg-white overflow-hidden flex flex-col justify-between shadow-card">
+            <div>
+              <button type="button" onclick="openGaleriItem(${idx})" class="relative block w-full h-44 bg-slate-900 overflow-hidden group cursor-pointer text-left">
+                ${hasPreview ? `
+                  <img
+                    src="${p.imgSrc}"
+                    alt="${p.label}"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    onerror="handleGridImgFallback(this, '${encodeURIComponent(p.fallbackImgSrc || '')}')"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                  />
+                ` : ''}
+                <div class="grid-img-placeholder ${hasPreview ? 'hidden' : 'flex'} absolute inset-0 bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950 text-slate-200 p-4 flex-col items-center justify-center text-center space-y-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-indigo-500/25 text-sky-300 text-[10px] font-bold">${p.label}</span>
+                  <span class="font-mono text-[11px] text-slate-200 line-clamp-2 break-all">${p.fileName}</span>
+                  <span class="text-[10px] text-amber-300">Klik untuk detail / buka Google Drive</span>
+                </div>
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-slate-950/75 text-white text-[10px] font-bold tabular-nums">${p.no_wo}</span>
+                <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-white/95 text-slate-800 text-[10px] font-bold">${p.nama_pop}</span>
+              </button>
+
+              <div class="p-3.5 space-y-1">
+                <div class="text-xs font-bold text-slate-900">${p.label}</div>
+                <div class="font-mono text-[10px] text-slate-500 truncate" title="${p.rawPath}">${p.fileName}</div>
+                <div class="text-[11px] text-slate-500 truncate pt-0.5">${p.pelaksana}</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">${formatDateID(p.tanggal)}</div>
+              </div>
+            </div>
+
+            <div class="px-3.5 py-2.5 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button type="button" onclick="openGaleriItem(${idx})" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">Perbesar Foto</button>
+              <a href="${p.driveUrl}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-slate-600 hover:text-indigo-600">Google Drive ↗</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      window.__currentFilteredGaleriPhotos = filtered;
+    }
+
+    function openGaleriItem(idx) {
+      const list = window.__currentFilteredGaleriPhotos || getAllCollectedDocumentationPhotos();
+      openPhotoGalleryModal(list, idx);
+    }
+
+    function handleGridImgFallback(imgEl, encodedFallback) {
+      const fb = decodeURIComponent(encodedFallback || '');
+      if (!imgEl.dataset.retried && fb && imgEl.src !== fb) {
+        imgEl.dataset.retried = '1';
+        imgEl.src = fb;
+        return;
+      }
+      imgEl.classList.add('hidden');
+      const ph = imgEl.parentElement ? imgEl.parentElement.querySelector('.grid-img-placeholder') : null;
+      if (ph) {
+        ph.classList.remove('hidden');
+        ph.classList.add('flex');
+      }
+    }
+
+    // =========================================================================
+    // 7. NAVIGASI, PENCARIAN, FILTER & HELPER FORMAT
+    // =========================================================================
+    function navigate(viewName) {
+      if (viewName === 'supabase' && (!appState.authSession || appState.authSession.role !== 'admin')) {
+        showToast('Menu ini khusus untuk Admin ISP');
+        return;
+      }
+      appState.currentView = viewName;
+
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const isActive = btn.getAttribute('data-nav') === viewName;
+        btn.className = isActive
+          ? 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors bg-indigo-50/90 text-indigo-600 cursor-pointer'
+          : 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer';
+      });
+
+      toggleSidebar(false);
+      if (viewName === 'galeri') renderGaleriView();
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!sidebar || !backdrop) return;
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function handleGlobalSearch(val) {
+      appState.searchQuery = val || '';
+      renderAllViews();
+    }
+
+    function applyFilters() {
+      appState.categoryFilter = document.getElementById('categoryFilter')?.value || 'ALL';
+      renderAllViews();
+    }
+
+    function formatDateID(isoStr) {
+      if (!isoStr) return '-';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return String(isoStr);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function formatDateTimeID(isoStr) {
+      if (!isoStr) return '-';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return String(isoStr);
+      return d.toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function extractIsoDateOnly(isoStr) {
+      if (!isoStr) return '';
+      const s = String(isoStr).trim();
+      const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function matchesDateRangeFilter(isoStr, monthVal, fromVal, toVal) {
+      const dateOnly = extractIsoDateOnly(isoStr);
+      if (!dateOnly) return !(monthVal || fromVal || toVal);
+      if (monthVal && !dateOnly.startsWith(monthVal)) return false;
+      if (fromVal && dateOnly < fromVal) return false;
+      if (toVal && dateOnly > toVal) return false;
+      return true;
+    }
+
+    function isStrictShelter(item) {
+      const raw = item.raw_payload || {};
+      const bld = String(item.building || raw.building || '').trim();
+      return bld.toLowerCase() === 'shelter' || bld.toLowerCase().includes('shelter');
+    }
+
+    function filterByGlobalAndCat(items, searchFields) {
+      const q = appState.searchQuery.trim().toLowerCase();
+      const cat = appState.categoryFilter;
+      const shelterCodes = new Set(appState.data.master_pop.filter(s => isStrictShelter(s)).map(s => String(s.kode_pop).toLowerCase()));
+
+      return (items || []).filter(item => {
+        if (cat !== 'ALL') {
+          const itemBld = String(item.building || '').toLowerCase();
+          const itemKode = String(item.kode_pop || '').toLowerCase();
+          const isSh = itemBld.includes('shelter') || shelterCodes.has(itemKode);
+          if (cat === 'SHELTER' && !isSh) return false;
+          if (cat === 'NON_SHELTER' && isSh) return false;
+        }
+        if (q) {
+          const combined = searchFields.map(f => String(item[f] || '')).join(' ').toLowerCase();
+          if (!combined.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // 8. RENDER TABEL OPERASIONAL (PM ISP, REPORT HARIAN, UJI KAPASITAS, TEMUAN)
+    // =========================================================================
+    function renderMasterTable() {
+      const localQ = (document.getElementById('masterLocalSearch')?.value || '').trim().toLowerCase();
+      const localBld = document.getElementById('masterBuildingFilter')?.value || 'ALL';
+
+      let rows = filterByGlobalAndCat(appState.data.master_pop, ['kode_pop', 'nama_pop', 'nama_pop_lengkap', 'building', 'area', 'koordinat']);
+      if (localBld === 'SHELTER') rows = rows.filter(r => isStrictShelter(r));
+      if (localBld === 'NON_SHELTER') rows = rows.filter(r => !isStrictShelter(r));
+      if (localQ) {
+        rows = rows.filter(r =>
+          String(r.kode_pop || '').toLowerCase().includes(localQ) ||
+          String(r.nama_pop || '').toLowerCase().includes(localQ) ||
+          String(r.area || '').toLowerCase().includes(localQ)
+        );
+      }
+
+      document.getElementById('masterTotalPill').textContent = `Total: ${rows.length} Site`;
+      const tbody = document.getElementById('masterTableBody');
+
+      const shelterOptions = appState.data.master_pop.filter(s => isStrictShelter(s));
+      const spSelect = document.getElementById('smartPopSiteSelect');
+      if (spSelect && shelterOptions.length > 0) {
+        const currentVal = spSelect.value || appState.selectedShelterCode;
+        spSelect.innerHTML = shelterOptions.map(s => `<option value="${s.kode_pop}">${s.kode_pop} • ${s.nama_pop || s.nama_pop_lengkap} (Shelter)</option>`).join('');
+        if (shelterOptions.some(s => s.kode_pop === currentVal)) {
+          spSelect.value = currentVal;
+        } else {
+          spSelect.value = shelterOptions[0].kode_pop;
+          appState.selectedShelterCode = shelterOptions[0].kode_pop;
+        }
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const shelter = isStrictShelter(r);
+        const actionCell = shelter
+          ? `<button onclick="openSmartPopFor('${r.kode_pop}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold transition-colors cursor-pointer">Smart PoP →</button>`
+          : '<span class="text-xs text-slate-400">-</span>';
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td data-label="Kode POP" class="py-3.5 px-4 font-bold text-slate-900 tabular-nums">${r.kode_pop || '-'}</td>
+            <td data-label="Nama Site" class="py-3.5 px-4 font-semibold text-slate-800">${r.nama_pop || r.nama_pop_lengkap || '-'}</td>
+            <td data-label="Wilayah" class="py-3.5 px-4 text-slate-600 text-xs">${r.area || '-'}</td>
+            <td data-label="Building" class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${shelter ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-600'}">
+                ${r.building || '-'}
+              </span>
+            </td>
+            <td data-label="Koordinat" class="py-3.5 px-4 text-xs font-mono text-slate-500">${r.koordinat || '-'}</td>
+            <td data-label="Status" class="py-3.5 px-4">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                ${r.status || 'Online'}
+              </span>
+            </td>
+            <td data-label="Aksi" class="py-3.5 px-4 text-right">${actionCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetFormBbFilters() {
+      const m = document.getElementById('formBbMonthFilter');
+      const f = document.getElementById('formBbDateFrom');
+      const t = document.getElementById('formBbDateTo');
+      if (m) m.value = '';
+      if (f) f.value = '';
+      if (t) t.value = '';
+      renderFormBbTable();
+    }
+
+    function renderFormBbTable() {
+      const monthVal = document.getElementById('formBbMonthFilter')?.value || '';
+      const fromVal = document.getElementById('formBbDateFrom')?.value || '';
+      const toVal = document.getElementById('formBbDateTo')?.value || '';
+
+      const rows = filterByGlobalAndCat(appState.data.trx_form_bb, ['no_wo', 'nama_pop', 'kode_pop', 'nama_pelaksana', 'temuan'])
+        .filter(r => matchesDateRangeFilter(r.tanggal_pelaksanaan, monthVal, fromVal, toVal));
+
+      document.getElementById('formBbCountPill').textContent = `${rows.length} Laporan PM`;
+      const tbody = document.getElementById('formBbTableBody');
+
+      tbody.innerHTML = rows.map(r => {
+        const temuanTxt = String(r.temuan || r.catatan_temuan || '').trim();
+        const hasTemuan = temuanTxt && temuanTxt !== '-' && temuanTxt.toLowerCase() !== 'nihil';
+        const rectInfo = r.rectifier_baterai || `Rectifier ${r.tegangan_rectifier ?? '49.0'} Vdc • Baterai Normal`;
+        const rowPhotos = extractFormBbRowPhotos(r);
+        const pdfUrl = r.link_pdf || r.raw_payload?.link_pdf || DRIVE_FOLDER_LINKS.form_bb_pdf;
+
+        const photoBtn = rowPhotos.length > 0
+          ? `<button type="button" onclick="openFormBbRowPhotos('${encodeURIComponent(r.no_wo || '')}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap">
+               <span>Foto (${rowPhotos.length})</span>
+             </button>`
+          : `<span class="text-xs text-slate-400">Tidak ada foto</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td data-label="Tanggal & WO" class="py-3.5 px-4 tabular-nums">
+              <div class="font-bold text-slate-900 text-xs">${formatDateID(r.tanggal_pelaksanaan)}</div>
+              <div class="text-[11px] text-slate-400">${r.no_wo || '-'}</div>
+            </td>
+            <td data-label="Site POP" class="py-3.5 px-4">
+              <div class="font-semibold text-slate-800 text-xs">${r.nama_pop || '-'}</div>
+              <div class="text-[11px] text-slate-400">${r.kode_pop || '-'}</div>
+            </td>
+            <td data-label="Pelaksana" class="py-3.5 px-4 text-slate-600 text-xs font-medium">${r.nama_pelaksana || '-'}</td>
+            <td data-label="Rectifier" class="py-3.5 px-4 text-xs text-slate-700">${rectInfo}</td>
+            <td data-label="Dokumentasi" class="py-3.5 px-4">${photoBtn}</td>
+            <td data-label="Status" class="py-3.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${hasTemuan ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">
+                ${r.status_pm || (hasTemuan ? 'Selesai (Ada Temuan)' : 'Selesai')}
+              </span>
+            </td>
+            <td data-label="Temuan" class="py-3.5 px-4 text-xs max-w-xs">
+              ${hasTemuan
+                ? `<div class="font-semibold text-amber-700">${temuanTxt}</div>`
+                : `<span class="text-slate-400">Nihil</span>`}
+            </td>
+            <td data-label="Aksi" class="py-3.5 px-4 text-right">
+              <div class="inline-flex items-center justify-end gap-1.5 flex-wrap">
+                <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold whitespace-nowrap">Buka PDF ↗</a>
+                ${hasTemuan
+                  ? `<button onclick="navigate('temuan')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold cursor-pointer whitespace-nowrap">Lihat TL →</button>`
+                  : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetHarianFilters() {
+      const m = document.getElementById('harianMonthFilter');
+      const f = document.getElementById('harianDateFrom');
+      const t = document.getElementById('harianDateTo');
+      if (m) m.value = '';
+      if (f) f.value = '';
+      if (t) t.value = '';
+      renderHarianTable();
+    }
+
+    function renderHarianTable() {
+      const monthVal = document.getElementById('harianMonthFilter')?.value || '';
+      const fromVal = document.getElementById('harianDateFrom')?.value || '';
+      const toVal = document.getElementById('harianDateTo')?.value || '';
+
+      const rows = filterByGlobalAndCat(appState.data.trx_report_harian, ['id_wo', 'lokasi_pop', 'kode_pop', 'deskripsi_pekerjaan', 'pelaksana', 'status_akhir'])
+        .filter(r => matchesDateRangeFilter(r.tanggal, monthVal, fromVal, toVal));
+
+      document.getElementById('harianCountPill').textContent = `${rows.length} Report`;
+      const tbody = document.getElementById('harianTableBody');
+
+      tbody.innerHTML = rows.map(r => {
+        const isClosed = String(r.status_akhir || '').toLowerCase() === 'closed';
+        const rowPhotos = extractReportHarianRowPhotos(r);
+        const pdfUrl = r.link_pdf || r.raw_payload?.link_pdf || DRIVE_FOLDER_LINKS.report_harian_pdf;
+
+        const photoBtn = rowPhotos.length > 0
+          ? `<button type="button" onclick="openHarianRowPhotos('${encodeURIComponent(r.id_wo || '')}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold cursor-pointer whitespace-nowrap">Foto (${rowPhotos.length})</button>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td data-label="Tanggal & WO" class="py-3.5 px-4 tabular-nums">
+              <div class="font-bold text-slate-900 text-xs">${formatDateID(r.tanggal)}</div>
+              <div class="text-[11px] text-slate-400">${r.id_wo || '-'}</div>
+            </td>
+            <td data-label="Lokasi POP" class="py-3.5 px-4 font-semibold text-slate-800 text-xs">${r.lokasi_pop || '-'}</td>
+            <td data-label="Deskripsi" class="py-3.5 px-4 text-xs text-slate-700 max-w-md">${r.deskripsi_pekerjaan || '-'}</td>
+            <td data-label="Pelaksana" class="py-3.5 px-4 text-xs text-slate-600 font-medium">${r.pelaksana || '-'}</td>
+            <td data-label="Status" class="py-3.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${isClosed ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${r.status_akhir || 'Open'}
+              </span>
+            </td>
+            <td data-label="Aksi" class="py-3.5 px-4 text-right">
+              <div class="inline-flex items-center justify-end gap-1.5 flex-wrap">
+                ${photoBtn}
+                <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold whitespace-nowrap">Buka PDF ↗</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderUjiKapasitasTable() {
+      const rows = filterByGlobalAndCat(appState.data.trx_uji_kapasitas, ['id_uji', 'nama_pop', 'kode_pop', 'merk_batre', 'status_kelayakan']);
+      document.getElementById('ujiCountPill').textContent = `${rows.length} Laporan Uji`;
+      const tbody = document.getElementById('ujiTableBody');
+
+      tbody.innerHTML = rows.map(u => {
+        const laik = String(u.status_kelayakan || '').toLowerCase().includes('laik') && !String(u.status_kelayakan || '').toLowerCase().includes('tidak');
+        const rowPhotos = extractUjiKapasitasRowPhotos(u);
+        const pdfUrl = u.link_pdf || u.raw_payload?.link_pdf || DRIVE_FOLDER_LINKS.uji_kapasitas_pdf;
+
+        const photoBtn = rowPhotos.length > 0
+          ? `<button type="button" onclick="openUjiRowPhotos('${encodeURIComponent(u.id_uji || '')}')" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold cursor-pointer whitespace-nowrap">Foto (${rowPhotos.length})</button>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td data-label="Tanggal Uji" class="py-3.5 px-4 tabular-nums">
+              <div class="font-bold text-slate-900 text-xs">${formatDateID(u.tanggal_uji)}</div>
+              <div class="text-[11px] text-slate-400">${u.id_uji || '-'}</div>
+            </td>
+            <td data-label="Site POP" class="py-3.5 px-4">
+              <div class="font-semibold text-slate-800 text-xs">${u.nama_pop || '-'}</div>
+              <div class="text-[11px] text-slate-400">${u.kode_pop || '-'}</div>
+            </td>
+            <td data-label="Baterai" class="py-3.5 px-4 text-xs text-slate-700">${u.merk_batre || '-'}</td>
+            <td data-label="Tegangan" class="py-3.5 px-4 text-xs font-bold text-slate-800 tabular-nums">${u.tegangan_awal_v ?? '-'} V → ${u.tegangan_akhir_v ?? '-'} V</td>
+            <td data-label="Backup Time" class="py-3.5 px-4 text-xs font-semibold text-indigo-600 tabular-nums">${u.total_backup_time || '-'}</td>
+            <td data-label="Kelayakan" class="py-3.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${laik ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${u.status_kelayakan || '-'}
+              </span>
+            </td>
+            <td data-label="Aksi" class="py-3.5 px-4 text-right">
+              <div class="inline-flex items-center justify-end gap-1.5 flex-wrap">
+                ${photoBtn}
+                <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold whitespace-nowrap">Buka PDF ↗</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+// ... existing code ...
+      tbody.innerHTML = rows.map(t => {
+        const stLower = String(t.status_tl || 'Open').toLowerCase();
+        const badgeCls = stLower === 'closed'
+          ? 'bg-emerald-50 text-emerald-700'
+          : (stLower.includes('progress') ? 'bg-indigo-50 text-indigo-700' : 'bg-rose-50 text-rose-700');
+
+        const actionBtn = isAdmin
+          ? `<button onclick="openTemuanModal('${t.id_tiket}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold cursor-pointer">Update TL</button>`
+          : `<button onclick="openTemuanModal('${t.id_tiket}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Detail</button>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td data-label="Tiket & Sumber" class="py-3.5 px-4">
+              <div class="font-bold text-slate-900 text-xs tabular-nums">${t.id_tiket || '-'}</div>
+              <div class="text-[11px] text-slate-400">${t.sumber_modul || 'Lapangan'}</div>
+            </td>
+            <td data-label="Site POP" class="py-3.5 px-4">
+              <div class="font-semibold text-slate-800 text-xs">${t.nama_pop || '-'}</div>
+              <div class="text-[11px] text-slate-400">${t.kode_pop || '-'}</div>
+            </td>
+            <td data-label="Temuan" class="py-3.5 px-4 text-xs text-slate-700 max-w-md">
+              <div class="font-medium">${t.deskripsi_temuan || '-'}</div>
+              ${t.catatan_tl ? `<div class="text-[11px] text-slate-500 mt-1">TL: ${t.catatan_tl}</div>` : ''}
+            </td>
+            <td data-label="Tgl Open & Closed" class="py-3.5 px-4 text-[11px] tabular-nums space-y-0.5">
+              <div class="text-slate-600">Open: <span class="font-semibold">${formatDateID(t.tanggal_temuan)}</span></div>
+              <div class="${t.tanggal_closed ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">Closed: ${t.tanggal_closed ? formatDateID(t.tanggal_closed) : 'Belum Closed'}</div>
+            </td>
+            <td data-label="Status TL" class="py-3.5 px-4">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeCls}">${t.status_tl || 'Open'}</span>
+            </td>
+            <td data-label="Aksi" class="py-3.5 px-4 text-right">${actionBtn}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+// ... existing code ...
+    function renderAllViews() {
+      renderOverview();
+      renderMasterTable();
+      selectSmartPopSite(appState.selectedShelterCode);
+      renderFormBbTable();
+      renderHarianTable();
+      renderUjiKapasitasTable();
+      renderTemuanTable();
+      renderGaleriView();
+      renderAccountManager();
+      updateImageBridgeIndicators();
+    }
+
+    async function syncNow() {
+      const icon = document.getElementById('syncIcon');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        if (appState.mode === 'live' && appState.supabaseClient) {
+          await fetchAllSupabaseTables();
+        }
+        await syncImageBridgeAll(false);
+        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const lbl = document.getElementById('lastSyncLabel');
+        if (lbl) lbl.textContent = `Terakhir diperbarui: Hari ini, ${nowStr}`;
+        renderAllViews();
+        showToast('Data operasional & indeks foto Google Drive berhasil disinkronkan');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    window.onload = function () {
+      document.getElementById('sbUrlInput').value = appState.sbUrl;
+      if (appState.sbKey) {
+        document.getElementById('sbAnonInput').value = appState.sbKey;
+      }
+      const bridgeInp = document.getElementById('imageBridgeUrlInput');
+      if (bridgeInp) {
+        bridgeInp.value = appState.imageBridgeUrl || DEFAULT_IMAGE_BRIDGE_URL;
+      }
+
+      if (appState.authSession) {
+        applyRoleUI();
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appShell').classList.remove('hidden');
+        renderAllViews();
+        if (appState.sbUrl && appState.sbKey) {
+          connectLiveSupabase();
+        }
+        syncImageBridgeAll(false);
+      } else {
+        selectLoginRole('user');
+      }
+    };
+  </script>
+</body>
+</html>
