@@ -692,7 +692,7 @@
                       <th class="py-3.5 px-4">Kegiatan &amp; Tindak Lanjut</th>
                       <th class="py-3.5 px-4">Pelaksana</th>
                       <th class="py-3.5 px-4">Status</th>
-                      <th class="py-3.5 px-4">No SID</th>
+                      <th class="py-3.5 px-4">INSIDEN NO.</th>
                     </tr>
                   </thead>
                   <tbody id="harianTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -1868,14 +1868,14 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     function renderHarianTable() {
-      const rows = filterByGlobalAndCat(appState.data.trx_report_harian, ['lokasi_pop', 'deskripsi_pekerjaan', 'pelaksana', 'status_akhir', 'no_sid', 'nomor_sid', 'sid', 'site_id']);
+      const rows = filterByGlobalAndCat(appState.data.trx_report_harian, ['lokasi_pop', 'deskripsi_pekerjaan', 'pelaksana', 'status_akhir', 'insiden_no', 'insiden_no.', 'insidenNo', 'INSIDEN NO.', 'no_sid', 'nomor_sid', 'sid', 'site_id']);
       document.getElementById('harianCountPill').textContent = `${rows.length} Aktivitas`;
       const tbody = document.getElementById('harianTableBody');
 
       tbody.innerHTML = rows.map(r => {
         const raw = r.raw_payload || {};
-        const noSid = r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id ||
-          raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
+        const noSid = r.insiden_no || r['INSIDEN NO.'] || r['insiden no.'] || r.insidenNo || r.no_insiden || r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id ||
+          raw.insiden_no || raw['INSIDEN NO.'] || raw['insiden no.'] || raw.insidenNo || raw.no_insiden || raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
         return `
           <tr class="hover:bg-slate-50/80 transition-colors">
             <td class="py-3.5 px-4 tabular-nums font-semibold text-slate-800 text-xs whitespace-nowrap">${formatDateID(r.tanggal_pelaksanaan)}</td>
