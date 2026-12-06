@@ -20,10 +20,10 @@
  */
 
 const IMAGE_FOLDER_CONFIG = Object.freeze({
-  form_bb: "",
-  report_harian: "",
-  uji_kapasitas: "",
-  temuan: ""
+  form_bb: "1evq5jytlbJcjRKrH6kEo2peO5MwL5KqX",
+  report_harian: "1eWwUJG5FBkJTcLvW5pjkpGLtd5kTiTS0",
+  uji_kapasitas: "12DGp8prHKYGxbqkrBocWYuIW8p-RhQsJ",
+  temuan: "1MecNUo6TeIcqBefsjm8yUqzbjyJJMRa4"
 });
 
 const IMAGE_BRIDGE_CACHE_TTL_SECONDS = 300;
