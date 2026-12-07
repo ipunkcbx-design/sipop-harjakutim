@@ -2253,10 +2253,10 @@ WHERE tanggal_open IS NULL;</pre>
             </td>
             <td class="py-3.5 px-4 text-xs font-mono text-slate-500">${r.koordinat || '-'}</td>
             <td class="py-3.5 px-4">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
+              ${shelter ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 ${r.status || 'Online'}
-              </span>
+              </span>` : '<span class="text-slate-300">-</span>'}
             </td>
             <td class="py-3.5 px-4 text-right">${actionCell}</td>
           </tr>
