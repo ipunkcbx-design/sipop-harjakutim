@@ -2552,8 +2552,8 @@ WHERE tanggal_open IS NULL;</pre>
         html+='<div class="min-h-16 border rounded-lg p-1"><b class="text-[11px]">'+d+'</b>'+(a.length?'<div class="text-[10px] mt-1">'+a.length+' site</div>'+names+(a.length>3?'<div class="text-[9px] text-slate-400">+'+(a.length-3)+' lainnya</div>':''):'')+(pl?'<div class="text-[9px] text-indigo-700">'+pl+' Plan</div>':'')+(dn?'<div class="text-[9px] text-emerald-700">'+dn+' Done</div>':'')+(ms?'<div class="text-[9px] text-rose-700">'+ms+' Missed</div>':'')+'</div>';
       }
       document.getElementById('pmCalendarGrid').innerHTML=html;
-      const areas={};rows.forEach(x=>{if(pmIsCancelled(x))return;const a=pmAreaFromCoordinates(x);areas[a]||={p:0,d:0};areas[a].p++;if(pmIsDone(x))areas[a].d++;});
-      document.getElementById('pmAreaSummary').innerHTML=Object.entries(areas).sort().map(([a,v])=>'<div><div class="flex justify-between text-xs"><span>'+pmEsc(a)+'</span><b>'+v.d+'/'+v.p+'</b></div><div class="h-2 bg-slate-100 rounded mt-1"><div class="h-2 bg-indigo-500 rounded" style="width:'+(v.p?100*v.d/v.p:0)+'%"></div></div></div>').join('')||'<p class="text-xs text-slate-400">Belum ada data</p>';
+      const areas={};rows.forEach(x=>{if(pmIsCancelled(x))return;const a=pmAreaFromCoordinates(x);areas[a]||={p:0,d:0,m:0,n:0};areas[a].p++;if(pmIsDone(x))areas[a].d++;else if(pmIsMissed(x))areas[a].m++;else areas[a].n++;});
+      document.getElementById('pmAreaSummary').innerHTML=Object.entries(areas).sort((a,b)=>a[0].localeCompare(b[0],'id')).map(([a,v])=>{const pct=v.p?Math.round(v.d/v.p*100):0;return '<div class="space-y-1"><div class="flex items-center justify-between gap-2 text-xs"><span class="font-semibold text-slate-700">'+pmEsc(a)+'</span><b class="text-indigo-700">'+v.d+'/'+v.p+' ('+pct+'%)</b></div><div class="h-2 bg-slate-100 rounded overflow-hidden"><div class="h-2 bg-indigo-500 rounded" style="width:'+pct+'%"></div></div><div class="text-[10px] text-slate-500">'+v.n+' belum realisasi • '+v.m+' missed</div></div>';}).join('')||'<p class="text-xs text-slate-400">Belum ada data</p>';
       const weeks={},quarters={};
       rows.forEach(x=>{
         if(pmIsCancelled(x))return;
