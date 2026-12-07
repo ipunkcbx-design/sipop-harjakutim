@@ -2482,7 +2482,9 @@ WHERE tanggal_open IS NULL;</pre>
     }
     function pmIsOverdue(row){
       const plan=pmPlanDate(row);
-      return !!plan&&plan<'2026-12-07'&&!pmIsDone(row)&&!pmIsCancelled(row);
+      const today=new Date();
+      const todayKey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+      return !!plan&&plan<todayKey&&!pmIsDone(row)&&!pmIsCancelled(row)&&!pmIsMissed(row);
     }
     function renderPmDashboard(){
       const year=Number(document.getElementById('pmYearFilter')?.value||2026);
