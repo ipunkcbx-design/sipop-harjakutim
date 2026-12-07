@@ -2479,6 +2479,23 @@ WHERE tanggal_open IS NULL;</pre>
     function pmIsMissed(row){
       return String(row.status_pm||row.status||'').trim().toUpperCase()==='MISSED';
     }
+    // Pembagian awal Area berbasis koordinat POP; batas mudah dikalibrasi setelah validasi lapangan.
+    const PM_AREA_BOUNDARY_LONGITUDE = 106.90;
+    function pmGetPopCoordinates(pop){
+      if(!pop)return null;
+      const raw=String(pop.koordinat||pop.koordinat_pop||pop.coordinate||'').trim();
+      const parts=raw.split(/[,;\\s]+/).filter(Boolean);
+      if(parts.length>=2){const lat=Number(parts[0]),lng=Number(parts[1]);if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng};}
+      const lat=Number(pop.latitude),lng=Number(pop.longitude);
+      return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null;
+    }
+    function pmAreaFromCoordinates(row){
+      const code=String(row.kode_pop||row.id_pop||'').trim().toUpperCase();
+      const pop=(appState.data.master_pop||[]).find(p=>String(p.kode_pop||'').trim().toUpperCase()===code);
+      const point=pmGetPopCoordinates(pop);
+      if(!point)return 'Koordinat belum tersedia';
+      return point.lng>=PM_AREA_BOUNDARY_LONGITUDE?'Area Timur':'Area Utara';
+    }
     function pmPlanDate(row){return String(row.plan_pm||row.tanggal_plan||'').slice(0,10);}
     function pmIsoWeek(dateText){
       const parts=String(dateText||'').split('-').map(Number);
@@ -2535,7 +2552,7 @@ WHERE tanggal_open IS NULL;</pre>
         html+='<div class="min-h-16 border rounded-lg p-1"><b class="text-[11px]">'+d+'</b>'+(a.length?'<div class="text-[10px] mt-1">'+a.length+' site</div>'+names+(a.length>3?'<div class="text-[9px] text-slate-400">+'+(a.length-3)+' lainnya</div>':''):'')+(pl?'<div class="text-[9px] text-indigo-700">'+pl+' Plan</div>':'')+(dn?'<div class="text-[9px] text-emerald-700">'+dn+' Done</div>':'')+(ms?'<div class="text-[9px] text-rose-700">'+ms+' Missed</div>':'')+'</div>';
       }
       document.getElementById('pmCalendarGrid').innerHTML=html;
-      const areas={};rows.forEach(x=>{const a=x.area_sti||x.area||'Area belum diisi';areas[a]||={p:0,d:0};areas[a].p++;if(pmIsDone(x))areas[a].d++;});
+      const areas={};rows.forEach(x=>{if(pmIsCancelled(x))return;const a=pmAreaFromCoordinates(x);areas[a]||={p:0,d:0};areas[a].p++;if(pmIsDone(x))areas[a].d++;});
       document.getElementById('pmAreaSummary').innerHTML=Object.entries(areas).sort().map(([a,v])=>'<div><div class="flex justify-between text-xs"><span>'+pmEsc(a)+'</span><b>'+v.d+'/'+v.p+'</b></div><div class="h-2 bg-slate-100 rounded mt-1"><div class="h-2 bg-indigo-500 rounded" style="width:'+(v.p?100*v.d/v.p:0)+'%"></div></div></div>').join('')||'<p class="text-xs text-slate-400">Belum ada data</p>';
       const weeks={},quarters={};
       rows.forEach(x=>{
