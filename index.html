@@ -1203,6 +1203,14 @@
                 <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tampilan list terpadu dari tabel <code>trx_temuan</code> dan sinkronisasi otomatis temuan <strong>PM ISP (Form BB)</strong>.</p>
               </div>
 
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div class="bg-white border border-slate-200 rounded-xl p-3"><div class="text-[11px] text-slate-500">Total Temuan</div><div id="temuanKpiTotal" class="text-2xl font-extrabold text-slate-900">0</div></div>
+                <div class="bg-white border border-rose-100 rounded-xl p-3"><div class="text-[11px] text-slate-500">Open</div><div id="temuanKpiOpen" class="text-2xl font-extrabold text-rose-600">0</div></div>
+                <div class="bg-white border border-indigo-100 rounded-xl p-3"><div class="text-[11px] text-slate-500">Dalam Proses</div><div id="temuanKpiProgress" class="text-2xl font-extrabold text-indigo-600">0</div></div>
+                <div class="bg-white border border-emerald-100 rounded-xl p-3"><div class="text-[11px] text-slate-500">Selesai</div><div id="temuanKpiClosed" class="text-2xl font-extrabold text-emerald-600">0</div></div>
+                <div class="bg-white border border-amber-100 rounded-xl p-3"><div class="text-[11px] text-slate-500">Belum selesai &gt;7 hari</div><div id="temuanKpiAging" class="text-2xl font-extrabold text-amber-600">0</div></div>
+              </div>
+
               <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
                 <button onclick="setTemuanStatusFilter('ALL')" data-tfilter="ALL" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-colors cursor-pointer">Semua</button>
                 <button onclick="setTemuanStatusFilter('Open')" data-tfilter="Open" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">Open</button>
@@ -2743,7 +2751,26 @@ WHERE tanggal_open IS NULL;</pre>
       renderTemuanTable();
     }
 
+    function renderTemuanSummary(){
+      const items=getCombinedTemuanList();
+      const norm=v=>String(v||'Open').trim().toLowerCase();
+      const open=items.filter(x=>norm(x.status_tl)==='open').length;
+      const progress=items.filter(x=>norm(x.status_tl).includes('progress')).length;
+      const closed=items.filter(x=>norm(x.status_tl)==='closed').length;
+      const now=Date.now();
+      const aging=items.filter(x=>{
+        if(norm(x.status_tl)==='closed')return false;
+        const start=x.tanggal_open||x.tanggal_temuan;
+        if(!start)return false;
+        const stamp=new Date(start).getTime();
+        return Number.isFinite(stamp)&&(now-stamp)>7*24*60*60*1000;
+      }).length;
+      const values={temuanKpiTotal:items.length,temuanKpiOpen:open,temuanKpiProgress:progress,temuanKpiClosed:closed,temuanKpiAging:aging};
+      Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value.toLocaleString('id-ID');});
+    }
+
     function renderTemuanTable() {
+      renderTemuanSummary();
       const allTemuan = getCombinedTemuanList();
       let rows = filterByGlobalAndCat(allTemuan, ['id_tiket', 'nama_pop', 'kode_pop', 'deskripsi_temuan', 'rekomendasi', 'pelaksana']);
       if (appState.temuanStatusFilter !== 'ALL') {
