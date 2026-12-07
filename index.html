@@ -782,6 +782,11 @@
                   </form><p id="pmScheduleFormMessage" class="text-xs mt-2 text-rose-600"></p>
                 </div>
               </div>
+              <div id="pmWoAnomalyPanel" class="hidden bg-white border border-amber-200 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-bold text-slate-900">Validasi &amp; Anomali Nomor WO</h2><p class="text-xs text-slate-500">Audit Form BB • data sumber tidak diubah atau dihapus</p></div><span id="pmWoAnomalyCount" class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-bold">0 perlu diperiksa</span></div>
+                <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Nomor WO</th><th class="p-2">Kode POP</th><th class="p-2">Jumlah Record</th><th class="p-2">Tanggal Pelaksanaan</th><th class="p-2">Keterangan</th></tr></thead><tbody id="pmWoAnomalyRows" class="divide-y"></tbody></table></div>
+                <p class="text-[11px] text-slate-500">Status anomali hanya untuk pemeriksaan admin. SIPOP tidak otomatis menghapus, menggabungkan, atau mengubah laporan Form BB.</p>
+              </div>
               <div class="bg-white border rounded-2xl p-4"><div class="flex justify-between mb-3"><h2 class="font-bold">Detail Histori / Jadwal PM</h2><span id="pmDetailCount" class="text-xs text-slate-500"></span></div><div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Plan PM</th><th class="p-2">Kode POP</th><th class="p-2">Nama POP</th><th class="p-2">Area</th><th class="p-2">Real PM</th><th class="p-2">Status</th><th class="p-2">Laporan</th><th class="p-2">Approval</th><th class="p-2 pm-admin-action-col">Aksi</th></tr></thead><tbody id="pmDetailRows" class="divide-y"></tbody></table></div></div>
             </div>
           </section>
@@ -2311,6 +2316,52 @@ WHERE tanggal_open IS NULL;</pre>
       finally{btn.disabled=false;btn.textContent='Simpan Jadwal';}
     }
 
+    function renderPmWoAnomalies(){
+      const panel=document.getElementById('pmWoAnomalyPanel');
+      if(!panel)return;
+      const source=appState.data.trx_form_bb||[];
+      const groups={};
+      source.forEach(r=>{
+        const raw=String(r.no_wo||'').trim();
+        const wo=raw.toUpperCase().replace(/\\s+/g,'');
+        if(!wo)return;
+        (groups[wo]||(groups[wo]=[])).push(r);
+      });
+      const anomalies=[];
+      Object.entries(groups).forEach(([wo,items])=>{
+        const popMap={};
+        items.forEach(r=>{
+          const pop=String(r.kode_pop||'').trim()||'(Kode POP kosong)';
+          (popMap[pop]||(popMap[pop]=[])).push(r);
+        });
+        const pops=Object.keys(popMap);
+        const deleted=pops.some(p=>/^\\s*\\[DELETE\\]/i.test(p));
+        const duplicateSamePop=items.length>pops.length;
+        if(pops.length>1||deleted||duplicateSamePop){
+          const reasons=[];
+          if(pops.length>1)reasons.push('Satu WO tercatat pada beberapa POP');
+          if(deleted)reasons.push('Ada POP bertanda DELETE');
+          if(duplicateSamePop)reasons.push('Ada pengiriman berulang pada POP yang sama');
+          anomalies.push({wo,items,pops,reasons});
+        }
+      });
+      anomalies.sort((a,b)=>a.wo.localeCompare(b.wo));
+      const count=document.getElementById('pmWoAnomalyCount');
+      if(count)count.textContent=anomalies.length+' WO perlu diperiksa';
+      const body=document.getElementById('pmWoAnomalyRows');
+      if(body)body.innerHTML=anomalies.map(a=>{
+        const dates=[...new Set(a.items.map(r=>String(r.tanggal_pelaksanaan||'').slice(0,10)).filter(Boolean))].sort();
+        return '<tr>'+
+          '<td class="p-2 font-semibold whitespace-nowrap">'+pmEsc(a.wo)+'</td>'+
+          '<td class="p-2">'+a.pops.map(pmEsc).join('<br>')+'</td>'+
+          '<td class="p-2">'+a.items.length+'</td>'+
+          '<td class="p-2">'+dates.map(pmEsc).join('<br>')+'</td>'+
+          '<td class="p-2 text-amber-700">'+a.reasons.map(pmEsc).join('<br>')+'</td>'+
+        '</tr>';
+      }).join('')||'<tr><td colspan="5" class="p-4 text-center text-emerald-700">Tidak ada anomali Nomor WO yang terdeteksi.</td></tr>';
+      panel.classList.toggle('hidden',!pmIsGoogleAdmin());
+    }
+
     function renderPmDashboard(){
       const year=Number(document.getElementById('pmYearFilter')?.value||2026);
       const rows=year===2026?(appState.data.pm_history_2026||[]):(appState.data.pm_schedule||[]);
@@ -2330,6 +2381,7 @@ WHERE tanggal_open IS NULL;</pre>
       const keys=['status_laporan','laporan_perapihan','sign_eng','sign_asman','sign_manbid'],labels=['Laporan PM','Laporan Perapihan','Approval Engineer','Approval Asman','Approval ManBid'];
       document.getElementById('pmApprovalSummary').innerHTML=keys.map((k,i)=>'<div class="flex justify-between text-xs py-1 border-b"><span>'+labels[i]+'</span><b class="text-amber-600">'+rows.filter(x=>!['DONE','APPROVED'].includes(String(x[k]||'').toUpperCase())).length+' belum selesai</b></div>').join('');
       const admin=pmIsGoogleAdmin(),panel=document.getElementById('pmAdminPanel');if(panel)panel.classList.toggle('hidden',!admin);
+      renderPmWoAnomalies();
       const detailRows=rows.slice().sort((a,b)=>String(b.plan_pm||b.tanggal_plan||'').localeCompare(String(a.plan_pm||a.tanggal_plan||'')));
       document.getElementById('pmDetailRows').innerHTML=detailRows.map(x=>'<tr><td class="p-2">'+pmEsc(x.plan_pm||x.tanggal_plan)+'</td><td class="p-2">'+pmEsc(x.kode_pop)+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi)+'</td><td class="p-2">'+pmEsc(x.status_pm||x.status)+'</td><td class="p-2">'+pmEsc(x.status_laporan)+'</td><td class="p-2">'+pmEsc([x.sign_eng,x.sign_asman,x.sign_manbid].join(' / '))+'</td>'+(admin?'<td class="p-2"><button type="button" onclick="openPmScheduleForm(\''+pmEsc(x.id)+'\')" class="text-indigo-600 font-semibold">Edit</button></td>':'')+'</tr>').join('')||'<tr><td colspan="'+(admin?9:8)+'" class="p-4 text-center text-slate-400">Belum ada jadwal pada tahun ini</td></tr>';
       put('pmDetailCount',rows.length);
