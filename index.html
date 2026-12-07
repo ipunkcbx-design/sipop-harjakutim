@@ -477,6 +477,42 @@
       }
     }
 
+
+    /* PM Desktop Dashboard — susunan ringkas untuk layar lebar */
+    @media (min-width: 1024px) {
+      #view-pm #pmPdfReport {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      #view-pm #pmPdfReport > :nth-child(1),
+      #view-pm #pmPdfReport > :nth-child(2),
+      #view-pm #pmPdfReport > :nth-child(5),
+      #view-pm #pmPdfReport > :nth-child(n+6) { grid-column: 1 / -1; }
+      #view-pm #pmPdfReport > :nth-child(3) { grid-column: span 7; min-width: 0; }
+      #view-pm #pmPdfReport > :nth-child(4) { grid-column: span 5; min-width: 0; }
+      #view-pm #pmPdfReport > :nth-child(1) { gap: 14px; }
+      #view-pm #pmPdfReport > :nth-child(1) > div {
+        min-height: 104px; padding: 16px !important;
+      }
+      #view-pm #pmPdfReport > :nth-child(2) {
+        display: grid; grid-template-columns: minmax(0, 1fr) 260px;
+        align-items: center; gap: 12px; padding: 14px 16px !important;
+      }
+      #view-pm #pmPdfReport > :nth-child(3),
+      #view-pm #pmPdfReport > :nth-child(4),
+      #view-pm #pmPdfReport > :nth-child(5) > div {
+        border-radius: 18px; box-shadow: 0 3px 14px rgba(15,23,42,.035);
+      }
+      #view-pm #pmPdfReport > :nth-child(3) { min-height: 350px; }
+      #view-pm #pmPdfReport > :nth-child(4) { min-height: 350px; }
+      #view-pm #pmPdfReport > :nth-child(5) { gap: 18px; }
+      #view-pm #pmPdfReport > :nth-child(5) > div { padding: 18px !important; }
+      #view-pm #pmPdfReport > :nth-child(8) { min-width: 0; }
+      #view-pm #pmPdfReport > :nth-child(8) > div:last-child { max-height: 620px; overflow: auto; }
+    }
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
