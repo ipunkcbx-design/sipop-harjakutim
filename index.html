@@ -1920,18 +1920,26 @@ WHERE tanggal_open IS NULL;</pre>
         if (typeof raw === 'object') return raw;
         try { return JSON.parse(String(raw)); } catch (_) { return {}; }
       };
+      const normalizeFindingText = value => String(value || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim().replace(/\s+/g, ' ');
+      const isNoFindingText = value => {
+        const txt = normalizeFindingText(value);
+        if (!txt) return true;
+        return /^(?:nihil|tidak ada|tdk ada|gak ada|ga ada|tidak ditemukan|tdk ditemukan|tidak terdapat|aman|normal|baik|no finding|no issue)(?: temuan)?$/.test(txt) || txt === '-';
+      };
       const getFinding = bb => {
         const detail = getPmDetail(bb);
         const candidates = [
           bb.temuan, bb.catatan_temuan, bb.hasil_temuan,
           detail.temuan, detail.catatan_temuan, detail.hasil_temuan
-        ];
-        return String(candidates.find(v => v !== null && v !== undefined && String(v).trim()) || '').trim();
+        ].filter(v => v !== null && v !== undefined && String(v).trim());
+        // Placeholder seperti "-" tidak boleh menutupi temuan valid di field JSON lainnya.
+        return String(candidates.find(v => !isNoFindingText(v)) || candidates[0] || '').trim();
       };
-      const isRealFinding = value => {
-        const txt = String(value || '').trim().toLowerCase();
-        return !!txt && !['-', 'nihil', 'tidak ada', 'tidak ditemukan', 'aman', 'normal', 'baik'].includes(txt);
-      };
+      const isRealFinding = value => !isNoFindingText(value);
       const normalizeWo = value => String(value || '').toUpperCase().replace(/\\s+/g, '');
       const isSameFinding = (a, b) => {
         const aCode = String(a.kode_pop || '').trim().toLowerCase();
@@ -1971,10 +1979,11 @@ WHERE tanggal_open IS NULL;</pre>
             deskripsi_temuan: finding,
             rekomendasi: bb.rekomendasi || detail.rekomendasi || 'Perlu tindak lanjut tim OSP',
             pelaksana: bb.nama_pelaksana || detail.nama_pelaksana || '',
-            status_tl: bb._local_status_tl || existing?.status_tl || 'Open',
+            status_tl: isNoFindingText(finding) ? 'Closed' : (bb._local_status_tl || existing?.status_tl || 'Open'),
+            status_reason: isNoFindingText(finding) ? 'Tidak ada temuan pada Form BB' : (existing?.status_reason || ''),
             tanggal_open: bb._local_tanggal_open || existing?.tanggal_open || bb.tanggal_pelaksanaan || null,
-            tanggal_closed: bb._local_tanggal_closed || existing?.tanggal_closed || null,
-            tindak_lanjut: bb._local_tindak_lanjut || existing?.tindak_lanjut || 'Otomatis masuk dari laporan PM ISP (Form BB)',
+            tanggal_closed: isNoFindingText(finding) ? (existing?.tanggal_closed || bb.tanggal_pelaksanaan || null) : (bb._local_tanggal_closed || existing?.tanggal_closed || null),
+            tindak_lanjut: bb._local_tindak_lanjut || existing?.tindak_lanjut || detail.tindak_lanjut || detail.tindakan_lanjut || detail.tindakan_perbaikan || detail.action_tindak_lanjut || detail.realisasi_tindak_lanjut || '',
             _source: existing ? 'trx_temuan' : 'trx_form_bb',
             _rawRef: existing ? null : bb,
             _legacyIndex: idx
@@ -2849,6 +2858,9 @@ WHERE tanggal_open IS NULL;</pre>
         const sourceBadge = r._source === 'trx_form_bb'
           ? `<span class="inline-block mt-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600 text-[10px] font-bold">Dari PM ISP</span>`
           : '';
+        const statusReasonBadge = r.status_reason
+          ? `<div class="text-[10px] text-emerald-700 mt-1 font-semibold">${r.status_reason}</div>`
+          : '';
 
         const actionBtn = (appState.authSession && appState.authSession.role === 'admin')
           ? `<button onclick="openUpdateTemuanModal('${encodeURIComponent(r.id_tiket || '')}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap">Update TL</button>`
@@ -2879,6 +2891,7 @@ WHERE tanggal_open IS NULL;</pre>
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap">
               <span class="px-2.5 py-1 rounded-full border text-xs font-semibold ${stBadge}">${st}</span>
+              ${statusReasonBadge}
             </td>
             <td class="py-3.5 px-4 text-right">
               ${actionBtn}
