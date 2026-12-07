@@ -773,6 +773,10 @@
               </div>
               <div class="bg-white border rounded-2xl p-4"><div class="flex justify-between items-center mb-3"><div><h2 class="font-bold">Kalender Monitoring PM</h2><p class="text-xs text-slate-500">Klik navigasi bulan untuk melihat jadwal</p></div><div class="flex gap-2"><button onclick="changePmMonth(-1)" class="border rounded-lg px-3 py-1">‹</button><b id="pmMonthLabel" class="self-center text-sm min-w-32 text-center"></b><button onclick="changePmMonth(1)" class="border rounded-lg px-3 py-1">›</button></div></div><div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500"><div>MIN</div><div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div>SAB</div></div><div id="pmCalendarGrid" class="grid grid-cols-7 gap-1 mt-1"></div></div>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-3"><div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-3">Pencapaian per Area</h2><div id="pmAreaSummary" class="space-y-2"></div></div><div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-3">Status Laporan &amp; Approval</h2><div id="pmApprovalSummary" class="space-y-2"></div></div></div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-1">Pencapaian PM per Minggu</h2><p class="text-[11px] text-slate-500 mb-3">Berdasarkan minggu tanggal Plan PM</p><div id="pmWeekSummary" class="space-y-3"></div></div>
+                <div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-1">Pencapaian PM per Triwulan</h2><p class="text-[11px] text-slate-500 mb-3">Berdasarkan TW Plan</p><div id="pmQuarterSummary" class="space-y-3"></div></div>
+              </div>
               <div id="pmAdminPanel" class="hidden bg-white border border-indigo-100 rounded-2xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-bold text-slate-900">Pengelolaan Jadwal PM</h2><p class="text-xs text-slate-500">Khusus Admin Google • tersimpan di Supabase</p></div><button type="button" onclick="openPmScheduleForm()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Tambah Jadwal</button></div>
                 <div id="pmScheduleFormWrap" class="hidden rounded-xl bg-slate-50 border p-3">
@@ -2476,6 +2480,29 @@ WHERE tanggal_open IS NULL;</pre>
       return String(row.status_pm||row.status||'').trim().toUpperCase()==='MISSED';
     }
     function pmPlanDate(row){return String(row.plan_pm||row.tanggal_plan||'').slice(0,10);}
+    function pmIsoWeek(dateText){
+      const parts=String(dateText||'').split('-').map(Number);
+      if(parts.length!==3||!parts[0]||!parts[1]||!parts[2])return null;
+      const d=new Date(parts[0],parts[1]-1,parts[2],12);
+      d.setDate(d.getDate()+4-(d.getDay()||7));
+      const yearStart=new Date(d.getFullYear(),0,1);
+      return {year:d.getFullYear(),week:Math.ceil((((d-yearStart)/86400000)+1)/7)};
+    }
+    function pmQuarter(row){
+      const raw=String(row.triwulan_plan||row.tw_plan||'').trim().toUpperCase();
+      const match=raw.match(/(?:TW|TRIWULAN)\s*([1-4])/);
+      if(match)return 'TW '+match[1];
+      const month=Number(pmPlanDate(row).slice(5,7));
+      return month?'TW '+Math.ceil(month/3):'Belum diisi';
+    }
+    function pmRenderProgressGroups(targetId,groups,emptyText){
+      const entries=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
+      const el=document.getElementById(targetId);if(!el)return;
+      el.innerHTML=entries.map(([label,v])=>{
+        const pct=v.plan?Math.round(v.done/v.plan*100):0;
+        return '<div><div class="flex items-center justify-between gap-2 text-xs mb-1"><span class="font-semibold text-slate-700">'+pmEsc(label)+'</span><span class="text-slate-600">'+v.done+'/'+v.plan+' selesai <b class="text-indigo-700">('+pct+'%)</b></span></div><div class="h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-2.5 rounded-full bg-indigo-500" style="width:'+Math.min(100,pct)+'%"></div></div><div class="text-[10px] text-slate-400 mt-1">'+v.pending+' belum realisasi • '+v.missed+' missed</div></div>';
+      }).join('')||'<p class="text-xs text-slate-400">'+emptyText+'</p>';
+    }
     function pmHasPdf(row){
       const url=String(row.link_laporan_pm||'').trim();
       return /^https:\/\//i.test(url)&&/(drive\.google\.com|docs\.google\.com)/i.test(url);
@@ -2510,6 +2537,24 @@ WHERE tanggal_open IS NULL;</pre>
       document.getElementById('pmCalendarGrid').innerHTML=html;
       const areas={};rows.forEach(x=>{const a=x.area_sti||x.area||'Area belum diisi';areas[a]||={p:0,d:0};areas[a].p++;if(pmIsDone(x))areas[a].d++;});
       document.getElementById('pmAreaSummary').innerHTML=Object.entries(areas).sort().map(([a,v])=>'<div><div class="flex justify-between text-xs"><span>'+pmEsc(a)+'</span><b>'+v.d+'/'+v.p+'</b></div><div class="h-2 bg-slate-100 rounded mt-1"><div class="h-2 bg-indigo-500 rounded" style="width:'+(v.p?100*v.d/v.p:0)+'%"></div></div></div>').join('')||'<p class="text-xs text-slate-400">Belum ada data</p>';
+      const weeks={},quarters={};
+      rows.forEach(x=>{
+        if(pmIsCancelled(x))return;
+        const iso=pmIsoWeek(pmPlanDate(x));
+        const weekNo=Number(x.week_plan||x.minggu_plan||x.week||iso?.week||0);
+        const weekYear=iso?.year||year;
+        const weekLabel=weekNo?'Minggu '+String(weekNo).padStart(2,'0')+' / '+weekYear:'Minggu belum diisi';
+        const quarterLabel=pmQuarter(x);
+        [[weeks,weekLabel],[quarters,quarterLabel]].forEach(([bucket,key])=>{
+          bucket[key]||={plan:0,done:0,pending:0,missed:0};
+          bucket[key].plan++;
+          if(pmIsDone(x))bucket[key].done++;
+          else if(pmIsMissed(x))bucket[key].missed++;
+          else bucket[key].pending++;
+        });
+      });
+      pmRenderProgressGroups('pmWeekSummary',weeks,'Belum ada data mingguan');
+      pmRenderProgressGroups('pmQuarterSummary',quarters,'Belum ada data triwulan');
       const approvalKeys=['status_laporan','laporan_perapihan','sign_eng','sign_asman','sign_manbid'],approvalLabels=['Laporan PM','Laporan Perapihan','Approval Engineer','Approval Asman','Approval ManBid'];
       document.getElementById('pmApprovalSummary').innerHTML=approvalKeys.map((key,i)=>{
         const eligible=rows.filter(x=>pmIsDone(x));
