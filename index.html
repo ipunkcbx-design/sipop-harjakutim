@@ -511,6 +511,7 @@
                     <span>Overview</span>
                   </button>
                 </li>
+                <li><button onclick="navigate('pm')" data-nav="pm" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600"><span>▦</span><span>Dashboard &amp; Kalender PM</span></button></li>
                 <li>
                   <button onclick="navigate('master')" data-nav="master" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
                     <span class="flex items-center gap-3">
@@ -745,6 +746,20 @@
             </div>
           </section>
 
+          <section id="view-pm" class="hidden space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3"><div><h1 class="text-xl sm:text-2xl font-bold">Dashboard &amp; Kalender PM ISP</h1><p class="text-xs sm:text-sm text-slate-500 mt-1">Histori PM 2026 dan monitoring jadwal berikutnya</p></div><div class="flex gap-2"><select id="pmYearFilter" onchange="renderPmDashboard()" class="px-3 py-2 rounded-xl border bg-white text-sm"><option value="2026">Histori 2026</option><option value="2027">Jadwal 2027</option></select><button onclick="exportPmPdf()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Export PDF</button></div></div>
+            <div id="pmPdfReport" class="space-y-4">
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-white border rounded-2xl p-4"><div class="text-xs text-slate-500">Plan PM</div><div id="pmKpiPlan" class="text-2xl font-extrabold">0</div></div>
+                <div class="bg-white border rounded-2xl p-4"><div class="text-xs text-slate-500">Realisasi / Done</div><div id="pmKpiDone" class="text-2xl font-extrabold text-emerald-600">0</div></div>
+                <div class="bg-white border rounded-2xl p-4"><div class="text-xs text-slate-500">Missed</div><div id="pmKpiMissed" class="text-2xl font-extrabold text-rose-600">0</div></div>
+                <div class="bg-white border rounded-2xl p-4"><div class="text-xs text-slate-500">Laporan belum selesai</div><div id="pmKpiPending" class="text-2xl font-extrabold text-amber-600">0</div></div>
+              </div>
+              <div class="bg-white border rounded-2xl p-4"><div class="flex justify-between items-center mb-3"><div><h2 class="font-bold">Kalender Monitoring PM</h2><p class="text-xs text-slate-500">Klik navigasi bulan untuk melihat jadwal</p></div><div class="flex gap-2"><button onclick="changePmMonth(-1)" class="border rounded-lg px-3 py-1">‹</button><b id="pmMonthLabel" class="self-center text-sm min-w-32 text-center"></b><button onclick="changePmMonth(1)" class="border rounded-lg px-3 py-1">›</button></div></div><div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500"><div>MIN</div><div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div>SAB</div></div><div id="pmCalendarGrid" class="grid grid-cols-7 gap-1 mt-1"></div></div>
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3"><div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-3">Pencapaian per Area</h2><div id="pmAreaSummary" class="space-y-2"></div></div><div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-3">Status Laporan &amp; Approval</h2><div id="pmApprovalSummary" class="space-y-2"></div></div></div>
+              <div class="bg-white border rounded-2xl p-4"><div class="flex justify-between mb-3"><h2 class="font-bold">Detail Histori / Jadwal PM</h2><span id="pmDetailCount" class="text-xs text-slate-500"></span></div><div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Plan PM</th><th class="p-2">Kode POP</th><th class="p-2">Nama POP</th><th class="p-2">Area</th><th class="p-2">Real PM</th><th class="p-2">Status</th><th class="p-2">Laporan</th><th class="p-2">Approval</th></tr></thead><tbody id="pmDetailRows" class="divide-y"></tbody></table></div></div>
+            </div>
+          </section>
           <!-- =============================================================== -->
           <!-- VIEW 2: MASTER SITE                                             -->
           <!-- =============================================================== -->
@@ -1712,6 +1727,7 @@ WHERE tanggal_open IS NULL;</pre>
       toggleSidebar(false);
       if (viewId === 'galeri') renderGaleriView();
       if (viewId === 'masterlokasi') loadMasterLokasi(false);
+      if (viewId === 'pm') renderPmDashboard();
       if (viewId === 'master') {
         // Leaflet perlu menghitung ulang ukuran setelah panel yang semula hidden ditampilkan.
         [120, 450, 900].forEach(delay => setTimeout(() => {
@@ -2162,6 +2178,38 @@ WHERE tanggal_open IS NULL;</pre>
           }
         });
       }
+    }
+
+    let pmCalendarDate = new Date(2026, 0, 1);
+    function pmEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function changePmMonth(n){pmCalendarDate.setMonth(pmCalendarDate.getMonth()+n);renderPmDashboard();}
+    function renderPmDashboard(){
+      const year=Number(document.getElementById('pmYearFilter')?.value||2026);
+      const rows=year===2026?(appState.data.pm_history_2026||[]):(appState.data.pm_schedule||[]);
+      const val=x=>String(x.status_pm||x.status||'').toUpperCase();
+      const done=rows.filter(x=>val(x)==='DONE').length, missed=rows.filter(x=>val(x)==='MISSED').length;
+      const pending=rows.filter(x=>!['DONE','APPROVED'].includes(String(x.status_laporan||'').toUpperCase())).length;
+      const put=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=Number(v||0).toLocaleString('id-ID');};
+      put('pmKpiPlan',rows.length);put('pmKpiDone',done);put('pmKpiMissed',missed);put('pmKpiPending',pending);
+      document.getElementById('pmMonthLabel').textContent=pmCalendarDate.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+      const dateMap={};rows.forEach(x=>{const d=String(x.plan_pm||x.tanggal_plan||'').slice(0,10);if(d)(dateMap[d]||=[]).push(x);});
+      const y=pmCalendarDate.getFullYear(),m=pmCalendarDate.getMonth(),offset=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let html='';
+      for(let i=0;i<offset;i++)html+='<div class="min-h-16 bg-slate-50 rounded-lg"></div>';
+      for(let d=1;d<=days;d++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),a=dateMap[k]||[],dn=a.filter(x=>val(x)==='DONE').length,ms=a.filter(x=>val(x)==='MISSED').length;html+='<div class="min-h-16 border rounded-lg p-1"><b class="text-[11px]">'+d+'</b>'+(a.length?'<div class="text-[10px] mt-1">'+a.length+' site</div>':'')+(dn?'<div class="text-[9px] text-emerald-700">'+dn+' Done</div>':'')+(ms?'<div class="text-[9px] text-rose-700">'+ms+' Missed</div>':'')+'</div>';}
+      document.getElementById('pmCalendarGrid').innerHTML=html;
+      const areas={};rows.forEach(x=>{const a=x.area_sti||x.area||'Area belum diisi';areas[a]||={p:0,d:0};areas[a].p++;if(val(x)==='DONE')areas[a].d++;});
+      document.getElementById('pmAreaSummary').innerHTML=Object.entries(areas).sort().map(([a,v])=>'<div><div class="flex justify-between text-xs"><span>'+pmEsc(a)+'</span><b>'+v.d+'/'+v.p+'</b></div><div class="h-2 bg-slate-100 rounded mt-1"><div class="h-2 bg-indigo-500 rounded" style="width:'+(v.p?100*v.d/v.p:0)+'%"></div></div></div>').join('')||'<p class="text-xs text-slate-400">Belum ada data</p>';
+      const keys=['status_laporan','laporan_perapihan','sign_eng','sign_asman','sign_manbid'],labels=['Laporan PM','Laporan Perapihan','Approval Engineer','Approval Asman','Approval ManBid'];
+      document.getElementById('pmApprovalSummary').innerHTML=keys.map((k,i)=>'<div class="flex justify-between text-xs py-1 border-b"><span>'+labels[i]+'</span><b class="text-amber-600">'+rows.filter(x=>!['DONE','APPROVED'].includes(String(x[k]||'').toUpperCase())).length+' belum selesai</b></div>').join('');
+      document.getElementById('pmDetailRows').innerHTML=rows.slice().sort((a,b)=>String(b.plan_pm||b.tanggal_plan||'').localeCompare(String(a.plan_pm||a.tanggal_plan||''))).map(x=>'<tr><td class="p-2">'+pmEsc(x.plan_pm||x.tanggal_plan)+'</td><td class="p-2">'+pmEsc(x.kode_pop)+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi)+'</td><td class="p-2">'+pmEsc(x.status_pm||x.status)+'</td><td class="p-2">'+pmEsc(x.status_laporan)+'</td><td class="p-2">'+pmEsc([x.sign_eng,x.sign_asman,x.sign_manbid].join(' / '))+'</td></tr>').join('')||'<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada jadwal pada tahun ini</td></tr>';
+      put('pmDetailCount',rows.length);
+      document.getElementById('pmDetailCount').textContent=rows.length+' record';
+    }
+    function exportPmPdf(){
+      const year=document.getElementById('pmYearFilter').value,content=document.getElementById('pmPdfReport').innerHTML,w=window.open('','_blank');
+      if(!w){showToast('Izinkan pop-up untuk ekspor PDF');return;}
+      w.document.write('<html><head><title>Laporan PM ISP '+year+'</title><style>body{font-family:Arial;padding:20px;color:#172033}h1{font-size:20px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid>div,.bg-white{border:1px solid #ddd;padding:10px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:10px}td,th{border:1px solid #ddd;padding:5px;text-align:left}th{background:#eee}.text-xs{font-size:11px}.text-2xl{font-size:22px;font-weight:bold}.space-y-4>*{margin-bottom:12px}@page{size:A4 landscape;margin:12mm}</style></head><body><h1>Dashboard Monitoring PM ISP HARJAKUTIM - '+year+'</h1><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p>'+content+'</body></html>');
+      w.document.close();w.focus();setTimeout(()=>w.print(),500);
     }
 
     function renderOverview() {
@@ -2721,12 +2769,14 @@ WHERE tanggal_open IS NULL;</pre>
       try {
         const sb = window.supabase.createClient(url, key);
 
-        const [resMaster, resBb, resHarian, resUji, resTemuan] = await Promise.all([
+        const [resMaster, resBb, resHarian, resUji, resTemuan, resPmHistory, resPmSchedule] = await Promise.all([
           sb.from('master_pop').select('*').order('kode_pop', { ascending: true }).limit(2500),
           sb.from('trx_form_bb').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_report_harian').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_uji_kapasitas').select('*').order('id', { ascending: false }).limit(1500),
-          sb.from('trx_temuan').select('*').order('id', { ascending: false }).limit(1500)
+          sb.from('trx_temuan').select('*').order('id', { ascending: false }).limit(1500),
+          sb.from('pm_history_2026').select('*').order('plan_pm', { ascending: true }).limit(3000),
+          sb.from('pm_schedule').select('*').order('tanggal_plan', { ascending: true }).limit(3000)
         ]);
 
         if (resMaster.error) throw resMaster.error;
@@ -2734,6 +2784,8 @@ WHERE tanggal_open IS NULL;</pre>
         if (resHarian.error) throw resHarian.error;
         if (resUji.error) throw resUji.error;
         if (resTemuan.error) throw resTemuan.error;
+        if (resPmHistory.error) throw resPmHistory.error;
+        if (resPmSchedule.error) throw resPmSchedule.error;
 
         localStorage.setItem('sipop_sb_url', url);
         localStorage.setItem('sipop_sb_key', key);
@@ -2748,6 +2800,8 @@ WHERE tanggal_open IS NULL;</pre>
           trx_report_harian: resHarian.data || [],
           trx_uji_kapasitas: resUji.data || [],
           trx_temuan: resTemuan.data || [],
+          pm_history_2026: resPmHistory.data || [],
+          pm_schedule: resPmSchedule.data || [],
           master_lokasi: []
         };
         await loadMasterLokasi(false);
