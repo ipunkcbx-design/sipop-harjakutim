@@ -464,6 +464,13 @@
             Masuk sebagai User / Viewer
           </button>
         </form>
+        <div id="adminGoogleLoginPanel" class="hidden mt-4">
+          <button type="button" onclick="handleGoogleAdminLogin()" class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-700 shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.1 13.22l7.98 6.19C13 13.72 18.03 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.25 5.48-4.73 7.18l7.64 5.93c4.46-4.12 7.16-10.18 7.16-17.58z"/><path fill="#FBBC05" d="M10.08 28.59A14.4 14.4 0 0 1 9.3 24c0-1.59.27-3.13.76-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.5-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.64-5.93c-2.12 1.42-4.84 2.27-8.26 2.27-5.97 0-11-4.22-12.92-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            Masuk Admin dengan Google
+          </button>
+          <p class="text-[11px] text-slate-500 text-center mt-2">Hanya akun Google Admin ISP yang terdaftar yang diizinkan.</p>
+        </div>
 
       </div>
     </div>
@@ -1604,18 +1611,26 @@ WHERE tanggal_open IS NULL;</pre>
       const tabUser = document.getElementById('tabRoleUser');
       const tabAdmin = document.getElementById('tabRoleAdmin');
       const hint = document.getElementById('roleHintText');
-      const btn = document.getElementById('loginSubmitBtn');
-
+      const loginForm = document.querySelector('#loginScreen form');
+      const googlePanel = document.getElementById('adminGoogleLoginPanel');
       if (role === 'user') {
         tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
         tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
-        hint.innerHTML = 'Akses <strong>User / Viewer</strong> (<code>ispjakutim</code>): Pemantauan seluruh dashboard &amp; laporan PDF tanpa akses menu konfigurasi database/TL.';
-        btn.textContent = 'Masuk sebagai User / Viewer';
+        hint.innerHTML = 'Akses <strong>User / Viewer</strong>: login dengan username dan kata sandi untuk melihat dashboard serta laporan PDF.';
+        if (loginForm) loginForm.classList.remove('hidden');
+        if (googlePanel) googlePanel.classList.add('hidden');
+        const btn = document.getElementById('loginSubmitBtn');
+        if (btn) btn.textContent = 'Masuk sebagai User / Viewer';
+        document.getElementById('loginUsername').required = true;
+        document.getElementById('loginPassword').required = true;
       } else {
         tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
         tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
-        hint.innerHTML = 'Akses <strong>Admin ISP</strong> (<code>admin</code> / <code>purnomosidi</code>): Akses penuh manajemen TL, sinkronisasi Supabase Live, dan pengaturan akun.';
-        btn.textContent = 'Masuk sebagai Admin ISP';
+        hint.innerHTML = 'Akses <strong>Admin ISP</strong>: masuk menggunakan akun Google resmi Admin ISP.';
+        if (loginForm) loginForm.classList.add('hidden');
+        if (googlePanel) googlePanel.classList.remove('hidden');
+        document.getElementById('loginUsername').required = false;
+        document.getElementById('loginPassword').required = false;
       }
       document.getElementById('loginErrorBox').classList.add('hidden');
     }
@@ -1627,28 +1642,56 @@ WHERE tanggal_open IS NULL;</pre>
 
     function handleLoginSubmit(e) {
       e.preventDefault();
+      if (appState.selectedLoginRole !== 'user') return;
       const username = document.getElementById('loginUsername').value.trim();
       const password = document.getElementById('loginPassword').value;
       const errBox = document.getElementById('loginErrorBox');
-      const role = appState.selectedLoginRole;
+      const matched = accountsStore.find(acc => acc.role === 'user' && acc.username.toLowerCase() === username.toLowerCase() && acc.password === password);
+      if (matched) completeLogin(matched);
+      else { errBox.textContent = 'Username atau kata sandi User / Viewer tidak sesuai.'; errBox.classList.remove('hidden'); }
+    }
 
-      const matched = accountsStore.find(acc =>
-        acc.role === role &&
-        acc.username.toLowerCase() === username.toLowerCase() &&
-        acc.password === password
-      );
+    const SIPOP_ADMIN_EMAIL = 'jakban.harjakutim@gmail.com';
 
-      if (matched) {
-        completeLogin(matched);
-      } else {
-        errBox.textContent = `Username atau kata sandi ${role === 'admin' ? 'Admin ISP' : 'User / Viewer'} tidak sesuai.`;
+    async function handleGoogleAdminLogin() {
+      const errBox = document.getElementById('loginErrorBox');
+      try {
+        if (typeof window.supabase === 'undefined') throw new Error('Library Supabase belum termuat.');
+        const sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin + window.location.pathname, queryParams: { prompt: 'select_account' } }
+        });
+        if (error) throw error;
+      } catch (err) {
+        errBox.textContent = 'Login Google gagal: ' + (err.message || 'Periksa konfigurasi Google OAuth Supabase.');
         errBox.classList.remove('hidden');
       }
     }
 
+    async function acceptGoogleAdminSession(sb, session) {
+      const email = String(session?.user?.email || '').toLowerCase();
+      if (!email || email !== SIPOP_ADMIN_EMAIL) {
+        await sb.auth.signOut();
+        appState.authSession = null;
+        localStorage.removeItem('sipop_auth_session_v5');
+        const errBox = document.getElementById('loginErrorBox');
+        if (errBox) { errBox.textContent = 'Akses ditolak. Akun Google ini bukan Admin ISP yang terdaftar.'; errBox.classList.remove('hidden'); }
+        return false;
+      }
+      const adminSession = { username: email, displayName: 'Admin ISP • ' + email, role: 'admin', authProvider: 'google', userId: session.user.id };
+      appState.supabaseClient = sb;
+      completeLogin(adminSession);
+      return true;
+    }
+
     function completeLogin(session) {
       appState.authSession = session;
-      localStorage.setItem('sipop_auth_session_v5', JSON.stringify(session));
+      if (session.authProvider === 'google') {
+        localStorage.setItem('sipop_auth_session_v5', JSON.stringify(session));
+      } else {
+        localStorage.setItem('sipop_auth_session_v5', JSON.stringify(session));
+      }
       applyRoleUI();
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
@@ -1684,7 +1727,10 @@ WHERE tanggal_open IS NULL;</pre>
       }
     }
 
-    function logoutUser() {
+    async function logoutUser() {
+      if (appState.authSession?.authProvider === 'google' && appState.supabaseClient?.auth) {
+        try { await appState.supabaseClient.auth.signOut(); } catch (e) { console.warn('Google sign out:', e); }
+      }
       appState.authSession = null;
       localStorage.removeItem('sipop_auth_session_v5');
       document.getElementById('loginPassword').value = '';
@@ -3229,7 +3275,7 @@ WHERE tanggal_open IS NULL;</pre>
       updateBridgeIndicators();
     }
 
-    window.onload = function () {
+    window.onload = async function () {
       // Cegah browser mengisi username (mis. "admin") ke kolom pencarian Master Site.
       const masterSearchInput = document.getElementById('masterLocalSearch');
       if (masterSearchInput) masterSearchInput.value = '';
@@ -3238,6 +3284,31 @@ WHERE tanggal_open IS NULL;</pre>
       if (appState.sbKey) {
         document.getElementById('sbAnonInput').value = appState.sbKey;
       }
+
+      // Pulihkan sesi OAuth Google dan validasi email Admin setiap kali aplikasi dibuka.
+      try {
+        if (typeof window.supabase !== 'undefined') {
+          const authClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+          const { data: authData } = await authClient.auth.getSession();
+          if (authData?.session) {
+            const accepted = await acceptGoogleAdminSession(authClient, authData.session);
+            if (!accepted) return;
+          } else if (appState.authSession?.authProvider === 'google') {
+            appState.authSession = null;
+            localStorage.removeItem('sipop_auth_session_v5');
+          }
+          authClient.auth.onAuthStateChange(async (event, session) => {
+            if (event === 'SIGNED_IN' && session) await acceptGoogleAdminSession(authClient, session);
+            if (event === 'SIGNED_OUT' && appState.authSession?.authProvider === 'google') {
+              appState.authSession = null;
+              localStorage.removeItem('sipop_auth_session_v5');
+              document.getElementById('appShell').classList.add('hidden');
+              document.getElementById('loginScreen').classList.remove('hidden');
+              selectLoginRole('admin');
+            }
+          });
+        }
+      } catch (authErr) { console.warn('Supabase Auth initialization:', authErr); }
 
       if (appState.authSession) {
         applyRoleUI();
