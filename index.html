@@ -2598,31 +2598,37 @@ WHERE tanggal_open IS NULL;</pre>
       // Site apron diperlebar untuk bangunan shelter, panel kWh, dan area genset berpagar.
       const slab=new THREE.Mesh(new THREE.BoxGeometry(16.8,.22,8.8),mat('#a8a9a5')); slab.position.set(-.1,0,0); slab.receiveShadow=true; slab.castShadow=true; scene.add(slab);
       const building=new THREE.Group(); building.position.x=-1.7; scene.add(building);
-      const wallMat=mat('#e8edf0'), trim=mat('#0795ad'), dark=mat('#334155'), glass=new THREE.MeshStandardMaterial({color:'#9bd4e8',metalness:.18,roughness:.25});
+      const wallMat=mat('#e7e9e9'), trim=mat('#aeb7bc'), dark=mat('#334155'), glass=new THREE.MeshStandardMaterial({color:'#9bd4e8',metalness:.18,roughness:.25});
       function box(parent,w,h,d,x,y,z,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;}
-      // Shelter walls, floor and cyan architectural trims.
+      // Shelter prefab CKD: kotak panel putih, lis atap lebar, satu pintu tengah.
       box(building,8.2,3.3,5.1,0,1.75,0,wallMat);
-      box(building,8.35,.16,5.25,0,3.42,0,trim);
-      box(building,8.4,.16,5.3,0,.18,0,dark);
-      // Front openings and facade cladding create a recognizable shelter front.
-      box(building,2.3,2.75,.16,-2.7,1.75,2.58,trim);
-      box(building,2.15,2.45,.10,-2.7,1.72,2.69,wallMat);
-      box(building,1.35,2.55,.13,-.9,1.75,2.62,glass);
-      box(building,1.15,2.25,.08,-.9,1.75,2.72,glass);
-      box(building,2.0,2.65,.14,2.0,1.75,2.62,trim);
-      box(building,1.8,2.35,.08,2.0,1.75,2.72,glass);
-      // Door and entrance steps.
-      const door=box(building,1.05,2.25,.18,-2.55,1.35,2.78,dark);
-      box(building,.08,2.2,.05,-3.08,1.4,2.9,trim);
-      box(building,2.4,.22,1.0,-2.5,.12,3.15,dark);
-      box(building,1.9,.22,.75,-2.5,-.02,3.75,dark);
-      // Flat roof can be toggled to reveal the interior equipment.
+      // Plinth beton dan garis dasar sederhana.
+      box(building,8.4,.18,5.3,0,.12,0,mat('#7d8790'));
+      // Bidang fasad depan dibuat polos seperti shelter CKD pada foto referensi.
+      box(building,8.25,.12,.12,0,3.27,2.57,mat('#d4d9dc'));
+      // Pintu baja tunggal di tengah fasad, dengan kusen dan handle.
+      box(building,1.85,2.55,.12,0,1.78,2.61,mat('#aeb7bd'));
+      box(building,1.62,2.35,.07,0,1.78,2.70,mat('#c9d0d5'));
+      box(building,.07,.16,.05,.62,1.72,2.75,mat('#59636b'));
+      box(building,.12,.12,.04,-.72,2.65,2.75,mat('#737d84'));
+      // Dua panel servis kecil pada dinding kiri dan kanan pintu.
+      box(building,1.05,.9,.16,-2.65,.95,2.61,mat('#d4dadd'));
+      box(building,.95,.78,.08,-2.65,.95,2.72,mat('#edf0f1'));
+      box(building,1.05,.9,.16,2.65,.95,2.61,mat('#d4dadd'));
+      box(building,.95,.78,.08,2.65,.95,2.72,mat('#edf0f1'));
+      // Lampu di atas pintu.
+      box(building,1.15,.13,.28,0,3.18,2.72,mat('#737d84'));
+      box(building,.88,.07,.12,0,3.09,2.87,mat('#f8fafc'));
+      // Tangga beton pendek tepat di depan pintu.
+      box(building,2.25,.2,.78,0,.06,3.02,mat('#89939b'));
+      box(building,1.85,.18,.62,0,-.08,3.65,mat('#a4adb4'));
+      // Atap datar menjorok keluar dengan lis/fascia seperti unit CKD.
       const roofGroup=new THREE.Group(); building.add(roofGroup);
-      box(roofGroup,8.9,.28,5.8,0,3.55,0,mat('#aebfc1'));
-      box(roofGroup,8.95,.12,.16,0,3.72,2.82,trim);
-      // Outdoor condenser and wall mounted CCTV.
-      box(building,1.15,1.15,.85,4.45,.72,-1.35,mat('#e6edf2'));
-      box(building,.16,.32,.16,3.5,3.0,2.45,dark);
+      box(roofGroup,9.25,.34,6.05,0,3.55,0,mat('#aeb7bc'));
+      box(roofGroup,9.3,.10,.12,0,3.35,3.0,mat('#8d989f'));
+      // Outdoor condenser dan CCTV dibuat minimal pada sisi bangunan.
+      box(building,1.05,1.0,.78,4.35,.68,-1.35,mat('#e6edf2'));
+      box(building,.16,.28,.16,3.5,3.0,2.45,dark);
       // Panel kWh meter eksternal di sisi depan-kiri shelter.
       const kwhPanel=new THREE.Group(); scene.add(kwhPanel);
       box(kwhPanel,1.05,1.55,.34,-6.25,1.05,2.45,mat('#e5e7eb'));
@@ -2632,15 +2638,15 @@ WHERE tanggal_open IS NULL;</pre>
       box(kwhPanel,.1,.55,.1,-6.25,.22,2.45,dark);
       // Genset di samping shelter, di dalam kerangkeng besi dengan atap sendiri.
       const genArea=new THREE.Group(); genArea.position.set(4.55,0,-.05); scene.add(genArea);
-      const steel=mat('#64748b'), steelDark=mat('#475569'), genBody=mat('#d6dbe0'), roofMetal=mat('#8d9aa5');
+      const steel=mat('#64748b'), steelDark=mat('#475569'), genBody=mat('#c62828'), roofMetal=mat('#8d9aa5');
       // Concrete plinth and generator enclosure base.
       box(genArea,3.8,.2,4.25,0,.02,0,mat('#92958f'));
       // Generator body, alternator and control panel.
       box(genArea,2.35,1.45,1.65,0,.92,0,genBody);
-      box(genArea,.78,.72,.12,-.62,1.05,.89,steelDark);
+      box(genArea,.78,.72,.12,-.62,1.05,.89,mat('#a91f24'));
       box(genArea,.42,.3,.08,-.62,1.18,.97,mat('#26364a'));
       box(genArea,.12,.12,.06,-.25,1.18,.98,mat('#22c55e'));
-      box(genArea,.62,1.05,.95,.95,.72,-.15,steelDark);
+      box(genArea,.62,1.05,.95,.95,.72,-.15,mat('#9f1d22'));
       // Cage corner posts, horizontal rails and close-set metal bars.
       [-1.72,1.72].forEach(x=>[-1.9,1.9].forEach(z=>box(genArea,.09,2.65,.09,x,1.34,z,steelDark)));
       [0,.32,2.62].forEach(y=>{
