@@ -2595,8 +2595,31 @@ WHERE tanggal_open IS NULL;</pre>
       const sun=new THREE.DirectionalLight(0xffffff,1.25); sun.position.set(-7,12,8); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
       const mat=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
       const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat('#aaa58b')); ground.rotation.x=-Math.PI/2; ground.position.y=-.13; ground.receiveShadow=true; scene.add(ground);
-      // Site apron diperlebar untuk bangunan shelter, panel kWh, dan area genset berpagar.
-      const slab=new THREE.Mesh(new THREE.BoxGeometry(16.8,.22,8.8),mat('#c6a47c')); slab.position.set(-.1,0,0); slab.receiveShadow=true; slab.castShadow=true; scene.add(slab);
+      // Tekstur konblok abu-abu: pola bata berselang (running bond) dengan nat gelap.
+      const paverCanvas=document.createElement('canvas');paverCanvas.width=1024;paverCanvas.height=1024;
+      const pctx=paverCanvas.getContext('2d');pctx.fillStyle='#343b3d';pctx.fillRect(0,0,1024,1024);
+      let seed=27;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+      const pw=256,ph=128,gap=9;
+      for(let row=0;row<8;row++){
+        const offset=(row%2)*pw/2;
+        for(let col=-1;col<5;col++){
+          const x=col*pw+offset+gap/2,y=row*ph+gap/2;
+          const tone=118+Math.floor(rnd()*34);
+          pctx.fillStyle='rgb('+tone+','+(tone+3)+','+(tone+4)+')';
+          pctx.fillRect(x,y,pw-gap,ph-gap);
+          for(let n=0;n<1150;n++){
+            const px=x+rnd()*(pw-gap),py=y+rnd()*(ph-gap),v=Math.floor(rnd()*48)-24;
+            pctx.fillStyle='rgba('+(v>0?'255,255,255':'0,0,0')+','+(Math.abs(v)/420)+')';
+            pctx.fillRect(px,py,1+rnd()*2,1+rnd()*2);
+          }
+          pctx.strokeStyle='rgba(235,240,240,.22)';pctx.lineWidth=2;pctx.strokeRect(x+1,y+1,pw-gap-2,ph-gap-2);
+        }
+      }
+      const paverTexture=new THREE.CanvasTexture(paverCanvas);paverTexture.wrapS=THREE.RepeatWrapping;paverTexture.wrapT=THREE.RepeatWrapping;paverTexture.repeat.set(2.2,1.25);paverTexture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+      const paverTop=new THREE.MeshStandardMaterial({map:paverTexture,roughness:1});
+      const paverSide=mat('#777d7e');
+      // Site apron dan dudukan genset menggunakan konblok abu-abu seperti foto referensi.
+      const slab=new THREE.Mesh(new THREE.BoxGeometry(16.8,.22,8.8),[paverSide,paverSide,paverTop,paverSide,paverSide,paverSide]); slab.position.set(-.1,0,0); slab.receiveShadow=true; slab.castShadow=true; scene.add(slab);
       const building=new THREE.Group(); building.position.x=-1.7; scene.add(building);
       const wallMat=mat('#e7e9e9'), trim=mat('#aeb7bc'), dark=mat('#334155'), glass=new THREE.MeshStandardMaterial({color:'#9bd4e8',metalness:.18,roughness:.25});
       function box(parent,w,h,d,x,y,z,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;}
@@ -2640,7 +2663,7 @@ WHERE tanggal_open IS NULL;</pre>
       const genArea=new THREE.Group(); genArea.position.set(4.55,0,-.05); scene.add(genArea);
       const steel=mat('#64748b'), steelDark=mat('#475569'), genBody=mat('#c62828'), roofMetal=mat('#8d9aa5');
       // Concrete plinth and generator enclosure base.
-      box(genArea,3.8,.2,4.25,0,.02,0,mat('#92958f'));
+      box(genArea,3.8,.2,4.25,0,.02,0,[paverSide,paverSide,paverTop,paverSide,paverSide,paverSide]);
       // Generator body, alternator and control panel.
       box(genArea,2.35,1.45,1.65,0,.92,0,genBody);
       box(genArea,.78,.72,.12,-.62,1.05,.89,mat('#a91f24'));
