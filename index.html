@@ -1975,8 +1975,8 @@ WHERE tanggal_open IS NULL;</pre>
             tanggal_open: bb._local_tanggal_open || existing?.tanggal_open || bb.tanggal_pelaksanaan || null,
             tanggal_closed: bb._local_tanggal_closed || existing?.tanggal_closed || null,
             tindak_lanjut: bb._local_tindak_lanjut || existing?.tindak_lanjut || 'Otomatis masuk dari laporan PM ISP (Form BB)',
-            _source: 'trx_form_bb',
-            _rawRef: bb,
+            _source: existing ? 'trx_temuan' : 'trx_form_bb',
+            _rawRef: existing ? null : bb,
             _legacyIndex: idx
           };
         })
