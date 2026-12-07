@@ -2596,7 +2596,7 @@ WHERE tanggal_open IS NULL;</pre>
       const mat=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
       const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat('#aaa58b')); ground.rotation.x=-Math.PI/2; ground.position.y=-.13; ground.receiveShadow=true; scene.add(ground);
       // Site apron diperlebar untuk bangunan shelter, panel kWh, dan area genset berpagar.
-      const slab=new THREE.Mesh(new THREE.BoxGeometry(16.8,.22,8.8),mat('#a8a9a5')); slab.position.set(-.1,0,0); slab.receiveShadow=true; slab.castShadow=true; scene.add(slab);
+      const slab=new THREE.Mesh(new THREE.BoxGeometry(16.8,.22,8.8),mat('#c6a47c')); slab.position.set(-.1,0,0); slab.receiveShadow=true; slab.castShadow=true; scene.add(slab);
       const building=new THREE.Group(); building.position.x=-1.7; scene.add(building);
       const wallMat=mat('#e7e9e9'), trim=mat('#aeb7bc'), dark=mat('#334155'), glass=new THREE.MeshStandardMaterial({color:'#9bd4e8',metalness:.18,roughness:.25});
       function box(parent,w,h,d,x,y,z,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;}
