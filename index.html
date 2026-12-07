@@ -488,6 +488,10 @@
         grid-template-columns: minmax(0,1.72fr) minmax(330px,.88fr);
         gap: 18px !important; align-items: stretch;
       }
+      /* FIX: panel denah memiliki class lg:col-span-2 dari grid 3 kolom lama.
+         Batasi ulang agar denah dan panel inspeksi benar-benar berdampingan. */
+      #view-smartpop > div:nth-child(3) > div:first-child { grid-column: 1 !important; }
+      #view-smartpop > div:nth-child(3) > div:last-child { grid-column: 2 !important; }
       #view-smartpop > div:nth-child(3) > div:first-child,
       #view-smartpop > div:nth-child(3) > div:last-child {
         min-width: 0; padding: 20px !important;
@@ -1293,6 +1297,8 @@
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold">8/8 Sensor Online</span>
+                <span id="spBannerDoor" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold">Door Lock: TERKUNCI</span>
+                <span id="spBannerMcb" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold">MCB: ALL ON</span>
                 <span id="spBannerRect" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-semibold tabular-nums">Rectifier: 49.0 Vdc (Float)</span>
                 <span id="spBannerTemp" class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200/80 text-xs font-semibold tabular-nums">Suhu: 21.2 °C • RH 52%</span>
               </div>
@@ -2524,7 +2530,12 @@ WHERE tanggal_open IS NULL;</pre>
       const doorCircle = document.getElementById('svgDoorCircle');
       const doorLabel = document.getElementById('svgDoorLabel');
 
+      const bannerDoor = document.getElementById('spBannerDoor');
       if (appState.shelterDoorLocked) {
+        if (bannerDoor) {
+          bannerDoor.textContent = 'Door Lock: TERKUNCI';
+          bannerDoor.className = 'px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold';
+        }
         btn.textContent = 'Pintu: TERKUNCI';
         btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition-colors cursor-pointer';
         if (doorRect) doorRect.setAttribute('fill', '#10b981');
@@ -2535,6 +2546,10 @@ WHERE tanggal_open IS NULL;</pre>
         if (doorLabel) doorLabel.textContent = 'Pintu Masuk • DoorLock (TERKUNCI)';
         showToast('DoorLock Shelter berhasil dikunci');
       } else {
+        if (bannerDoor) {
+          bannerDoor.textContent = 'Door Lock: TERBUKA';
+          bannerDoor.className = 'px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 text-xs font-semibold';
+        }
         btn.textContent = 'Pintu: TERBUKA';
         btn.className = 'px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-xs font-semibold transition-colors cursor-pointer';
         if (doorRect) doorRect.setAttribute('fill', '#f59e0b');
