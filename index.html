@@ -2043,8 +2043,8 @@ WHERE tanggal_open IS NULL;</pre>
       applyRoleUI();
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
-      navigate('overview');
       renderAllViews();
+      navigate(getSavedSipopView());
       showToast(`Selamat datang, ${session.displayName}`);
 
       if (appState.sbUrl && appState.sbKey) {
@@ -2081,6 +2081,7 @@ WHERE tanggal_open IS NULL;</pre>
       }
       appState.authSession = null;
       localStorage.removeItem('sipop_auth_session_v5');
+      localStorage.removeItem(SIPOP_LAST_VIEW_KEY);
       document.getElementById('loginPassword').value = '';
       document.getElementById('loginErrorBox').classList.add('hidden');
       document.getElementById('appShell').classList.add('hidden');
@@ -2099,6 +2100,20 @@ WHERE tanggal_open IS NULL;</pre>
     // =========================================================================
     // 4. NAVIGASI, MODAL & UTILITAS
     // =========================================================================
+    const SIPOP_LAST_VIEW_KEY = 'sipop_last_view_v1';
+
+    function getSavedSipopView() {
+      try {
+        const saved = localStorage.getItem(SIPOP_LAST_VIEW_KEY);
+        if (!saved || !document.getElementById(`view-${saved}`)) return 'overview';
+        if (saved === 'supabase' && appState.authSession?.role !== 'admin') return 'overview';
+        return saved;
+      } catch (err) {
+        console.warn('Tidak dapat membaca halaman terakhir SIPOP:', err);
+        return 'overview';
+      }
+    }
+
     function navigate(viewId) {
       if (viewId === 'supabase' && (!appState.authSession || appState.authSession.role !== 'admin')) {
         showToast('Menu Supabase & Akun hanya dapat diakses oleh Admin ISP');
@@ -2106,6 +2121,7 @@ WHERE tanggal_open IS NULL;</pre>
       }
 
       appState.currentView = viewId;
+      try { localStorage.setItem(SIPOP_LAST_VIEW_KEY, viewId); } catch (err) { console.warn('Halaman terakhir SIPOP tidak dapat disimpan:', err); }
       document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`view-${viewId}`);
       if (target) target.classList.remove('hidden');
@@ -4148,6 +4164,7 @@ WHERE tanggal_open IS NULL;</pre>
             if (event === 'SIGNED_OUT' && appState.authSession?.authProvider === 'google') {
               appState.authSession = null;
               localStorage.removeItem('sipop_auth_session_v5');
+              localStorage.removeItem(SIPOP_LAST_VIEW_KEY);
               document.getElementById('appShell').classList.add('hidden');
               document.getElementById('loginScreen').classList.remove('hidden');
               selectLoginRole('admin');
@@ -4161,6 +4178,7 @@ WHERE tanggal_open IS NULL;</pre>
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
         renderAllViews();
+        navigate(getSavedSipopView());
         if (appState.sbUrl && appState.sbKey) {
           connectLiveSupabase();
         }
