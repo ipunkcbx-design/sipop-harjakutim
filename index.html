@@ -1750,6 +1750,16 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     function isCustomerLocation(item) {
+      // Sumber utama klasifikasi: daftar referensi Master Lokasi GH/GD dan ZDT.
+      // Cocokkan kode secara persis agar lokasi pelanggan tetap tersembunyi
+      // walaupun kolom building di master_pop kosong atau tidak konsisten.
+      const siteCode = String(item.kode_pop || item.kode_site || '').trim().toUpperCase();
+      const customerCodes = new Set((appState.data.master_lokasi || [])
+        .map(x => String(x.kode_site || '').trim().toUpperCase())
+        .filter(Boolean));
+      if (siteCode && customerCodes.has(siteCode)) return true;
+
+      // Fallback untuk record yang label building-nya memang terisi GH/GD/ZDT.
       const raw = item.raw_payload || {};
       const bld = String(item.building || raw.building || '').trim().toUpperCase();
       const normalized = bld.replace(/[\s\/_-]+/g, '');
