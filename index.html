@@ -754,7 +754,7 @@
           </section>
 
           <section id="view-pm" class="hidden space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3"><div><h1 class="text-xl sm:text-2xl font-bold">Dashboard &amp; Kalender PM ISP</h1><p class="text-xs sm:text-sm text-slate-500 mt-1">Histori PM 2026 dan monitoring jadwal berikutnya</p></div><div class="flex gap-2"><select id="pmYearFilter" onchange="renderPmDashboard()" class="px-3 py-2 rounded-xl border bg-white text-sm"><option value="2026">Histori 2026</option><option value="2027">Jadwal 2027</option></select><button onclick="exportPmPdf()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Export PDF</button></div></div>
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3"><div><h1 class="text-xl sm:text-2xl font-bold">Dashboard &amp; Kalender PM ISP</h1><p class="text-xs sm:text-sm text-slate-500 mt-1">Histori PM 2026 dan monitoring jadwal berikutnya</p></div><div class="flex gap-2"><select id="pmYearFilter" onchange="handlePmYearChange()" class="px-3 py-2 rounded-xl border bg-white text-sm"><option value="2026">Histori 2026</option><option value="2027">Jadwal 2027</option></select><button onclick="exportPmPdf()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Export PDF</button></div></div>
             <div id="pmPdfReport" class="space-y-4">
               <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <div class="bg-white border rounded-2xl p-4"><div class="text-xs text-slate-500">Plan PM</div><div id="pmKpiPlan" class="text-2xl font-extrabold">0</div></div>
@@ -2247,6 +2247,11 @@ WHERE tanggal_open IS NULL;</pre>
     let pmCalendarDate = new Date(2026, 0, 1);
     function pmEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
     function changePmMonth(n){pmCalendarDate.setMonth(pmCalendarDate.getMonth()+n);renderPmDashboard();}
+    function handlePmYearChange(){
+      const selectedYear=Number(document.getElementById('pmYearFilter')?.value||2026);
+      pmCalendarDate=new Date(selectedYear,0,1);
+      renderPmDashboard();
+    }
     function pmIsGoogleAdmin(){
       return appState.authSession?.role==='admin' && appState.authSession?.authProvider==='google' &&
         String(appState.authSession?.username||'').toLowerCase()==='jakban.harjakutim@gmail.com';
@@ -2318,7 +2323,7 @@ WHERE tanggal_open IS NULL;</pre>
       const dateMap={};rows.forEach(x=>{const d=String(x.plan_pm||x.tanggal_plan||'').slice(0,10);if(d)(dateMap[d]||=[]).push(x);});
       const y=pmCalendarDate.getFullYear(),m=pmCalendarDate.getMonth(),offset=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let html='';
       for(let i=0;i<offset;i++)html+='<div class="min-h-16 bg-slate-50 rounded-lg"></div>';
-      for(let d=1;d<=days;d++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),a=dateMap[k]||[],dn=a.filter(x=>val(x)==='DONE').length,ms=a.filter(x=>val(x)==='MISSED').length;html+='<div class="min-h-16 border rounded-lg p-1"><b class="text-[11px]">'+d+'</b>'+(a.length?'<div class="text-[10px] mt-1">'+a.length+' site</div>':'')+(dn?'<div class="text-[9px] text-emerald-700">'+dn+' Done</div>':'')+(ms?'<div class="text-[9px] text-rose-700">'+ms+' Missed</div>':'')+'</div>';}
+      for(let d=1;d<=days;d++){const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),a=dateMap[k]||[],dn=a.filter(x=>val(x)==='DONE').length,ms=a.filter(x=>val(x)==='MISSED').length,pl=a.filter(x=>val(x)==='PLANNED').length;const names=a.slice(0,3).map(x=>'<div class="text-[9px] truncate text-slate-600" title="'+pmEsc(x.nama_pop||x.kode_pop)+'">'+pmEsc(x.kode_pop||x.nama_pop||'POP')+'</div>').join('');html+='<div class="min-h-16 border rounded-lg p-1"><b class="text-[11px]">'+d+'</b>'+(a.length?'<div class="text-[10px] mt-1">'+a.length+' site</div>'+names+(a.length>3?'<div class="text-[9px] text-slate-400">+'+(a.length-3)+' lainnya</div>':''):'')+(pl?'<div class="text-[9px] text-indigo-700">'+pl+' Plan</div>':'')+(dn?'<div class="text-[9px] text-emerald-700">'+dn+' Done</div>':'')+(ms?'<div class="text-[9px] text-rose-700">'+ms+' Missed</div>':'')+'</div>';}
       document.getElementById('pmCalendarGrid').innerHTML=html;
       const areas={};rows.forEach(x=>{const a=x.area_sti||x.area||'Area belum diisi';areas[a]||={p:0,d:0};areas[a].p++;if(val(x)==='DONE')areas[a].d++;});
       document.getElementById('pmAreaSummary').innerHTML=Object.entries(areas).sort().map(([a,v])=>'<div><div class="flex justify-between text-xs"><span>'+pmEsc(a)+'</span><b>'+v.d+'/'+v.p+'</b></div><div class="h-2 bg-slate-100 rounded mt-1"><div class="h-2 bg-indigo-500 rounded" style="width:'+(v.p?100*v.d/v.p:0)+'%"></div></div></div>').join('')||'<p class="text-xs text-slate-400">Belum ada data</p>';
