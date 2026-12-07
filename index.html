@@ -2730,13 +2730,28 @@ WHERE tanggal_open IS NULL;</pre>
 
     let masterLokasiMap = null;
     let masterLokasiMarkerLayer = null;
-    let masterLokasiMapHasFit = false;
+
+    // Batas koordinat operasional Jakarta (mencakup Jakarta Utara dan Timur).
+    // Titik di luar area ini dianggap koordinat salah untuk peta Master Lokasi.
+    const MASTER_LOKASI_JAKARTA_BOUNDS = {
+      south: -6.38, north: -5.88, west: 106.68, east: 107.10
+    };
+
+    function isJakartaMasterCoord(latValue, lngValue) {
+      if (latValue === null || latValue === undefined || String(latValue).trim() === '' ||
+          lngValue === null || lngValue === undefined || String(lngValue).trim() === '') return false;
+      const lat = Number(latValue), lng = Number(lngValue);
+      const b = MASTER_LOKASI_JAKARTA_BOUNDS;
+      return Number.isFinite(lat) && Number.isFinite(lng) &&
+        lat >= b.south && lat <= b.north && lng >= b.west && lng <= b.east;
+    }
 
     function renderMasterLokasiMap(rows) {
       const mapEl = document.getElementById('masterLokasiMap');
       if (!mapEl || typeof L === 'undefined') return;
       if (!masterLokasiMap) {
-        masterLokasiMap = L.map(mapEl, { scrollWheelZoom: false }).setView([-6.2, 106.85], 10);
+        masterLokasiMap = L.map(mapEl, { scrollWheelZoom: false, maxBoundsViscosity: 0.7 })
+          .setView([-6.2, 106.85], 11);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
           maxZoom: 19,
           attribution: '&copy; OpenStreetMap'
@@ -2744,10 +2759,8 @@ WHERE tanggal_open IS NULL;</pre>
         masterLokasiMarkerLayer = L.markerClusterGroup({ chunkedLoading: true, showCoverageOnHover: false });
         masterLokasiMap.addLayer(masterLokasiMarkerLayer);
       }
-      const validRows = rows.filter(x => Number.isFinite(Number(x.latitude)) && Number.isFinite(Number(x.longitude)) &&
-        x.latitude !== null && x.longitude !== null && Math.abs(Number(x.latitude)) <= 90 && Math.abs(Number(x.longitude)) <= 180);
+      const validRows = rows.filter(x => isJakartaMasterCoord(x.latitude, x.longitude));
       masterLokasiMarkerLayer.clearLayers();
-      const bounds = [];
       validRows.forEach(x => {
         const lat = Number(x.latitude), lng = Number(x.longitude);
         const isZdt = x.jenis_lokasi === 'ZDT';
@@ -2765,17 +2778,11 @@ WHERE tanggal_open IS NULL;</pre>
           '<a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps?q=' + encodeURIComponent(lat + ',' + lng) + '" style="display:inline-block;margin-top:8px;color:#4f46e5;font-weight:700">Buka Google Maps ↗</a></div>';
         marker.bindPopup(popup);
         masterLokasiMarkerLayer.addLayer(marker);
-        bounds.push([lat, lng]);
       });
       const info = document.getElementById('masterLokasiMapInfo');
-      if (info) info.textContent = validRows.length.toLocaleString('id-ID') + ' titik koordinat valid ditampilkan dari hasil pencarian/filter.';
+      if (info) info.textContent = validRows.length.toLocaleString('id-ID') + ' titik di wilayah Jakarta ditampilkan. Koordinat di luar batas Jakarta disembunyikan dari peta.';
       setTimeout(() => {
-        if (!masterLokasiMap) return;
-        masterLokasiMap.invalidateSize();
-        if (bounds.length && !masterLokasiMapHasFit) {
-          masterLokasiMap.fitBounds(bounds, { padding: [24, 24], maxZoom: 13 });
-          masterLokasiMapHasFit = true;
-        }
+        if (masterLokasiMap) masterLokasiMap.invalidateSize();
       }, 180);
     }
 
@@ -2793,7 +2800,7 @@ WHERE tanggal_open IS NULL;</pre>
       }
       const gh = all.filter(x => x.jenis_lokasi === 'GH_GD').length;
       const zdt = all.filter(x => x.jenis_lokasi === 'ZDT').length;
-      const valid = all.filter(x => x.status_koordinat === 'VALID' && x.latitude !== null && x.longitude !== null).length;
+      const valid = all.filter(x => isJakartaMasterCoord(x.latitude, x.longitude)).length;
       const setText = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
       setText('masterLokasiCount', all.length.toLocaleString('id-ID') + ' lokasi');
       setText('masterLokasiGhCount', gh.toLocaleString('id-ID'));
