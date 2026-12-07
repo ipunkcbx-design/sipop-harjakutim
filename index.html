@@ -6,6 +6,9 @@
   <title>SIPOP — Sistem Informasi &amp; Pemantauan POP Jakutim</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js untuk visual shelter Smart PoP 3D interaktif -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Supabase JS v2 CDN -->
@@ -562,6 +565,40 @@
       #view-smartpop #smartDeviceList { grid-template-columns: repeat(2,minmax(0,1fr)); }
     }
 
+    /* Smart PoP 3D workspace */
+    .smartpop-workspace{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:stretch;min-width:0}
+    .smartpop-3d-card,.smartpop-device-panel{background:#fff;border:1px solid #e3eaf3;border-radius:18px;box-shadow:0 4px 16px rgba(15,23,42,.045);min-width:0;overflow:hidden}
+    .smartpop-3d-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid #edf1f6}
+    .smartpop-tool-btn{border:1px solid #e2e8f0;background:#fff;border-radius:11px;padding:9px 12px;font-size:11px;font-weight:750;color:#475569;white-space:nowrap}
+    .smartpop-tool-btn:hover{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+    .smartpop-3d-stage{height:540px;min-height:380px;position:relative;overflow:hidden;background:linear-gradient(180deg,#dbeafe 0%,#e8f1fa 42%,#a9a58b 42%,#a9a58b 100%);touch-action:pan-y}
+    .smartpop-3d-stage canvas{display:block;width:100%;height:100%;outline:none}
+    .smartpop-stage-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#475569;font-size:12px;font-weight:700;pointer-events:none;z-index:2}
+    .smartpop-3d-legend{position:absolute;left:14px;bottom:14px;display:flex;gap:12px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.88);font-size:10px;font-weight:700;color:#475569;pointer-events:none}
+    .smartpop-3d-legend span{display:flex;align-items:center;gap:6px}
+    .online-dot,.offline-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;flex:0 0 auto}
+    .offline-dot{background:#f59e0b}
+    .smartpop-stage-hint{position:absolute;right:14px;bottom:14px;font-size:9px;letter-spacing:.12em;font-weight:800;color:#475569;background:rgba(255,255,255,.72);padding:7px 9px;border-radius:8px;pointer-events:none}
+    .smartpop-device-panel{display:flex;flex-direction:column;max-height:680px}
+    .smartpop-device-panel-head{padding:18px 16px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #edf1f6}
+    .smartpop-device-panel-head h3{font-size:15px;font-weight:850;color:#1e293b}
+    .smartpop-device-panel-head p{font-size:10px;color:#94a3b8;margin-top:3px}
+    .smartpop-add-btn{width:34px;height:34px;border-radius:10px;background:#f0f9ff;color:#0284c7;font-size:20px;font-weight:500}
+    .smartpop-device-list{overflow:auto;min-height:0}
+    .smartpop-device-row{width:100%;display:flex;align-items:center;gap:11px;padding:14px 14px;border-bottom:1px solid #f1f5f9;text-align:left;background:#fff;transition:background .15s}
+    .smartpop-device-row:hover,.smartpop-device-row.active{background:#f5f9ff}
+    .smartpop-device-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#ecfdf5;color:#059669;font-size:18px;flex:0 0 38px}
+    .smartpop-device-copy{min-width:0;flex:1}
+    .smartpop-device-copy strong{display:block;font-size:11px;color:#1e293b;line-height:1.35}
+    .smartpop-device-copy small{display:block;font-size:10px;color:#94a3b8;margin-top:3px}
+    .smartpop-device-status{font-size:10px;font-weight:800;color:#16a34a;white-space:nowrap}
+    .smartpop-device-chevron{color:#94a3b8;font-size:17px;margin-left:2px}
+    .smartpop-panel-foot{padding:12px 14px;display:flex;align-items:center;gap:7px;font-size:9px;color:#94a3b8;border-top:1px solid #edf1f6}
+    .smartpop-device-inspector{display:none;padding:14px 18px 18px;border-top:1px solid #edf1f6;background:#fbfdff}
+    .smartpop-device-inspector:not(:empty){display:block}
+    @media(max-width:1100px){.smartpop-workspace{grid-template-columns:minmax(0,1fr) 320px}.smartpop-3d-stage{height:470px}}
+    @media(max-width:767px){.smartpop-workspace{grid-template-columns:1fr;gap:12px}.smartpop-3d-toolbar{align-items:flex-start;flex-direction:column}.smartpop-3d-stage{height:360px;min-height:300px}.smartpop-device-panel{max-height:none}.smartpop-device-list{display:grid;grid-template-columns:1fr 1fr}.smartpop-device-row{padding:11px 9px;gap:8px}.smartpop-device-icon{width:32px;height:32px;flex-basis:32px}.smartpop-device-status{font-size:9px}.smartpop-stage-hint{display:none}}
+    @media(max-width:420px){.smartpop-device-list{grid-template-columns:1fr}.smartpop-3d-stage{height:310px}}
     /* Precisely align the PM menu icon and label with other sidebar items */
     @media (min-width: 1024px) {
       #sidebar nav .nav-item[data-nav="pm"] {
@@ -1304,144 +1341,37 @@
               </div>
             </div>
 
-            <!-- DENAH VISUAL SHELTER 2D & PANEL INSPEKSI PERANGKAT -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-              <!-- Denah Visual Shelter 2D (Top-Down) -->
-              <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-5 shadow-card min-w-0">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <!-- SMART POP 3D VIEW + DEVICE PANEL -->
+            <div class="smartpop-workspace">
+              <div class="smartpop-3d-card">
+                <div class="smartpop-3d-toolbar">
                   <div>
-                    <h3 class="font-semibold text-slate-900 text-base">Denah Shelter</h3>
-                    <p class="text-xs text-slate-400">Pilih perangkat pada denah untuk melihat status dan detail sensor.</p>
+                    <div class="text-sm font-extrabold text-slate-800">Visual Shelter 3D</div>
+                    <div class="text-xs text-slate-500 mt-1">Geser untuk memutar • Scroll untuk zoom • Pilih titik sensor untuk inspeksi</div>
                   </div>
-                  <button onclick="toggleShelterDoor()" id="doorToggleBtn" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition-colors cursor-pointer">
-                    Pintu: TERKUNCI
-                  </button>
-                </div>
-
-                <div class="rounded-xl bg-slate-50/90 border border-slate-200/80 p-2 sm:p-3 overflow-hidden">
-                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <span class="px-2.5 py-1 rounded-lg bg-white text-[10px] font-bold text-slate-700 shadow-sm">DENAH 2D • SMART PoP</span>
-                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-[10px] font-bold text-emerald-700">● Sensor aktif</span>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <button id="smartPopViewToggle" onclick="toggleSmartPopRoof()" class="smartpop-tool-btn">◉ Tampak luar</button>
+                    <button onclick="smartPopZoom(1.18)" class="smartpop-tool-btn" title="Perbesar">＋</button>
+                    <button onclick="smartPopZoom(0.84)" class="smartpop-tool-btn" title="Perkecil">－</button>
+                    <button onclick="resetSmartPopCamera()" class="smartpop-tool-btn" title="Reset tampilan">↺</button>
                   </div>
-                  <svg viewBox="0 0 740 360" preserveAspectRatio="xMidYMid meet" class="block w-full h-auto max-w-full select-none">
-                    <defs>
-                      <pattern id="shelterFloorGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7"/>
-                      </pattern>
-                    </defs>
-
-                    <!-- Dinding Luar Shelter -->
-                    <rect x="14" y="14" width="712" height="332" rx="16" fill="#ffffff" stroke="#64748b" stroke-width="3.5"/>
-                    <rect x="18" y="18" width="704" height="324" rx="13" fill="url(#shelterFloorGrid)"/>
-
-                    <!-- Dinding Sekat Pemisah Ruang Perangkat & Ruang Genset/ATS -->
-                    <line x1="478" y1="18" x2="478" y2="342" stroke="#64748b" stroke-width="3.5"/>
-                    <rect x="473" y="145" width="10" height="48" rx="3" fill="#cbd5e1"/>
-
-                    <!-- Header Zona Ruangan -->
-                    <text x="34" y="40" fill="#475569" font-size="11" font-weight="800" letter-spacing="0.06em">RUANG PERANGKAT UTAMA</text>
-                    <text x="496" y="40" fill="#475569" font-size="11" font-weight="800" letter-spacing="0.06em">RUANG GENSET &amp; ATS</text>
-
-                    <!-- Unit AC 1 -->
-                    <g onclick="selectShelterDevice('ac1')" class="shelter-node cursor-pointer">
-                      <rect x="34" y="56" width="132" height="46" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
-                      <circle cx="50" cy="79" r="5" fill="#10b981"/>
-                      <text x="62" y="75" fill="#1e1b4b" font-size="11" font-weight="700">Unit AC 1 (Aktif)</text>
-                      <text x="62" y="90" fill="#4f46e5" font-size="10" font-weight="600">Set 19°C • ON</text>
-                    </g>
-
-                    <!-- Unit AC 2 -->
-                    <g onclick="selectShelterDevice('ac2')" class="shelter-node cursor-pointer">
-                      <rect x="178" y="56" width="132" height="46" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-                      <circle cx="194" cy="79" r="5" fill="#38bdf8"/>
-                      <text x="206" y="75" fill="#334155" font-size="11" font-weight="700">Unit AC 2</text>
-                      <text x="206" y="90" fill="#64748b" font-size="10" font-weight="600">Standby Rotasi</text>
-                    </g>
-
-                    <!-- Kamera CCTV & Sensor Suhu/Kelembaban -->
-                    <g onclick="selectShelterDevice('env_cctv')" class="shelter-node cursor-pointer">
-                      <rect x="322" y="56" width="140" height="46" rx="10" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="2"/>
-                      <circle cx="338" cy="79" r="5" fill="#0ea5e9"/>
-                      <text x="350" y="75" fill="#0c4a6e" font-size="11" font-weight="700">CCTV &amp; Temp/RH</text>
-                      <text id="svgTempLabel" x="350" y="90" fill="#0284c7" font-size="10" font-weight="600">21.2°C • 52% RH</text>
-                    </g>
-
-                    <!-- Rack Server & Rectifier Vertiv/Eaton -->
-                    <g onclick="selectShelterDevice('rect')" class="shelter-node cursor-pointer">
-                      <rect x="34" y="124" width="204" height="142" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
-                      <rect x="46" y="136" width="180" height="28" rx="6" fill="#0f172a"/>
-                      <text id="svgRectHeader" x="56" y="154" fill="#38bdf8" font-size="11" font-weight="700">RECTIFIER 49.0 Vdc</text>
-                      <text x="48" y="182" fill="#0f172a" font-size="11" font-weight="700">Rack Server &amp; Vertiv/Eaton</text>
-                      <text id="svgRectLoad" x="48" y="199" fill="#10b981" font-size="10" font-weight="700">● Mode Float • Beban 86 A</text>
-                      <text x="48" y="216" fill="#64748b" font-size="10">OLT / Core Router / DWDM: ON</text>
-                      <text x="48" y="233" fill="#64748b" font-size="10">MCB Distribusi DC: ALL ON</text>
-                      <text x="48" y="250" fill="#4f46e5" font-size="10" font-weight="600">Klik untuk detail telemetri →</text>
-                    </g>
-
-                    <!-- Bank Baterai Lithium -->
-                    <g onclick="selectShelterDevice('batt')" class="shelter-node cursor-pointer">
-                      <rect x="252" y="124" width="210" height="142" rx="12" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="2"/>
-                      <text x="268" y="150" fill="#4c1d95" font-size="11" font-weight="700">Bank Baterai Lithium</text>
-                      <rect x="268" y="162" width="178" height="16" rx="5" fill="#ddd6fe"/>
-                      <rect id="svgBattBar" x="268" y="162" width="169" height="16" rx="5" fill="#8b5cf6"/>
-                      <text id="svgBattSoc" x="268" y="196" fill="#5b21b6" font-size="11" font-weight="700">SOC 95% • 49.0 Vdc (Float)</text>
-                      <text x="268" y="214" fill="#64748b" font-size="10">2x 48V 100Ah Lithium Pack</text>
-                      <text id="svgBattBackup" x="268" y="231" fill="#64748b" font-size="10">Estimasi Backup: 4 Jam 40 Menit</text>
-                      <text x="268" y="250" fill="#7c3aed" font-size="10" font-weight="600">Klik untuk detail BMS →</text>
-                    </g>
-
-                    <!-- Pintu Masuk & Sensor DoorLock -->
-                    <g onclick="toggleShelterDoor()" class="shelter-node cursor-pointer">
-                      <rect id="svgDoorRect" x="195" y="338" width="98" height="14" rx="4" fill="#10b981"/>
-                      <circle id="svgDoorCircle" cx="244" cy="322" r="11" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
-                      <text id="svgDoorLabel" x="244" y="302" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">Pintu Masuk • DoorLock (TERKUNCI)</text>
-                    </g>
-
-                    <!-- Panel ATS Deep Sea DSE 7320 MKII -->
-                    <g onclick="selectShelterDevice('ats')" class="shelter-node cursor-pointer">
-                      <rect x="496" y="56" width="212" height="96" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
-                      <text x="512" y="80" fill="#064e3b" font-size="11" font-weight="700">ATS Deep Sea DSE 7320 MKII</text>
-                      <text x="512" y="99" fill="#059669" font-size="10" font-weight="700">● MODE AUTO • SUMBER PLN</text>
-                      <text x="512" y="117" fill="#475569" font-size="10">Mains: R 221V / S 220V / T 222V</text>
-                      <text x="512" y="135" fill="#047857" font-size="10" font-weight="600">Klik untuk inspeksi ATS →</text>
-                    </g>
-
-                    <!-- Genset 500 kVA -->
-                    <g onclick="selectShelterDevice('genset')" class="shelter-node cursor-pointer">
-                      <rect x="496" y="168" width="212" height="156" rx="12" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
-                      <text x="512" y="192" fill="#78350f" font-size="11" font-weight="700">Genset 500 kVA</text>
-                      <text x="512" y="210" fill="#d97706" font-size="10" font-weight="700">● STANDBY READY • BBM 88%</text>
-                      <rect x="512" y="222" width="180" height="12" rx="4" fill="#fde68a"/>
-                      <rect id="svgFuelBar" x="512" y="222" width="158" height="12" rx="4" fill="#f59e0b"/>
-                      <text id="svgGensetHours" x="512" y="253" fill="#475569" font-size="10">Running Hours: 142.5 Jam</text>
-                      <text x="512" y="270" fill="#475569" font-size="10">Aki Starter: 13.6 Vdc • Oli Normal</text>
-                      <text x="512" y="287" fill="#475569" font-size="10">Engine Coolant: 32 °C</text>
-                      <text x="512" y="307" fill="#b45309" font-size="10" font-weight="600">Klik untuk detail Genset →</text>
-                    </g>
-                  </svg>
                 </div>
+                <div id="smartPop3DStage" class="smartpop-3d-stage">
+                  <div class="smartpop-stage-loading" id="smartPop3DLoading">Menyiapkan model shelter 3D…</div>
+                  <div class="smartpop-3d-legend"><span><i class="online-dot"></i> Perangkat online</span><span><i class="offline-dot"></i> Perlu perhatian</span></div>
+                  <div class="smartpop-stage-hint">MODEL 3D • INTERAKTIF</div>
+                </div>
+                <div id="shelterDeviceInspector" class="smartpop-device-inspector"></div>
               </div>
-
-              <!-- Panel Inspeksi Sensor di Samping Denah -->
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card flex flex-col justify-between">
-                <div id="shelterDeviceInspector" class="space-y-3"></div>
-                <div class="pt-4 mt-4 border-t border-slate-100 space-y-2">
-                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pilih Cepat Komponen Denah</div>
-                  <div class="flex flex-wrap gap-1.5">
-                    <button onclick="selectShelterDevice('rect')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">Rectifier</button>
-                    <button onclick="selectShelterDevice('batt')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">Baterai Lithium</button>
-                    <button onclick="selectShelterDevice('ats')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">ATS DSE 7320</button>
-                    <button onclick="selectShelterDevice('genset')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">Genset 500 kVA</button>
-                    <button onclick="selectShelterDevice('ac1')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">AC 1 &amp; 2</button>
-                    <button onclick="selectShelterDevice('env_cctv')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">CCTV &amp; Suhu</button>
-                    <button onclick="selectShelterDevice('door')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-[11px] font-semibold cursor-pointer">DoorLock</button>
-                  </div>
+              <aside class="smartpop-device-panel">
+                <div class="smartpop-device-panel-head">
+                  <div><h3>Perangkat</h3><p id="smartPopDeviceCount">6 perangkat terpantau</p></div>
+                  <button onclick="selectShelterDevice('rect')" class="smartpop-add-btn" title="Lihat perangkat">＋</button>
                 </div>
-              </div>
+                <div id="smartDeviceList" class="smartpop-device-list"></div>
+                <div class="smartpop-panel-foot"><span class="online-dot"></span> Status perangkat diperbarui dari profil telemetri site</div>
+              </aside>
             </div>
-
-            <!-- Ringkasan Kartu Telemetri Bawah -->
-            <div id="smartDeviceList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
           </section>
 
           <!-- =============================================================== -->
@@ -2601,20 +2531,98 @@ WHERE tanggal_open IS NULL;</pre>
       renderSmartPopCards();
     }
 
+    // ===== Interactive 3D Smart PoP Shelter =====
+    let smartPop3D = null;
+    let smartPopRoofVisible = true;
+    function initSmartPop3D() {
+      const host = document.getElementById('smartPop3DStage');
+      if (!host || smartPop3D || !window.THREE || !THREE.OrbitControls) return;
+      const width = Math.max(host.clientWidth, 320), height = Math.max(host.clientHeight, 300);
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#dceafa');
+      scene.fog = new THREE.Fog('#dceafa', 18, 42);
+      const camera = new THREE.PerspectiveCamera(38, width/height, .1, 100);
+      camera.position.set(10,8,12);
+      const renderer = new THREE.WebGLRenderer({antialias:true,alpha:false});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+      renderer.setSize(width,height);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      host.prepend(renderer.domElement);
+      const controls = new THREE.OrbitControls(camera,renderer.domElement);
+      controls.enableDamping = true; controls.dampingFactor=.06; controls.maxPolarAngle=Math.PI*.48;
+      controls.minDistance=7; controls.maxDistance=24; controls.target.set(0,1.1,0);
+      scene.add(new THREE.HemisphereLight(0xffffff,0x8b8b72,1.25));
+      const sun=new THREE.DirectionalLight(0xffffff,1.25); sun.position.set(-7,12,8); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); scene.add(sun);
+      const mat=(color,roughness=.82)=>new THREE.MeshStandardMaterial({color,roughness});
+      const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),mat('#aaa58b')); ground.rotation.x=-Math.PI/2; ground.position.y=-.13; ground.receiveShadow=true; scene.add(ground);
+      const slab=new THREE.Mesh(new THREE.BoxGeometry(10.8,.22,7.2),mat('#a8a9a5')); slab.position.y=0; slab.receiveShadow=true; slab.castShadow=true; scene.add(slab);
+      const building=new THREE.Group(); scene.add(building);
+      const wallMat=mat('#e8edf0'), trim=mat('#0795ad'), dark=mat('#334155'), glass=new THREE.MeshStandardMaterial({color:'#9bd4e8',metalness:.18,roughness:.25});
+      function box(parent,w,h,d,x,y,z,m,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;}
+      // Shelter walls, floor and cyan architectural trims.
+      box(building,8.2,3.3,5.1,0,1.75,0,wallMat);
+      box(building,8.35,.16,5.25,0,3.42,0,trim);
+      box(building,8.4,.16,5.3,0,.18,0,dark);
+      // Front openings and facade cladding create a recognizable shelter front.
+      box(building,2.3,2.75,.16,-2.7,1.75,2.58,trim);
+      box(building,2.15,2.45,.10,-2.7,1.72,2.69,wallMat);
+      box(building,1.35,2.55,.13,-.9,1.75,2.62,glass);
+      box(building,1.15,2.25,.08,-.9,1.75,2.72,glass);
+      box(building,2.0,2.65,.14,2.0,1.75,2.62,trim);
+      box(building,1.8,2.35,.08,2.0,1.75,2.72,glass);
+      // Door and entrance steps.
+      const door=box(building,1.05,2.25,.18,-2.55,1.35,2.78,dark);
+      box(building,.08,2.2,.05,-3.08,1.4,2.9,trim);
+      box(building,2.4,.22,1.0,-2.5,.12,3.15,dark);
+      box(building,1.9,.22,.75,-2.5,-.02,3.75,dark);
+      // Flat roof can be toggled to reveal the interior equipment.
+      const roofGroup=new THREE.Group(); building.add(roofGroup);
+      box(roofGroup,8.9,.28,5.8,0,3.55,0,mat('#aebfc1'));
+      box(roofGroup,8.95,.12,.16,0,3.72,2.82,trim);
+      // Outdoor condenser and wall mounted CCTV.
+      box(building,1.15,1.15,.85,4.45,.72,-1.35,mat('#e6edf2'));
+      box(building,.16,.32,.16,3.5,3.0,2.45,dark);
+      // Simple internal racks visible when roof is toggled.
+      box(building,1.15,2.15,.75,-2.5,1.35,-.7,dark);
+      box(building,.9,.18,.06,-2.5,2.0,-.29,trim);
+      box(building,.9,.18,.06,-2.5,1.55,-.29,trim);
+      box(building,.9,.18,.06,-2.5,1.1,-.29,trim);
+      box(building,1.15,1.8,.85,-.7,1.2,-.7,mat('#ddd6fe'));
+      box(building,1.45,1.35,.9,2.1,.95,-.8,mat('#e5e7eb'));
+      box(building,.8,1.25,.8,3.55,.9,-.8,mat('#fbbf24'));
+      // Equipment sensor markers (clickable).
+      const markers=[];
+      const markerDefs=[['rect',-2.5,3.05,-.7],['batt',-.7,2.65,-.7],['ats',2.1,2.15,-.8],['genset',3.55,2.05,-.8],['ac1',4.45,1.5,-1.35],['env_cctv',3.5,3.25,2.45],['door',-2.55,2.8,2.95]];
+      markerDefs.forEach(([id,x,y,z])=>{const g=new THREE.Group();g.position.set(x,y,z);const halo=new THREE.Mesh(new THREE.TorusGeometry(.22,.035,8,28),mat('#20a66a'));halo.rotation.x=Math.PI/2;g.add(halo);const dot=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),mat('#22c55e'));g.add(dot);g.userData.deviceId=id;building.add(g);markers.push(g);});
+      const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2();
+      renderer.domElement.addEventListener('click',ev=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((ev.clientX-rect.left)/rect.width)*2-1;pointer.y=-((ev.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(markers,true);if(hits.length){let obj=hits[0].object;while(obj&&!obj.userData.deviceId)obj=obj.parent;if(obj?.userData.deviceId)selectShelterDevice(obj.userData.deviceId);}});
+      function resize(){const w=Math.max(host.clientWidth,280),h=Math.max(host.clientHeight,260);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);}
+      if(window.ResizeObserver){new ResizeObserver(resize).observe(host);}else window.addEventListener('resize',resize);
+      function animate(){if(!document.body.contains(host))return;requestAnimationFrame(animate);controls.update();renderer.render(scene,camera);}
+      animate();
+      const loading=document.getElementById('smartPop3DLoading');if(loading)loading.remove();
+      smartPop3D={scene,camera,renderer,controls,roofGroup,markers};
+    }
+    function toggleSmartPopRoof(){if(!smartPop3D)return;smartPopRoofVisible=!smartPopRoofVisible;smartPop3D.roofGroup.visible=smartPopRoofVisible;const b=document.getElementById('smartPopViewToggle');if(b)b.textContent=smartPopRoofVisible?'◉ Tampak luar':'◉ Tampak dalam';}
+    function smartPopZoom(factor){if(!smartPop3D)return;const c=smartPop3D.camera, t=smartPop3D.controls.target;const v=c.position.clone().sub(t).multiplyScalar(1/factor);c.position.copy(t.clone().add(v));smartPop3D.controls.update();}
+    function resetSmartPopCamera(){if(!smartPop3D)return;smartPop3D.camera.position.set(10,8,12);smartPop3D.controls.target.set(0,1.1,0);smartPop3D.controls.update();}
     function renderSmartPopCards() {
       const listContainer = document.getElementById('smartDeviceList');
       if (!listContainer) return;
       const devices = getShelterDevicesForSite(appState.selectedShelterCode);
-      listContainer.innerHTML = devices.map(dev => `
-        <div onclick="selectShelterDevice('${dev.id}')" class="bg-white p-4 rounded-2xl border border-slate-200/80 hover:border-indigo-300 shadow-card flex items-start justify-between gap-2 cursor-pointer transition-colors">
-          <div>
-            <div class="text-xs font-bold text-slate-900">${dev.name}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${dev.type}</div>
-            <div class="text-xs font-semibold mt-2" style="color: ${dev.color}">${dev.stateText}</div>
-          </div>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background-color: ${dev.color}18; color: ${dev.color}">${dev.status}</span>
-        </div>
-      `).join('');
+      const icons={rect:'▤',batt:'▰',ats:'⇄',genset:'⚙',ac1:'❄',ac2:'❄',env_cctv:'◉',door:'▣'};
+      listContainer.innerHTML = devices.map(dev => {
+        const statusLabel = dev.status==='ONLINE'?'Online':dev.status==='AUTO'?'Online':dev.status==='STANDBY'?'Standby':dev.status;
+        return `<button type="button" onclick="selectShelterDevice('${dev.id}')" class="smartpop-device-row ${appState.selectedShelterDeviceId===dev.id?'active':''}">
+          <span class="smartpop-device-icon">${icons[dev.id]||'◈'}</span>
+          <span class="smartpop-device-copy"><strong>${dev.name}</strong><small>${dev.type}</small></span>
+          <span class="smartpop-device-status">${statusLabel}</span><span class="smartpop-device-chevron">›</span>
+        </button>`;
+      }).join('');
+      const count=document.getElementById('smartPopDeviceCount');if(count)count.textContent=devices.length+' perangkat terpantau';
+      initSmartPop3D();
     }
 
     // =========================================================================
