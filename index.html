@@ -903,9 +903,9 @@
               </div>
               <div class="bg-white border rounded-2xl p-4"><div class="flex justify-between items-center mb-3"><div><h2 class="font-bold">Kalender Monitoring PM</h2><p class="text-xs text-slate-500">Klik navigasi bulan untuk melihat jadwal</p></div><div class="flex gap-2"><button onclick="changePmMonth(-1)" class="border rounded-lg px-3 py-1">‹</button><b id="pmMonthLabel" class="self-center text-sm min-w-32 text-center"></b><button onclick="changePmMonth(1)" class="border rounded-lg px-3 py-1">›</button></div></div><div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500"><div>MIN</div><div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div>SAB</div></div><div id="pmCalendarGrid" class="grid grid-cols-7 gap-1 mt-1"></div></div>
               <div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-3">Pencapaian per Area</h2><div id="pmAreaSummary" class="space-y-2"></div></div>
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                <div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-1">Pencapaian PM per Minggu</h2><p class="text-[11px] text-slate-500 mb-3">Berdasarkan minggu tanggal Plan PM</p><div id="pmWeekSummary" class="space-y-3"></div></div>
-                <div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-1">Pencapaian PM per Triwulan</h2><p class="text-[11px] text-slate-500 mb-3">Berdasarkan TW Plan</p><div id="pmQuarterSummary" class="space-y-3"></div></div>
+              <div class="bg-white border rounded-2xl p-4">
+                <div id="pmWeekSummary" class="hidden" aria-hidden="true"></div>
+                <h2 class="font-bold mb-1">Pencapaian PM per Triwulan</h2><p class="text-[11px] text-slate-500 mb-3">Berdasarkan TW Plan</p><div id="pmQuarterSummary" class="space-y-3"></div>
               </div>
               <div id="pmAdminPanel" class="hidden bg-white border border-indigo-100 rounded-2xl p-4 space-y-3">
                 <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-bold text-slate-900">Pengelolaan Jadwal PM</h2><p class="text-xs text-slate-500">Khusus Admin Google • tersimpan di Supabase</p></div><button type="button" onclick="openPmScheduleForm()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Tambah Jadwal</button></div>
