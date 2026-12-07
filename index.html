@@ -1912,36 +1912,83 @@ WHERE tanggal_open IS NULL;</pre>
         _source: 'trx_temuan'
       }));
 
-      const pmTemuan = (appState.data.trx_form_bb || [])
-        .filter(bb => {
-          const txt = String(bb.temuan || bb.catatan_temuan || '').trim().toLowerCase();
-          return txt && txt !== '-' && txt !== 'nihil' && txt !== 'tidak ada' && txt !== 'aman';
-        })
-        .filter(bb => {
-          const bbText = String(bb.temuan || bb.catatan_temuan || '').trim().toLowerCase();
-          const bbKode = String(bb.kode_pop || '').trim().toLowerCase();
-          return !baseTemuan.some(t =>
-            String(t.kode_pop || '').trim().toLowerCase() === bbKode &&
-            String(t.deskripsi_temuan || '').trim().toLowerCase().includes(bbText.slice(0, 22))
-          );
-        })
-        .map((bb, idx) => ({
-          id_tiket: bb.no_wo ? `PM-${bb.no_wo}` : `PM-BB-${idx + 1}`,
-          tanggal_temuan: bb.tanggal_pelaksanaan,
-          nama_pop: bb.nama_pop,
-          kode_pop: bb.kode_pop,
-          deskripsi_temuan: bb.temuan || bb.catatan_temuan,
-          rekomendasi: bb.rekomendasi || 'Perlu tindak lanjut tim OSP',
-          pelaksana: bb.nama_pelaksana,
-          status_tl: bb._local_status_tl || 'Open',
-          tanggal_open: bb._local_tanggal_open || bb.tanggal_pelaksanaan || null,
-          tanggal_closed: bb._local_tanggal_closed || null,
-          tindak_lanjut: bb._local_tindak_lanjut || 'Otomatis masuk dari laporan PM ISP (Form BB)',
-          _source: 'trx_form_bb',
-          _rawRef: bb
-        }));
+      // Form BB lama kadang menyimpan rincian pemeriksaan dalam detail_laporan (JSON).
+      // Ambil temuan dari kolom langsung terlebih dahulu, lalu fallback ke JSON tersebut.
+      const getPmDetail = bb => {
+        const raw = bb.detail_laporan;
+        if (!raw) return {};
+        if (typeof raw === 'object') return raw;
+        try { return JSON.parse(String(raw)); } catch (_) { return {}; }
+      };
+      const getFinding = bb => {
+        const detail = getPmDetail(bb);
+        const candidates = [
+          bb.temuan, bb.catatan_temuan, bb.hasil_temuan,
+          detail.temuan, detail.catatan_temuan, detail.hasil_temuan
+        ];
+        return String(candidates.find(v => v !== null && v !== undefined && String(v).trim()) || '').trim();
+      };
+      const isRealFinding = value => {
+        const txt = String(value || '').trim().toLowerCase();
+        return !!txt && !['-', 'nihil', 'tidak ada', 'tidak ditemukan', 'aman', 'normal', 'baik'].includes(txt);
+      };
+      const normalizeWo = value => String(value || '').toUpperCase().replace(/\\s+/g, '');
+      const isSameFinding = (a, b) => {
+        const aCode = String(a.kode_pop || '').trim().toLowerCase();
+        const bCode = String(b.kode_pop || '').trim().toLowerCase();
+        const aText = String(a.deskripsi_temuan || '').trim().toLowerCase();
+        const bText = String(b.deskripsi_temuan || '').trim().toLowerCase();
+        const aWo = normalizeWo(a.no_wo || a.id_tiket);
+        const bWo = normalizeWo(b.no_wo || b.id_tiket);
+        if (aWo && bWo && aWo === bWo && aCode === bCode) return true;
+        return aCode === bCode && aText && bText &&
+          (aText.includes(bText.slice(0, 22)) || bText.includes(aText.slice(0, 22)));
+      };
 
-      return [...pmTemuan, ...baseTemuan];
+      const seen = new Set();
+      const pmTemuan = (appState.data.trx_form_bb || [])
+        .map((bb, idx) => {
+          const finding = getFinding(bb);
+          if (!isRealFinding(finding)) return null;
+          const detail = getPmDetail(bb);
+          const wo = normalizeWo(bb.no_wo);
+          const kode = String(bb.kode_pop || '').trim().toUpperCase();
+          const uniqueKey = [wo, kode, finding.toLowerCase()].join('|');
+          if (seen.has(uniqueKey)) return null;
+          seen.add(uniqueKey);
+          const existing = baseTemuan.find(t => isSameFinding({
+            no_wo: bb.no_wo, kode_pop: bb.kode_pop, deskripsi_temuan: finding
+          }, t));
+          const safeWo = wo || 'TANPA-WO';
+          const safeKode = kode.replace(/[^A-Z0-9_-]/g, '') || 'TANPA-POP';
+          return {
+            ...(existing || {}),
+            id_tiket: existing?.id_tiket || `PM-${safeWo}-${safeKode}`,
+            no_wo: bb.no_wo || '',
+            tanggal_temuan: bb.tanggal_pelaksanaan || null,
+            nama_pop: bb.nama_pop || detail.nama_pop || '',
+            kode_pop: bb.kode_pop || detail.kode_pop || '',
+            deskripsi_temuan: finding,
+            rekomendasi: bb.rekomendasi || detail.rekomendasi || 'Perlu tindak lanjut tim OSP',
+            pelaksana: bb.nama_pelaksana || detail.nama_pelaksana || '',
+            status_tl: bb._local_status_tl || existing?.status_tl || 'Open',
+            tanggal_open: bb._local_tanggal_open || existing?.tanggal_open || bb.tanggal_pelaksanaan || null,
+            tanggal_closed: bb._local_tanggal_closed || existing?.tanggal_closed || null,
+            tindak_lanjut: bb._local_tindak_lanjut || existing?.tindak_lanjut || 'Otomatis masuk dari laporan PM ISP (Form BB)',
+            _source: 'trx_form_bb',
+            _rawRef: bb,
+            _legacyIndex: idx
+          };
+        })
+        .filter(Boolean);
+
+      // Temuan Form BB yang sudah memiliki tiket TL tidak ditampilkan dua kali.
+      const unlinkedBase = baseTemuan.filter(t =>
+        !pmTemuan.some(p => isSameFinding({
+          no_wo: p.no_wo, kode_pop: p.kode_pop, deskripsi_temuan: p.deskripsi_temuan
+        }, t))
+      );
+      return [...pmTemuan, ...unlinkedBase];
     }
 
     function filterByGlobalAndCat(items, fields) {
