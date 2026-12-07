@@ -2371,7 +2371,7 @@ WHERE tanggal_open IS NULL;</pre>
       if(entered===null)return;
       const url=entered.trim();
       if(!url){showToast('Link tidak diubah.');return;}
-      if(!/^https:\\/\\//i.test(url)||!/(drive\\.google\\.com|docs\\.google\\.com)/i.test(url)){
+      if(!/^https:\/\//i.test(url)||!/(drive\.google\.com|docs\.google\.com)/i.test(url)){
         showToast('Masukkan URL Google Drive atau Google Docs yang valid.');return;
       }
       const sb=appState.supabaseClient;
@@ -2417,9 +2417,9 @@ WHERE tanggal_open IS NULL;</pre>
         const reportLabel=hasPdf?'ADA PDF':(String(x.status_laporan||'').trim()||'BELUM ADA');
         const reportClass=hasPdf?'text-emerald-700 font-semibold':'text-amber-600';
         const linkAction=year===2026&&admin
-          ? '<button type="button" onclick="editPmHistoryPdfLink(\\''+pmEsc(x.pm_history_id)+'\\')" class="text-indigo-600 font-semibold">'+(hasPdf?'Ubah Link PDF':'Tambah Link PDF')+'</button>'
+          ? '<button type="button" onclick="editPmHistoryPdfLink(\''+pmEsc(x.pm_history_id)+'\\')" class="text-indigo-600 font-semibold">'+(hasPdf?'Ubah Link PDF':'Tambah Link PDF')+'</button>'
           : (hasPdf?'<a href="'+pmEsc(pdfUrl)+'" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold">Buka PDF</a>':'-');
-        const editAction=admin&&year!==2026?'<button type="button" onclick="openPmScheduleForm(\\''+pmEsc(x.id)+'\\')" class="text-indigo-600 font-semibold">Edit</button>':'';
+        const editAction=admin&&year!==2026?'<button type="button" onclick="openPmScheduleForm(\''+pmEsc(x.id)+'\\')" class="text-indigo-600 font-semibold">Edit</button>':'';
         return '<tr><td class="p-2">'+pmEsc(x.plan_pm||x.tanggal_plan)+'</td><td class="p-2">'+pmEsc(x.kode_pop)+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi)+'</td><td class="p-2">'+pmEsc(x.status_pm||x.status)+'</td><td class="p-2 '+reportClass+'">'+pmEsc(reportLabel)+'</td><td class="p-2">'+pmEsc([x.sign_eng,x.sign_asman,x.sign_manbid].join(' / '))+'</td>'+(admin?'<td class="p-2 whitespace-nowrap">'+linkAction+' '+editAction+'</td>':'<td class="p-2">'+linkAction+'</td>')+'</tr>';
       }).join('')||'<tr><td colspan="9" class="p-4 text-center text-slate-400">Belum ada jadwal pada tahun ini</td></tr>';
       put('pmDetailCount',rows.length);
