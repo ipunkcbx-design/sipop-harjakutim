@@ -772,7 +772,7 @@
                 </select>
               </div>
               <div class="bg-white border rounded-2xl p-4"><div class="flex justify-between items-center mb-3"><div><h2 class="font-bold">Kalender Monitoring PM</h2><p class="text-xs text-slate-500">Klik navigasi bulan untuk melihat jadwal</p></div><div class="flex gap-2"><button onclick="changePmMonth(-1)" class="border rounded-lg px-3 py-1">‹</button><b id="pmMonthLabel" class="self-center text-sm min-w-32 text-center"></b><button onclick="changePmMonth(1)" class="border rounded-lg px-3 py-1">›</button></div></div><div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500"><div>MIN</div><div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div>SAB</div></div><div id="pmCalendarGrid" class="grid grid-cols-7 gap-1 mt-1"></div></div>
-              <div class="grid grid-cols-1 lg:grid-cols-2 gap-3"><div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-3">Pencapaian per Area</h2><div id="pmAreaSummary" class="space-y-2"></div></div><div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-3">Status Laporan &amp; Approval</h2><div id="pmApprovalSummary" class="space-y-2"></div></div></div>
+              <div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-3">Pencapaian per Area</h2><div id="pmAreaSummary" class="space-y-2"></div></div>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-1">Pencapaian PM per Minggu</h2><p class="text-[11px] text-slate-500 mb-3">Berdasarkan minggu tanggal Plan PM</p><div id="pmWeekSummary" class="space-y-3"></div></div>
                 <div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-1">Pencapaian PM per Triwulan</h2><p class="text-[11px] text-slate-500 mb-3">Berdasarkan TW Plan</p><div id="pmQuarterSummary" class="space-y-3"></div></div>
@@ -2572,12 +2572,6 @@ WHERE tanggal_open IS NULL;</pre>
       });
       pmRenderProgressGroups('pmWeekSummary',weeks,'Belum ada data mingguan');
       pmRenderProgressGroups('pmQuarterSummary',quarters,'Belum ada data triwulan');
-      const approvalKeys=['status_laporan','laporan_perapihan','sign_eng','sign_asman','sign_manbid'],approvalLabels=['Laporan PM','Laporan Perapihan','Approval Engineer','Approval Asman','Approval ManBid'];
-      document.getElementById('pmApprovalSummary').innerHTML=approvalKeys.map((key,i)=>{
-        const eligible=rows.filter(x=>pmIsDone(x));
-        const complete=eligible.filter(x=>String(x[key]||'').trim()&& !/^(NOT YET|BELUM|PENDING|-)$/i.test(String(x[key]).trim())).length;
-        return '<div class="flex justify-between text-xs py-1 border-b"><span>'+approvalLabels[i]+'</span><b class="'+(eligible.length===complete?'text-emerald-700':'text-amber-600')+'">'+Math.max(0,eligible.length-complete)+' belum selesai</b></div>';
-      }).join('');
       const admin=pmIsGoogleAdmin(),panel=document.getElementById('pmAdminPanel');if(panel)panel.classList.toggle('hidden',!admin);
       renderPmWoAnomalies();
       renderPmDetailRows();
