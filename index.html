@@ -1712,6 +1712,20 @@ WHERE tanggal_open IS NULL;</pre>
       toggleSidebar(false);
       if (viewId === 'galeri') renderGaleriView();
       if (viewId === 'masterlokasi') loadMasterLokasi(false);
+      if (viewId === 'master') {
+        // Leaflet perlu menghitung ulang ukuran setelah panel yang semula hidden ditampilkan.
+        [120, 450, 900].forEach(delay => setTimeout(() => {
+          if (appState.currentView === 'master' && masterSiteMap) {
+            masterSiteMap.invalidateSize({ pan: false });
+            if (masterSiteMarkerLayer && masterSiteMarkerLayer.getLayers().length) {
+              const bounds = masterSiteMarkerLayer.getBounds();
+              if (bounds.isValid()) masterSiteMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 12 });
+            } else {
+              masterSiteMap.setView([-6.2, 106.85], 11);
+            }
+          }
+        }, delay));
+      }
     }
 
     function toggleSidebar(open) {
@@ -2330,7 +2344,16 @@ WHERE tanggal_open IS NULL;</pre>
       });
       const info = document.getElementById('masterSiteMapInfo');
       if (info) info.textContent = validRows.length.toLocaleString('id-ID') + ' titik koordinat ditampilkan berdasarkan filter saat ini.';
-      setTimeout(() => { if (masterSiteMap) masterSiteMap.invalidateSize(); }, 180);
+      setTimeout(() => {
+        if (!masterSiteMap) return;
+        masterSiteMap.invalidateSize({ pan: false });
+        if (validRows.length && masterSiteMarkerLayer.getLayers().length) {
+          const bounds = masterSiteMarkerLayer.getBounds();
+          if (bounds.isValid()) masterSiteMap.fitBounds(bounds, { padding: [28, 28], maxZoom: 12 });
+        } else {
+          masterSiteMap.setView([-6.2, 106.85], 11);
+        }
+      }, 220);
     }
 
     function renderFormBbTable() {
