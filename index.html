@@ -812,7 +812,7 @@
             <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-card space-y-3">
               <div class="flex flex-col sm:flex-row gap-2">
                 <input id="masterLokasiSearch" type="search" oninput="appState.masterLokasiPage=0;renderMasterLokasi()" placeholder="Cari kode, nama lokasi, area, akses..." class="min-w-0 flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"/>
-                <select id="masterLokasiType" onchange="appState.masterLokasiPage=0;renderMasterLokasi()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                <select id="masterLokasiType" onchange="appState.masterLokasiPage=0;document.getElementById('masterLokasiArea').value='ALL';renderMasterLokasi()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                   <option value="ALL">Semua jenis</option><option value="GH_GD">GH / GD</option><option value="ZDT">ZDT</option>
                 </select>
                 <select id="masterLokasiArea" onchange="appState.masterLokasiPage=0;renderMasterLokasi()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
@@ -2786,6 +2786,18 @@ WHERE tanggal_open IS NULL;</pre>
       }, 180);
     }
 
+    function normalizeMasterArea(value, jenis) {
+      let area = String(value || '').trim().toUpperCase().replace(/\\s+/g, ' ');
+      if (jenis === 'GH_GD') area = area.replace(/^AREA\\s+/, '');
+      if (jenis === 'ZDT' && area === 'MK') area = 'MEGA KUNINGAN';
+      return area;
+    }
+
+    function labelMasterArea(area, jenis) {
+      if (jenis === 'ZDT' && area === 'MEGA KUNINGAN') return 'Mega Kuningan (MK)';
+      return area;
+    }
+
     function renderMasterLokasi() {
       const all = appState.data.master_lokasi || [];
       const q = (document.getElementById('masterLokasiSearch')?.value || '').trim().toLowerCase();
@@ -2794,8 +2806,17 @@ WHERE tanggal_open IS NULL;</pre>
       const areaSelect = document.getElementById('masterLokasiArea');
       if (areaSelect) {
         const current = areaSelect.value || 'ALL';
-        const areas = [...new Set(all.map(x => x.area_zona).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
-        areaSelect.innerHTML = '<option value="ALL">Semua area / zona</option>' + areas.map(a => '<option value="' + escapeMasterLokasi(a) + '">' + escapeMasterLokasi(a) + '</option>').join('');
+        const scoped = all.filter(x => type === 'ALL' || x.jenis_lokasi === type);
+        const areaMap = new Map();
+        scoped.forEach(x => {
+          const key = normalizeMasterArea(x.area_zona, x.jenis_lokasi);
+          if (!key) return;
+          if (!areaMap.has(key)) areaMap.set(key, key);
+        });
+        const areas = [...areaMap.keys()].sort((a,b)=>a.localeCompare(b,'id'));
+        areaSelect.innerHTML = '<option value="ALL">Semua area / zona</option>' +
+          areas.map(a => '<option value="' + escapeMasterLokasi(a) + '">' +
+            escapeMasterLokasi(labelMasterArea(a, type === 'ALL' ? '' : type)) + '</option>').join('');
         areaSelect.value = areas.includes(current) ? current : 'ALL';
       }
       const gh = all.filter(x => x.jenis_lokasi === 'GH_GD').length;
@@ -2808,7 +2829,7 @@ WHERE tanggal_open IS NULL;</pre>
       setText('masterLokasiCoordCount', valid.toLocaleString('id-ID'));
       let rows = all.filter(x => {
         if (type !== 'ALL' && x.jenis_lokasi !== type) return false;
-        if (area !== 'ALL' && x.area_zona !== area) return false;
+        if (area !== 'ALL' && normalizeMasterArea(x.area_zona, x.jenis_lokasi) !== area) return false;
         if (!q) return true;
         return [x.kode_site,x.nama_lokasi,x.area_zona,x.akses,x.tipe_kunci,x.kode_kunci_1,x.kode_kunci_2].some(v => String(v || '').toLowerCase().includes(q));
       });
