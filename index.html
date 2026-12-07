@@ -453,6 +453,37 @@
     }
 
 
+    
+    /* Precisely align the PM menu icon and label with other sidebar items */
+    @media (min-width: 1024px) {
+      #sidebar nav .nav-item[data-nav="pm"] {
+        justify-content: flex-start !important;
+        gap: 12px !important;
+        text-align: left !important;
+      }
+      #sidebar nav .nav-item[data-nav="pm"] > span:first-child {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 18px !important;
+        width: 18px !important;
+        min-width: 18px !important;
+        margin: 0 !important;
+      }
+      #sidebar nav .nav-item[data-nav="pm"] > span:first-child svg {
+        width: 18px !important;
+        height: 18px !important;
+      }
+      #sidebar nav .nav-item[data-nav="pm"] > span:last-child {
+        display: block !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        text-align: left !important;
+        white-space: nowrap !important;
+      }
+    }
+
     /* Wider desktop sidebar + single-line navigation + refined SIPOP wordmark */
     @media (min-width: 1024px) {
       #sidebar { width: 300px !important; }
@@ -766,7 +797,7 @@
                 <li>
                   <button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    <span>Uji Kapasitas</span>
+                    <span>Uji Kapasitas Batre</span>
                   </button>
                 </li>
                 <li>
