@@ -2787,8 +2787,8 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     function normalizeMasterArea(value, jenis) {
-      let area = String(value || '').trim().toUpperCase().replace(/\\s+/g, ' ');
-      if (jenis === 'GH_GD') area = area.replace(/^AREA\\s+/, '');
+      let area = String(value || '').trim().toUpperCase().replace(/\s+/g, ' ');
+      if (jenis === 'GH_GD') area = area.replace(/^AREA\s+/, '');
       if (jenis === 'ZDT' && area === 'MK') area = 'MEGA KUNINGAN';
       return area;
     }
