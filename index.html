@@ -2205,10 +2205,9 @@ WHERE tanggal_open IS NULL;</pre>
       const localQ = (document.getElementById('masterLocalSearch')?.value || '').trim().toLowerCase();
       const localBld = document.getElementById('masterBuildingFilter')?.value || 'ALL';
 
-      // GH/GD dan ZDT adalah lokasi pelanggan, bukan site POP.
-      // Sembunyikan hanya dari daftar Master Site; record Supabase tidak dihapus.
-      let rows = filterByGlobalAndCat(appState.data.master_pop, ['kode_pop', 'nama_pop', 'nama_pop_lengkap', 'building', 'area', 'koordinat'])
-        .filter(r => !isCustomerLocation(r));
+      // Tampilkan seluruh data Master POP terbaru dari Supabase,
+      // termasuk record CUST yang sudah disetujui masuk ke Master POP.
+      let rows = filterByGlobalAndCat(appState.data.master_pop, ['kode_pop', 'nama_pop', 'nama_pop_lengkap', 'building', 'area', 'koordinat']);
       if (localBld === 'SHELTER') rows = rows.filter(r => isStrictShelter(r));
       if (localBld === 'NON_SHELTER') rows = rows.filter(r => !isStrictShelter(r));
       if (localQ) {
