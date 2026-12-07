@@ -2330,6 +2330,20 @@ WHERE tanggal_open IS NULL;</pre>
           ]
         },
         {
+          id: 'mcb',
+          name: 'MCB Distribusi DC',
+          type: 'Monitoring MCB & Alarm Trip',
+          status: 'ON',
+          stateText: 'Semua ON • Tidak ada trip',
+          color: '#10b981',
+          metrics: [
+            ['Status MCB Distribusi', 'Semua ON'],
+            ['Alarm Trip', 'Tidak ada alarm trip'],
+            ['Distribusi Beban', 'OLT / Core Router / DWDM aktif'],
+            ['Sumber Monitoring', 'Status distribusi DC pada profil site']
+          ]
+        },
+        {
           id: 'batt',
           name: 'Bank Baterai Lithium 48V',
           type: 'Battery Management System (BMS)',
@@ -2466,8 +2480,7 @@ WHERE tanggal_open IS NULL;</pre>
           bannerDoor.textContent = 'Door Lock: TERKUNCI';
           bannerDoor.className = 'px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold';
         }
-        btn.textContent = 'Pintu: TERKUNCI';
-        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition-colors cursor-pointer';
+        if (btn) { btn.textContent = 'Pintu: TERKUNCI'; btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-semibold transition-colors cursor-pointer'; }
         if (doorRect) doorRect.setAttribute('fill', '#10b981');
         if (doorCircle) {
           doorCircle.setAttribute('fill', '#ecfdf5');
@@ -2480,8 +2493,7 @@ WHERE tanggal_open IS NULL;</pre>
           bannerDoor.textContent = 'Door Lock: TERBUKA';
           bannerDoor.className = 'px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 text-xs font-semibold';
         }
-        btn.textContent = 'Pintu: TERBUKA';
-        btn.className = 'px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-xs font-semibold transition-colors cursor-pointer';
+        if (btn) { btn.textContent = 'Pintu: TERBUKA'; btn.className = 'px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200/80 text-xs font-semibold transition-colors cursor-pointer'; }
         if (doorRect) doorRect.setAttribute('fill', '#f59e0b');
         if (doorCircle) {
           doorCircle.setAttribute('fill', '#fffbeb');
@@ -2594,7 +2606,7 @@ WHERE tanggal_open IS NULL;</pre>
       box(building,.8,1.25,.8,3.55,.9,-.8,mat('#fbbf24'));
       // Equipment sensor markers (clickable).
       const markers=[];
-      const markerDefs=[['rect',-2.5,3.05,-.7],['batt',-.7,2.65,-.7],['ats',2.1,2.15,-.8],['genset',3.55,2.05,-.8],['ac1',4.45,1.5,-1.35],['env_cctv',3.5,3.25,2.45],['door',-2.55,2.8,2.95]];
+      const markerDefs=[['rect',-2.5,3.05,-.7],['mcb',-1.55,2.8,-.65],['batt',-.7,2.65,-.7],['ats',2.1,2.15,-.8],['genset',3.55,2.05,-.8],['ac1',4.45,1.5,-1.35],['env_cctv',3.5,3.25,2.45],['door',-2.55,2.8,2.95]];
       markerDefs.forEach(([id,x,y,z])=>{const g=new THREE.Group();g.position.set(x,y,z);const halo=new THREE.Mesh(new THREE.TorusGeometry(.22,.035,8,28),mat('#20a66a'));halo.rotation.x=Math.PI/2;g.add(halo);const dot=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),mat('#22c55e'));g.add(dot);g.userData.deviceId=id;building.add(g);markers.push(g);});
       const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2();
       renderer.domElement.addEventListener('click',ev=>{const rect=renderer.domElement.getBoundingClientRect();pointer.x=((ev.clientX-rect.left)/rect.width)*2-1;pointer.y=-((ev.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(markers,true);if(hits.length){let obj=hits[0].object;while(obj&&!obj.userData.deviceId)obj=obj.parent;if(obj?.userData.deviceId)selectShelterDevice(obj.userData.deviceId);}});
@@ -2612,7 +2624,7 @@ WHERE tanggal_open IS NULL;</pre>
       const listContainer = document.getElementById('smartDeviceList');
       if (!listContainer) return;
       const devices = getShelterDevicesForSite(appState.selectedShelterCode);
-      const icons={rect:'▤',batt:'▰',ats:'⇄',genset:'⚙',ac1:'❄',ac2:'❄',env_cctv:'◉',door:'▣'};
+      const icons={rect:'▤',mcb:'⏻',batt:'▰',ats:'⇄',genset:'⚙',ac1:'❄',ac2:'❄',env_cctv:'◉',door:'▣'};
       listContainer.innerHTML = devices.map(dev => {
         const statusLabel = dev.status==='ONLINE'?'Online':dev.status==='AUTO'?'Online':dev.status==='STANDBY'?'Standby':dev.status;
         return `<button type="button" onclick="selectShelterDevice('${dev.id}')" class="smartpop-device-row ${appState.selectedShelterDeviceId===dev.id?'active':''}">
@@ -2622,6 +2634,7 @@ WHERE tanggal_open IS NULL;</pre>
         </button>`;
       }).join('');
       const count=document.getElementById('smartPopDeviceCount');if(count)count.textContent=devices.length+' perangkat terpantau';
+      const mcbBadge=document.getElementById('spBannerMcb');if(mcbBadge)mcbBadge.textContent='MCB: ALL ON';
       initSmartPop3D();
     }
 
