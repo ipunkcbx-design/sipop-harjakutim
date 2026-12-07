@@ -764,6 +764,24 @@
               </div>
               <div class="bg-white border rounded-2xl p-4"><div class="flex justify-between items-center mb-3"><div><h2 class="font-bold">Kalender Monitoring PM</h2><p class="text-xs text-slate-500">Klik navigasi bulan untuk melihat jadwal</p></div><div class="flex gap-2"><button onclick="changePmMonth(-1)" class="border rounded-lg px-3 py-1">‹</button><b id="pmMonthLabel" class="self-center text-sm min-w-32 text-center"></b><button onclick="changePmMonth(1)" class="border rounded-lg px-3 py-1">›</button></div></div><div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500"><div>MIN</div><div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div>SAB</div></div><div id="pmCalendarGrid" class="grid grid-cols-7 gap-1 mt-1"></div></div>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-3"><div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-3">Pencapaian per Area</h2><div id="pmAreaSummary" class="space-y-2"></div></div><div class="bg-white border rounded-2xl p-4"><h2 class="font-bold mb-3">Status Laporan &amp; Approval</h2><div id="pmApprovalSummary" class="space-y-2"></div></div></div>
+              <div id="pmAdminPanel" class="hidden bg-white border border-indigo-100 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-bold text-slate-900">Pengelolaan Jadwal PM</h2><p class="text-xs text-slate-500">Khusus Admin Google • tersimpan di Supabase</p></div><button type="button" onclick="openPmScheduleForm()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">+ Tambah Jadwal</button></div>
+                <div id="pmScheduleFormWrap" class="hidden rounded-xl bg-slate-50 border p-3">
+                  <form id="pmScheduleForm" onsubmit="savePmSchedule(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <input type="hidden" id="pmScheduleId">
+                    <label class="text-xs font-semibold text-slate-600">Pilih POP<select id="pmPopSelect" required onchange="fillPmPopFields()" class="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm"><option value="">Pilih Master POP</option></select></label>
+                    <label class="text-xs font-semibold text-slate-600">Kode POP<input id="pmKodePop" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
+                    <label class="text-xs font-semibold text-slate-600">Nama POP<input id="pmNamaPop" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
+                    <label class="text-xs font-semibold text-slate-600">Building<input id="pmBuilding" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
+                    <label class="text-xs font-semibold text-slate-600">Area<input id="pmArea" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
+                    <label class="text-xs font-semibold text-slate-600">Tanggal Plan PM<input id="pmTanggalPlan" type="date" required onchange="derivePmPeriod()" class="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm"></label>
+                    <label class="text-xs font-semibold text-slate-600">Minggu Plan<input id="pmMingguPlan" type="number" min="1" max="53" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
+                    <label class="text-xs font-semibold text-slate-600">Triwulan Plan<input id="pmTriwulanPlan" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
+                    <label class="text-xs font-semibold text-slate-600">Status<select id="pmStatus" required class="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm"><option value="PLANNED">PLANNED</option><option value="DONE">DONE</option><option value="MISSED">MISSED</option><option value="CANCELLED">CANCELLED</option></select></label>
+                    <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2"><button type="button" onclick="closePmScheduleForm()" class="px-4 py-2 rounded-lg border text-sm">Batal</button><button id="pmScheduleSaveBtn" type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold">Simpan Jadwal</button></div>
+                  </form><p id="pmScheduleFormMessage" class="text-xs mt-2 text-rose-600"></p>
+                </div>
+              </div>
               <div class="bg-white border rounded-2xl p-4"><div class="flex justify-between mb-3"><h2 class="font-bold">Detail Histori / Jadwal PM</h2><span id="pmDetailCount" class="text-xs text-slate-500"></span></div><div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Plan PM</th><th class="p-2">Kode POP</th><th class="p-2">Nama POP</th><th class="p-2">Area</th><th class="p-2">Real PM</th><th class="p-2">Status</th><th class="p-2">Laporan</th><th class="p-2">Approval</th></tr></thead><tbody id="pmDetailRows" class="divide-y"></tbody></table></div></div>
             </div>
           </section>
@@ -2229,6 +2247,65 @@ WHERE tanggal_open IS NULL;</pre>
     let pmCalendarDate = new Date(2026, 0, 1);
     function pmEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
     function changePmMonth(n){pmCalendarDate.setMonth(pmCalendarDate.getMonth()+n);renderPmDashboard();}
+    function pmIsGoogleAdmin(){
+      return appState.authSession?.role==='admin' && appState.authSession?.authProvider==='google' &&
+        String(appState.authSession?.username||'').toLowerCase()==='jakban.harjakutim@gmail.com';
+    }
+    function openPmScheduleForm(id){
+      if(!pmIsGoogleAdmin()){showToast('Hanya Admin Google yang dapat mengelola jadwal PM');return;}
+      const wrap=document.getElementById('pmScheduleFormWrap'),form=document.getElementById('pmScheduleForm');
+      form.reset();document.getElementById('pmScheduleId').value='';document.getElementById('pmScheduleFormMessage').textContent='';
+      const sel=document.getElementById('pmPopSelect');
+      sel.innerHTML='<option value="">Pilih Master POP</option>'+(appState.data.master_pop||[]).map(p=>'<option value="'+pmEsc(p.kode_pop)+'">'+pmEsc(p.kode_pop)+' — '+pmEsc(p.nama_pop_lengkap)+'</option>').join('');
+      const row=id?(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(id)):null;
+      if(row){sel.value=row.kode_pop;fillPmPopFields();document.getElementById('pmScheduleId').value=row.id;document.getElementById('pmTanggalPlan').value=String(row.tanggal_plan||'').slice(0,10);document.getElementById('pmStatus').value=row.status||'PLANNED';derivePmPeriod();}
+      else document.getElementById('pmStatus').value='PLANNED';
+      wrap.classList.remove('hidden');wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+    function closePmScheduleForm(){document.getElementById('pmScheduleFormWrap').classList.add('hidden');}
+    function fillPmPopFields(){
+      const code=document.getElementById('pmPopSelect').value,pop=(appState.data.master_pop||[]).find(p=>String(p.kode_pop)===code);
+      document.getElementById('pmKodePop').value=pop?.kode_pop||'';
+      document.getElementById('pmNamaPop').value=pop?.nama_pop_lengkap||'';
+      document.getElementById('pmBuilding').value=pop?.building||'';
+      document.getElementById('pmArea').value=pop?.area||'';
+    }
+    function derivePmPeriod(){
+      const value=document.getElementById('pmTanggalPlan').value;if(!value)return;
+      const d=new Date(value+'T12:00:00'),jan1=new Date(d.getFullYear(),0,1);
+      const week=Math.ceil((((d-jan1)/86400000)+jan1.getDay()+1)/7);
+      document.getElementById('pmMingguPlan').value=week;
+      document.getElementById('pmTriwulanPlan').value='TW '+(Math.floor(d.getMonth()/3)+1);
+    }
+    async function savePmSchedule(event){
+      event.preventDefault();const msg=document.getElementById('pmScheduleFormMessage'),btn=document.getElementById('pmScheduleSaveBtn');
+      if(!pmIsGoogleAdmin()){msg.textContent='Akses ditolak: login Admin Google diperlukan.';return;}
+      const sb=appState.supabaseClient;if(!sb?.auth){msg.textContent='Sesi Supabase belum tersedia. Silakan logout lalu login Google kembali.';return;}
+      btn.disabled=true;btn.textContent='Menyimpan...';msg.textContent='';
+      try{
+        const {data:authData,error:authError}=await sb.auth.getSession();if(authError)throw authError;
+        if(String(authData?.session?.user?.email||'').toLowerCase()!=='jakban.harjakutim@gmail.com')throw new Error('Sesi Google Admin tidak valid. Login ulang diperlukan.');
+        const payload={
+          kode_pop:document.getElementById('pmKodePop').value,
+          nama_pop:document.getElementById('pmNamaPop').value,
+          building:document.getElementById('pmBuilding').value||null,
+          area:document.getElementById('pmArea').value||null,
+          tanggal_plan:document.getElementById('pmTanggalPlan').value,
+          minggu_plan:Number(document.getElementById('pmMingguPlan').value)||null,
+          triwulan_plan:document.getElementById('pmTriwulanPlan').value||null,
+          status:document.getElementById('pmStatus').value
+        };
+        if(!payload.kode_pop||!payload.tanggal_plan)throw new Error('POP dan tanggal plan wajib dipilih.');
+        const id=document.getElementById('pmScheduleId').value;
+        const result=id?await sb.from('pm_schedule').update(payload).eq('id',id).select().single():await sb.from('pm_schedule').insert(payload).select().single();
+        if(result.error)throw result.error;
+        const fresh=await sb.from('pm_schedule').select('*').order('tanggal_plan',{ascending:true}).limit(3000);if(fresh.error)throw fresh.error;
+        appState.data.pm_schedule=fresh.data||[];closePmScheduleForm();renderPmDashboard();
+        showToast(id?'Jadwal PM berhasil diperbarui':'Jadwal PM berhasil ditambahkan');
+      }catch(err){msg.textContent='Gagal menyimpan: '+(err.message||String(err));}
+      finally{btn.disabled=false;btn.textContent='Simpan Jadwal';}
+    }
+
     function renderPmDashboard(){
       const year=Number(document.getElementById('pmYearFilter')?.value||2026);
       const rows=year===2026?(appState.data.pm_history_2026||[]):(appState.data.pm_schedule||[]);
@@ -2247,7 +2324,9 @@ WHERE tanggal_open IS NULL;</pre>
       document.getElementById('pmAreaSummary').innerHTML=Object.entries(areas).sort().map(([a,v])=>'<div><div class="flex justify-between text-xs"><span>'+pmEsc(a)+'</span><b>'+v.d+'/'+v.p+'</b></div><div class="h-2 bg-slate-100 rounded mt-1"><div class="h-2 bg-indigo-500 rounded" style="width:'+(v.p?100*v.d/v.p:0)+'%"></div></div></div>').join('')||'<p class="text-xs text-slate-400">Belum ada data</p>';
       const keys=['status_laporan','laporan_perapihan','sign_eng','sign_asman','sign_manbid'],labels=['Laporan PM','Laporan Perapihan','Approval Engineer','Approval Asman','Approval ManBid'];
       document.getElementById('pmApprovalSummary').innerHTML=keys.map((k,i)=>'<div class="flex justify-between text-xs py-1 border-b"><span>'+labels[i]+'</span><b class="text-amber-600">'+rows.filter(x=>!['DONE','APPROVED'].includes(String(x[k]||'').toUpperCase())).length+' belum selesai</b></div>').join('');
-      document.getElementById('pmDetailRows').innerHTML=rows.slice().sort((a,b)=>String(b.plan_pm||b.tanggal_plan||'').localeCompare(String(a.plan_pm||a.tanggal_plan||''))).map(x=>'<tr><td class="p-2">'+pmEsc(x.plan_pm||x.tanggal_plan)+'</td><td class="p-2">'+pmEsc(x.kode_pop)+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi)+'</td><td class="p-2">'+pmEsc(x.status_pm||x.status)+'</td><td class="p-2">'+pmEsc(x.status_laporan)+'</td><td class="p-2">'+pmEsc([x.sign_eng,x.sign_asman,x.sign_manbid].join(' / '))+'</td></tr>').join('')||'<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada jadwal pada tahun ini</td></tr>';
+      const admin=pmIsGoogleAdmin(),panel=document.getElementById('pmAdminPanel');if(panel)panel.classList.toggle('hidden',!admin);
+      const detailRows=rows.slice().sort((a,b)=>String(b.plan_pm||b.tanggal_plan||'').localeCompare(String(a.plan_pm||a.tanggal_plan||'')));
+      document.getElementById('pmDetailRows').innerHTML=detailRows.map(x=>'<tr><td class="p-2">'+pmEsc(x.plan_pm||x.tanggal_plan)+'</td><td class="p-2">'+pmEsc(x.kode_pop)+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi)+'</td><td class="p-2">'+pmEsc(x.status_pm||x.status)+'</td><td class="p-2">'+pmEsc(x.status_laporan)+'</td><td class="p-2">'+pmEsc([x.sign_eng,x.sign_asman,x.sign_manbid].join(' / '))+'</td>'+(admin?'<td class="p-2"><button type="button" onclick="openPmScheduleForm(\''+pmEsc(x.id)+'\')" class="text-indigo-600 font-semibold">Edit</button></td>':'')+'</tr>').join('')||'<tr><td colspan="'+(admin?9:8)+'" class="p-4 text-center text-slate-400">Belum ada jadwal pada tahun ini</td></tr>';
       put('pmDetailCount',rows.length);
       document.getElementById('pmDetailCount').textContent=rows.length+' record';
     }
@@ -2813,7 +2892,8 @@ WHERE tanggal_open IS NULL;</pre>
 
       if (logBox) logBox.textContent = 'Menghubungkan ke Supabase JS v2 & menarik data seluruh tabel...';
       try {
-        const sb = window.supabase.createClient(url, key);
+        // Reuse OAuth client when Admin is signed in; do not replace it with an anonymous client.
+        const sb = appState.supabaseClient || window.supabase.createClient(url, key);
 
         const [resMaster, resBb, resHarian, resUji, resTemuan, resPmHistory, resPmSchedule] = await Promise.all([
           sb.from('master_pop').select('*').order('kode_pop', { ascending: true }).limit(2500),
