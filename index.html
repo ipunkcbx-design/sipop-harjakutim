@@ -1213,7 +1213,7 @@
                 <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Nomor WO</th><th class="p-2">Kode POP</th><th class="p-2">Jumlah Record</th><th class="p-2">Tanggal Pelaksanaan</th><th class="p-2">Keterangan</th></tr></thead><tbody id="pmWoAnomalyRows" class="divide-y"></tbody></table></div>
                 <p class="text-[11px] text-slate-500">Status anomali hanya untuk pemeriksaan admin. SIPOP tidak otomatis menghapus, menggabungkan, atau mengubah laporan Form BB.</p>
               </div>
-              <div class="bg-white border rounded-2xl p-4"><div class="flex justify-between mb-3"><h2 class="font-bold">Detail Histori / Jadwal PM</h2><span id="pmDetailCount" class="text-xs text-slate-500"></span></div><div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Plan PM</th><th class="p-2">Nomor WO</th><th class="p-2">Nama POP</th><th class="p-2">Area</th><th class="p-2">Real PM</th><th class="p-2">Status</th><th class="p-2">Laporan</th><th class="p-2 pm-admin-action-col">Aksi</th></tr></thead><tbody id="pmDetailRows" class="divide-y"></tbody></table></div></div>
+              <div class="bg-white border rounded-2xl p-4"><div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3"><div><h2 class="font-bold">Detail Histori / Jadwal PM</h2><span id="pmDetailCount" class="text-xs text-slate-500"></span></div><label class="flex items-center gap-2 text-xs font-semibold text-slate-600">Bulan Plan PM<select id="pmDetailMonthFilter" onchange="renderPmDetailRows()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="ALL">Semua Bulan</option><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></label></div><div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Plan PM</th><th class="p-2">Nomor WO</th><th class="p-2">Nama POP</th><th class="p-2">Area</th><th class="p-2">Real PM</th><th class="p-2">Status</th><th class="p-2">Laporan</th><th class="p-2 pm-admin-action-col">Aksi</th></tr></thead><tbody id="pmDetailRows" class="divide-y"></tbody></table></div></div>
             </div>
           </section>
           <!-- =============================================================== -->
@@ -3162,8 +3162,11 @@ WHERE tanggal_open IS NULL;</pre>
       const rows=year===2026?(appState.data.pm_history_2026||[]):(appState.data.pm_schedule||[]);
       const query=String(document.getElementById('pmDetailSearch')?.value||'').trim().toLowerCase();
       const filter=document.getElementById('pmDetailStatusFilter')?.value||'ALL';
+      const monthFilter=document.getElementById('pmDetailMonthFilter')?.value||'ALL';
       const filtered=rows.filter(x=>{
-        const text=[x.kode_pop,x.nama_pop,x.area_sti,x.area].join(' ').toLowerCase();
+        const text=[x.kode_pop,x.nama_pop,x.area_sti,x.area,pmWoForHistory(x)].join(' ').toLowerCase();
+        const planDate=pmPlanDate(x);
+        if(monthFilter!=='ALL'&&Number(planDate.slice(5,7))!==Number(monthFilter))return false;
         if(query&&!text.includes(query))return false;
         if(filter==='NOT_DONE')return !pmIsDone(x)&&!pmIsCancelled(x)&&!pmIsMissed(x);
         if(filter==='OVERDUE')return pmIsOverdue(x);
@@ -3190,7 +3193,10 @@ WHERE tanggal_open IS NULL;</pre>
         return '<tr><td class="p-2">'+pmEsc(pmPlanDate(x))+'</td><td class="p-2">'+pmEsc(pmWoForHistory(x))+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi||'-')+'</td><td class="p-2 font-semibold">'+statusLabel+'</td><td class="p-2 '+reportClass+'">'+reportLabel+'</td>' +(admin?'<td class="p-2 min-w-[190px]"><div class="flex flex-wrap items-center gap-2">'+linkAction+editAction+historyActions+'</div></td>':'<td class="p-2"><div class="flex flex-wrap items-center gap-2">'+linkAction+'</div></td>')+'</tr>';
       }).join('')||'<tr><td colspan="8" class="p-4 text-center text-slate-400">Tidak ada data sesuai filter</td></tr>';
       const count=document.getElementById('pmDetailCount');
-      if(count)count.textContent=filtered.length+' dari '+rows.length+' record';
+      if(count){
+        const monthName=monthFilter==='ALL'?'':(' • '+document.querySelector('#pmDetailMonthFilter option:checked')?.textContent);
+        count.textContent=filtered.length+' dari '+rows.length+' record'+monthName;
+      }
     }
     function exportPmPdf(){
       const year=document.getElementById('pmYearFilter').value,content=document.getElementById('pmPdfReport').innerHTML,w=window.open('','_blank');
