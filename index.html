@@ -1458,6 +1458,7 @@
                 <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Setiap baris yang memiliki isi pada kolom <strong>Temuan</strong> (selain kosong/Nihil) otomatis masuk ke daftar <strong>Temuan &amp; TL</strong>.</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" onclick="openFormBbCreate()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">＋ Buat Laporan PM</button>
                 <span id="formBbCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">5 Laporan PM</span>
                 <a href="https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder PDF PM ISP ↗</a>
               </div>
@@ -3636,6 +3637,66 @@ WHERE tanggal_open IS NULL;</pre>
       document.body.classList.add('overflow-hidden');
     }
 
+    function openFormBbCreate() {
+      const modal = document.getElementById('formBbCreateModal');
+      const select = document.getElementById('bbDraftPop');
+      if (!modal || !select) return;
+      const sites = (appState.data.master_pop || []).filter(x => x && (x.kode_pop || x.nama_pop));
+      select.innerHTML = '<option value="">Pilih POP</option>' + sites.map(x => {
+        const code = String(x.kode_pop || '');
+        const name = String(x.nama_pop || x.nama_pop_lengkap || code);
+        return `<option value="${escapeMasterLokasi(code)}">${escapeMasterLokasi(name)} • ${escapeMasterLokasi(code)}</option>`;
+      }).join('');
+      document.getElementById('bbDraftDate').value = new Date().toISOString().slice(0,10);
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function updateFormBbDraftPop() {
+      const code = document.getElementById('bbDraftPop')?.value || '';
+      const site = (appState.data.master_pop || []).find(x => String(x.kode_pop || '') === code);
+      document.getElementById('bbDraftKode').value = site?.kode_pop || '';
+      document.getElementById('bbDraftKategori').value = site?.kategori_pop || site?.jenis_pop || '';
+      document.getElementById('bbDraftArea').value = site?.area || '';
+      document.getElementById('bbDraftBuilding').value = site?.building || '';
+    }
+
+    function closeFormBbCreate() {
+      const modal = document.getElementById('formBbCreateModal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function saveFormBbDraft(event) {
+      if (event) event.preventDefault();
+      const siteCode = document.getElementById('bbDraftPop').value;
+      const site = (appState.data.master_pop || []).find(x => String(x.kode_pop || '') === siteCode);
+      if (!site) { showToast('Pilih POP dari Master POP terlebih dahulu.'); return; }
+      const draft = {
+        draft_id: 'BB-' + Date.now(),
+        no_wo: document.getElementById('bbDraftWo').value.trim(),
+        tanggal_pelaksanaan: document.getElementById('bbDraftDate').value,
+        nama_pop: site.nama_pop || site.nama_pop_lengkap || siteCode,
+        kode_pop: siteCode,
+        kategori_pop: site.kategori_pop || site.jenis_pop || '',
+        area: site.area || '',
+        building: site.building || '',
+        nama_pelaksana: document.getElementById('bbDraftPelaksana').value.trim(),
+        status_pm: 'Draft',
+        saved_at: new Date().toISOString()
+      };
+      try {
+        const drafts = JSON.parse(localStorage.getItem('sipop_formbb_drafts_v1') || '[]');
+        drafts.unshift(draft);
+        localStorage.setItem('sipop_formbb_drafts_v1', JSON.stringify(drafts.slice(0,100)));
+        closeFormBbCreate();
+        document.getElementById('formBbCreateForm').reset();
+        showToast('Draft identitas PM tersimpan di perangkat ini. Belum dikirim ke Supabase.');
+      } catch (err) {
+        showToast('Draft gagal disimpan. Periksa ruang penyimpanan browser.');
+      }
+    }
+
     function closeFormBbDetail() {
       const modal = document.getElementById('formBbDetailModal');
       if (modal) modal.classList.add('hidden');
@@ -4517,6 +4578,31 @@ WHERE tanggal_open IS NULL;</pre>
         <button type="button" onclick="cancelPmCloseModal()" class="rounded-xl border bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">Batal</button>
         <button id="pmCloseSaveBtn" type="button" onclick="submitPmCloseModal()" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white">Simpan & Closed</button>
       </div>
+    </div>
+  </div>
+  <div id="formBbCreateModal" class="hidden fixed inset-0 z-[96] bg-slate-950/60 backdrop-blur-sm p-2 sm:p-5 overflow-y-auto">
+    <div class="max-w-3xl mx-auto my-2 sm:my-5 bg-slate-50 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-start justify-between gap-3">
+        <div><div class="text-[10px] uppercase tracking-widest text-emerald-700 font-extrabold">INPUT LAPORAN PREVENTIVE MAINTENANCE</div><h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Buat Laporan PM ISP</h2><p class="text-xs text-slate-500 mt-1">Tahap 1 dari 9 • Identitas pekerjaan</p></div>
+        <button type="button" onclick="closeFormBbCreate()" class="rounded-xl bg-slate-100 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button>
+      </div>
+      <form id="formBbCreateForm" onsubmit="saveFormBbDraft(event)" class="p-4 sm:p-6 space-y-4">
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">Mode rancangan: data disimpan sebagai draft lokal di perangkat ini. Pengiriman ke Supabase akan diaktifkan setelah validasi struktur dan izin Insert.</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="block text-xs font-bold text-slate-600">Nomor WO <span class="text-rose-500">*</span><input id="bbDraftWo" required maxlength="80" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Masukkan nomor WO"></label>
+          <label class="block text-xs font-bold text-slate-600">Tanggal Pelaksanaan <span class="text-rose-500">*</span><input id="bbDraftDate" type="date" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"></label>
+          <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Nama POP <span class="text-rose-500">*</span><select id="bbDraftPop" required onchange="updateFormBbDraftPop()" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal"><option value="">Pilih POP</option></select></label>
+          <label class="block text-xs font-bold text-slate-600">Kode POP<input id="bbDraftKode" readonly class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-3 text-sm font-normal" placeholder="Otomatis dari Master POP"></label>
+          <label class="block text-xs font-bold text-slate-600">Kategori POP<input id="bbDraftKategori" readonly class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-3 text-sm font-normal" placeholder="Otomatis dari Master POP"></label>
+          <label class="block text-xs font-bold text-slate-600">Area<input id="bbDraftArea" readonly class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-3 text-sm font-normal" placeholder="Otomatis dari Master POP"></label>
+          <label class="block text-xs font-bold text-slate-600">Building<input id="bbDraftBuilding" readonly class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-3 text-sm font-normal" placeholder="Otomatis dari Master POP"></label>
+          <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Nama Pelaksana <span class="text-rose-500">*</span><input id="bbDraftPelaksana" required maxlength="160" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal" placeholder="Nama teknisi / tim pelaksana"></label>
+        </div>
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-200 pt-4">
+          <span class="text-[11px] text-slate-500">Kolom bertanda * wajib diisi.</span>
+          <div class="flex gap-2 justify-end"><button type="button" onclick="closeFormBbCreate()" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">Batal</button><button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white">Simpan Draft</button></div>
+        </div>
+      </form>
     </div>
   </div>
   <div id="formBbDetailModal" class="hidden fixed inset-0 z-[95] bg-slate-950/60 backdrop-blur-sm p-2 sm:p-5 overflow-y-auto">
