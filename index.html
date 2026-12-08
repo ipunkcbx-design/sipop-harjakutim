@@ -2943,6 +2943,54 @@ WHERE tanggal_open IS NULL;</pre>
       panel.classList.toggle('hidden',!pmIsGoogleAdmin());
     }
 
+    async function updatePmHistoryFields(historyId, payload, successMessage){
+      if(!pmIsGoogleAdmin()){showToast('Hanya Admin Google yang dapat mengelola histori PM');return false;}
+      const sb=appState.supabaseClient;if(!sb){showToast('Koneksi Supabase belum tersedia');return false;}
+      try{
+        const {data:authData,error:authError}=await sb.auth.getSession();if(authError)throw authError;
+        if(String(authData?.session?.user?.email||'').toLowerCase()!=='jakban.harjakutim@gmail.com')throw new Error('Sesi Admin Google tidak valid. Silakan login ulang.');
+        let result=await sb.from('pm_history_2026').update(payload).eq('pm_history_id',historyId).select().single();
+        if(result.error){
+          const message=String(result.error.message||'').toLowerCase();
+          if(payload.status_pm&&message.includes('status_pm')){
+            const fallback={...payload,status:payload.status_pm};delete fallback.status_pm;
+            result=await sb.from('pm_history_2026').update(fallback).eq('pm_history_id',historyId).select().single();
+          }
+          if(result.error&&payload.real_pm&&String(result.error.message||'').toLowerCase().includes('real_pm')){
+            const fallback={...payload,tanggal_realisasi:payload.real_pm};delete fallback.real_pm;
+            if(payload.status_pm){fallback.status=payload.status_pm;delete fallback.status_pm;}
+            result=await sb.from('pm_history_2026').update(fallback).eq('pm_history_id',historyId).select().single();
+          }
+        }
+        if(result.error)throw result.error;
+        const fresh=await sb.from('pm_history_2026').select('*').order('plan_pm',{ascending:true}).limit(3000);
+        if(fresh.error)throw fresh.error;
+        appState.data.pm_history_2026=fresh.data||[];renderPmDashboard();showToast(successMessage);return true;
+      }catch(err){showToast('Gagal memperbarui PM: '+(err.message||String(err)));return false;}
+    }
+    async function closePmHistoryRecord(historyId){
+      const row=(appState.data.pm_history_2026||[]).find(x=>String(x.pm_history_id)===String(historyId));
+      if(!row){showToast('Record histori PM tidak ditemukan');return;}
+      if(pmIsDone(row)){showToast('Pekerjaan ini sudah Closed');return;}
+      const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+      const realDate=window.prompt('Tanggal realisasi PM (YYYY-MM-DD):',today);
+      if(realDate===null)return;
+      const value=realDate.trim(),parsed=new Date(value+'T12:00:00');
+      if(value.length!==10||value[4]!=='-'||value[7]!=='-'||Number.isNaN(parsed.getTime())){showToast('Format tanggal tidak valid. Gunakan YYYY-MM-DD.');return;}
+      await updatePmHistoryFields(historyId,{status_pm:'DONE',real_pm:value},'PM berhasil ditandai Closed / DONE');
+    }
+    async function reschedulePmHistoryRecord(historyId){
+      const row=(appState.data.pm_history_2026||[]).find(x=>String(x.pm_history_id)===String(historyId));
+      if(!row){showToast('Record histori PM tidak ditemukan');return;}
+      const value=window.prompt('Tanggal jadwal PM baru (YYYY-MM-DD):',pmPlanDate(row));
+      if(value===null)return;
+      const date=value.trim(),parsed=new Date(date+'T12:00:00');
+      if(date.length!==10||date[4]!=='-'||date[7]!=='-'||Number.isNaN(parsed.getTime())){showToast('Format tanggal tidak valid. Gunakan YYYY-MM-DD.');return;}
+      const d=new Date(date+'T12:00:00'),jan1=new Date(d.getFullYear(),0,1);
+      const week=Math.ceil((((d-jan1)/86400000)+jan1.getDay()+1)/7),quarter='TW '+(Math.floor(d.getMonth()/3)+1);
+      await updatePmHistoryFields(historyId,{plan_pm:date,minggu_plan:week,triwulan_plan:quarter,status_pm:'PLANNED'},'Jadwal PM berhasil diubah dan status dikembalikan ke PLANNED');
+    }
+
     async function editPmHistoryPdfLink(historyId){
       if(!pmIsGoogleAdmin()){showToast('Hanya Admin Google yang dapat mengisi link laporan PM');return;}
       const row=(appState.data.pm_history_2026||[]).find(x=>String(x.pm_history_id)===String(historyId));
@@ -3103,9 +3151,12 @@ WHERE tanggal_open IS NULL;</pre>
         const linkAction=year===2026&&admin
           ? '<button type="button" onclick="editPmHistoryPdfLink(\''+pmEsc(x.pm_history_id)+'\')" class="text-indigo-600 font-semibold">'+(hasPdf?'Ubah Link PDF':'Tambah Link PDF')+'</button>'
           : (hasPdf?'<a href="'+pmEsc(pdfUrl)+'" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold">Buka PDF</a>':'-');
-        const editAction=admin&&year!==2026?'<button type="button" onclick="openPmScheduleForm(\''+pmEsc(x.id)+'\')" class="text-indigo-600 font-semibold">Edit</button>':'';
+        const editAction=admin&&year!==2026?'<button type="button" onclick="openPmScheduleForm(&quot;'+pmEsc(x.id)+'&quot;)" class="text-indigo-600 font-semibold">Ubah Jadwal</button>':'';
+        const historyActions=admin&&year===2026
+          ? (pmIsDone(x)?'<span class="text-emerald-700 font-semibold">Closed</span>':'<button type="button" onclick="closePmHistoryRecord(&quot;'+pmEsc(x.pm_history_id)+'&quot;)" class="text-emerald-700 font-semibold">Selesaikan</button>')+' <button type="button" onclick="reschedulePmHistoryRecord(&quot;'+pmEsc(x.pm_history_id)+'&quot;)" class="text-indigo-600 font-semibold">Ubah Jadwal</button>'
+          : '';
         const statusLabel=pmIsDone(x)?'DONE':(pmIsMissed(x)?'MISSED':(pmIsCancelled(x)?'CANCELLED':(pmIsOverdue(x)?'OVERDUE':'PLANNED')));
-        return '<tr><td class="p-2">'+pmEsc(pmPlanDate(x))+'</td><td class="p-2">'+pmEsc(x.kode_pop)+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi||'-')+'</td><td class="p-2 font-semibold">'+statusLabel+'</td><td class="p-2 '+reportClass+'">'+reportLabel+'</td><td class="p-2">'+pmEsc([x.sign_eng,x.sign_asman,x.sign_manbid].filter(Boolean).join(' / ')||'-')+'</td>'+(admin?'<td class="p-2 whitespace-nowrap">'+linkAction+' '+editAction+'</td>':'<td class="p-2">'+linkAction+'</td>')+'</tr>';
+        return '<tr><td class="p-2">'+pmEsc(pmPlanDate(x))+'</td><td class="p-2">'+pmEsc(x.kode_pop)+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi||'-')+'</td><td class="p-2 font-semibold">'+statusLabel+'</td><td class="p-2 '+reportClass+'">'+reportLabel+'</td><td class="p-2">'+pmEsc([x.sign_eng,x.sign_asman,x.sign_manbid].filter(Boolean).join(' / ')||'-')+'</td>'+(admin?'<td class="p-2 whitespace-nowrap">'+linkAction+' '+editAction+' '+historyActions+'</td>':'<td class="p-2">'+linkAction+'</td>')+'</tr>';
       }).join('')||'<tr><td colspan="9" class="p-4 text-center text-slate-400">Tidak ada data sesuai filter</td></tr>';
       const count=document.getElementById('pmDetailCount');
       if(count)count.textContent=filtered.length+' dari '+rows.length+' record';
