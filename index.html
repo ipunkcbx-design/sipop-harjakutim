@@ -3637,6 +3637,26 @@ WHERE tanggal_open IS NULL;</pre>
       document.body.classList.add('overflow-hidden');
     }
 
+    let formBbEditingDraftId = null;
+
+    function getFormBbDrafts() {
+      try { const value = JSON.parse(localStorage.getItem('sipop_formbb_drafts_v1') || '[]'); return Array.isArray(value) ? value : []; }
+      catch (_) { return []; }
+    }
+
+    function renderFormBbDraftList() {
+      const wrap = document.getElementById('formBbDraftList');
+      if (!wrap) return;
+      const drafts = getFormBbDrafts();
+      if (!drafts.length) { wrap.innerHTML = '<div class="rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-500 text-center">Belum ada draft pada perangkat ini.</div>'; return; }
+      wrap.innerHTML = drafts.map(d => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3">
+          <div class="min-w-0"><div class="text-xs font-bold text-slate-800">${escapeMasterLokasi(d.no_wo || 'Tanpa WO')} • ${escapeMasterLokasi(d.nama_pop || d.kode_pop || '-')}</div>
+          <div class="text-[11px] text-slate-500 mt-1">${escapeMasterLokasi(d.tanggal_pelaksanaan || '-')} · ${escapeMasterLokasi(d.nama_pelaksana || '-')} · Disimpan ${escapeMasterLokasi(d.saved_at ? new Date(d.saved_at).toLocaleString('id-ID') : '-')}</div></div>
+          <div class="flex gap-2 shrink-0"><button type="button" onclick="editFormBbDraft('${escapeMasterLokasi(d.draft_id)}')" class="rounded-lg bg-indigo-50 text-indigo-700 px-3 py-2 text-xs font-bold">Lanjutkan</button><button type="button" onclick="deleteFormBbDraft('${escapeMasterLokasi(d.draft_id)}')" class="rounded-lg bg-rose-50 text-rose-700 px-3 py-2 text-xs font-bold">Hapus</button></div>
+        </div>`).join('');
+    }
+
     function openFormBbCreate() {
       const modal = document.getElementById('formBbCreateModal');
       const select = document.getElementById('bbDraftPop');
@@ -3647,7 +3667,11 @@ WHERE tanggal_open IS NULL;</pre>
         const name = String(x.nama_pop || x.nama_pop_lengkap || code);
         return `<option value="${escapeMasterLokasi(code)}">${escapeMasterLokasi(name)} • ${escapeMasterLokasi(code)}</option>`;
       }).join('');
-      document.getElementById('bbDraftDate').value = new Date().toISOString().slice(0,10);
+      formBbEditingDraftId = null;
+      document.getElementById('formBbCreateForm')?.reset();
+      document.getElementById('bbDraftDate').value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10);
+      ['bbRect1Merk','bbRect1Tipe','bbRect1Volt','bbRect1Kapasitas','bbRect1Load','bbRect1Util','bbRect1Slot','bbRect1Modul','bbRect2Merk','bbRect2Tipe','bbRect2Volt','bbRect2Kapasitas','bbRect2Load','bbRect2Util','bbRect2Slot','bbRect2Modul'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+      renderFormBbDraftList();
       modal.classList.remove('hidden');
       document.body.classList.add('overflow-hidden');
     }
@@ -3667,34 +3691,53 @@ WHERE tanggal_open IS NULL;</pre>
       document.body.classList.remove('overflow-hidden');
     }
 
+    function editFormBbDraft(id) {
+      const draft = getFormBbDrafts().find(d => d.draft_id === id);
+      if (!draft) { showToast('Draft tidak ditemukan pada perangkat ini.'); return; }
+      formBbEditingDraftId = id;
+      const fields = {bbDraftWo:draft.no_wo,bbDraftDate:draft.tanggal_pelaksanaan,bbDraftPop:draft.kode_pop,bbDraftKode:draft.kode_pop,bbDraftKategori:draft.kategori_pop,bbDraftArea:draft.area,bbDraftBuilding:draft.building,bbDraftPelaksana:draft.nama_pelaksana};
+      Object.entries(fields).forEach(([key,value]) => { const el=document.getElementById(key); if(el) el.value=value || ''; });
+      const rects = [draft.rectifier_1 || {}, draft.rectifier_2 || {}];
+      ['Merk','Tipe','Volt','Kapasitas','Load','Util','Slot','Modul'].forEach((k,i) => {
+        const keys = ['merk','tipe','tegangan','kapasitas','load','utilisasi','jumlah_slot','jumlah_modul'];
+        [1,2].forEach(n => { const el=document.getElementById('bbRect'+n+k); if(el) el.value=rects[n-1][keys[i]] ?? ''; });
+      });
+      document.getElementById('formBbCreateModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function deleteFormBbDraft(id) {
+      if (!confirm('Hapus draft Form BB ini dari perangkat?')) return;
+      const drafts = getFormBbDrafts().filter(d => d.draft_id !== id);
+      localStorage.setItem('sipop_formbb_drafts_v1', JSON.stringify(drafts));
+      renderFormBbDraftList();
+      showToast('Draft dihapus dari perangkat ini.');
+    }
+
     function saveFormBbDraft(event) {
       if (event) event.preventDefault();
       const siteCode = document.getElementById('bbDraftPop').value;
       const site = (appState.data.master_pop || []).find(x => String(x.kode_pop || '') === siteCode);
       if (!site) { showToast('Pilih POP dari Master POP terlebih dahulu.'); return; }
+      const read = id => document.getElementById(id)?.value?.trim() || '';
       const draft = {
-        draft_id: 'BB-' + Date.now(),
-        no_wo: document.getElementById('bbDraftWo').value.trim(),
-        tanggal_pelaksanaan: document.getElementById('bbDraftDate').value,
-        nama_pop: site.nama_pop || site.nama_pop_lengkap || siteCode,
-        kode_pop: siteCode,
-        kategori_pop: site.kategori_pop || site.jenis_pop || '',
-        area: site.area || '',
-        building: site.building || '',
-        nama_pelaksana: document.getElementById('bbDraftPelaksana').value.trim(),
-        status_pm: 'Draft',
-        saved_at: new Date().toISOString()
+        draft_id: formBbEditingDraftId || 'BB-' + Date.now(),
+        no_wo: read('bbDraftWo'), tanggal_pelaksanaan: read('bbDraftDate'),
+        nama_pop: site.nama_pop || site.nama_pop_lengkap || siteCode, kode_pop: siteCode,
+        kategori_pop: site.kategori_pop || site.jenis_pop || '', area: site.area || '', building: site.building || '',
+        nama_pelaksana: read('bbDraftPelaksana'),
+        rectifier_1: {merk:read('bbRect1Merk'),tipe:read('bbRect1Tipe'),tegangan:read('bbRect1Volt'),kapasitas:read('bbRect1Kapasitas'),load:read('bbRect1Load'),utilisasi:read('bbRect1Util'),jumlah_slot:read('bbRect1Slot'),jumlah_modul:read('bbRect1Modul')},
+        rectifier_2: {merk:read('bbRect2Merk'),tipe:read('bbRect2Tipe'),tegangan:read('bbRect2Volt'),kapasitas:read('bbRect2Kapasitas'),load:read('bbRect2Load'),utilisasi:read('bbRect2Util'),jumlah_slot:read('bbRect2Slot'),jumlah_modul:read('bbRect2Modul')},
+        status_pm: 'Draft', saved_at: new Date().toISOString()
       };
       try {
-        const drafts = JSON.parse(localStorage.getItem('sipop_formbb_drafts_v1') || '[]');
+        const drafts = getFormBbDrafts().filter(d => d.draft_id !== draft.draft_id);
         drafts.unshift(draft);
         localStorage.setItem('sipop_formbb_drafts_v1', JSON.stringify(drafts.slice(0,100)));
-        closeFormBbCreate();
-        document.getElementById('formBbCreateForm').reset();
-        showToast('Draft identitas PM tersimpan di perangkat ini. Belum dikirim ke Supabase.');
-      } catch (err) {
-        showToast('Draft gagal disimpan. Periksa ruang penyimpanan browser.');
-      }
+        formBbEditingDraftId = draft.draft_id;
+        renderFormBbDraftList();
+        showToast('Draft Form BB tersimpan di perangkat ini. Belum dikirim ke Supabase.');
+      } catch (err) { showToast('Draft gagal disimpan. Periksa ruang penyimpanan browser.'); }
     }
 
     function closeFormBbDetail() {
@@ -4588,6 +4631,7 @@ WHERE tanggal_open IS NULL;</pre>
       </div>
       <form id="formBbCreateForm" onsubmit="saveFormBbDraft(event)" class="p-4 sm:p-6 space-y-4">
         <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">Mode rancangan: data disimpan sebagai draft lokal di perangkat ini. Pengiriman ke Supabase akan diaktifkan setelah validasi struktur dan izin Insert.</div>
+        <section class="space-y-2"><div class="flex items-center justify-between"><h3 class="text-sm font-extrabold text-slate-800">Draft tersimpan di perangkat</h3><span class="text-[10px] text-slate-400">Bisa dilanjutkan kapan saja di perangkat ini</span></div><div id="formBbDraftList" class="space-y-2"></div></section>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label class="block text-xs font-bold text-slate-600">Nomor WO <span class="text-rose-500">*</span><input id="bbDraftWo" required maxlength="80" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Masukkan nomor WO"></label>
           <label class="block text-xs font-bold text-slate-600">Tanggal Pelaksanaan <span class="text-rose-500">*</span><input id="bbDraftDate" type="date" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"></label>
@@ -4598,9 +4642,19 @@ WHERE tanggal_open IS NULL;</pre>
           <label class="block text-xs font-bold text-slate-600">Building<input id="bbDraftBuilding" readonly class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-3 text-sm font-normal" placeholder="Otomatis dari Master POP"></label>
           <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Nama Pelaksana <span class="text-rose-500">*</span><input id="bbDraftPelaksana" required maxlength="160" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal" placeholder="Nama teknisi / tim pelaksana"></label>
         </div>
-        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-200 pt-4">
+
+        <section class="space-y-3 border-t border-slate-200 pt-4">
+          <div><h3 class="text-sm font-extrabold text-slate-900">Pengukuran Rectifier</h3><p class="text-[11px] text-slate-500 mt-1">Isi sesuai kondisi aktual di lokasi. Kosongkan bila perangkat tidak tersedia.</p></div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-3"><h4 class="text-xs font-extrabold text-indigo-700">Rectifier 1</h4><div class="grid grid-cols-2 gap-2">
+              <label class="text-[11px] font-semibold text-slate-600">Merk / brand<input id="bbRect1Merk"  class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Tipe rectifier<input id="bbRect1Tipe"  class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Tegangan (VDC)<input id="bbRect1Volt" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Kapasitas (A)<input id="bbRect1Kapasitas" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Load (A)<input id="bbRect1Load" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Utilisasi (%)<input id="bbRect1Util" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Jumlah slot modul<input id="bbRect1Slot" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Jumlah modul power<input id="bbRect1Modul" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label>
+            </div></div><div class="rounded-xl border border-slate-200 bg-white p-3 space-y-3"><h4 class="text-xs font-extrabold text-indigo-700">Rectifier 2</h4><div class="grid grid-cols-2 gap-2">
+              <label class="text-[11px] font-semibold text-slate-600">Merk / brand<input id="bbRect2Merk"  class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Tipe rectifier<input id="bbRect2Tipe"  class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Tegangan (VDC)<input id="bbRect2Volt" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Kapasitas (A)<input id="bbRect2Kapasitas" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Load (A)<input id="bbRect2Load" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Utilisasi (%)<input id="bbRect2Util" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Jumlah slot modul<input id="bbRect2Slot" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label><label class="text-[11px] font-semibold text-slate-600">Jumlah modul power<input id="bbRect2Modul" type="number" step="any" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2 text-sm font-normal" placeholder="Belum diisi"></label>
+            </div></div>
+          </div>
+        </section>        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-slate-200 pt-4">
           <span class="text-[11px] text-slate-500">Kolom bertanda * wajib diisi.</span>
-          <div class="flex gap-2 justify-end"><button type="button" onclick="closeFormBbCreate()" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">Batal</button><button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white">Simpan Draft</button></div>
+          <div class="flex gap-2 justify-end"><button type="button" onclick="closeFormBbCreate()" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">Batal</button><button type="submit" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 text-sm font-bold text-white">Simpan / Perbarui Draft</button></div>
         </div>
       </form>
     </div>
