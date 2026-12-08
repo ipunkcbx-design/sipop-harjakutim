@@ -3680,9 +3680,35 @@ WHERE tanggal_open IS NULL;</pre>
       scanPhotos(raw, 'Form BB');
       scanPhotos(row, 'Form BB');
 
-      content.innerHTML = groups.map(group => `
+      const hasFinding = [row.temuan, row.catatan_temuan, row.rekomendasi]
+        .some(value => {
+          const text = String(value || '').trim().toLowerCase();
+          return text && text !== '-' && text !== 'nihil';
+        });
+      const summaryCards = [
+        {label:'Nomor WO',value:row.no_wo || '-'},
+        {label:'Tanggal PM',value:formatDateID(row.tanggal_pelaksanaan)},
+        {label:'Pelaksana',value:row.nama_pelaksana || '-'},
+        {label:'Status',value:row.status_pm || (hasFinding ? 'Selesai • Ada Temuan' : 'Selesai')}
+      ];
+      const summaryHtml = `
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+          ${summaryCards.map((item,index) => `
+            <div class="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+              <div class="text-[10px] uppercase tracking-wider font-extrabold text-slate-400">${escapeMasterLokasi(item.label)}</div>
+              <div class="mt-1.5 text-sm sm:text-base font-bold text-slate-800 break-words">${escapeMasterLokasi(item.value)}</div>
+            </div>`).join('')}
+        </section>
+        <section class="rounded-xl border ${hasFinding ? 'border-amber-200 bg-amber-50' : 'border-emerald-200 bg-emerald-50'} px-4 py-3">
+          <div class="flex items-center gap-2 text-xs font-extrabold ${hasFinding ? 'text-amber-800' : 'text-emerald-800'}">
+            <span class="inline-block h-2 w-2 rounded-full ${hasFinding ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
+            ${hasFinding ? 'Perlu perhatian • Terdapat catatan temuan' : 'Ringkasan • Tidak ada temuan yang tercatat'}
+          </div>
+          <p class="mt-1 text-xs leading-relaxed ${hasFinding ? 'text-amber-900' : 'text-emerald-900'}">${escapeMasterLokasi(row.temuan || row.catatan_temuan || row.rekomendasi || (hasFinding ? 'Periksa rincian temuan pada bagian di bawah.' : 'Laporan PM tidak mencatat temuan khusus.'))}</p>
+        </section>`;
+      content.innerHTML = summaryHtml + (groups.map(group => `
         <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
-          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 font-bold text-sm text-slate-800">${escapeMasterLokasi(group.name)}</div>
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 font-bold text-sm text-slate-800">${escapeMasterLokasi(group.name)} <span class="ml-1 text-[10px] font-semibold text-slate-400">${group.fields.length} item</span></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 px-4 py-2">
             ${group.fields.map(field => `
               <div class="py-3 border-b border-slate-100 min-w-0">
@@ -3690,7 +3716,7 @@ WHERE tanggal_open IS NULL;</pre>
                 <div class="mt-1 text-sm text-slate-800 whitespace-pre-wrap break-words">${escapeMasterLokasi(formBbDisplayValue(field.key, field.value))}</div>
               </div>`).join('')}
           </div>
-        </section>`).join('') || '<div class="text-sm text-slate-500">Belum ada rincian teknis pada data laporan ini.</div>';
+        </section>`).join('') || '<div class="text-sm text-slate-500">Belum ada rincian teknis pada data laporan ini.</div>');
 
       const photoWrap = document.getElementById('formBbDetailPhotosWrap');
       const photoGrid = document.getElementById('formBbDetailPhotos');
@@ -4817,7 +4843,7 @@ WHERE tanggal_open IS NULL;</pre>
         <div id="formBbDetailContent" class="space-y-4"></div>
         <section id="formBbDetailPhotosWrap" class="hidden space-y-3">
           <div><h3 class="font-extrabold text-slate-900">Dokumentasi Foto</h3><p class="text-xs text-slate-500 mt-1">Foto diambil dari data Form BB dan indeks Google Drive Image Bridge.</p></div>
-          <div id="formBbDetailPhotos" class="grid grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="formBbDetailPhotos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </section>
       </div>
       <div class="px-4 sm:px-6 py-3 bg-white border-t border-slate-200 flex justify-end"><button type="button" onclick="closeFormBbDetail()" class="rounded-xl bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 text-sm font-semibold">Tutup Detail</button></div>
