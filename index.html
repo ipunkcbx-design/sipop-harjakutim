@@ -3908,6 +3908,23 @@ WHERE tanggal_open IS NULL;</pre>
       } catch (err) { showToast('Draft gagal disimpan. Periksa ruang penyimpanan browser.'); }
     }
 
+    function printFormBbDetail() {
+      const title = document.getElementById('formBbDetailTitle')?.textContent || 'Laporan Form BB';
+      const subtitle = document.getElementById('formBbDetailSubtitle')?.textContent || '';
+      const content = document.getElementById('formBbDetailContent');
+      const photos = document.getElementById('formBbDetailPhotosWrap');
+      if (!content) { showToast('Konten laporan belum tersedia.'); return; }
+      const photoHtml = photos && !photos.classList.contains('hidden') ? photos.innerHTML : '';
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) { showToast('Popup cetak diblokir browser. Izinkan popup untuk SIPOP.'); return; }
+      const esc = value => String(value).replace(/[&<>\"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[ch]));
+      const html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
+        '<style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:11px/1.5 Arial,sans-serif;color:#1e293b}header{border-bottom:2px solid #334155;padding-bottom:12px;margin-bottom:16px}.eyebrow{font-size:9px;font-weight:700;letter-spacing:1.5px}h1{font-size:20px;margin:5px 0}.subtitle{font-size:10px;color:#64748b}#formBbDetailContent{display:grid;gap:12px}#formBbDetailContent section{break-inside:avoid;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}#formBbDetailContent section>div:first-child{background:#f1f5f9;padding:8px 10px;font-weight:700}#formBbDetailContent .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}#formBbDetailPhotosWrap{margin-top:18px}#formBbDetailPhotos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#formBbDetailPhotos article{border:1px solid #cbd5e1;break-inside:avoid}#formBbDetailPhotos img{width:100%;height:145px;object-fit:contain}#formBbDetailPhotos a{display:none}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body>' +
+        '<header><div class="eyebrow">LAPORAN TEKNIS PREVENTIVE MAINTENANCE</div><h1>' + esc(title) + '</h1><div class="subtitle">' + esc(subtitle) + '</div></header>' +
+        '<main><div id="formBbDetailContent">' + content.innerHTML + '</div>' + (photoHtml ? '<section id="formBbDetailPhotosWrap"><h2>Dokumentasi Foto</h2><div id="formBbDetailPhotos">' + photoHtml + '</div></section>' : '') + '</main>' +
+        '<script>window.onload=function(){var imgs=[].slice.call(document.images);Promise.all(imgs.map(function(img){return img.complete?Promise.resolve():new Promise(function(resolve){img.onload=resolve;img.onerror=resolve;});})).then(function(){setTimeout(function(){window.print();},300);});};<\\/script></body></html>';
+      printWindow.document.open(); printWindow.document.write(html); printWindow.document.close();
+    }
     function closeFormBbDetail() {
       const modal = document.getElementById('formBbDetailModal');
       if (modal) modal.classList.add('hidden');
@@ -4852,7 +4869,7 @@ WHERE tanggal_open IS NULL;</pre>
     <div class="max-w-6xl mx-auto my-2 sm:my-5 bg-slate-50 rounded-2xl shadow-2xl overflow-hidden">
       <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-start justify-between gap-3">
         <div class="min-w-0"><div class="text-[10px] uppercase tracking-widest text-indigo-600 font-extrabold">LAPORAN TEKNIS PREVENTIVE MAINTENANCE</div><h2 id="formBbDetailTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 truncate">Detail Laporan PM</h2><p id="formBbDetailSubtitle" class="text-xs text-slate-500 mt-1 break-words"></p></div>
-        <button type="button" onclick="closeFormBbDetail()" class="shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button>
+        <div class="shrink-0 flex items-center gap-2"><button type="button" onclick="printFormBbDetail()" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-sm font-bold text-white">Cetak / PDF</button><button type="button" onclick="closeFormBbDetail()" class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button></div>
       </div>
       <div class="p-3 sm:p-5 space-y-4">
         <div id="formBbDetailContent" class="space-y-4"></div>
