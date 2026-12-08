@@ -2986,9 +2986,7 @@ WHERE tanggal_open IS NULL;</pre>
       if(value===null)return;
       const date=value.trim(),parsed=new Date(date+'T12:00:00');
       if(date.length!==10||date[4]!=='-'||date[7]!=='-'||Number.isNaN(parsed.getTime())){showToast('Format tanggal tidak valid. Gunakan YYYY-MM-DD.');return;}
-      const d=new Date(date+'T12:00:00'),jan1=new Date(d.getFullYear(),0,1);
-      const week=Math.ceil((((d-jan1)/86400000)+jan1.getDay()+1)/7),quarter='TW '+(Math.floor(d.getMonth()/3)+1);
-      await updatePmHistoryFields(historyId,{plan_pm:date,minggu_plan:week,triwulan_plan:quarter,status_pm:'PLANNED'},'Jadwal PM berhasil diubah dan status dikembalikan ke PLANNED');
+      await updatePmHistoryFields(historyId,{plan_pm:date,status_pm:'PLANNED'},'Jadwal PM berhasil diubah dan status dikembalikan ke PLANNED');
     }
 
     async function editPmHistoryPdfLink(historyId){
