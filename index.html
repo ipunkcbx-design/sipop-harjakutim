@@ -1590,6 +1590,14 @@
                 <div class="bg-white border border-amber-100 rounded-xl p-3"><div class="text-[11px] text-slate-500">Belum selesai &gt;7 hari</div><div id="temuanKpiAging" class="text-2xl font-extrabold text-amber-600">0</div></div>
               </div>
 
+              <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] gap-2 w-full">
+                <label class="relative block">
+                  <span class="sr-only">Cari tindak lanjut temuan</span>
+                  <input id="temuanSearchInput" type="search" oninput="renderTemuanTable()" placeholder="Cari tiket, WO, POP, temuan, atau pelaksana…" class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100" />
+                </label>
+                <button type="button" onclick="resetTemuanSearch()" class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset pencarian</button>
+              </div>
+              <p id="temuanSearchSummary" class="text-xs text-slate-500" aria-live="polite"></p>
               <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
                 <button onclick="setTemuanStatusFilter('ALL')" data-tfilter="ALL" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-colors cursor-pointer">Semua</button>
                 <button onclick="setTemuanStatusFilter('Open')" data-tfilter="Open" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">Open</button>
@@ -4017,6 +4025,12 @@ WHERE tanggal_open IS NULL;</pre>
       Object.entries(values).forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=value.toLocaleString('id-ID');});
     }
 
+    function resetTemuanSearch() {
+      const input = document.getElementById('temuanSearchInput');
+      if (input) input.value = '';
+      renderTemuanTable();
+    }
+
     function renderTemuanTable() {
       renderTemuanSummary();
       const allTemuan = getCombinedTemuanList();
@@ -4024,6 +4038,16 @@ WHERE tanggal_open IS NULL;</pre>
       if (appState.temuanStatusFilter !== 'ALL') {
         rows = rows.filter(r => String(r.status_tl || '').toLowerCase() === appState.temuanStatusFilter.toLowerCase());
       }
+      const search = String(document.getElementById('temuanSearchInput')?.value || '').trim().toLocaleLowerCase('id-ID');
+      const beforeSearchCount = rows.length;
+      if (search) rows = rows.filter(r =>
+        [r.id_tiket, r.no_wo, r.nama_pop, r.kode_pop, r.deskripsi_temuan, r.rekomendasi, r.tindak_lanjut, r.pelaksana, r.status_tl]
+          .some(value => String(value ?? '').toLocaleLowerCase('id-ID').includes(search))
+      );
+      const summary = document.getElementById('temuanSearchSummary');
+      if (summary) summary.textContent = search
+        ? `Menampilkan ${rows.length} dari ${beforeSearchCount} tiket pada filter status ini`
+        : `${rows.length} tiket pada filter status ini`;
 
       const tbody = document.getElementById('temuanTableBody');
       if (!tbody) return;
