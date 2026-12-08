@@ -3064,6 +3064,19 @@ WHERE tanggal_open IS NULL;</pre>
       if(!point)return 'Koordinat belum tersedia';
       return point.lng>=PM_AREA_BOUNDARY_LONGITUDE?'Area Timur':'Area Utara';
     }
+
+    function pmWoForHistory(row) {
+      const source = appState.data.trx_form_bb || [];
+      const pop = String(row.kode_pop || '').trim().toUpperCase();
+      if (!pop) return '-';
+      const dates = [String(row.real_pm || row.tanggal_realisasi || '').slice(0,10), pmPlanDate(row)].filter(Boolean);
+      const candidates = source.filter(r => String(r.kode_pop || '').trim().toUpperCase() === pop && String(r.no_wo || '').trim());
+      for (const date of dates) {
+        const exact = candidates.find(r => String(r.tanggal_pelaksanaan || r.tanggal || '').slice(0,10) === date);
+        if (exact) return String(exact.no_wo).trim();
+      }
+      return '-';
+    }
     function pmPlanDate(row){return String(row.plan_pm||row.tanggal_plan||'').slice(0,10);}
     function pmIsoWeek(dateText){
       const parts=String(dateText||'').split('-').map(Number);
@@ -3166,15 +3179,15 @@ WHERE tanggal_open IS NULL;</pre>
         const hasPdf=pmHasPdf(x);
         const reportLabel=hasPdf?'ADA PDF':(pmIsDone(x)?'PDF BELUM ADA':(String(x.status_laporan||'').trim()||'MENUNGGU PM'));
         const reportClass=hasPdf?'text-emerald-700 font-semibold':(pmIsDone(x)?'text-rose-600 font-semibold':'text-amber-600');
-        const linkAction=year===2026&&admin
-          ? '<button type="button" onclick="editPmHistoryPdfLink(\''+pmEsc(x.pm_history_id)+'\')" class="text-indigo-600 font-semibold">'+(hasPdf?'Ubah Link PDF':'Tambah Link PDF')+'</button>'
-          : (hasPdf?'<a href="'+pmEsc(pdfUrl)+'" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold">Buka PDF</a>':'-');
+        const linkAction=hasPdf
+          ? '<a href="'+pmEsc(pdfUrl)+'" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold">Buka PDF</a>'
+          : (year===2026&&admin?'<button type="button" onclick="editPmHistoryPdfLink(\''+pmEsc(x.pm_history_id)+'\')" class="text-indigo-600 font-semibold">Tambah Link PDF</button>':'-');
         const editAction=admin&&year!==2026?'<button type="button" onclick="openPmScheduleForm(&quot;'+pmEsc(x.id)+'&quot;)" class="text-indigo-600 font-semibold">Ubah Jadwal</button>':'';
         const historyActions=admin&&year===2026
           ? (pmIsDone(x)?'':'<button type="button" onclick="closePmHistoryRecord(&quot;'+pmEsc(x.pm_history_id)+'&quot;)" class="text-emerald-700 font-semibold">Selesaikan</button>')+(pmIsDone(x)?'':' ')+'<button type="button" onclick="reschedulePmHistoryRecord(&quot;'+pmEsc(x.pm_history_id)+'&quot;)" class="text-indigo-600 font-semibold">Ubah Jadwal</button>'
           : '';
         const statusLabel=pmIsDone(x)?'DONE':(pmIsMissed(x)?'MISSED':(pmIsCancelled(x)?'CANCELLED':(pmIsOverdue(x)?'OVERDUE':'PLANNED')));
-        return '<tr><td class="p-2">'+pmEsc(pmPlanDate(x))+'</td><td class="p-2">'+pmEsc(x.no_wo||x.nomor_wo||x.wo_number||'-')+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi||'-')+'</td><td class="p-2 font-semibold">'+statusLabel+'</td><td class="p-2 '+reportClass+'">'+reportLabel+'</td>' +(admin?'<td class="p-2 whitespace-nowrap">'+linkAction+' '+editAction+' '+historyActions+'</td>':'<td class="p-2">'+linkAction+'</td>')+'</tr>';
+        return '<tr><td class="p-2">'+pmEsc(pmPlanDate(x))+'</td><td class="p-2">'+pmEsc(pmWoForHistory(x))+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi||'-')+'</td><td class="p-2 font-semibold">'+statusLabel+'</td><td class="p-2 '+reportClass+'">'+reportLabel+'</td>' +(admin?'<td class="p-2 whitespace-nowrap">'+linkAction+' '+editAction+' '+historyActions+'</td>':'<td class="p-2">'+linkAction+'</td>')+'</tr>';
       }).join('')||'<tr><td colspan="8" class="p-4 text-center text-slate-400">Tidak ada data sesuai filter</td></tr>';
       const count=document.getElementById('pmDetailCount');
       if(count)count.textContent=filtered.length+' dari '+rows.length+' record';
