@@ -2977,7 +2977,11 @@ WHERE tanggal_open IS NULL;</pre>
       if(realDate===null)return;
       const value=realDate.trim(),parsed=new Date(value+'T12:00:00');
       if(value.length!==10||value[4]!=='-'||value[7]!=='-'||Number.isNaN(parsed.getTime())){showToast('Format tanggal tidak valid. Gunakan YYYY-MM-DD.');return;}
-      await updatePmHistoryFields(historyId,{status_pm:'DONE',real_pm:value},'PM berhasil ditandai Closed / DONE');
+      const reason=window.prompt('Keterangan / alasan PM sebelumnya MISSED (wajib diisi). Contoh: kendala akses lokasi, gangguan operasional, cuaca, atau penjadwalan ulang:',String(row.alasan_missed||'').trim());
+      if(reason===null)return;
+      const missedReason=reason.trim();
+      if(!missedReason){showToast('Keterangan/alasan MISSED wajib diisi sebelum pekerjaan di-Closed.');return;}
+      await updatePmHistoryFields(historyId,{status_pm:'DONE',real_pm:value,alasan_missed:missedReason},'PM berhasil ditandai Closed / DONE. Alasan MISSED tersimpan');
     }
     async function reschedulePmHistoryRecord(historyId){
       const row=(appState.data.pm_history_2026||[]).find(x=>String(x.pm_history_id)===String(historyId));
