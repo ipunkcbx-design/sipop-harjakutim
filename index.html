@@ -3429,50 +3429,215 @@ WHERE tanggal_open IS NULL;</pre>
 
     function renderFormBbTable() {
       const rows = filterByGlobalAndCat(appState.data.trx_form_bb, ['no_wo', 'nama_pop', 'kode_pop', 'nama_pelaksana', 'temuan'])
-        .filter(r => {
-          // Sembunyikan baris placeholder yang tidak memiliki identitas laporan.
-          // Data di Supabase tidak dihapus.
-          const hasIdentity = [r.no_wo, r.tanggal_pelaksanaan, r.nama_pop, r.kode_pop, r.nama_pelaksana]
-            .some(value => value !== null && value !== undefined && String(value).trim() !== '');
-          return hasIdentity;
-        });
-      document.getElementById('formBbCountPill').textContent = `${rows.length} Laporan PM`;
+        .filter(r => [r.no_wo, r.tanggal_pelaksanaan, r.nama_pop, r.kode_pop, r.nama_pelaksana]
+          .some(value => value !== null && value !== undefined && String(value).trim() !== ''));
+      const count = document.getElementById('formBbCountPill');
+      if (count) count.textContent = `${rows.length} Laporan PM`;
       const tbody = document.getElementById('formBbTableBody');
-
-      tbody.innerHTML = rows.map(r => {
+      if (!tbody) return;
+      tbody.innerHTML = rows.map((r, index) => {
         const temuanTxt = String(r.temuan || r.catatan_temuan || '').trim();
         const hasTemuan = temuanTxt && temuanTxt !== '-' && temuanTxt.toLowerCase() !== 'nihil';
-        const rectInfo = r.rectifier_baterai || `Rectifier ${r.tegangan_rectifier ?? '49.0'} Vdc • Baterai Normal`;
+        const rectV = r.tegangan_rectifier ?? null;
+        const rectInfo = r.rectifier_baterai || (rectV !== null ? `Rectifier ${rectV} Vdc` : 'Detail teknis tersedia');
+        const rowId = String(r.id ?? index);
         return `
           <tr class="hover:bg-slate-50/80 transition-colors">
             <td class="py-3.5 px-4 tabular-nums">
-              <div class="font-bold text-slate-900 text-xs">${formatDateID(r.tanggal_pelaksanaan)}</div>
-              <div class="text-[11px] text-slate-400">${r.no_wo || '-'}</div>
+              <div class="font-bold text-slate-900 text-xs">${escapeMasterLokasi(formatDateID(r.tanggal_pelaksanaan))}</div>
+              <div class="text-[11px] text-slate-400">${escapeMasterLokasi(r.no_wo || '-')}</div>
             </td>
             <td class="py-3.5 px-4">
-              <div class="font-semibold text-slate-800 text-xs">${r.nama_pop || '-'}</div>
-              <div class="text-[11px] text-slate-400">${r.kode_pop || '-'}</div>
+              <div class="font-semibold text-slate-800 text-xs">${escapeMasterLokasi(r.nama_pop || '-')}</div>
+              <div class="text-[11px] text-slate-400">${escapeMasterLokasi(r.kode_pop || '-')}</div>
             </td>
-            <td class="py-3.5 px-4 text-slate-600 text-xs font-medium">${r.nama_pelaksana || '-'}</td>
-            <td class="py-3.5 px-4 text-xs text-slate-700">${rectInfo}</td>
+            <td class="py-3.5 px-4 text-slate-600 text-xs font-medium">${escapeMasterLokasi(r.nama_pelaksana || '-')}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-700">${escapeMasterLokasi(rectInfo)}</td>
             <td class="py-3.5 px-4">
               <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${hasTemuan ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">
-                ${r.status_pm || (hasTemuan ? 'Selesai (Ada Temuan)' : 'Selesai')}
+                ${escapeMasterLokasi(r.status_pm || (hasTemuan ? 'Selesai (Ada Temuan)' : 'Selesai'))}
               </span>
             </td>
             <td class="py-3.5 px-4 text-xs max-w-xs">
-              ${hasTemuan
-                ? `<div class="font-semibold text-amber-700">${temuanTxt}</div>`
-                : `<span class="text-slate-400">Nihil</span>`}
+              ${hasTemuan ? `<div class="font-semibold text-amber-700">${escapeMasterLokasi(temuanTxt)}</div>` : '<span class="text-slate-400">Nihil / belum ada catatan</span>'}
             </td>
             <td class="py-3.5 px-4 text-right">
-              ${hasTemuan
-                ? `<button onclick="navigate('temuan')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold cursor-pointer whitespace-nowrap">Lihat di Temuan &amp; TL →</button>`
-                : `<span class="text-xs text-slate-400">-</span>`}
+              <button onclick="openFormBbDetail('${escapeMasterLokasi(rowId)}')" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">Detail Laporan ↗</button>
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join('');
+    }
+
+    function formBbParseObject(value) {
+      if (value && typeof value === 'object') return value;
+      if (typeof value === 'string') { try { const parsed = JSON.parse(value); return parsed && typeof parsed === 'object' ? parsed : {}; } catch (_) {} }
+      return {};
+    }
+
+    function formBbLabel(key) {
+      const special = {
+        id_pel_listrik: 'ID Pelanggan Listrik', total_daya_kwh: 'Total Daya KWH',
+        presentase_utilisasi_recti: 'Utilisasi Rectifier', presentasi_utilisasi_kwh: 'Utilisasi KWH',
+        presentase_utilisasi_kwh: 'Utilisasi KWH', tegangan_rectifier: 'Tegangan Rectifier',
+        tegangan_pack_1: 'Tegangan Pack Baterai 1', suhu_ruangan: 'Suhu Ruangan'
+      };
+      if (special[key]) return special[key];
+      return String(key).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ')
+        .replace(/\b(id|wo|pop|pln|kwh|ac|dc|mcb|ats|dcpdb|acpdb|olt|upe|cpe)\b/gi, x => x.toUpperCase())
+        .replace(/\b\w/g, x => x.toUpperCase());
+    }
+
+    function formBbDisplayValue(key, value) {
+      if (value === null || value === undefined || String(value).trim() === '') return 'Belum diisi';
+      if (typeof value === 'boolean') return value ? 'Ya / Tersedia' : 'Tidak tersedia';
+      if (typeof value === 'object') return Array.isArray(value) ? value.map(v => formBbDisplayValue(key, v)).join(', ') : JSON.stringify(value);
+      const text = String(value).trim();
+      if (/utilisasi|presentase|presentasi/i.test(key) && /^-?\d+(\.\d+)?$/.test(text)) {
+        const n = Number(text); return `${(n <= 1 && n >= 0 ? n * 100 : n).toLocaleString('id-ID', {maximumFractionDigits:2})}%`;
+      }
+      return text;
+    }
+
+    function formBbCollectFields(source, prefix = '') {
+      const out = [];
+      if (!source || typeof source !== 'object') return out;
+      Object.entries(source).forEach(([key, value]) => {
+        const label = prefix ? `${prefix} • ${formBbLabel(key)}` : formBbLabel(key);
+        if (value && typeof value === 'object' && !Array.isArray(value)) out.push(...formBbCollectFields(value, label));
+        else if (Array.isArray(value) && value.some(v => v && typeof v === 'object')) {
+          value.forEach((v, i) => {
+            if (v && typeof v === 'object') out.push(...formBbCollectFields(v, `${label} ${i + 1}`));
+            else out.push({key, label: `${label} ${i + 1}`, value: v});
+          });
+        } else out.push({key, label, value});
+      });
+      return out;
+    }
+
+    function openFormBbDetail(id) {
+      const row = (appState.data.trx_form_bb || []).find((r, i) => String(r.id ?? i) === String(id));
+      if (!row) { showToast('Data laporan tidak ditemukan. Silakan sinkronkan ulang.'); return; }
+      const sections = formBbParseObject(row.form_sections);
+      const raw = formBbParseObject(row.raw_payload || row.raw);
+      const modal = document.getElementById('formBbDetailModal');
+      const content = document.getElementById('formBbDetailContent');
+      const title = document.getElementById('formBbDetailTitle');
+      const subtitle = document.getElementById('formBbDetailSubtitle');
+      if (!modal || !content) return;
+      if (title) title.textContent = row.nama_pop || row.kode_pop || 'Detail Laporan PM';
+      if (subtitle) subtitle.textContent = `WO: ${row.no_wo || '-'} • ${formatDateID(row.tanggal_pelaksanaan)} • ${row.nama_pelaksana || 'Pelaksana belum diisi'}`;
+
+      const identity = [
+        ['Nomor WO', row.no_wo], ['Tanggal Pelaksanaan', row.tanggal_pelaksanaan],
+        ['Nama POP', row.nama_pop], ['Kode POP', row.kode_pop],
+        ['Kategori POP', row.kategori_pop], ['Area', row.area],
+        ['Building', row.building], ['Nama Pelaksana', row.nama_pelaksana],
+        ['Status PM', row.status_pm]
+      ];
+      const groups = [];
+      const addGroup = (name, fields) => {
+        const usable = fields.filter(f => f.value !== null && f.value !== undefined && String(f.value).trim() !== '');
+        if (usable.length) groups.push({name, fields: usable});
+      };
+      addGroup('Identitas Pekerjaan', identity.map(([label,value]) => ({label, key:label, value})));
+      const sectionLabels = {
+        identitas: 'Identitas POP', rectifier_1: 'Rectifier 1', rectifier_2: 'Rectifier 2',
+        baterai: 'Bank Baterai', kwh_genset_ac: 'PLN, KWH, Genset & AC', kesimpulan: 'Kesimpulan PM'
+      };
+      Object.entries(sections).forEach(([key, value]) => {
+        const fields = formBbCollectFields(value);
+        addGroup(sectionLabels[key] || formBbLabel(key), fields);
+      });
+      const rawFields = formBbCollectFields(raw);
+      const seen = new Set(groups.flatMap(g => g.fields.map(f => `${String(f.key).toLowerCase()}|${String(f.value)}`)));
+      const remaining = rawFields.filter(f => {
+        const signature = `${String(f.key).toLowerCase()}|${String(f.value)}`;
+        if (seen.has(signature)) return false;
+        seen.add(signature); return true;
+      });
+      const bucket = {
+        'Kelistrikan & Distribusi': /recti|tegangan|arus|volt|ampere|beban|utilisasi|pln|kwh|mcb|acpdb|dcpdb|listrik/i,
+        'Baterai': /baterai|battery|pack|cell|sel|vrla|lithium|kapasitas.*ah/i,
+        'Genset & ATS': /genset|generator|ats|fuel|solar|radiator|hour.?meter/i,
+        'AC & Lingkungan': /(^|\b)ac\b|freon|suhu|temperatur|humidity|kelembapan|pk|pendingin/i,
+        'Perangkat & Alarm': /inverter|alarm|smoke|fire|door|grounding|arrester|olt|upe|cpe|router|switch/i,
+        'Temuan & Rekomendasi': /temuan|finding|rekomendasi|tindak.?lanjut|catatan|progress|kesimpulan/i
+      };
+      const grouped = new Map();
+      remaining.forEach(f => {
+        const match = Object.entries(bucket).find(([,regex]) => regex.test(`${f.key} ${f.label}`));
+        const name = match ? match[0] : 'Data Form Lainnya';
+        if (!grouped.has(name)) grouped.set(name, []);
+        grouped.get(name).push(f);
+      });
+      grouped.forEach((fields, name) => addGroup(name, fields));
+      addGroup('Ringkasan & Temuan', [
+        {key:'catatan_temuan',label:'Catatan Temuan',value:row.catatan_temuan},
+        {key:'temuan',label:'Temuan',value:row.temuan},
+        {key:'rekomendasi',label:'Rekomendasi',value:row.rekomendasi},
+        {key:'laporan_progress',label:'Laporan Progress',value:row.laporan_progress}
+      ]);
+
+      const photoItems = [];
+      const photoSeen = new Set();
+      const scanPhotos = (obj, prefix='Dokumentasi') => {
+        if (!obj || typeof obj !== 'object') return;
+        Object.entries(obj).forEach(([key,value]) => {
+          const label = `${prefix} • ${formBbLabel(key)}`;
+          if (/(foto|photo|image|gambar|dokumentasi)/i.test(key)) {
+            splitPhotos(value).forEach(path => {
+              const entry = resolvePhotoEntry(path, label, {
+                no_wo: row.no_wo || '-', nama_pop: row.nama_pop || '-',
+                kode_pop: row.kode_pop || '-', tanggal: row.tanggal_pelaksanaan || '',
+                pelaksana: row.nama_pelaksana || '-'
+              }, 'form_bb');
+              if (!entry) return;
+              const signature = entry.fileName.toLowerCase();
+              if (!photoSeen.has(signature)) { photoSeen.add(signature); photoItems.push(entry); }
+            });
+          } else if (value && typeof value === 'object') scanPhotos(value, label);
+        });
+      };
+      scanPhotos(sections, 'Form BB');
+      scanPhotos(raw, 'Form BB');
+      scanPhotos(row, 'Form BB');
+
+      content.innerHTML = groups.map(group => `
+        <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 font-bold text-sm text-slate-800">${escapeMasterLokasi(group.name)}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 px-4 py-2">
+            ${group.fields.map(field => `
+              <div class="py-3 border-b border-slate-100 min-w-0">
+                <div class="text-[10px] uppercase tracking-wide font-bold text-slate-400">${escapeMasterLokasi(field.label)}</div>
+                <div class="mt-1 text-sm text-slate-800 whitespace-pre-wrap break-words">${escapeMasterLokasi(formBbDisplayValue(field.key, field.value))}</div>
+              </div>`).join('')}
+          </div>
+        </section>`).join('') || '<div class="text-sm text-slate-500">Belum ada rincian teknis pada data laporan ini.</div>';
+
+      const photoWrap = document.getElementById('formBbDetailPhotosWrap');
+      const photoGrid = document.getElementById('formBbDetailPhotos');
+      if (photoWrap && photoGrid) {
+        photoWrap.classList.toggle('hidden', photoItems.length === 0);
+        photoGrid.innerHTML = photoItems.map((p, i) => `
+          <article class="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <button type="button" onclick="openPhotoGalleryModal(window.__formBbDetailPhotos,${i})" class="block w-full text-left">
+              <div class="h-36 bg-slate-100 flex items-center justify-center">
+                ${p.imgSrc ? `<img src="${escapeMasterLokasi(p.imgSrc)}" alt="${escapeMasterLokasi(p.fileName)}" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=\\'text-xs text-slate-500\\'>Preview tidak tersedia</span>'">` : '<span class="text-xs text-slate-500">Preview belum tersedia</span>'}
+              </div>
+              <div class="p-3"><div class="text-xs font-semibold text-slate-700">${escapeMasterLokasi(p.label)}</div><div class="text-[10px] text-slate-400 mt-1 break-all">${escapeMasterLokasi(p.fileName)}</div></div>
+            </button>
+            <a href="${escapeMasterLokasi(p.driveUrl)}" target="_blank" rel="noopener noreferrer" class="block px-3 pb-3 text-xs text-indigo-600 font-semibold">Buka Google Drive ↗</a>
+          </article>`).join('');
+        window.__formBbDetailPhotos = photoItems;
+      }
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeFormBbDetail() {
+      const modal = document.getElementById('formBbDetailModal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function renderHarianTable() {
@@ -4350,6 +4515,22 @@ WHERE tanggal_open IS NULL;</pre>
         <button type="button" onclick="cancelPmCloseModal()" class="rounded-xl border bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">Batal</button>
         <button id="pmCloseSaveBtn" type="button" onclick="submitPmCloseModal()" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white">Simpan & Closed</button>
       </div>
+    </div>
+  </div>
+  <div id="formBbDetailModal" class="hidden fixed inset-0 z-[95] bg-slate-950/60 backdrop-blur-sm p-2 sm:p-5 overflow-y-auto">
+    <div class="max-w-6xl mx-auto my-2 sm:my-5 bg-slate-50 rounded-2xl shadow-2xl overflow-hidden">
+      <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-start justify-between gap-3">
+        <div class="min-w-0"><div class="text-[10px] uppercase tracking-widest text-indigo-600 font-extrabold">LAPORAN TEKNIS PREVENTIVE MAINTENANCE</div><h2 id="formBbDetailTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 truncate">Detail Laporan PM</h2><p id="formBbDetailSubtitle" class="text-xs text-slate-500 mt-1 break-words"></p></div>
+        <button type="button" onclick="closeFormBbDetail()" class="shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button>
+      </div>
+      <div class="p-3 sm:p-5 space-y-4">
+        <div id="formBbDetailContent" class="space-y-4"></div>
+        <section id="formBbDetailPhotosWrap" class="hidden space-y-3">
+          <div><h3 class="font-extrabold text-slate-900">Dokumentasi Foto</h3><p class="text-xs text-slate-500 mt-1">Foto diambil dari data Form BB dan indeks Google Drive Image Bridge.</p></div>
+          <div id="formBbDetailPhotos" class="grid grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </section>
+      </div>
+      <div class="px-4 sm:px-6 py-3 bg-white border-t border-slate-200 flex justify-end"><button type="button" onclick="closeFormBbDetail()" class="rounded-xl bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 text-sm font-semibold">Tutup Detail</button></div>
     </div>
   </div>
   <div id="photoLightboxModal" class="hidden fixed inset-0 z-[100] bg-slate-950/90 p-3 sm:p-6 overflow-y-auto">
