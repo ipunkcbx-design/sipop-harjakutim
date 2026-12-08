@@ -1273,8 +1273,8 @@
             </div>
             <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-card space-y-3">
               <div class="flex flex-col sm:flex-row gap-2">
-                <input id="masterLocalSearch" name="master_site_search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" oninput="renderMasterTable()" placeholder="Cari kode POP, nama site, area..." class="min-w-0 flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
-                <select id="masterBuildingFilter" onchange="renderMasterTable()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                <input id="masterLocalSearch" name="master_site_search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" oninput="appState.masterSitePage=0;renderMasterTable()" placeholder="Cari kode POP, nama site, area..." class="min-w-0 flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
+                <select id="masterBuildingFilter" onchange="appState.masterSitePage=0;renderMasterTable()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
                   <option value="ALL">Semua Building</option>
                   <option value="SHELTER">Shelter</option>
                   <option value="NON_SHELTER">Non-Shelter / Indoor / ODC</option>
@@ -1294,7 +1294,7 @@
                 <div id="masterSiteMap" class="w-full bg-slate-100" style="height: min(62vh, 520px); min-height: 320px;"></div>
                 <div id="masterSiteMapInfo" class="px-3 py-2 text-[11px] text-slate-500 bg-white border-t border-slate-100">Peta akan menampilkan site dengan koordinat valid.</div>
               </div>
-              <div class="overflow-x-auto">
+              <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse min-w-[900px]">
                   <thead>
                     <tr class="border-b border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
@@ -1303,6 +1303,14 @@
                   </thead>
                   <tbody id="masterTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
                 </table>
+              </div>
+              <div id="masterSiteMobileCards" class="md:hidden space-y-3"></div>
+              <div class="flex items-center justify-between gap-3">
+                <span id="masterSitePageInfo" class="text-[11px] text-slate-500">0 site</span>
+                <div class="flex gap-2">
+                  <button type="button" onclick="changeMasterSitePage(-1)" id="masterSitePrev" class="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold disabled:opacity-40">Sebelumnya</button>
+                  <button type="button" onclick="changeMasterSitePage(1)" id="masterSiteNext" class="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold disabled:opacity-40">Berikutnya</button>
+                </div>
               </div>
             </div>
           </section>
@@ -3318,72 +3326,56 @@ WHERE tanggal_open IS NULL;</pre>
     function renderMasterTable() {
       const localQ = (document.getElementById('masterLocalSearch')?.value || '').trim().toLowerCase();
       const localBld = document.getElementById('masterBuildingFilter')?.value || 'ALL';
-
-      // Tampilkan seluruh data Master POP terbaru dari Supabase,
-      // termasuk record CUST yang sudah disetujui masuk ke Master POP.
-      let rows = filterByGlobalAndCat(appState.data.master_pop, ['kode_pop', 'nama_pop', 'nama_pop_lengkap', 'building', 'area', 'koordinat']);
+      let rows = filterByGlobalAndCat(appState.data.master_pop, ['kode_pop','nama_pop','nama_pop_lengkap','building','area','koordinat']);
       if (localBld === 'SHELTER') rows = rows.filter(r => isStrictShelter(r));
       if (localBld === 'NON_SHELTER') rows = rows.filter(r => !isStrictShelter(r));
-      if (localQ) {
-        rows = rows.filter(r =>
-          String(r.kode_pop || '').toLowerCase().includes(localQ) ||
-          String(r.nama_pop || '').toLowerCase().includes(localQ) ||
-          String(r.area || '').toLowerCase().includes(localQ)
-        );
-      }
-
+      if (localQ) rows = rows.filter(r => [r.kode_pop,r.nama_pop,r.nama_pop_lengkap,r.area,r.building,r.koordinat].some(v => String(v || '').toLowerCase().includes(localQ)));
       const allMaster = appState.data.master_pop || [];
       const shelterCount = allMaster.filter(r => isStrictShelter(r)).length;
       const coordCount = allMaster.filter(r => parseMasterSiteCoord(r.koordinat)).length;
-      const setMasterCount = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value.toLocaleString('id-ID'); };
-      document.getElementById('masterTotalPill').textContent = rows.length.toLocaleString('id-ID') + ' Site';
-      setMasterCount('masterShelterCount', shelterCount);
-      setMasterCount('masterNonShelterCount', allMaster.length - shelterCount);
-      setMasterCount('masterCoordCount', coordCount);
-      const tbody = document.getElementById('masterTableBody');
-
-      // Isi Dropdown Smart PoP HANYA dengan site berstatus building === 'Shelter'
-      const shelterOptions = appState.data.master_pop.filter(s => isStrictShelter(s));
-      const spSelect = document.getElementById('smartPopSiteSelect');
-      if (spSelect && shelterOptions.length > 0) {
-        const currentVal = spSelect.value || appState.selectedShelterCode;
-        spSelect.innerHTML = shelterOptions.map(s => `<option value="${s.kode_pop}">${s.kode_pop} • ${s.nama_pop || s.nama_pop_lengkap} (Shelter)</option>`).join('');
-        if (shelterOptions.some(s => s.kode_pop === currentVal)) {
-          spSelect.value = currentVal;
-        } else {
-          spSelect.value = shelterOptions[0].kode_pop;
-          appState.selectedShelterCode = shelterOptions[0].kode_pop;
-        }
+      const setMasterCount = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value.toLocaleString('id-ID'); };
+      const pill=document.getElementById('masterTotalPill'); if(pill) pill.textContent=rows.length.toLocaleString('id-ID')+' Site';
+      setMasterCount('masterShelterCount',shelterCount);
+      setMasterCount('masterNonShelterCount',allMaster.length-shelterCount);
+      setMasterCount('masterCoordCount',coordCount);
+      const shelterOptions=allMaster.filter(site=>isStrictShelter(site));
+      const spSelect=document.getElementById('smartPopSiteSelect');
+      if(spSelect&&shelterOptions.length){
+        const currentVal=spSelect.value||appState.selectedShelterCode;
+        spSelect.innerHTML=shelterOptions.map(site=>'<option value="'+site.kode_pop+'">'+site.kode_pop+' • '+(site.nama_pop||site.nama_pop_lengkap)+' (Shelter)</option>').join('');
+        if(shelterOptions.some(site=>site.kode_pop===currentVal))spSelect.value=currentVal;
+        else{spSelect.value=shelterOptions[0].kode_pop;appState.selectedShelterCode=shelterOptions[0].kode_pop;}
       }
-
-      tbody.innerHTML = rows.map(r => {
-        const shelter = isStrictShelter(r);
-        // Kolom Aksi HANYA menampilkan tombol 'Smart PoP ->' jika building === 'Shelter'
-        const actionCell = shelter
-          ? `<button onclick="openSmartPopFor('${r.kode_pop}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold transition-colors cursor-pointer">Smart PoP →</button>`
-          : '';
-        return `
-          <tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="py-3.5 px-4 font-bold text-slate-900 tabular-nums">${r.kode_pop || '-'}</td>
-            <td class="py-3.5 px-4 font-semibold text-slate-800">${r.nama_pop || r.nama_pop_lengkap || '-'}</td>
-            <td class="py-3.5 px-4 text-slate-600 text-xs">${r.area || '-'}</td>
-            <td class="py-3.5 px-4">
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${shelter ? 'bg-indigo-50 text-indigo-700' : 'bg-slate-100 text-slate-600'}">
-                ${r.building || '-'}
-              </span>
-            </td>
-            <td class="py-3.5 px-4 text-xs font-mono text-slate-500">${r.koordinat || '-'}</td>
-            <td class="py-3.5 px-4">
-              ${shelter ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                ${r.status || 'Online'}
-              </span>` : '<span class="text-slate-300">-</span>'}
-            </td>
-            <td class="py-3.5 px-4 text-right">${actionCell}</td>
-          </tr>
-        `;
-      }).join('');
+      const pageSize=30,pages=Math.max(1,Math.ceil(rows.length/pageSize));
+      appState.masterSitePage=Math.min(Math.max(0,appState.masterSitePage||0),pages-1);
+      const start=appState.masterSitePage*pageSize,shown=rows.slice(start,start+pageSize);
+      const mapLink=site=>{const c=parseMasterSiteCoord(site.koordinat);return c?'https://www.google.com/maps?q='+encodeURIComponent(c.lat+','+c.lng):'';};
+      const tbody=document.getElementById('masterTableBody');
+      if(tbody)tbody.innerHTML=shown.map(r=>{
+        const shelter=isStrictShelter(r),map=mapLink(r);
+        const smart=shelter?'<button type="button" onclick="openSmartPopFor('+JSON.stringify(String(r.kode_pop||''))+')" class="ml-1 inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700">Smart PoP</button>':'';
+        const actions=(map?'<a target="_blank" rel="noopener noreferrer" href="'+map+'" class="inline-flex items-center rounded-lg border border-indigo-100 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700">Buka Maps ↗</a>':'<span class="text-slate-300">-</span>')+smart;
+        return '<tr class="hover:bg-slate-50/80"><td class="px-4 py-3 font-bold">'+escapeMasterLokasi(r.kode_pop||'-')+'</td><td class="px-4 py-3 font-semibold">'+escapeMasterLokasi(r.nama_pop||r.nama_pop_lengkap||'-')+'</td><td class="px-4 py-3 text-xs">'+escapeMasterLokasi(r.area||'-')+'</td><td class="px-4 py-3">'+escapeMasterLokasi(r.building||'-')+'</td><td class="px-4 py-3 font-mono text-xs">'+escapeMasterLokasi(r.koordinat||'-')+'</td><td class="px-4 py-3 text-xs">'+escapeMasterLokasi(shelter?(r.status||'Online'):'-')+'</td><td class="px-4 py-3 whitespace-nowrap">'+actions+'</td></tr>';
+      }).join('')||'<tr><td colspan="7" class="p-8 text-center text-slate-400">Tidak ada site yang cocok.</td></tr>';
+      const cards=document.getElementById('masterSiteMobileCards');
+      if(cards)cards.innerHTML=shown.map(r=>{
+        const shelter=isStrictShelter(r),coord=parseMasterSiteCoord(r.koordinat),map=mapLink(r);
+        const mapButton=map?'<a target="_blank" rel="noopener noreferrer" href="'+map+'" class="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-indigo-50 px-3 py-3 text-sm font-bold text-indigo-700">Buka Google Maps ↗</a>':'<div class="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-400">Koordinat belum tersedia</div>';
+        const smartButton=shelter?'<button type="button" onclick="openSmartPopFor('+JSON.stringify(String(r.kode_pop||''))+')" class="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700">Buka Smart PoP</button>':'';
+        return '<article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Master Site POP</div><h3 class="mt-1 break-words text-base font-extrabold text-slate-900">'+escapeMasterLokasi(r.kode_pop||'-')+'</h3></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold '+(shelter?'bg-indigo-50 text-indigo-700':'bg-slate-100 text-slate-600')+'">'+escapeMasterLokasi(r.building||(shelter?'Shelter':'Non-Shelter'))+'</span></div><div class="mt-2 break-words text-sm font-medium text-slate-700">'+escapeMasterLokasi(r.nama_pop||r.nama_pop_lengkap||'-')+'</div><div class="mt-3 grid grid-cols-1 gap-2 text-sm text-slate-500"><div><b>Area:</b> '+escapeMasterLokasi(r.area||'-')+'</div><div class="break-all"><b>Koordinat:</b> '+escapeMasterLokasi(coord?coord.lat.toFixed(6)+', '+coord.lng.toFixed(6):(r.koordinat||'-'))+'</div><div><b>Status:</b> '+escapeMasterLokasi(shelter?(r.status||'Online'):'-')+'</div></div>'+mapButton+smartButton+'</article>';
+      }).join('')||'<div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400">Tidak ada site yang cocok.</div>';
       renderMasterSiteMap(rows);
+      const info=document.getElementById('masterSitePageInfo');
+      if(info)info.textContent=rows.length?'Menampilkan '+(start+1)+'–'+Math.min(start+pageSize,rows.length)+' dari '+rows.length+' site':'0 site';
+      const prev=document.getElementById('masterSitePrev'),next=document.getElementById('masterSiteNext');
+      if(prev)prev.disabled=appState.masterSitePage<=0;
+      if(next)next.disabled=appState.masterSitePage>=pages-1;
+    }
+    function changeMasterSitePage(delta){
+      appState.masterSitePage=Math.max(0,(appState.masterSitePage||0)+delta);
+      renderMasterTable();
+      const cards=document.getElementById('masterSiteMobileCards');
+      if(cards&&window.matchMedia('(max-width: 767px)').matches)cards.scrollIntoView({behavior:'smooth',block:'start'});
     }
 
     let masterSiteMap = null;
