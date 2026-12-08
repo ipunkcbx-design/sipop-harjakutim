@@ -4555,21 +4555,36 @@ WHERE tanggal_open IS NULL;</pre>
       const m = String(v || '').match(/(?:\/file\/d\/|[?&]id=)([\w-]{15,})/);
       return m ? m[1] : '';
     }
-    function lookupMappedFile(name, cat) {
+    function lookupMappedFile(name, cat, driveId = '') {
       const keys = [cat, 'form_bb', 'report_harian', 'uji_kapasitas', 'temuan'];
-      for (const c of keys) { const map = appState.driveImageMap[c] || {}; const hit = Object.keys(map).find(k => k.toLowerCase() === String(name).toLowerCase()); if (hit) return map[hit]; }
+      const target = String(name || '').trim().toLowerCase();
+      for (const category of keys) {
+        const map = appState.driveImageMap[category] || {};
+        const hit = Object.entries(map).find(([key, file]) => {
+          const mappedName = String(file?.name || file?.fileName || key).trim().toLowerCase();
+          const mappedId = String(file?.id || file?.fileId || extractDriveId(file?.viewUrl || file?.webViewLink || '')).trim();
+          return (target && (key.trim().toLowerCase() === target || mappedName === target)) || (driveId && mappedId === driveId);
+        });
+        if (hit) return hit[1];
+      }
       return null;
     }
     function resolvePhotoEntry(raw, label, meta, cat) {
-      const rawPath = String(raw || '').trim(); if (!rawPath || rawPath === '-' || /^nihil$/i.test(rawPath)) return null;
-      const fileName = rawPath.split('/').pop().trim(); const mapped = lookupMappedFile(fileName, cat); const id = extractDriveId(rawPath);
-      let imgSrc = mapped?.thumbnailUrl || mapped?.thumbnail_url || ''; let driveUrl = mapped?.viewUrl || mapped?.webViewLink || '';
-      if (!imgSrc && id) imgSrc = `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
-      if (!driveUrl && id) driveUrl = `https://drive.google.com/file/d/${id}/view`;
+      const rawPath = String(raw || '').trim();
+      if (!rawPath || rawPath === '-' || /^nihil$/i.test(rawPath)) return null;
+      let fileName = rawPath.split(/[/?#]/).filter(Boolean).pop() || rawPath;
+      try { fileName = decodeURIComponent(fileName); } catch (_) {}
+      const id = extractDriveId(rawPath);
+      const mapped = lookupMappedFile(fileName, cat, id);
+      let imgSrc = mapped?.thumbnailUrl || mapped?.thumbnail_url || mapped?.thumbnailLink || '';
+      let driveUrl = mapped?.viewUrl || mapped?.webViewLink || mapped?.webViewUrl || '';
+      if (!imgSrc && id) imgSrc = \`https://drive.google.com/thumbnail?id=\${id}&sz=w1200\`;
+      if (!driveUrl && id) driveUrl = \`https://drive.google.com/file/d/\${id}/view\`;
       if (!imgSrc && /^https?:\/\//i.test(rawPath) && /\.(jpe?g|png|webp)(\?|$)/i.test(rawPath)) imgSrc = rawPath;
       if (!driveUrl && /^https?:\/\//i.test(rawPath)) driveUrl = rawPath;
-      return { label, rawPath, fileName, imgSrc, driveUrl: driveUrl || 'https://drive.google.com/drive/my-drive', category: cat, ...meta };
+      return { label, rawPath, fileName, imgSrc, driveUrl: driveUrl || '', category: cat, ...meta };
     }
+
     function getAllDocumentationPhotos() {
       const out = [];
       const groups = [['trx_form_bb','form_bb','Form BB'],['trx_report_harian','report_harian','Report Harian'],['trx_uji_kapasitas','uji_kapasitas','Uji Kapasitas'],['trx_temuan','temuan','Temuan']];
