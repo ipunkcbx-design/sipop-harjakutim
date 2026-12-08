@@ -3511,7 +3511,7 @@ WHERE tanggal_open IS NULL;</pre>
             if (v && typeof v === 'object') out.push(...formBbCollectFields(v, `${label} ${i + 1}`));
             else out.push({key, label: `${label} ${i + 1}`, value: v});
           });
-        } else if (!Array.isArray(value) && !(typeof value === 'string' && (/^https?:\\/\\//i.test(value) || /\\.(jpg|jpeg|png|webp)(\\?|$)/i.test(value) || value.includes('_Images/')))) out.push({key, label, value});
+        } else if (!Array.isArray(value) && !(typeof value === 'string' && (value.startsWith('http') || value.includes('_Images/') || /\.(jpg|jpeg|png|webp)(\?|$)/i.test(value)))) out.push({key, label, value});
       });
       return out;
     }
