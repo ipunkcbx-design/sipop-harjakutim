@@ -796,6 +796,36 @@
     #view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3 > div > div:first-child{font-size:9px !important;line-height:1.25 !important;letter-spacing:.04em !important;white-space:normal !important;overflow-wrap:anywhere !important}
     #view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3 > div > div:last-child{font-size:clamp(18px,5vw,26px) !important;line-height:1.15 !important;margin-top:6px !important;white-space:nowrap !important}
     @media(max-width:380px){#view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3{gap:6px !important}#view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3 > div{padding:9px 7px !important}#view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3 > div > div:first-child{font-size:8px !important}#view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3 > div > div:last-child{font-size:18px !important}}
+
+    /* Mobile layout recovery: full-width content and predictable bottom-sheet navigation */
+    @media (max-width: 1023px) {
+      html, body { width: 100%; min-width: 0; overflow-x: hidden; }
+      #appShell, #appShell > .min-h-screen { width: 100%; min-width: 0; max-width: 100%; }
+      #appShell > .min-h-screen { display: flex; }
+      #appShell > .min-h-screen > .flex-1,
+      #appShell main { width: 100%; min-width: 0; max-width: 100%; }
+      #appShell main { padding-left: 12px !important; padding-right: 12px !important; }
+      #sidebar {
+        width: min(92vw, 420px) !important;
+        max-width: 420px !important;
+        height: min(78dvh, 760px) !important;
+        max-height: 78dvh !important;
+        left: 50% !important;
+        right: auto !important;
+        bottom: 0 !important;
+        top: auto !important;
+        margin: 0 !important;
+        transform: translate(-50%, 105%) !important;
+        transition: transform .24s ease !important;
+        border-radius: 22px 22px 0 0 !important;
+      }
+      #sidebar.mobile-sheet-open { transform: translate(-50%, 0) !important; }
+      #sidebar.mobile-sheet-closed { transform: translate(-50%, 105%) !important; }
+      #sidebarBackdrop { z-index: 998 !important; }
+      #sidebar { z-index: 1000 !important; }
+      #appShell main section { min-width: 0; }
+      #view-master .leaflet-container { width: 100% !important; max-width: 100%; }
+    }
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -2166,7 +2196,11 @@ WHERE tanggal_open IS NULL;</pre>
       const backdrop = document.getElementById('sidebarBackdrop');
       if (backdrop) backdrop.classList.add('hidden');
       const sidebar = document.getElementById('sidebar');
-      if (sidebar) sidebar.classList.add('-translate-x-full');
+      if (sidebar) {
+        sidebar.classList.add('-translate-x-full','mobile-sheet-closed');
+        sidebar.classList.remove('mobile-sheet-open');
+        sidebar.style.removeProperty('transform');
+      }
       const detail = document.getElementById('detailModal');
       if (detail) { detail.classList.add('hidden'); detail.classList.remove('flex'); }
       const lightbox = document.getElementById('photoLightboxModal');
@@ -2178,13 +2212,17 @@ WHERE tanggal_open IS NULL;</pre>
     function toggleSidebar(open) {
       const sb = document.getElementById('sidebar');
       const bd = document.getElementById('sidebarBackdrop');
-      if (open) {
-        sb.classList.remove('-translate-x-full');
-        bd.classList.remove('hidden');
+      if (!sb || !bd) return;
+      if (window.innerWidth < 1024) {
+        sb.classList.toggle('mobile-sheet-open', !!open);
+        sb.classList.toggle('mobile-sheet-closed', !open);
+        sb.classList.toggle('-translate-x-full', !open);
+        sb.classList.toggle('translate-x-0', !!open);
       } else {
-        sb.classList.add('-translate-x-full');
-        bd.classList.add('hidden');
+        sb.classList.toggle('-translate-x-full', !open);
       }
+      bd.classList.toggle('hidden', !open);
+      bd.setAttribute('aria-hidden', open ? 'false' : 'true');
     }
 
     function showToast(msg) {
