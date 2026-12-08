@@ -2968,20 +2968,36 @@ WHERE tanggal_open IS NULL;</pre>
         appState.data.pm_history_2026=fresh.data||[];renderPmDashboard();showToast(successMessage);return true;
       }catch(err){showToast('Gagal memperbarui PM: '+(err.message||String(err)));return false;}
     }
-    async function closePmHistoryRecord(historyId){
+    let pendingPmCloseHistoryId = null;
+    function closePmHistoryRecord(historyId){
       const row=(appState.data.pm_history_2026||[]).find(x=>String(x.pm_history_id)===String(historyId));
       if(!row){showToast('Record histori PM tidak ditemukan');return;}
       if(pmIsDone(row)){showToast('Pekerjaan ini sudah Closed');return;}
       const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-      const realDate=window.prompt('Tanggal realisasi PM (YYYY-MM-DD):',today);
-      if(realDate===null)return;
-      const value=realDate.trim(),parsed=new Date(value+'T12:00:00');
-      if(value.length!==10||value[4]!=='-'||value[7]!=='-'||Number.isNaN(parsed.getTime())){showToast('Format tanggal tidak valid. Gunakan YYYY-MM-DD.');return;}
-      const reason=window.prompt('Keterangan / alasan PM sebelumnya MISSED (wajib diisi). Contoh: kendala akses lokasi, gangguan operasional, cuaca, atau penjadwalan ulang:',String(row.alasan_missed||'').trim());
-      if(reason===null)return;
-      const missedReason=reason.trim();
-      if(!missedReason){showToast('Keterangan/alasan MISSED wajib diisi sebelum pekerjaan di-Closed.');return;}
-      await updatePmHistoryFields(historyId,{status_pm:'DONE',real_pm:value,alasan_missed:missedReason},'PM berhasil ditandai Closed / DONE. Alasan MISSED tersimpan');
+      pendingPmCloseHistoryId=historyId;
+      document.getElementById('pmCloseRealDate').value=today;
+      document.getElementById('pmCloseMissedReason').value=String(row.alasan_missed||'');
+      document.getElementById('pmCloseRecordLabel').textContent=(row.kode_pop||'-')+' • '+(row.nama_pop||'-')+' • Jadwal '+pmPlanDate(row);
+      const modal=document.getElementById('pmCloseModal');modal.classList.remove('hidden');modal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+    function cancelPmCloseModal(){
+      const modal=document.getElementById('pmCloseModal');if(modal){modal.classList.add('hidden');modal.classList.remove('flex');}
+      pendingPmCloseHistoryId=null;document.body.classList.remove('overflow-hidden');
+    }
+    async function submitPmCloseModal(){
+      if(!pendingPmCloseHistoryId){cancelPmCloseModal();return;}
+      const date=document.getElementById('pmCloseRealDate').value;
+      const reason=document.getElementById('pmCloseMissedReason').value.trim();
+      if(!date){showToast('Tanggal realisasi PM wajib diisi');return;}
+      if(!reason){showToast('Keterangan/alasan MISSED wajib diisi sebelum pekerjaan di-Closed');document.getElementById('pmCloseMissedReason').focus();return;}
+      const parsed=new Date(date+'T12:00:00');
+      if(Number.isNaN(parsed.getTime())){showToast('Tanggal realisasi tidak valid');return;}
+      const btn=document.getElementById('pmCloseSaveBtn');btn.disabled=true;btn.textContent='Menyimpan...';
+      const id=pendingPmCloseHistoryId;
+      const saved=await updatePmHistoryFields(id,{status_pm:'DONE',real_pm:date,alasan_missed:reason},'PM berhasil ditandai Closed / DONE. Alasan MISSED tersimpan');
+      btn.disabled=false;btn.textContent='Simpan & Closed';
+      if(saved)cancelPmCloseModal();
     }
     async function reschedulePmHistoryRecord(historyId){
       const row=(appState.data.pm_history_2026||[]).find(x=>String(x.pm_history_id)===String(historyId));
@@ -4265,6 +4281,28 @@ WHERE tanggal_open IS NULL;</pre>
     };
   </script>
 
+  <div id="pmCloseModal" class="hidden fixed inset-0 z-[90] items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b flex items-center justify-between">
+        <div><p class="text-[10px] font-bold uppercase tracking-widest text-indigo-600">ADMIN • PENYELESAIAN PM</p><h3 class="text-lg font-extrabold text-slate-900">Selesaikan Pekerjaan PM</h3></div>
+        <button type="button" onclick="cancelPmCloseModal()" class="rounded-lg px-3 py-2 bg-slate-100 text-slate-600">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="pmCloseRecordLabel" class="text-xs text-slate-500"></p>
+        <label class="block text-sm font-semibold text-slate-700">Tanggal realisasi PM
+          <input id="pmCloseRealDate" type="date" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm">
+        </label>
+        <label class="block text-sm font-semibold text-slate-700">Keterangan / alasan jadwal sebelumnya MISSED <span class="text-rose-600">*</span>
+          <textarea id="pmCloseMissedReason" rows="4" required maxlength="1500" placeholder="Contoh: akses lokasi belum mendapat izin, gangguan operasional, cuaca buruk, atau teknisi menangani gangguan prioritas..." class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"></textarea>
+          <span class="mt-1 block text-[11px] text-slate-500">Wajib diisi agar alasan keterlambatan tercatat dalam histori PM.</span>
+        </label>
+      </div>
+      <div class="px-5 py-4 bg-slate-50 border-t flex justify-end gap-2">
+        <button type="button" onclick="cancelPmCloseModal()" class="rounded-xl border bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">Batal</button>
+        <button id="pmCloseSaveBtn" type="button" onclick="submitPmCloseModal()" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white">Simpan & Closed</button>
+      </div>
+    </div>
+  </div>
   <div id="photoLightboxModal" class="hidden fixed inset-0 z-[100] bg-slate-950/90 p-3 sm:p-6 overflow-y-auto">
     <div class="max-w-5xl mx-auto bg-white rounded-2xl overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between p-4 border-b border-slate-200"><div class="min-w-0"><div id="lightboxBadge" class="text-[10px] text-indigo-600 font-bold"></div><div id="lightboxTitle" class="font-bold text-slate-900 truncate"></div></div><div class="flex items-center gap-2"><span id="lightboxCounter" class="text-xs text-slate-500"></span><button onclick="closePhotoLightbox()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-sm">Tutup ✕</button></div></div>
