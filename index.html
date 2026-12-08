@@ -2126,6 +2126,7 @@ WHERE tanggal_open IS NULL;</pre>
         return;
       }
 
+      clearTransientOverlays();
       appState.currentView = viewId;
       try { localStorage.setItem(SIPOP_LAST_VIEW_KEY, viewId); } catch (err) { console.warn('Halaman terakhir SIPOP tidak dapat disimpan:', err); }
       document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
@@ -2158,6 +2159,20 @@ WHERE tanggal_open IS NULL;</pre>
           }
         }, delay));
       }
+    }
+
+    function clearTransientOverlays() {
+      // Pulihkan layar jika backdrop menu/modal tertinggal setelah kembali ke tab atau halaman.
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar) sidebar.classList.add('-translate-x-full');
+      const detail = document.getElementById('detailModal');
+      if (detail) { detail.classList.add('hidden'); detail.classList.remove('flex'); }
+      const lightbox = document.getElementById('photoLightboxModal');
+      if (lightbox) lightbox.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      document.documentElement.classList.remove('overflow-hidden');
     }
 
     function toggleSidebar(open) {
@@ -4183,6 +4198,7 @@ WHERE tanggal_open IS NULL;</pre>
         applyRoleUI();
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
+        clearTransientOverlays();
         renderAllViews();
         navigate(getSavedSipopView());
         if (appState.sbUrl && appState.sbKey) {
