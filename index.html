@@ -876,7 +876,7 @@
           <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
             <button type="button" id="tabRoleUser" onclick="window.selectLoginRole('user')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-              <span>User / Viewer</span>
+              <span>User / Teknisi</span>
             </button>
             <button type="button" id="tabRoleAdmin" onclick="window.selectLoginRole('admin')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -884,14 +884,14 @@
             </button>
           </div>
           <p id="roleHintText" class="text-[11px] text-slate-500 mt-2">
-            Akses <strong>User / Viewer</strong> (<code>ispjakutim</code>): Pemantauan seluruh dashboard &amp; laporan PDF tanpa akses menu konfigurasi database/TL.
+            Akses <strong>User / Teknisi</strong>: gunakan akun Google yang telah didaftarkan atau username dan kata sandi lama.
           </p>
         </div>
 
         <form onsubmit="handleLoginSubmit(event)" autocomplete="off" class="space-y-4">
           <div>
             <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
-            <input id="loginUsername" name="sipop_login_id" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Contoh: ispjakutim, admin, atau purnomosidi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition-all" />
+            <input id="loginUsername" name="sipop_login_id" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Username lama (jika masih digunakan)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition-all" />
           </div>
 
           <div>
@@ -905,11 +905,11 @@
           <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
 
           <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-600/25 transition-all cursor-pointer">
-            Masuk sebagai User / Viewer
+            Masuk sebagai User / Teknisi
           </button>
         </form>
-        <div id="adminGoogleLoginPanel" class="hidden mt-4">
-          <button type="button" onclick="handleGoogleAdminLogin()" class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-700 shadow-sm">
+        <div id="googleLoginPanel" class="hidden mt-4">
+          <button type="button" onclick="handleGoogleLogin()" class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-700 shadow-sm">
             <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.1 13.22l7.98 6.19C13 13.72 18.03 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.25 5.48-4.73 7.18l7.64 5.93c4.46-4.12 7.16-10.18 7.16-17.58z"/><path fill="#FBBC05" d="M10.08 28.59A14.4 14.4 0 0 1 9.3 24c0-1.59.27-3.13.76-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.5-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.64-5.93c-2.12 1.42-4.84 2.27-8.26 2.27-5.97 0-11-4.22-12.92-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
             Masuk Admin dengan Google
           </button>
@@ -1679,8 +1679,8 @@ WHERE tanggal_open IS NULL;</pre>
                       <label class="block text-[11px] font-semibold text-slate-500 mb-1">Pilih Akun</label>
                       <select id="manageAccountSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800">
                         <option value="ispjakutim">ispjakutim (User / Viewer)</option>
-                        <option value="admin">admin (Admin ISP)</option>
-                        <option value="purnomosidi">purnomosidi (Admin ISP)</option>
+                        <option value="admin">admin (User lokal)</option>
+                        <option value="purnomosidi">purnomosidi (User lokal)</option>
                       </select>
                     </div>
                     <div>
@@ -1950,12 +1950,19 @@ WHERE tanggal_open IS NULL;</pre>
 
     const DEFAULT_ACCOUNTS = [
       { username: 'ispjakutim', password: 'multimedia', role: 'user', displayName: 'Tim Monitoring ISP Jakutim' },
-      { username: 'admin', password: 'JakutimJuara!!', role: 'admin', displayName: 'Administrator ISP HARJAKUTIM' },
-      { username: 'purnomosidi', password: 'JakutimJuara!!', role: 'admin', displayName: 'Purnomosidi (Admin ISP)' }
+      { username: 'admin', password: 'JakutimJuara!!', role: 'user', displayName: 'Akun Lokal (User)' },
+      { username: 'purnomosidi', password: 'JakutimJuara!!', role: 'user', displayName: 'Purnomosidi (User)' }
     ];
 
     let accountsStore = JSON.parse(localStorage.getItem('sipop_accounts_v5') || 'null') || JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
-    accountsStore.forEach(acc => { if (acc.displayName) acc.displayName = acc.displayName.replace(/Admin OSP/g, 'Admin ISP').replace(/Administrator OSP/g, 'Administrator ISP'); });
+    // Satu-satunya Admin adalah akun Google resmi; akun lokal lama tidak boleh mempertahankan role Admin.
+    accountsStore.forEach(acc => {
+      if (acc.role === 'admin') acc.role = 'user';
+      if (acc.username === 'purnomosidi') { acc.role = 'user'; acc.displayName = 'Purnomosidi (User)'; }
+      if (acc.username === 'admin') { acc.role = 'user'; acc.displayName = 'Akun Lokal (User)'; }
+      if (acc.displayName) acc.displayName = acc.displayName.replace(/Admin OSP/g, 'Admin ISP').replace(/Administrator OSP/g, 'Administrator ISP');
+    });
+    localStorage.setItem('sipop_accounts_v5', JSON.stringify(accountsStore));
 
     // =========================================================================
     // 2. STATE APLIKASI & SUPABASE CLIENT
@@ -1998,26 +2005,26 @@ WHERE tanggal_open IS NULL;</pre>
     // 3. FUNGSI LOGIN & RBAC
     // =========================================================================
     function selectLoginRole(role) {
-      appState.selectedLoginRole = role;
+      appState.selectedLoginRole = role === 'admin' ? 'admin' : 'user';
       const tabUser = document.getElementById('tabRoleUser');
       const tabAdmin = document.getElementById('tabRoleAdmin');
       const hint = document.getElementById('roleHintText');
       const loginForm = document.querySelector('#loginScreen form');
-      const googlePanel = document.getElementById('adminGoogleLoginPanel');
-      if (role === 'user') {
+      const googlePanel = document.getElementById('googleLoginPanel');
+      if (appState.selectedLoginRole === 'user') {
         tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
         tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
-        hint.innerHTML = 'Akses <strong>User / Viewer</strong>: login dengan username dan kata sandi untuk melihat dashboard serta laporan PDF.';
+        hint.innerHTML = 'Akses <strong>User / Teknisi</strong>: login dengan Google terdaftar atau gunakan username dan kata sandi lama.';
         if (loginForm) loginForm.classList.remove('hidden');
-        if (googlePanel) googlePanel.classList.add('hidden');
+        if (googlePanel) googlePanel.classList.remove('hidden');
         const btn = document.getElementById('loginSubmitBtn');
-        if (btn) btn.textContent = 'Masuk sebagai User / Viewer';
+        if (btn) btn.textContent = 'Masuk sebagai User / Teknisi';
         document.getElementById('loginUsername').required = true;
         document.getElementById('loginPassword').required = true;
       } else {
         tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
         tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
-        hint.innerHTML = 'Akses <strong>Admin ISP</strong>: masuk menggunakan akun Google resmi Admin ISP.';
+        hint.innerHTML = 'Akses <strong>Admin ISP</strong>: hanya akun Google resmi Admin yang dapat masuk sebagai Admin.';
         if (loginForm) loginForm.classList.add('hidden');
         if (googlePanel) googlePanel.classList.remove('hidden');
         document.getElementById('loginUsername').required = false;
@@ -2045,8 +2052,20 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     const SIPOP_ADMIN_EMAIL = 'jakban.harjakutim@gmail.com';
+    const SIPOP_USER_EMAILS = new Set([
+      'ipunkcbx@gmail.com',
+      'ispjakutim.jakban@gmail.com',
+      'ridhanhakim@gmail.com',
+      'hasan.syazali@gmail.com',
+      'senggol.city@gmail.com',
+      'sitepoe86@gmail.com',
+      'bayu.devanda@gmail.com',
+      'ahmadfakih825@gmail.com',
+      'bambangpriyanto917@gmail.com',
+      'jikije@gmail.com'
+    ]);
 
-    async function handleGoogleAdminLogin() {
+    async function handleGoogleLogin() {
       const errBox = document.getElementById('loginErrorBox');
       try {
         if (typeof window.supabase === 'undefined') throw new Error('Library Supabase belum termuat.');
@@ -2063,18 +2082,22 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     async function acceptGoogleAdminSession(sb, session) {
-      const email = String(session?.user?.email || '').toLowerCase();
-      if (!email || email !== SIPOP_ADMIN_EMAIL) {
+      const email = String(session?.user?.email || '').trim().toLowerCase();
+      const isAdmin = email === SIPOP_ADMIN_EMAIL;
+      const isUser = SIPOP_USER_EMAILS.has(email);
+      if (!isAdmin && !isUser) {
         await sb.auth.signOut();
         appState.authSession = null;
         localStorage.removeItem('sipop_auth_session_v5');
         const errBox = document.getElementById('loginErrorBox');
-        if (errBox) { errBox.textContent = 'Akses ditolak. Akun Google ini bukan Admin ISP yang terdaftar.'; errBox.classList.remove('hidden'); }
+        if (errBox) { errBox.textContent = 'Akses ditolak. Email Google belum terdaftar sebagai User atau Admin SIPOP.'; errBox.classList.remove('hidden'); }
         return false;
       }
-      const adminSession = { username: email, displayName: 'Admin ISP • ' + email, role: 'admin', authProvider: 'google', userId: session.user.id };
+      const role = isAdmin ? 'admin' : 'user';
+      const displayName = isAdmin ? 'Admin ISP' : (session.user.user_metadata?.full_name || email);
+      const googleSession = { username: email, displayName, role, authProvider: 'google', userId: session.user.id };
       appState.supabaseClient = sb;
-      completeLogin(adminSession);
+      completeLogin(googleSession);
       return true;
     }
 
@@ -4624,7 +4647,7 @@ WHERE tanggal_open IS NULL;</pre>
         document.getElementById('sbAnonInput').value = appState.sbKey;
       }
 
-      // Pulihkan sesi OAuth Google dan validasi email Admin setiap kali aplikasi dibuka.
+      // Pulihkan sesi OAuth Google dan validasi allowlist Admin/User setiap kali aplikasi dibuka.
       try {
         if (typeof window.supabase !== 'undefined') {
           const authClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
