@@ -2065,6 +2065,13 @@ WHERE tanggal_open IS NULL;</pre>
       'jikije@gmail.com'
     ]);
 
+    // Admin hanya sah bila sesi berasal dari OAuth Google dan emailnya tepat satu akun resmi.
+    function isSipopAdminSession(session = appState.authSession) {
+      return session?.role === 'admin' &&
+        session?.authProvider === 'google' &&
+        String(session?.username || '').trim().toLowerCase() === SIPOP_ADMIN_EMAIL;
+    }
+
     async function handleGoogleLogin() {
       const errBox = document.getElementById('loginErrorBox');
       try {
@@ -2123,7 +2130,7 @@ WHERE tanggal_open IS NULL;</pre>
     function applyRoleUI() {
       const session = appState.authSession;
       if (!session) return;
-      const isAdmin = session.role === 'admin';
+      const isAdmin = isSipopAdminSession(session);
 
       const adminMenu = document.getElementById('adminConfigMenuGroup');
       const sidebarCta = document.getElementById('sidebarAdminCta');
@@ -2158,7 +2165,7 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     function handleDataSourceClick() {
-      if (appState.authSession && appState.authSession.role === 'admin') {
+      if (isSipopAdminSession()) {
         navigate('supabase');
       } else {
         showToast(appState.mode === 'live' ? 'Terhubung ke Supabase Live' : 'Mode Simulasi Jakutim (Hubungi Admin ISP untuk koneksi Live)');
@@ -2174,7 +2181,7 @@ WHERE tanggal_open IS NULL;</pre>
       try {
         const saved = localStorage.getItem(SIPOP_LAST_VIEW_KEY);
         if (!saved || !document.getElementById(`view-${saved}`)) return 'overview';
-        if (saved === 'supabase' && appState.authSession?.role !== 'admin') return 'overview';
+        if (saved === 'supabase' && !isSipopAdminSession()) return 'overview';
         return saved;
       } catch (err) {
         console.warn('Tidak dapat membaca halaman terakhir SIPOP:', err);
@@ -2183,7 +2190,7 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     function navigate(viewId) {
-      if (viewId === 'supabase' && (!appState.authSession || appState.authSession.role !== 'admin')) {
+      if (viewId === 'supabase' && !isSipopAdminSession()) {
         showToast('Menu Supabase & Akun hanya dapat diakses oleh Admin ISP');
         return;
       }
@@ -2909,8 +2916,7 @@ WHERE tanggal_open IS NULL;</pre>
       renderPmDashboard();
     }
     function pmIsGoogleAdmin(){
-      return appState.authSession?.role==='admin' && appState.authSession?.authProvider==='google' &&
-        String(appState.authSession?.username||'').toLowerCase()==='jakban.harjakutim@gmail.com';
+      return isSipopAdminSession();
     }
     function openPmScheduleForm(id){
       if(!pmIsGoogleAdmin()){showToast('Hanya Admin Google yang dapat mengelola jadwal PM');return;}
@@ -3959,7 +3965,7 @@ WHERE tanggal_open IS NULL;</pre>
           ? `<div class="text-[10px] text-emerald-700 mt-1 font-semibold">${r.status_reason}</div>`
           : '';
 
-        const actionBtn = (appState.authSession && appState.authSession.role === 'admin')
+        const actionBtn = isSipopAdminSession()
           ? `<button onclick="openUpdateTemuanModal('${encodeURIComponent(r.id_tiket || '')}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap">Update TL</button>`
           : `<span class="text-xs text-slate-400">-</span>`;
 
