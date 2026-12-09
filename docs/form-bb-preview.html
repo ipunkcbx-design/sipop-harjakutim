@@ -257,7 +257,7 @@ const airconHints={
 };
 const airconHintKey=clean.replace(/ \d+$/,'');
 const airconHint=airconHints[airconHintKey];
-const acPhotoMatch=clean.match(/^Foto AC (\\d+)$/);
+const acPhotoMatch=clean.match(/^Foto AC (\d+)$/);
 if(acPhotoMatch)control+='<p class="text-[10px] text-slate-400 mt-1">Ambil foto unit AC '+acPhotoMatch[1]+' secara keseluruhan setelah pemeriksaan/PM. Pastikan unit terlihat jelas.</p>';
 if(airconHint)control+='<p class="text-[10px] text-slate-400 mt-1">'+airconHint+'</p>';
 const gensetHints={
