@@ -225,7 +225,7 @@ function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clea
  control='<select id="'+id+'" class="field"><option value="">Pilih status kondisi AC POP</option><option value="NORMAL">NORMAL</option><option value="PERLU MONITORING">PERLU MONITORING</option><option value="GANGGUAN">GANGGUAN</option><option value="TIDAK ADA AC">TIDAK ADA AC</option></select><p class="text-[10px] text-slate-400 mt-1">Pilih satu status yang mewakili kondisi seluruh unit AC di POP.</p>';
  return '<div class="field-wrap"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'</div>';
 }
-if(/^Jenis AC \\d+$/.test(clean)){
+if(/^Jenis AC \d+$/.test(clean)){
  control='<select id="'+id+'" class="field"><option value="">Pilih jenis AC</option><option value="AC Split">AC Split</option><option value="AC Standing">AC Standing</option></select><p class="text-[10px] text-slate-400 mt-1">Pilih jenis unit sesuai bentuk dan pemasangan AC di lokasi.</p>';
  return '<div class="field-wrap"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'</div>';
 }
