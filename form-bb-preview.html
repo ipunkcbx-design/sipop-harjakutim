@@ -39,7 +39,7 @@ let current=0;
 // Menjaga isian antar-tahap selama halaman preview masih terbuka.
 const draftValues={};
 const DRAFT_STORAGE_KEY="sipop_form_bb_draft_v1";
-const historicalFields=new Set(["ID PEL LISTRIK","Jumlah PHASA KWH","Kapasitas MCB KWH","Merk Genset","MERK ENGINE","KAPASITAS","MERK GENERATOR","SN GENSET"]);
+const historicalFields=new Set(["Ada Genset?","ID PEL LISTRIK","Jumlah PHASA KWH","Kapasitas MCB KWH","Merk Genset","MERK ENGINE","KAPASITAS","MERK GENERATOR","SN GENSET"]);
 function isHistoricalField(label){return historicalFields.has(label);}
 function updateDraftStatus(message){const el=document.getElementById("draftStatus");if(el)el.textContent=message}
 function saveDraftLocal(){
@@ -188,7 +188,7 @@ function fillKwhFromHistory(rec){
  saveDraftLocal();
 }
 function latestGenset(popName){const key=normKey(popName);return (masterData.gensetHistory||[]).find(r=>normKey(r.name)===key)||null;}
-function fillGensetFromHistory(rec){if(!rec)return;Object.entries(rec.values||{}).forEach(([label,value])=>{if(value!==null&&value!==undefined&&value!=='')setComputed(label,value)});const info=document.getElementById('gensetHistoryInfo');if(info){info.textContent='Identitas genset diambil dari laporan '+(rec.date||'historis')+'. Teknisi cukup memeriksa kondisi dan pengukuran.';info.classList.remove('hide')}saveDraftLocal();}
+function fillGensetFromHistory(rec){if(!rec)return;setComputed('Ada Genset?','Y');Object.entries(rec.values||{}).forEach(([label,value])=>{if(value!==null&&value!==undefined&&value!=='')setComputed(label,value)});const info=document.getElementById('gensetHistoryInfo');if(info){info.textContent='Identitas genset diambil dari laporan '+(rec.date||'historis')+'. Teknisi cukup memeriksa kondisi dan pengukuran.';info.classList.remove('hide')}saveDraftLocal();}
 function searchPopResults(query){
  const box=document.getElementById('popSearchResults');if(!box)return;
  const q=normKey(query);
@@ -199,7 +199,7 @@ function searchPopResults(query){
  box.classList.remove('hide');
 }
 function resetPopSpecificHistory(){
- ['ID PEL LISTRIK','Jumlah PHASA KWH','Kapasitas MCB KWH','Merk Genset','MERK ENGINE','KAPASITAS','MERK GENERATOR','SN GENSET','Beban MCB KWH Phase R','Beban MCB KWH Phase S ','Beban MCB KWH  Phase T','Daya Listrik KWH','Total Daya Terpakai KWH','Presentasi Utilisasi kWH','Status KWH '].forEach(label=>{const id=fieldId(label);if(id)delete draftValues[id]});
+ ['Ada Genset?','ID PEL LISTRIK','Jumlah PHASA KWH','Kapasitas MCB KWH','Merk Genset','MERK ENGINE','KAPASITAS','MERK GENERATOR','SN GENSET','Beban MCB KWH Phase R','Beban MCB KWH Phase S ','Beban MCB KWH  Phase T','Daya Listrik KWH','Total Daya Terpakai KWH','Presentasi Utilisasi kWH','Status KWH '].forEach(label=>{const id=fieldId(label);if(id)delete draftValues[id]});
 }
 function choosePop(p){
  resetPopSpecificHistory();
