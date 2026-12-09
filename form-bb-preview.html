@@ -118,15 +118,15 @@ function calculateFormulas(){
  [['Presentasi Utilisasi MCB ACPDB Phasa R','Load MCB ACPDB Phasa R','Kapasitas MCB ACPDB Phasa R'],['Presentasi Utilisasi MCB ACPDB Phasa S','Load MCB ACPDB Phasa S','Kapasitas MCB ACPDB Phasa S'],['Presentasi Utilisasi MCB ACPDB Phasa T','Load MCB ACPDB Phasa T','Kapasitas MCB ACPDB Phasa T'],['Presentasi Utilisasi MCB DCPDB Main','Load MCB DCPDB Main','Kapasitas MCB DCPDB Main']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
 }
 function applyDeviceVisibility(){
- let active=valueOf('Ada Perangkat?')==='Y';
+ let previousActive=true;
  for(let n=1;n<=20;n++){
   const gateLabel=n===1?'Ada Perangkat?':`Apakah ada perangkat ${n}?`;
   const gateId=fieldId(gateLabel),gateEl=gateId&&document.getElementById(gateId),gateWrap=gateEl&&gateEl.closest('.field-wrap');
-  if(gateWrap){gateWrap.classList.toggle('hide',!active);gateEl.disabled=!active;}
-  const deviceActive=active&&valueOf(gateLabel)==='Y';
+  if(gateWrap){gateWrap.classList.toggle('hide',!previousActive);if(gateEl)gateEl.disabled=!previousActive;}
+  const deviceActive=previousActive&&valueOf(gateLabel)==='Y';
   const prefixes=['Nama Perangkat','Merk Perangkat','Type Perangkat','Sumber Power','Serial Number','Tegangan Kerja','Lokasi Rack Slot','Status Perangkat','Kondisi Perangkat','Temuan PM Perangkat','Rekomendasi Perangkat','Foto Perangkat','Foto Label Perangkat','Foto Temuan Perangkat'];
   prefixes.forEach(prefix=>{const field=groups[7].fields.find(f=>f.startsWith(prefix+' ')&&f.endsWith(' '+n));if(!field)return;const id=fieldId(field),el=id&&document.getElementById(id),wrap=el&&el.closest('.field-wrap');if(wrap)wrap.classList.toggle('hide',!deviceActive);if(el)el.disabled=!deviceActive;});
-  active=deviceActive;
+  previousActive=deviceActive;
  }
 }
 function applyVisibility(){
