@@ -39,7 +39,7 @@ let current=0;
 // Menjaga isian antar-tahap selama halaman preview masih terbuka.
 const draftValues={};
 const DRAFT_STORAGE_KEY="sipop_form_bb_draft_v1";
-const historicalFields=new Set(["Ada Genset?","ID PEL LISTRIK","Jumlah PHASA KWH","Kapasitas MCB KWH","Merk Genset","MERK ENGINE","KAPASITAS","MERK GENERATOR","SN GENSET"]);
+const historicalFields=new Set(["Ada KWH?","Ada Genset?","ID PEL LISTRIK","Jumlah PHASA KWH","Kapasitas MCB KWH","Merk Genset","MERK ENGINE","KAPASITAS","MERK GENERATOR","SN GENSET"]);
 function isHistoricalField(label){return historicalFields.has(label);}
 function updateDraftStatus(message){const el=document.getElementById("draftStatus");if(el)el.textContent=message}
 function saveDraftLocal(){
@@ -180,6 +180,7 @@ function latestKwh(popName){
 }
 function fillKwhFromHistory(rec){
  if(!rec)return;
+ setComputed('Ada KWH?','Y');
  // Identitas KWH bersifat tetap untuk POP; beban R/S/T wajib diukur ulang.
  [['ID PEL LISTRIK','ID PEL LISTRIK'],['Jumlah PHASA KWH','Jumlah PHASA KWH'],['Kapasitas MCB KWH','Kapasitas MCB KWH']].forEach(([label,key])=>{if(rec[key]!==null&&rec[key]!==undefined&&rec[key]!=='')setComputed(label,rec[key])});
  calculateFormulas();
@@ -199,7 +200,7 @@ function searchPopResults(query){
  box.classList.remove('hide');
 }
 function resetPopSpecificHistory(){
- ['Ada Genset?','ID PEL LISTRIK','Jumlah PHASA KWH','Kapasitas MCB KWH','Merk Genset','MERK ENGINE','KAPASITAS','MERK GENERATOR','SN GENSET','Beban MCB KWH Phase R','Beban MCB KWH Phase S ','Beban MCB KWH  Phase T','Daya Listrik KWH','Total Daya Terpakai KWH','Presentasi Utilisasi kWH','Status KWH '].forEach(label=>{const id=fieldId(label);if(id)delete draftValues[id]});
+ ['Ada KWH?','Ada Genset?','ID PEL LISTRIK','Jumlah PHASA KWH','Kapasitas MCB KWH','Merk Genset','MERK ENGINE','KAPASITAS','MERK GENERATOR','SN GENSET','Beban MCB KWH Phase R','Beban MCB KWH Phase S ','Beban MCB KWH  Phase T','Daya Listrik KWH','Total Daya Terpakai KWH','Presentasi Utilisasi kWH','Status KWH '].forEach(label=>{const id=fieldId(label);if(id)delete draftValues[id]});
 }
 function choosePop(p){
  resetPopSpecificHistory();
