@@ -77,7 +77,7 @@ function clearDraftLocal(){
 // Isi hanya setelah aturan Required/Valid If AppSheet dicocokkan. Tidak ada kewajiban yang diasumsikan.
 const validationRules={};
 // Rumus KWH di preview adalah perhitungan sementara (220V satu fasa; 380V tiga fasa), belum diverifikasi terhadap ekspresi AppSheet.
-const formulaFields=new Set(["Kapasitas Rectifier","Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2","Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH",$1,"Presentasi Utilisasi kWH","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
+const formulaFields=new Set(["Kapasitas Rectifier","Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2","Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Total Daya Terpakai KWH","Presentasi Utilisasi kWH","Status KWH","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
 function slug(s){return s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function fieldId(label){for(let g=0;g<groups.length;g++){const i=groups[g].fields.findIndex(f=>f.trim()===label.trim());if(i>=0)return 'f-'+g+'-'+i+'-'+slug(label.trim())}return null}
 function valueOf(label){const id=fieldId(label);if(!id)return '';const el=document.getElementById(id);if(el&&el.type!=='file')return el.value;return Object.prototype.hasOwnProperty.call(draftValues,id)?draftValues[id]:''}
