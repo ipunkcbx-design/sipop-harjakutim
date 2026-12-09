@@ -173,9 +173,9 @@ function calculateFormulas(){
  const phase=String(valueOf('Jumlah PHASA KWH')).trim();
  conditional(['Beban MCB KWH Phase S ','Beban MCB KWH  Phase T'],phase==='3 Phasa');
 }
-function inputType(label){const x=label.toLowerCase();if(/^jenis batre \\d+$/.test(x))return'select';if(/^tipe modul (control|power)( 2)?$/.test(x))return'text';if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
+function inputType(label){const x=label.toLowerCase();if(/^jenis batre \d+$/.test(x))return'select';if(/^tipe modul (control|power)( 2)?$/.test(x))return'text';if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
 function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),computed=formulaFields.has(clean),kind=computed?'text':inputType(clean);let control='';
- if(/^Jenis Batre \\d+$/.test(clean)){
+ if(/^Jenis Batre \d+$/.test(clean)){
  control='<select id="'+id+'" class="field"><option value="">Pilih jenis baterai</option><option value="LITHIUM">LITHIUM</option><option value="VRLA">VRLA</option></select>';
  return '<div class="field-wrap"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'</div>';
 }
