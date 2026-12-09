@@ -994,6 +994,12 @@
               <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Operasional</div>
               <ul class="space-y-1">
                 <li>
+                  <button onclick="navigate('formbbpreview')" data-nav="formbbpreview" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16M4 12h16M4 19h10M7 2v6m10-6v6"/></svg>
+                    <span>Form BB Preview</span>
+                  </button>
+                </li>
+                <li>
                   <button onclick="navigate('formbb')" data-nav="formbb" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                     <span>PM ISP (Form BB)</span>
@@ -1446,6 +1452,29 @@
                 <div class="smartpop-panel-foot"><span class="online-dot"></span> Status perangkat diperbarui dari profil telemetri site</div>
               </aside>
             </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW: FORM BB MOBILE PREVIEW (ISOLATED TEST PAGE)                -->
+          <!-- =============================================================== -->
+          <section id="view-formbbpreview" class="hidden space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Form BB Preview</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Pratinjau tampilan dan alur pengisian Form BB. Halaman ini masih tahap uji coba dan tidak mengirim data ke Supabase.</p>
+              </div>
+              <a href="form-bb-preview.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 text-xs font-bold">Buka halaman terpisah ↗</a>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+              <iframe
+                src="form-bb-preview.html"
+                title="Pratinjau Form BB Mobile"
+                loading="lazy"
+                class="w-full border-0 bg-slate-50"
+                style="height: min(82vh, 980px); min-height: 720px;"
+                referrerpolicy="same-origin"></iframe>
+            </div>
+            <p class="text-[10px] text-slate-400 px-1">Catatan: draft tersimpan secara lokal pada browser/perangkat yang digunakan. Foto belum ikut tersimpan dan AppSheet tetap menjadi jalur input operasional.</p>
           </section>
 
           <!-- =============================================================== -->
