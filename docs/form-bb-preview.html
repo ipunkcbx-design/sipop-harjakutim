@@ -173,22 +173,43 @@ async function loadMasterData(){
 }
 let masterPopRequestAttempts=0;
 let masterPopRetryTimer=null;
+function applyLiveMasterPop(rows,mode){
+ const clean=(Array.isArray(rows)?rows:[]).map(p=>({name:String(p.nama_pop||p.nama_pop_lengkap||p.kode_pop||''),code:String(p.kode_pop||''),category:String(p.kategori_pop||''),building:String(p.building||''),area:String(p.area||'')})).filter(p=>p.name||p.code);
+ if(!clean.length)return false;
+ masterData.pops=clean;
+ masterPopSource='Master Site SIPOP ('+(mode==='live'?'Supabase Live':'SIPOP')+')';
+ if(masterPopRetryTimer)clearTimeout(masterPopRetryTimer);
+ render();
+ const n=document.getElementById('masterDataStatus');
+ if(n)n.textContent='Master Site SIPOP live: '+clean.length+' POP';
+ return true;
+}
 function requestMasterPopFromHost(){
  if(window.parent===window){
   const n=document.getElementById('masterDataStatus');
-  if(n)n.textContent='Master Site live hanya tersedia saat Form BB dibuka dari website SIPOP.';
+  if(n)n.textContent='Buka Form BB melalui website SIPOP untuk mengambil Master Site live.';
   return;
  }
- if(masterData.pops&&masterData.pops.length)return;
+ try{
+  const bridge=window.parent.getSipopMasterPopForFormBB;
+  if(typeof bridge==='function'){
+   const result=bridge();
+   if(result&&result.rows&&result.rows.length){
+    if(applyLiveMasterPop(result.rows,result.mode))return;
+   }
+   const n=document.getElementById('masterDataStatus');
+   if(n)n.textContent=result&&result.mode==='live'?'Master Site terhubung, tetapi belum ada baris POP.':'Menunggu koneksi Supabase Live dari website SIPOP...';
+  }
+ }catch(err){
+  const n=document.getElementById('masterDataStatus');
+  if(n)n.textContent='Jembatan Master Site belum dapat diakses: '+(err.message||String(err));
+ }
  masterPopRequestAttempts++;
- window.parent.postMessage({type:'SIPOP_FORMBB_REQUEST_MASTER_POP'},window.location.origin);
- const n=document.getElementById('masterDataStatus');
- if(n)n.textContent='Menghubungkan ke Master Site SIPOP... percobaan '+masterPopRequestAttempts;
  if(masterPopRetryTimer)clearTimeout(masterPopRetryTimer);
- if(masterPopRequestAttempts<30){
-  masterPopRetryTimer=setTimeout(requestMasterPopFromHost,1000);
- }else if(n){
-  n.textContent='Master Site belum merespons. Pastikan website SIPOP selesai memuat data dan coba muat ulang halaman.';
+ if(masterPopRequestAttempts<60)masterPopRetryTimer=setTimeout(requestMasterPopFromHost,1000);
+ else{
+  const n=document.getElementById('masterDataStatus');
+  if(n)n.textContent='Belum menerima Master Site. Periksa koneksi Supabase pada website SIPOP.';
  }
 }
 window.addEventListener('message',function(event){
