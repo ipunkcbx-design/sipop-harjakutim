@@ -148,23 +148,26 @@ function calculateFormulas(){
  [['Presentasi Utilisasi MCB ACPDB Phasa R','Load MCB ACPDB Phasa R','Kapasitas MCB ACPDB Phasa R'],['Presentasi Utilisasi MCB ACPDB Phasa S','Load MCB ACPDB Phasa S','Kapasitas MCB ACPDB Phasa S'],['Presentasi Utilisasi MCB ACPDB Phasa T','Load MCB ACPDB Phasa T','Kapasitas MCB ACPDB Phasa T'],['Presentasi Utilisasi MCB DCPDB Main','Load MCB DCPDB Main','Kapasitas MCB DCPDB Main']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
  updateRectifierUtilization();
 }function applyDeviceVisibility(){
- let active=valueOf('Ada Perangkat?')==='Y';
+ let previousActive=valueOf('Ada Perangkat?')==='Y';
  for(let n=1;n<=20;n++){
   const gateLabel=n===1?'Ada Perangkat?':`Apakah ada perangkat ${n}?`;
   const gateId=fieldId(gateLabel),gateEl=gateId&&document.getElementById(gateId),gateWrap=gateEl&&gateEl.closest('.field-wrap');
-  if(gateWrap){gateWrap.classList.toggle('hide',!active);gateEl.disabled=!active;}
-  const roles=['nama','merk','type','power','serial','tegangan','lokasi','status','kondisi','temuan','rekomendasi','foto','fotolabel','fototemuan'];
-  roles.forEach(role=>{
-   const field=groups[7].fields.find(f=>f.endsWith(' '+n)&&(
-    (role==='nama'&&f.startsWith('Nama Perangkat'))||(role==='merk'&&f.startsWith('Merk Perangkat'))||(role==='type'&&f.startsWith('Type Perangkat'))||(role==='power'&&f.startsWith('Sumber Power'))||(role==='serial'&&f.startsWith('Serial Number'))||(role==='tegangan'&&f.startsWith('Tegangan Kerja'))||(role==='lokasi'&&f.startsWith('Lokasi Rack'))||(role==='status'&&f.startsWith('Status Perangkat'))||(role==='kondisi'&&f.startsWith('Kondisi Perangkat'))||(role==='temuan'&&f.startsWith('Temuan PM'))||(role==='rekomendasi'&&f.startsWith('Rekomendasi'))||(role==='foto'&&f.startsWith('Foto Perangkat'))||(role==='fotolabel'&&f.startsWith('Foto Label'))||(role==='fototemuan'&&f.startsWith('Foto Temuan'))
-   ));
+  if(gateWrap){gateWrap.classList.toggle('hide',!previousActive);gateEl.disabled=!previousActive;}
+  const deviceActive=previousActive&&valueOf(gateLabel)==='Y';
+  const roleStarts=[
+   ['nama','Nama Perangkat'],['merk','Merk Perangkat'],['type','Type Perangkat'],['power','Sumber Power'],
+   ['serial','Serial Number'],['tegangan','Tegangan Kerja'],['lokasi','Lokasi Rack'],['status','Status Perangkat'],
+   ['kondisi','Kondisi Perangkat'],['temuan','Temuan PM'],['rekomendasi','Rekomendasi'],
+   ['foto','Foto Perangkat'],['fotolabel','Foto Label'],['fototemuan','Foto Temuan']
+  ];
+  roleStarts.forEach(([role,prefix])=>{
+   const field=groups[7].fields.find(f=>f.startsWith(prefix+' ')&&f.endsWith(' '+n));
    if(!field)return;
    const id=fieldId(field),el=id&&document.getElementById(id),wrap=el&&el.closest('.field-wrap');if(!wrap)return;
-   wrap.classList.toggle('hide',!active);
-   if(el)el.disabled=!active;
+   wrap.classList.toggle('hide',!deviceActive);
+   if(el)el.disabled=!deviceActive;
   });
-  const answer=valueOf(gateLabel);
-  active=active&&answer==='Y';
+  previousActive=deviceActive;
  }
 }
 function applyVisibility(){
@@ -216,10 +219,8 @@ function applyVisibility(){
 function inputType(label){const x=label.toLowerCase();if(/^jenis batre \d+$/.test(x))return'select';if(/^tipe modul (control|power)( 2)?$/.test(x))return'text';if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
 function deviceFieldHTML(clean,idx){
  const id='f-'+idx+'-'+slug(clean);
- const match=clean.match(/^(Ada Perangkat\\?|Apakah ada perangkat (\\d+)\\?|(.+?) (\\d+))$/);
- if(!match)return null;
- const gate=clean==='Ada Perangkat?'||/^Apakah ada perangkat \\d+\\?$/.test(clean);
- const n=clean==='Ada Perangkat?'?1:(gate?Number(clean.match(/(\\d+)/)[1]):Number(clean.match(/(\\d+)$/)[1]));
+ const gate=clean==='Ada Perangkat?'||clean.startsWith('Apakah ada perangkat ');
+ const n=clean==='Ada Perangkat?'?1:Number((clean.match(/(\\d+)/)||[])[1]||((clean.match(/(\\d+)$/)||[])[1]));
  const role=gate?'gate':clean.startsWith('Nama Perangkat')?'nama':clean.startsWith('Merk Perangkat')?'merk':clean.startsWith('Type Perangkat')?'type':clean.startsWith('Sumber Power')?'power':clean.startsWith('Serial Number')?'serial':clean.startsWith('Tegangan Kerja')?'tegangan':clean.startsWith('Lokasi Rack')?'lokasi':clean.startsWith('Status Perangkat')?'status':clean.startsWith('Kondisi Perangkat')?'kondisi':clean.startsWith('Temuan PM')?'temuan':clean.startsWith('Rekomendasi')?'rekomendasi':clean.startsWith('Foto Label')?'fotolabel':clean.startsWith('Foto Temuan')?'fototemuan':clean.startsWith('Foto Perangkat')?'foto':'';
  const help={
  gate:n===1?'Pilih YA jika terdapat perangkat yang perlu didata di POP. Pilih TIDAK jika tidak ada.':`Pilih YA jika masih ada perangkat berikutnya yang perlu didata. Pilih TIDAK untuk mengakhiri daftar perangkat.`,
