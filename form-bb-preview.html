@@ -18,7 +18,7 @@
 </main>
 <div class="bottom-bar fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200">
  <div class="app px-3 sm:px-5 pt-3 flex items-center gap-2"><button id="prevBtn" class="h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-600 font-bold text-sm" onclick="move(-1)">← Kembali</button><button class="h-12 px-4 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs" onclick="window.print()">Cetak preview</button><button id="nextBtn" class="h-12 flex-1 rounded-xl bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-900/15" onclick="move(1)">Selanjutnya →</button></div>
- <div class="app px-4 pt-2 pb-1 text-center text-[9px] text-slate-400">Preview antarmuka • belum mengirim atau mengubah data Supabase</div>
+ <div class="app px-4 pt-2 pb-1 flex items-center justify-between gap-2 text-[9px] text-slate-400"><span id="draftStatus" aria-live="polite">Draft lokal belum dimuat</span><button type="button" id="clearDraftBtn" class="font-bold text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50">Hapus draft</button></div><div class="app px-4 pb-1 text-center text-[9px] text-slate-400">Preview • draft tersimpan di perangkat ini, belum dikirim ke Supabase</div>
 </div>
 </div>
 <script>
@@ -37,6 +37,34 @@ const steps=[
 let current=0;
 // Menjaga isian antar-tahap selama halaman preview masih terbuka.
 const draftValues={};
+const DRAFT_STORAGE_KEY="sipop_form_bb_draft_v1";
+function updateDraftStatus(message){const el=document.getElementById("draftStatus");if(el)el.textContent=message}
+function saveDraftLocal(){
+ try{
+  const fields={};
+  Object.keys(draftValues).forEach(id=>{if(typeof draftValues[id]==="string")fields[id]=draftValues[id]});
+  const payload={version:1,savedAt:new Date().toISOString(),fields};
+  localStorage.setItem(DRAFT_STORAGE_KEY,JSON.stringify(payload));
+  updateDraftStatus("Draft tersimpan di perangkat • "+new Date(payload.savedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}));
+  return true;
+ }catch(err){updateDraftStatus("Gagal menyimpan draft lokal (penyimpanan browser tidak tersedia)");return false}
+}
+function loadDraftLocal(){
+ try{
+  const raw=localStorage.getItem(DRAFT_STORAGE_KEY);
+  if(!raw){updateDraftStatus("Belum ada draft tersimpan di perangkat ini");return}
+  const parsed=JSON.parse(raw);
+  if(!parsed||parsed.version!==1||!parsed.fields||typeof parsed.fields!=="object")throw new Error("Format draft tidak sesuai");
+  Object.keys(parsed.fields).forEach(id=>{if(typeof parsed.fields[id]==="string"&&!id.startsWith("file-"))draftValues[id]=parsed.fields[id]});
+  const when=parsed.savedAt?new Date(parsed.savedAt).toLocaleString("id-ID"):"waktu tidak diketahui";
+  updateDraftStatus("Draft dipulihkan • terakhir tersimpan "+when);
+ }catch(err){updateDraftStatus("Draft tidak dapat dibaca; isi baru tetap bisa digunakan")}
+}
+function clearDraftLocal(){
+ if(!confirm("Hapus draft Form BB yang tersimpan di perangkat ini?"))return;
+ try{localStorage.removeItem(DRAFT_STORAGE_KEY);Object.keys(draftValues).forEach(id=>delete draftValues[id]);render();updateDraftStatus("Draft lokal dihapus");}
+ catch(err){updateDraftStatus("Draft tidak dapat dihapus dari penyimpanan browser")}
+}
 // Isi hanya setelah aturan Required/Valid If AppSheet dicocokkan. Tidak ada kewajiban yang diasumsikan.
 const validationRules={};
 const formulaFields=new Set(["Kapasitas Rectifier"," Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2"," Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Total Daya Terpakai KWH","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
@@ -105,8 +133,11 @@ function validateCurrentStep(showErrors=false){
  return errors;
 }
 function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div><div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>fieldHTML(f,g+'-'+i)).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id))el.value=draftValues[el.id]});calculateFormulas();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
-document.getElementById('formSections').addEventListener('input',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.value;calculateFormulas();applyVisibility()}});
-document.getElementById('formSections').addEventListener('change',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.value;calculateFormulas();applyVisibility()}});
+document.getElementById('formSections').addEventListener('input',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
+document.getElementById('formSections').addEventListener('change',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
 function move(d){if(d>0){const errors=validateCurrentStep(true);if(errors.length){alert('Periksa isian pada tahap ini sebelum melanjutkan.');return}}if(current===steps.length-1&&d>0){alert('Preview tampilan selesai. Belum ada data yang dikirim atau disimpan.');return}current=Math.max(0,Math.min(steps.length-1,current+d));render();window.scrollTo({top:0,behavior:'smooth'})}
+loadDraftLocal();
+document.getElementById("clearDraftBtn").addEventListener("click",clearDraftLocal);
+window.addEventListener("beforeunload",saveDraftLocal);
 render();
 </script></body></html>
