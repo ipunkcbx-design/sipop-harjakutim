@@ -166,9 +166,15 @@ async function loadMasterData(){
 }
 function normKey(v){return String(v??'').normalize('NFKC').replace(/\\s+/g,' ').trim().toLocaleLowerCase('id-ID')}
 function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function historyDate(value){
+ if(!value)return 0;const s=String(value);
+ let m=s.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})(?:\\s+(\\d{1,2})\\.(\\d{2})\\.(\\d{2}))?/);
+ if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),Number(m[4]||0),Number(m[5]||0),Number(m[6]||0)).getTime();
+ const t=Date.parse(s);return Number.isFinite(t)?t:0;
+}
 function latestKwh(popName){
  const key=normKey(popName);
- return (masterData.kwhHistory||[]).filter(r=>normKey(r['Nama POP'])===key).sort((a,b)=>String(b['Tanggal Pelaksanaan']||'').localeCompare(String(a['Tanggal Pelaksanaan']||'')))[0]||null;
+ return (masterData.kwhHistory||[]).filter(r=>normKey(r['Nama POP'])===key).sort((a,b)=>historyDate(b['Tanggal Pelaksanaan'])-historyDate(a['Tanggal Pelaksanaan']))[0]||null;
 }
 function fillKwhFromHistory(rec){
  if(!rec)return;
@@ -200,7 +206,7 @@ function choosePop(p){
  else if(info){info.textContent='Belum ada riwayat KWH untuk POP ini di workbook.';info.classList.remove('hide')}
  saveDraftLocal();applyVisibility();
 }
-function inputType(label){const x=label.toLowerCase();if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail|jumlah phasa kwh/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
+function inputType(label){const x=label.toLowerCase();if(enumKey(label))return'select';if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail|jumlah phasa kwh/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
 function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),kind=inputType(clean),computed=formulaFields.has(label);let control='';if(label==='Nama POP'){control='<div class="relative"><input id="'+id+'" type="search" class="field" autocomplete="off" placeholder="Cari nama atau kode POP"><div id="popSearchResults" class="hide absolute z-30 top-full mt-1 left-0 right-0 max-h-64 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl"></div><div id="popSelectionInfo" class="hide text-[10px] text-slate-500 mt-1"></div></div>'}else if(kind==='file'){control='<div class="photo-box"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center text-lg">＋</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-700">Ambil foto / pilih file</div><div class="text-[10px] text-slate-400">Penyimpanan foto akan diatur pada tahap integrasi</div><input id="'+id+'" type="file" accept="image/*" capture="environment" class="mt-2 block w-full"></div></div>'}else if(kind==='select'){const key=enumKey(clean);const opts=key?(enumOptions[key]||[]):(clean==='Jumlah PHASA KWH'?['1 Phasa','3 Phasa']:['Y','N']);control='<select id="'+id+'" class="field"><option value="">Pilih '+(key?'nilai':'jawaban')+'</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>'}else if(kind==='textarea'){control='<textarea id="'+id+'" rows="3" class="field resize-y" placeholder="Isi '+clean.toLowerCase()+'"></textarea>'}else{control='<input id="'+id+'" type="'+(kind==='number'?'number':kind==='date'?'date':'text')+'" '+(kind==='number'?'step="any" inputmode="decimal"':'')+' class="field" placeholder="'+(computed?'Dihitung otomatis setelah formula AppSheet diverifikasi':'Isi '+clean.toLowerCase())+'" '+(computed?'readonly':'')+'>'}return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
 function currentStepFieldIds(){
  const ids=[];
