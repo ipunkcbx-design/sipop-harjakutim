@@ -113,8 +113,8 @@ function calculateFormulas(){
   ['Kapasitas Rectifier 2','Kapasitas Modul Power Terpasang 2','Jumlah Modul Power Terpasang 2']
  ];
  pairs.forEach(([out,a,b])=>{const x=num(a),y=num(b);setComputed(out,x==null||y==null?'':fmt(x*y))});
- [[' Presentase Utilisasi Recti','Load Rectifier','Kapasitas Rectifier'],[' Presentase Utilisasi Recti 2','Load Rectifier 2','Kapasitas Rectifier 2']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
- [['Status Utilisasi Rectifier','Load Rectifier','Kapasitas Rectifier'],['Status Utilisasi Rectifier 2','Load Rectifier 2','Kapasitas Rectifier 2']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap),ratio=x!=null&&y!=null&&y!==0?x/y:null;setComputed(out,ratio==null?'':(ratio>0.8?'WARNING':ratio>0.51?'ALERT':'GOOD'))});
+ [['Presentase Utilisasi Recti','Load Rectifier','Kapasitas Rectifier'],['Presentase Utilisasi Recti 2','Load Rectifier 2','Kapasitas Rectifier 2']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);const pct=(x===null||y===null||y<=0)?'':(x/y*100).toFixed(2).replace('.',',')+'%';setComputed(out,pct)});
+ [['Status Utilisasi Rectifier','Load Rectifier','Kapasitas Rectifier'],['Status Utilisasi Rectifier 2','Load Rectifier 2','Kapasitas Rectifier 2']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap),ratio=(x===null||y===null||y<=0)?null:x/y;setComputed(out,ratio===null?'':(ratio>0.8?'WARNING':ratio>0.51?'ALERT':'GOOD'))});
  const phases=String(valueOf('Jumlah PHASA KWH')).trim();
  const r=num('Beban MCB KWH Phase R'),ss=num('Beban MCB KWH Phase S '),t=num('Beban MCB KWH  Phase T');
  const total=phases==='1 Phasa'?(r==null?null:r*220):(phases==='3 Phasa'?(r==null||ss==null||t==null?null:(r+ss+t)*220):null);
