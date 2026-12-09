@@ -11,6 +11,7 @@
  <div class="px-4 pb-3"><div class="flex justify-between text-[11px] text-slate-500 mb-2"><span id="stepCounter">Tahap 1 dari 9</span><span id="stepPercent">11%</span></div><div class="flex gap-1.5" id="progress"></div></div>
 </header>
 <main class="safe px-3 sm:px-5 pt-4">
+ <div id="masterDataStatus" class="text-[10px] text-slate-500 mb-2" aria-live="polite">Menyiapkan master POP dan riwayat KWH...</div>
  <div class="rounded-2xl bg-blue-50 border border-blue-100 p-3 mb-4 flex gap-3"><div class="text-blue-700 text-xl">ℹ</div><div><div class="text-xs font-extrabold text-blue-900">Rancangan tampilan mobile</div><p class="text-[11px] text-blue-800 mt-1 leading-relaxed">Rumus KWH sudah dicocokkan dengan konfigurasi AppSheet: Daya Listrik, Total Daya Terpakai, Utilisasi, dan Status. Formula bagian lain masih menunggu verifikasi.</p></div></div>
  <div class="flex items-end justify-between gap-3 mb-3"><div><div class="text-[10px] font-extrabold uppercase tracking-widest text-blue-700" id="stepEyebrow">IDENTITAS</div><h1 class="text-xl font-extrabold tracking-tight mt-1" id="stepTitle">Identitas Pekerjaan</h1><p class="text-xs text-slate-500 mt-1" id="stepDesc">Informasi dasar pelaksanaan PM ISP.</p></div><div class="text-right shrink-0"><div class="text-2xl font-black text-slate-200" id="stepNumber">01</div><div class="text-[9px] font-bold text-slate-400">FORM BB</div></div></div>
  <div id="formSections" class="space-y-4"></div>
@@ -140,16 +141,67 @@ const enumOptions={
 };
 function enumKey(label){
  const x=label.trim().toLowerCase();
- if(x.startsWith("merk rectifier"))return "Merk Rectifier";
- if(x.startsWith("merk batre bank"))return "Merk Batre Bank 1";
- if(x.startsWith("jenis batre"))return "Jenis Batre 1";
- if(x.startsWith("tipe batre"))return "Tipe Batre 1";
- if(x.startsWith("tipe modul control"))return "Tipe Modul Control";
- if(x.startsWith("tipe modul power"))return "Tipe Modul Power";
+ if(x.startsWith("merk rectifier"))return "merkRectifier";
+ if(x.startsWith("merk batre bank"))return "merkBatre";
+ if(x.startsWith("jenis batre"))return "jenisBatre";
+ if(x.startsWith("tipe batre"))return "tipeBatre";
+ if(x.startsWith("tipe modul control"))return "tipeModulControl";
+ if(x.startsWith("tipe modul power"))return "tipeModulPower";
  return null;
 }
+let masterData={pops:[],kwhHistory:[],enums:{}};
+async function loadMasterData(){
+ try{
+  const response=await fetch('./form-bb-data.json',{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  masterData=await response.json();
+  Object.entries(masterData.enums||{}).forEach(([key,values])=>{if(Array.isArray(values))enumOptions[key]=values});
+  render();
+  const n=document.getElementById('masterDataStatus');
+  if(n)n.textContent='Master POP '+masterData.pops.length+' data • riwayat KWH '+masterData.kwhHistory.length+' data • Enum dari workbook';
+ }catch(err){
+  const n=document.getElementById('masterDataStatus');
+  if(n)n.textContent='Master data belum terpasang. Tambahkan form-bb-data.json dari workbook JAKUTIM JUARA.';
+ }
+}
+function normKey(v){return String(v??'').normalize('NFKC').replace(/\\s+/g,' ').trim().toLocaleLowerCase('id-ID')}
+function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function latestKwh(popName){
+ const key=normKey(popName);
+ return (masterData.kwhHistory||[]).filter(r=>normKey(r['Nama POP'])===key).sort((a,b)=>String(b['Tanggal Pelaksanaan']||'').localeCompare(String(a['Tanggal Pelaksanaan']||'')))[0]||null;
+}
+function fillKwhFromHistory(rec){
+ if(!rec)return;
+ const mapping=[['ID PEL LISTRIK','ID PEL LISTRIK'],['Jumlah PHASA KWH','Jumlah PHASA KWH'],['Kapasitas MCB KWH','Kapasitas MCB KWH'],['Beban MCB KWH Phase R','Beban MCB KWH Phase R'],['Beban MCB KWH Phase S ','Beban MCB KWH Phase S '],['Beban MCB KWH  Phase T','Beban MCB KWH  Phase T']];
+ mapping.forEach(([label,key])=>{if(rec[key]!==null&&rec[key]!==undefined&&rec[key]!=='')setComputed(label,rec[key])});
+ calculateFormulas();
+ const info=document.getElementById('kwhHistoryInfo');
+ if(info){info.textContent='Terisi dari laporan historis '+(rec['Tanggal Pelaksanaan']?new Date(rec['Tanggal Pelaksanaan']).toLocaleDateString('id-ID'):'(tanggal tidak tersedia)')+'. Mohon verifikasi data sebelum digunakan.';info.classList.remove('hide')}
+ saveDraftLocal();
+}
+function searchPopResults(query){
+ const box=document.getElementById('popSearchResults');if(!box)return;
+ const q=normKey(query);
+ if(q.length<2){box.classList.add('hide');return}
+ const matches=(masterData.pops||[]).filter(p=>normKey(p.name).includes(q)).slice(0,30);
+ box._matches=matches;
+ box.innerHTML=matches.length?matches.map((p,i)=>'<button type="button" data-pop-index="'+i+'" class="block w-full text-left px-3 py-3 border-b border-slate-100 hover:bg-blue-50"><b class="block text-xs">'+esc(p.name)+'</b><span class="text-[10px] text-slate-500">'+esc([p.category,p.building,p.area].filter(Boolean).join(' • '))+'</span></button>').join(''):'<div class="p-3 text-xs text-slate-500">Tidak ada POP yang cocok.</div>';
+ box.classList.remove('hide');
+}
+function choosePop(p){
+ const id=fieldId('Nama POP'),el=document.getElementById(id);
+ if(el){el.value=p.name;draftValues[id]=p.name}
+ const results=document.getElementById('popSearchResults');if(results)results.classList.add('hide');
+ const meta=document.getElementById('popSelectionInfo');
+ if(meta){meta.textContent=[p.category,p.building,p.area].filter(Boolean).join(' • ');meta.classList.remove('hide')}
+ const hist=latestKwh(p.name),info=document.getElementById('kwhHistoryInfo');
+ if(info)info.classList.add('hide');
+ if(hist)fillKwhFromHistory(hist);
+ else if(info){info.textContent='Belum ada riwayat KWH untuk POP ini di workbook.';info.classList.remove('hide')}
+ saveDraftLocal();applyVisibility();
+}
 function inputType(label){const x=label.toLowerCase();if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail|jumlah phasa kwh/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
-function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),kind=inputType(clean),computed=formulaFields.has(label);let control='';if(kind==='file'){control='<div class="photo-box"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center text-lg">＋</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-700">Ambil foto / pilih file</div><div class="text-[10px] text-slate-400">Penyimpanan foto akan diatur pada tahap integrasi</div><input id="'+id+'" type="file" accept="image/*" capture="environment" class="mt-2 block w-full"></div></div>'}else if(kind==='select'){const key=enumKey(clean);const opts=key?enumOptions[key]:(clean==='Jumlah PHASA KWH'?['1 Phasa','3 Phasa']:['Y','N']);control='<select id="'+id+'" class="field"><option value="">Pilih '+(key?'nilai':'jawaban')+'</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>'}else if(kind==='textarea'){control='<textarea id="'+id+'" rows="3" class="field resize-y" placeholder="Isi '+clean.toLowerCase()+'"></textarea>'}else{control='<input id="'+id+'" type="'+(kind==='number'?'number':kind==='date'?'date':'text')+'" '+(kind==='number'?'step="any" inputmode="decimal"':'')+' class="field" placeholder="'+(computed?'Dihitung otomatis setelah formula AppSheet diverifikasi':'Isi '+clean.toLowerCase())+'" '+(computed?'readonly':'')+'>'}return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
+function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),kind=inputType(clean),computed=formulaFields.has(label);let control='';if(label==='Nama POP'){control='<div class="relative"><input id="'+id+'" type="search" class="field" autocomplete="off" placeholder="Cari nama atau kode POP"><div id="popSearchResults" class="hide absolute z-30 top-full mt-1 left-0 right-0 max-h-64 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl"></div><div id="popSelectionInfo" class="hide text-[10px] text-slate-500 mt-1"></div></div>'}else if(kind==='file'){control='<div class="photo-box"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center text-lg">＋</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-700">Ambil foto / pilih file</div><div class="text-[10px] text-slate-400">Penyimpanan foto akan diatur pada tahap integrasi</div><input id="'+id+'" type="file" accept="image/*" capture="environment" class="mt-2 block w-full"></div></div>'}else if(kind==='select'){const key=enumKey(clean);const opts=key?(enumOptions[key]||[]):(clean==='Jumlah PHASA KWH'?['1 Phasa','3 Phasa']:['Y','N']);control='<select id="'+id+'" class="field"><option value="">Pilih '+(key?'nilai':'jawaban')+'</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>'}else if(kind==='textarea'){control='<textarea id="'+id+'" rows="3" class="field resize-y" placeholder="Isi '+clean.toLowerCase()+'"></textarea>'}else{control='<input id="'+id+'" type="'+(kind==='number'?'number':kind==='date'?'date':'text')+'" '+(kind==='number'?'step="any" inputmode="decimal"':'')+' class="field" placeholder="'+(computed?'Dihitung otomatis setelah formula AppSheet diverifikasi':'Isi '+clean.toLowerCase())+'" '+(computed?'readonly':'')+'>'}return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
 function currentStepFieldIds(){
  const ids=[];
  steps[current].groups.forEach(g=>groups[g].fields.forEach((f,i)=>ids.push('f-'+g+'-'+i+'-'+slug(f.trim()))));
@@ -177,11 +229,21 @@ function validateCurrentStep(showErrors=false){
  if(box){box.textContent=errors.slice(0,5).join(' • ');box.classList.toggle('hide',!showErrors||!errors.length)}
  return errors;
 }
-function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div><div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>fieldHTML(f,g+'-'+i)).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id))el.value=draftValues[el.id]});calculateFormulas();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
-document.getElementById('formSections').addEventListener('input',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
+function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div><div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+(g===3?'<div id="kwhHistoryInfo" class="hide col-span-full rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-800"></div>':'')+''+group.fields.map((f,i)=>fieldHTML(f,g+'-'+i)).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id))el.value=draftValues[el.id]});calculateFormulas();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
+document.getElementById('formSections').addEventListener('input',e=>{
+ const el=e.target;
+ if(el&&el.id===fieldId('Nama POP')){searchPopResults(el.value);return}
+ if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.value;calculateFormulas();applyVisibility();saveDraftLocal()}
+});
+document.getElementById('formSections').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-pop-index]');if(!btn)return;
+ const box=document.getElementById('popSearchResults');const p=box?box._matches?.[Number(btn.dataset.popIndex)]:null;if(p)choosePop(p);
+});
+document.addEventListener('click',e=>{const box=document.getElementById('popSearchResults');if(box&&!e.target.closest('#popSearchResults')&&e.target.id!==fieldId('Nama POP'))box.classList.add('hide')});
 document.getElementById('formSections').addEventListener('change',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
 function move(d){if(d>0){const errors=validateCurrentStep(true);if(errors.length){alert('Periksa isian pada tahap ini sebelum melanjutkan.');return}}if(current===steps.length-1&&d>0){alert('Preview tampilan selesai. Belum ada data yang dikirim atau disimpan.');return}current=Math.max(0,Math.min(steps.length-1,current+d));render();window.scrollTo({top:0,behavior:'smooth'})}
 loadDraftLocal();
+loadMasterData();
 document.getElementById("clearDraftBtn").addEventListener("click",clearDraftLocal);
 window.addEventListener("beforeunload",saveDraftLocal);
 render();
