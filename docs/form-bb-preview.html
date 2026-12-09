@@ -171,22 +171,37 @@ async function loadMasterData(){
   requestMasterPopFromHost();
  }
 }
+let masterPopRequestAttempts=0;
+let masterPopRetryTimer=null;
 function requestMasterPopFromHost(){
  if(window.parent===window){
   const n=document.getElementById('masterDataStatus');
   if(n)n.textContent='Master Site live hanya tersedia saat Form BB dibuka dari website SIPOP.';
   return;
  }
+ if(masterData.pops&&masterData.pops.length)return;
+ masterPopRequestAttempts++;
  window.parent.postMessage({type:'SIPOP_FORMBB_REQUEST_MASTER_POP'},window.location.origin);
+ const n=document.getElementById('masterDataStatus');
+ if(n)n.textContent='Menghubungkan ke Master Site SIPOP... percobaan '+masterPopRequestAttempts;
+ if(masterPopRetryTimer)clearTimeout(masterPopRetryTimer);
+ if(masterPopRequestAttempts<30){
+  masterPopRetryTimer=setTimeout(requestMasterPopFromHost,1000);
+ }else if(n){
+  n.textContent='Master Site belum merespons. Pastikan website SIPOP selesai memuat data dan coba muat ulang halaman.';
+ }
 }
 window.addEventListener('message',function(event){
  if(event.origin!==window.location.origin||!event.data||event.data.type!=='SIPOP_FORMBB_MASTER_POP')return;
  const rows=Array.isArray(event.data.rows)?event.data.rows:[];
  masterData.pops=rows.map(p=>({name:String(p.nama_pop||p.nama_pop_lengkap||p.kode_pop||''),code:String(p.kode_pop||''),category:String(p.kategori_pop||''),building:String(p.building||''),area:String(p.area||'')})).filter(p=>p.name||p.code);
- masterPopSource='Master Site SIPOP (Supabase)';
- render();
+ if(masterData.pops.length){
+  masterPopSource='Master Site SIPOP (Supabase)';
+  if(masterPopRetryTimer)clearTimeout(masterPopRetryTimer);
+  render();
+ }
  const n=document.getElementById('masterDataStatus');
- if(n)n.textContent='Master Site SIPOP live: '+masterData.pops.length+' POP • riwayat KWH '+masterData.kwhHistory.length+' data • Enum referensi';
+ if(n)n.textContent=masterData.pops.length?'Master Site SIPOP live: '+masterData.pops.length+' POP • riwayat KWH '+masterData.kwhHistory.length+' data • Enum referensi':'Terhubung ke SIPOP, tetapi Master Site belum mengirim data POP.';
 });
 function normKey(v){return String(v??'').normalize('NFKC').replace(/\s+/g,' ').trim().toLocaleLowerCase('id-ID')}
 function normPopKey(v){return normKey(v).replace(/\s*:\s*pop-[a-z0-9]+\s*$/i,'').replace(/\s+(shelter|mini pop|gh|gd)\s*$/i,'').trim()}
