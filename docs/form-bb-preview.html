@@ -297,7 +297,16 @@ const gensetHints={
 };
 const hint=gensetHints[clean];
 if(hint)control+='<p class="text-[10px] text-slate-400 mt-1">'+hint+'</p>';
-return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
+const photoLabels={
+ 'DOKUMENTASI STEAM AC#1':'Foto 1 – Indoor AC',
+ 'DOKUMENTASI STEAM AC#2':'Foto 2 – Outdoor AC',
+ 'DOKUMENTASI STEAM AC#3':'Foto 3 – Nameplate AC',
+ 'DOKUMENTASI STEAM AC#4':'Foto 4 – Filter dan Cleaning',
+ 'DOKUMENTASI STEAM AC#5':'Foto 5 – Pengukuran Suhu',
+ 'DOKUMENTASI STEAM AC#6':'Foto 6 – Kondisi Setelah PM'
+};
+const displayLabel=photoLabels[clean]||clean;
+return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+displayLabel+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
 function currentStepFieldIds(){
  const ids=[];
  steps[current].groups.forEach(g=>groups[g].fields.forEach((f,i)=>ids.push('f-'+g+'-'+i+'-'+slug(f.trim()))));
