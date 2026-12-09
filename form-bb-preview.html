@@ -37,7 +37,7 @@ const steps=[
 let current=0;
 // Menjaga isian antar-tahap selama halaman preview masih terbuka.
 const draftValues={};
-const formulaFields=new Set(["Kapasitas Rectifier"," Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2"," Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Presentasi Utilisasi kWH","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
+const formulaFields=new Set(["Kapasitas Rectifier"," Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2"," Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Total Daya Terpakai KWH","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
 function slug(s){return s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function fieldId(label){for(let g=0;g<groups.length;g++){const i=groups[g].fields.findIndex(f=>f.trim()===label.trim());if(i>=0)return 'f-'+g+'-'+i+'-'+slug(label.trim())}return null}
 function valueOf(label){const id=fieldId(label);return id&&Object.prototype.hasOwnProperty.call(draftValues,id)?draftValues[id]:''}
@@ -52,7 +52,7 @@ function calculateFormulas(){
  pairs.forEach(([out,a,b])=>{const x=num(a),y=num(b);setComputed(out,x==null||y==null?'':fmt(x*y))});
  [[' Presentase Utilisasi Recti','Load Rectifier','Kapasitas Rectifier'],[' Presentase Utilisasi Recti 2','Load Rectifier 2','Kapasitas Rectifier 2']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
  [['Status Utilisasi Rectifier',' Presentase Utilisasi Recti'],['Status Utilisasi Rectifier 2',' Presentase Utilisasi Recti 2']].forEach(([out,pct])=>{const raw=valueOf(pct).replace('%',''),v=parseFloat(raw);setComputed(out,Number.isFinite(v)?(v>80?'WARNING':v>51?'ALERT':'GOOD'):'')});
- const phases=String(valueOf('JUMLAH PHASA KWH')).trim();
+ const phases=String(valueOf('Jumlah PHASA KWH')).trim();
  const r=num('Beban MCB KWH Phase R'),ss=num('Beban MCB KWH Phase S '),t=num('Beban MCB KWH  Phase T');
  const total=phases==='1'?(r==null?null:r*220):(phases==='3'?(r==null||ss==null||t==null?null:(r+ss+t)*220):null);
  setComputed('Total Daya Terpakai KWH',total==null?'':fmt(total));
