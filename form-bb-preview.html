@@ -155,7 +155,7 @@ function calculateFormulas(){
  // Setiap bank berikutnya baru tampil jika pertanyaan pada bank sebelumnya dijawab Y.
  for(let n=2;n<=14;n++){
   const yes=valueOf(`Apakah ada batre ${n}?`)==='Y';
-  conditional(groups[2].fields.filter(f=>new RegExp('(?: ${n}$| ${n} Unit [1-4]$)').test(f)&&!f.startsWith('Apakah ada batre ')),yes);
+  conditional(groups[2].fields.filter(f=>new RegExp('(?: ${n}$| ${n} Unit [1-4]$)').test(f.trim())&&!f.startsWith('Apakah ada batre ')),yes);
   if(n<14)conditional([`Apakah ada batre ${n+1}?`],yes);
  }
  // Jenis baterai menentukan kolom pengukuran yang ditampilkan.
