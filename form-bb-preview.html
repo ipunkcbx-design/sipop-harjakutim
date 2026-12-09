@@ -220,7 +220,7 @@ function inputType(label){const x=label.toLowerCase();if(/^jenis batre \d+$/.tes
 function deviceFieldHTML(clean,idx){
  const id='f-'+idx+'-'+slug(clean);
  const gate=clean==='Ada Perangkat?'||clean.startsWith('Apakah ada perangkat ');
- const n=clean==='Ada Perangkat?'?1:Number((clean.match(/(\\d+)/)||[])[1]||((clean.match(/(\\d+)$/)||[])[1]));
+ const n=clean==='Ada Perangkat?'?1:Number((clean.match(/(\d+)/)||[])[1]||((clean.match(/(\\d+)$/)||[])[1]));
  const role=gate?'gate':clean.startsWith('Nama Perangkat')?'nama':clean.startsWith('Merk Perangkat')?'merk':clean.startsWith('Type Perangkat')?'type':clean.startsWith('Sumber Power')?'power':clean.startsWith('Serial Number')?'serial':clean.startsWith('Tegangan Kerja')?'tegangan':clean.startsWith('Lokasi Rack')?'lokasi':clean.startsWith('Status Perangkat')?'status':clean.startsWith('Kondisi Perangkat')?'kondisi':clean.startsWith('Temuan PM')?'temuan':clean.startsWith('Rekomendasi')?'rekomendasi':clean.startsWith('Foto Label')?'fotolabel':clean.startsWith('Foto Temuan')?'fototemuan':clean.startsWith('Foto Perangkat')?'foto':'';
  const help={
  gate:n===1?'Pilih YA jika terdapat perangkat yang perlu didata di POP. Pilih TIDAK jika tidak ada.':`Pilih YA jika masih ada perangkat berikutnya yang perlu didata. Pilih TIDAK untuk mengakhiri daftar perangkat.`,
