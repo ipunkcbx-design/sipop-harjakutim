@@ -67,7 +67,7 @@ function clearDraftLocal(){
 }
 // Isi hanya setelah aturan Required/Valid If AppSheet dicocokkan. Tidak ada kewajiban yang diasumsikan.
 const validationRules={};
-const formulaFields=new Set(["Kapasitas Rectifier"," Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2"," Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Total Daya Terpakai KWH","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
+const formulaFields=new Set(["Kapasitas Rectifier"," Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2"," Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Total Daya Terpakai KWH","Presentasi Utilisasi kWH","Status KWH ","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
 function slug(s){return s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function fieldId(label){for(let g=0;g<groups.length;g++){const i=groups[g].fields.findIndex(f=>f.trim()===label.trim());if(i>=0)return 'f-'+g+'-'+i+'-'+slug(label.trim())}return null}
 function valueOf(label){const id=fieldId(label);return id&&Object.prototype.hasOwnProperty.call(draftValues,id)?draftValues[id]:''}
@@ -83,9 +83,16 @@ function calculateFormulas(){
  [[' Presentase Utilisasi Recti','Load Rectifier','Kapasitas Rectifier'],[' Presentase Utilisasi Recti 2','Load Rectifier 2','Kapasitas Rectifier 2']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
  [['Status Utilisasi Rectifier',' Presentase Utilisasi Recti'],['Status Utilisasi Rectifier 2',' Presentase Utilisasi Recti 2']].forEach(([out,pct])=>{const raw=valueOf(pct).replace('%',''),v=parseFloat(raw);setComputed(out,Number.isFinite(v)?(v>80?'WARNING':v>51?'ALERT':'GOOD'):'')});
  const phases=String(valueOf('Jumlah PHASA KWH')).trim();
+ const mcb=num('Kapasitas MCB KWH');
+ const phaseCount=phases==='1 Phasa'?1:(phases==='3 Phasa'?3:null);
+ const daya=phaseCount==null||mcb==null?null:phaseCount*mcb*220;
+ setComputed('Daya Listrik KWH',daya==null?'':fmt(daya));
  const r=num('Beban MCB KWH Phase R'),ss=num('Beban MCB KWH Phase S '),t=num('Beban MCB KWH  Phase T');
- const total=phases==='1'?(r==null?null:r*220):(phases==='3'?(r==null||ss==null||t==null?null:(r+ss+t)*220):null);
+ const total=phases==='1 Phasa'?(r==null?null:r*220):(phases==='3 Phasa'?(r==null||ss==null||t==null?null:(r+ss+t)*220):null);
  setComputed('Total Daya Terpakai KWH',total==null?'':fmt(total));
+ const utilization=total==null||daya==null||daya===0?null:total/daya;
+ setComputed('Presentasi Utilisasi kWH',utilization==null?'':fmt(utilization*100)+'%');
+ setComputed('Status KWH ',utilization==null?'':(utilization>0.8?'WARNING':(utilization>0.51?'ALERT':'GOOD')));
  [['Presentasi Utilisasi MCB ACPDB Phasa R','Load MCB ACPDB Phasa R','Kapasitas MCB ACPDB Phasa R'],['Presentasi Utilisasi MCB ACPDB Phasa S','Load MCB ACPDB Phasa S','Kapasitas MCB ACPDB Phasa S'],['Presentasi Utilisasi MCB ACPDB Phasa T','Load MCB ACPDB Phasa T','Kapasitas MCB ACPDB Phasa T'],['Presentasi Utilisasi MCB DCPDB Main','Load MCB DCPDB Main','Kapasitas MCB DCPDB Main']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
 }
 function applyVisibility(){
@@ -100,11 +107,11 @@ function applyVisibility(){
  conditional(groups[8].fields.filter(f=>f!=='Ada Inverter?'),valueOf('Ada Inverter?')==='Y');
  conditional(groups[9].fields.filter(f=>f!=='Ada ACPDB?'),valueOf('Ada ACPDB?')==='Y');
  conditional(groups[10].fields.filter(f=>f!=='Ada DCPDB?'),valueOf('Ada DCPDB?')==='Y');
- const phase=String(valueOf('JUMLAH PHASA KWH')).trim();
- conditional(['Beban MCB KWH Phase S ','Beban MCB KWH  Phase T'],phase==='3');
+ const phase=String(valueOf('Jumlah PHASA KWH')).trim();
+ conditional(['Beban MCB KWH Phase S ','Beban MCB KWH  Phase T'],phase==='3 Phasa');
 }
 function inputType(label){const x=label.toLowerCase();if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
-function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),kind=inputType(clean),computed=formulaFields.has(label);let control='';if(kind==='file'){control='<div class="photo-box"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center text-lg">＋</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-700">Ambil foto / pilih file</div><div class="text-[10px] text-slate-400">Penyimpanan foto akan diatur pada tahap integrasi</div><input id="'+id+'" type="file" accept="image/*" capture="environment" class="mt-2 block w-full"></div></div>'}else if(kind==='select'){control='<select id="'+id+'" class="field"><option value="">Pilih jawaban</option><option>Y</option><option>N</option></select>'}else if(kind==='textarea'){control='<textarea id="'+id+'" rows="3" class="field resize-y" placeholder="Isi '+clean.toLowerCase()+'"></textarea>'}else{control='<input id="'+id+'" type="'+(kind==='number'?'number':kind==='date'?'date':'text')+'" '+(kind==='number'?'step="any" inputmode="decimal"':'')+' class="field" placeholder="'+(computed?'Dihitung otomatis setelah formula AppSheet diverifikasi':'Isi '+clean.toLowerCase())+'" '+(computed?'readonly':'')+'>'}return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
+function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),kind=inputType(clean),computed=formulaFields.has(label);let control='';if(kind==='file'){control='<div class="photo-box"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center text-lg">＋</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-700">Ambil foto / pilih file</div><div class="text-[10px] text-slate-400">Penyimpanan foto akan diatur pada tahap integrasi</div><input id="'+id+'" type="file" accept="image/*" capture="environment" class="mt-2 block w-full"></div></div>'}else if(kind==='select'){const opts=clean==='Jumlah PHASA KWH'?['1 Phasa','3 Phasa']:['Y','N'];control='<select id="'+id+'" class="field"><option value="">Pilih jawaban</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>'}else if(kind==='textarea'){control='<textarea id="'+id+'" rows="3" class="field resize-y" placeholder="Isi '+clean.toLowerCase()+'"></textarea>'}else{control='<input id="'+id+'" type="'+(kind==='number'?'number':kind==='date'?'date':'text')+'" '+(kind==='number'?'step="any" inputmode="decimal"':'')+' class="field" placeholder="'+(computed?'Dihitung otomatis setelah formula AppSheet diverifikasi':'Isi '+clean.toLowerCase())+'" '+(computed?'readonly':'')+'>'}return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
 function currentStepFieldIds(){
  const ids=[];
  steps[current].groups.forEach(g=>groups[g].fields.forEach((f,i)=>ids.push('f-'+g+'-'+i+'-'+slug(f.trim()))));
