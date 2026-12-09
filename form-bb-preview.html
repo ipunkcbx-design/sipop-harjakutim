@@ -68,7 +68,7 @@ function clearDraftLocal(){
 // Isi hanya setelah aturan Required/Valid If AppSheet dicocokkan. Tidak ada kewajiban yang diasumsikan.
 const validationRules={};
 // Rumus KWH di preview adalah perhitungan sementara (220V satu fasa; 380V tiga fasa), belum diverifikasi terhadap ekspresi AppSheet.
-const formulaFields=new Set(["Kapasitas Rectifier"," Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2"," Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Total Daya Terpakai KWH","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
+const formulaFields=new Set(["Kapasitas Rectifier"," Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2"," Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Total Daya Terpakai KWH","Presentasi Utilisasi kWH","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
 function slug(s){return s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function fieldId(label){for(let g=0;g<groups.length;g++){const i=groups[g].fields.findIndex(f=>f.trim()===label.trim());if(i>=0)return 'f-'+g+'-'+i+'-'+slug(label.trim())}return null}
 function valueOf(label){const id=fieldId(label);return id&&Object.prototype.hasOwnProperty.call(draftValues,id)?draftValues[id]:''}
@@ -107,7 +107,7 @@ function applyVisibility(){
  conditional(groups[8].fields.filter(f=>f!=='Ada Inverter?'),valueOf('Ada Inverter?')==='Y');
  conditional(groups[9].fields.filter(f=>f!=='Ada ACPDB?'),valueOf('Ada ACPDB?')==='Y');
  conditional(groups[10].fields.filter(f=>f!=='Ada DCPDB?'),valueOf('Ada DCPDB?')==='Y');
- const phase=String(valueOf('JUMLAH PHASA KWH')).trim();
+ const phase=String(valueOf('Jumlah PHASA KWH')).trim();
  conditional(['Beban MCB KWH Phase S ','Beban MCB KWH  Phase T'],phase==='3');
 }
 function inputType(label){const x=label.toLowerCase();if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
