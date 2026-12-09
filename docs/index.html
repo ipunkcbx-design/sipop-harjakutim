@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SIPOP • Form BB Mobile Preview</title>
+<script src="https://cdn.tailwindcss.com"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}*{box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;background:#f3f6fb;color:#172033;margin:0}.safe{padding-bottom:calc(112px + env(safe-area-inset-bottom))}.field{width:100%;min-height:48px;border:1px solid #d8e0eb;border-radius:13px;padding:12px 13px;background:#fff;font-size:14px;color:#172033;outline:none}.field:focus{border-color:#2563eb;box-shadow:0 0 0 3px #dbeafe}.enum-multi{height:auto;min-height:140px;padding:8px}.field[readonly]{background:#f1f5f9;color:#64748b}.field-label{display:block;font-size:12px;font-weight:700;color:#536176;margin-bottom:7px}.field-wrap{min-width:0}.step{min-width:0;flex:1;height:5px;border-radius:99px;background:#e3e9f2}.step.active{background:#2563eb}.step.done{background:#16a34a}.photo-box{border:1.5px dashed #bdc9d9;background:#f8fafc;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;min-height:76px}.photo-box input{font-size:11px;max-width:100%}.bottom-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.hide{display:none!important}@media(min-width:760px){.app{max-width:920px;margin:auto}.fields-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field-wrap.wide{grid-column:span 2}}@media(max-width:420px){.field{min-height:50px}.step-label{font-size:9px}}
+</style></head>
+<body>
+<div class="app min-h-screen">
+<header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+ <div class="px-4 pt-3 pb-3 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><div class="w-10 h-10 rounded-2xl bg-blue-700 text-white grid place-items-center font-black text-lg">S</div><div class="min-w-0"><div class="text-[10px] font-extrabold tracking-[.18em] text-blue-700">SIPOP • HARJAKUTIM</div><div class="font-extrabold text-[16px] leading-tight">Input PM ISP / Form BB</div></div></div><span class="shrink-0 rounded-full bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1.5 text-[10px] font-bold">PREVIEW UI</span></div>
+ <div class="px-4 pb-3"><div class="flex justify-between text-[11px] text-slate-500 mb-2"><span id="stepCounter">Tahap 1 dari 9</span><span id="stepPercent">11%</span></div><div class="flex gap-1.5" id="progress"></div></div>
+</header>
+<main class="safe px-3 sm:px-5 pt-4">
+ <div id="masterDataStatus" class="text-[10px] text-slate-500 mb-2" aria-live="polite">Menyiapkan master POP dan riwayat KWH...</div>
+ <div class="rounded-2xl bg-blue-50 border border-blue-100 p-3 mb-4 flex gap-3"><div class="text-blue-700 text-xl">ℹ</div><div><div class="text-xs font-extrabold text-blue-900">Rancangan tampilan mobile</div><p class="text-[11px] text-blue-800 mt-1 leading-relaxed">Rumus KWH sudah dicocokkan dengan konfigurasi AppSheet: Daya Listrik, Total Daya Terpakai, Utilisasi, dan Status. Formula bagian lain masih menunggu verifikasi.</p></div></div>
+ <div class="flex items-end justify-between gap-3 mb-3"><div><div class="text-[10px] font-extrabold uppercase tracking-widest text-blue-700" id="stepEyebrow">IDENTITAS</div><h1 class="text-xl font-extrabold tracking-tight mt-1" id="stepTitle">Identitas Pekerjaan</h1><p class="text-xs text-slate-500 mt-1" id="stepDesc">Informasi dasar pelaksanaan PM ISP.</p></div><div class="text-right shrink-0"><div class="text-2xl font-black text-slate-200" id="stepNumber">01</div><div class="text-[9px] font-bold text-slate-400">FORM BB</div></div></div>
+ <div id="formSections" class="space-y-4"></div>
+ <div class="mt-4 rounded-2xl bg-white border border-slate-200 p-3 flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center">✓</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800" id="completionText">Tahap ini belum diperiksa</div><div class="text-[10px] text-slate-500" id="validationSummary">Kerangka validasi aktif; aturan AppSheet akan dimasukkan setelah pemetaan.</div><div class="text-[11px] text-rose-600 mt-1 hide" id="validationErrors"></div></div></div>
+</main>
+<div class="bottom-bar fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200">
+ <div class="app px-3 sm:px-5 pt-3 flex items-center gap-2"><button id="prevBtn" class="h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-600 font-bold text-sm" onclick="move(-1)">← Kembali</button><button class="h-12 px-4 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs" onclick="window.print()">Cetak preview</button><button id="nextBtn" class="h-12 flex-1 rounded-xl bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-900/15" onclick="move(1)">Selanjutnya →</button></div>
+ <div class="app px-4 pt-2 pb-1 flex items-center justify-between gap-2 text-[9px] text-slate-400"><span id="draftStatus" aria-live="polite">Draft lokal belum dimuat</span><button type="button" id="clearDraftBtn" class="font-bold text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50">Hapus draft</button></div><div class="app px-4 pb-1 text-center text-[9px] text-slate-400">Preview • draft tersimpan di perangkat ini, belum dikirim ke Supabase</div>
+</div>
+</div>
+<script>
+const groups=[{"title":"Identitas Pekerjaan","fields":["NO WO","Tanggal Pelaksanaan","Nama Pelaksana","Nama POP","Kategori POP","Building","Area"]},{"title":"Form Rectifier","fields":["Merk Rectifier ","Tipe Modul Control ","Tipe Modul Power ","Jumlah Slot Modul","Kapasitas Modul Power Terpasang","Jumlah Modul Power Terpasang","Kapasitas Rectifier","Load Rectifier"," Presentase Utilisasi Recti","Status Utilisasi Rectifier","Tegangan Rectifier","Foto Display Rectifier","Foto Rectifier","foto Rck Rectifier","Ada Rectifier 2?","Merk Rectifier 2","Tipe Modul Control 2","Tipe Modul Power 2","Jumlah Slot Modul 2","Kapasitas Modul Power Terpasang 2","Jumlah Modul Power Terpasang 2","Kapasitas Rectifier 2","Load Rectifier 2"," Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Tegangan Rectifier 2","Foto Display Rectifier 2","Foto Rectifier 2","foto Rack Rectifier 2"]},{"title":"FORM BATRE","fields":["Merk Batre Bank 1 ","Jenis Batre 1","Tipe Batre 1","Kapasitas Batre 1","Tegangan Pack 1","Tegangan Bank 1 Unit 1","Tegangan Bank 1 Unit 2","Tegangan Bank 1 Unit 3","Tegangan Bank 1 Unit 4","foto Batre bank 1","Apakah ada batre 2?","Merk Batre Bank 2","Jenis Batre 2","Tipe Batre 2","Kapasitas Batre 2","Tegangan Pack 2","Tegangan Bank 2 Unit 1","Tegangan Bank 2 Unit 2","Tegangan Bank 2 Unit 3","Tegangan Bank 2 Unit 4","foto Batre 2"]},{"title":"FORM KWH","fields":["Ada KWH?","ID PEL LISTRIK","Jumlah PHASA KWH","Kapasitas MCB KWH","Daya Listrik KWH","Beban MCB KWH Phase R","Beban MCB KWH Phase S ","Beban MCB KWH  Phase T","Total Daya Terpakai KWH","Presentasi Utilisasi kWH","Status KWH ","Merk Arrester KWH","warna Arrester KWH","Foto Panel KWH","Foto MCB KWH","Foto Arrester KWH"]},{"title":"FORM GENSET","fields":["Ada Genset?","Merk Genset","MERK ENGINE","KAPASITAS","MERK GENERATOR","SN GENSET","BBM","FUEL LEVEL","HOUR METER","TEGANGAN ACCU","TANGGAL PASANG ACCU","MERK ACCU","KAPASITAS ACCU","HEALTH ACCU","TEGANGAN CHARGER","TEG DENGAN BEBAN R#V","TEG DENGAN BEBAN S#V","TEG DENGAN BEBAN T#V","ARUS DENGAN BEBAN R#A","ARUS DENGAN BEBAN S#A","ARUS DENGAN BEBAN T#A","TEG TANPA BEBAN R#V","TEG TANPA BEBAN S#V","TEG TANPA BEBAN T#V","ARUS TANPA BEBAN R#A","ARUS TANPA BEBAN S#A","ARUS TANPA BEBAN T#A","KEBERSIHAN INTER & EKSTERIOR GENSET","KONDISI AIR RADIATOR","FOTO GENSET BAGIAN DEPAN","FOTO GENSET BAGIAN SAMPING","FOTO GENSET SPEK","FOTO GENSET BBM","FOTO KERANGKENG"]},{"title":"FORM AIRCON","fields":["Ada AC?","Merk AC 1","Tipe AC 1","PK AC 1","Jenis Freon AC 1","Tahun Manufaktur AC 1","Tanggal Instalasi AC 1","SN INDOOR AC 1","SN OUTDOOR AC 1","Merk AC 2","Tipe AC 2","PK AC 2","Jenis Freon AC 2","Tahun Manufaktur AC 2","Tanggal Instalasi AC 2","SN INDOOR AC 2","SN OUTDOOR AC 2","Status AC POP","DOKUMENTASI STEAM AC#1","DOKUMENTASI STEAM AC#2","DOKUMENTASI STEAM AC#3","DOKUMENTASI STEAM AC#4","DOKUMENTASI STEAM AC#5","DOKUMENTASI STEAM AC#6"]},{"title":"Form Grounding","fields":["Pengukuran Bak Kontrol Indoor","Pengukuran Bak Kontrol Outdoor","Foto Ukur Dekat","Foto Ukur Jauh"]},{"title":"Form Perangkat","fields":["Nama Perangkat 1","Type Perangkat 1","Sumber Power Perangkat 1","Nama Perangkat 2","Type Perangkat 2","Sumber Power Perangkat 2","Nama Perangkat 3","Type Perangkat 3","Sumber Power Perangkat 3","Nama Perangkat 4","Type Perangkat 4","Sumber Power Perangkat 4","Nama Perangkat 5","Type Perangkat 5","Sumber Power Perangkat 5","Nama Perangkat 6","Type Perangkat 6","Sumber Power Perangkat 6","Nama Perangkat 7","Type Perangkat 7","Sumber Power Perangkat 7","Nama Perangkat 8","Type Perangkat 8","Sumber Power Perangkat 8","Nama Perangkat 9","Type Perangkat 9","Sumber Power Perangkat 9","Nama Perangkat 10","Type Perangkat 10","Sumber Power Perangkat 10"]},{"title":"Form Inverter","fields":["Ada Inverter?","Merk Inverter","SN Inverter","Type Inverter","Kapasitas Inverter","Load Inverter","Input DC Inverter","Input AC Inverter","Foto Inverter"]},{"title":"FORM ACPDB","fields":["Ada ACPDB?","Merk MCB ACPDB Phasa R","Kapasitas MCB ACPDB Phasa R","Load MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa R","Merk MCB ACPDB Phasa S","Kapasitas MCB ACPDB Phasa S","Load MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa S","Merk MCB ACPDB Phasa T","Kapasitas MCB ACPDB Phasa T","Load MCB ACPDB Phasa T","Presentasi Utilisasi MCB ACPDB Phasa T","Merk Arrester ACPDB","warna Arrester ACPDB","Foto Panel ACPDB","Foto MCB ACPDB","Foto Arrester ACPDB","Foto Panel Luar ACPDB","Foto Panel Dalam ACPDB"]},{"title":"FORM DCPDB","fields":["Ada DCPDB?","Merk MCB DCPDB MAIN","Kapasitas MCB DCPDB Main","Load MCB DCPDB Main","Presentasi Utilisasi MCB DCPDB Main","Foto MCB MAIN DCPDB","Foto Panel Luar DCPDB","Foto Panel Dalam DCPDB"]},{"title":"FORM Room Layout","fields":["Upload Data Room Layout"]},{"title":"FORM SLD","fields":["UPLOAD DATA SLD"]},{"title":"FORM ENVIRONMENT","fields":["Suhu Ruangan","Foto suhu Ruangan","Pembersihan AC Terakhir","Ada External Alarm","Merk External Alarm","Type External Alarm","Foto External Alarm","Ada Door Open? ","Foto Door Open","Test Mainfail?","Foto Mainfail","Apakah ada alram manfail high temp","Foto high temp","Apakah ada alarm mainfail genset run/fail","Foto genset run","Apakah ada alarm mainfail smoke & fire?","Foto smoke and fire","Apakah ada apar?","Tanggal Exp. APAR","Foto tanggal exp apar","Bangunan Fisik","Kebersihan Bangunan fisik","Kondisi Pintu Shelter"]},{"title":"Form Dokumentasi","fields":["Foto Before Kebersihan#1","Foto Before Kebersihan#2","Foto Before Kebersihan#3","Foto Before Kebersihan#4","Foto Proses Kebersihan#1","Foto Proses Kebersihan#2","Foto Proses Kebersihan#3","Foto Proses Kebersihan#4","Foto After Kebersihan#1","Foto After Kebersihan#2","Foto After Kebersihan#3","FotoAfter Kebersihan#4","Progress","Laporan Progress","Temuan","Rekomendasi","Tanda Tangan"]}];
+const steps=[
+ {title:"Identitas Pekerjaan",desc:"Informasi dasar pelaksanaan PM ISP.",groups:[0]},
+ {title:"Pemeriksaan Rectifier",desc:"Data modul, kapasitas, beban, tegangan, dan dokumentasi rectifier.",groups:[1]},
+ {title:"Pemeriksaan Battery Bank",desc:"Identitas baterai dan pengukuran tegangan setiap unit.",groups:[2]},
+ {title:"KWH dan Genset",desc:"Pemeriksaan sumber listrik PLN dan genset POP.",groups:[3,4]},
+ {title:"Air Conditioner dan Grounding",desc:"Pemeriksaan AC, dokumentasi steam, dan grounding.",groups:[5,6]},
+ {title:"Perangkat dan Inverter",desc:"Inventaris perangkat POP dan pemeriksaan inverter.",groups:[7,8]},
+ {title:"Panel Distribusi",desc:"Pemeriksaan panel ACPDB dan DCPDB.",groups:[9,10]},
+ {title:"Dokumen Teknis",desc:"Unggah room layout dan single line diagram.",groups:[11,12]},
+ {title:"Environment dan Laporan Akhir",desc:"Kondisi lingkungan, dokumentasi kebersihan, temuan, dan rekomendasi.",groups:[13,14]}
+];
+let current=0;
+// Menjaga isian antar-tahap selama halaman preview masih terbuka.
+const draftValues={};
+const DRAFT_STORAGE_KEY="sipop_form_bb_draft_v1";
+const historicalFields=new Set(["Ada KWH?","Ada Genset?","ID PEL LISTRIK","Jumlah PHASA KWH","Kapasitas MCB KWH","Merk Genset","MERK ENGINE","KAPASITAS","MERK GENERATOR","SN GENSET"]);
+function isHistoricalField(label){return historicalFields.has(label);}
+function updateDraftStatus(message){const el=document.getElementById("draftStatus");if(el)el.textContent=message}
+function saveDraftLocal(){
+ try{
+  const fields={};
+  Object.keys(draftValues).forEach(id=>{if(typeof draftValues[id]==="string")fields[id]=draftValues[id]});
+  const payload={version:1,savedAt:new Date().toISOString(),fields};
+  localStorage.setItem(DRAFT_STORAGE_KEY,JSON.stringify(payload));
+  updateDraftStatus("Draft tersimpan di perangkat • "+new Date(payload.savedAt).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}));
+  return true;
+ }catch(err){updateDraftStatus("Gagal menyimpan draft lokal (penyimpanan browser tidak tersedia)");return false}
+}
+function loadDraftLocal(){
+ try{
+  const raw=localStorage.getItem(DRAFT_STORAGE_KEY);
+  if(!raw){updateDraftStatus("Belum ada draft tersimpan di perangkat ini");return}
+  const parsed=JSON.parse(raw);
+  if(!parsed||parsed.version!==1||!parsed.fields||typeof parsed.fields!=="object")throw new Error("Format draft tidak sesuai");
+  Object.keys(parsed.fields).forEach(id=>{if(typeof parsed.fields[id]==="string"&&!id.startsWith("file-"))draftValues[id]=parsed.fields[id]});
+  const when=parsed.savedAt?new Date(parsed.savedAt).toLocaleString("id-ID"):"waktu tidak diketahui";
+  updateDraftStatus("Draft dipulihkan • terakhir tersimpan "+when);
+ }catch(err){updateDraftStatus("Draft tidak dapat dibaca; isi baru tetap bisa digunakan")}
+}
+function clearDraftLocal(){
+ if(!confirm("Hapus draft Form BB yang tersimpan di perangkat ini?"))return;
+ try{localStorage.removeItem(DRAFT_STORAGE_KEY);Object.keys(draftValues).forEach(id=>delete draftValues[id]);render();updateDraftStatus("Draft lokal dihapus");}
+ catch(err){updateDraftStatus("Draft tidak dapat dihapus dari penyimpanan browser")}
+}
+// Isi hanya setelah aturan Required/Valid If AppSheet dicocokkan. Tidak ada kewajiban yang diasumsikan.
+const validationRules={};
+const formulaFields=new Set(["Kapasitas Rectifier"," Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2"," Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Total Daya Terpakai KWH","Presentasi Utilisasi kWH","Status KWH ","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
+function slug(s){return s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function fieldId(label){for(let g=0;g<groups.length;g++){const i=groups[g].fields.findIndex(f=>f.trim()===label.trim());if(i>=0)return 'f-'+g+'-'+i+'-'+slug(label.trim())}return null}
+function valueOf(label){const id=fieldId(label);return id&&Object.prototype.hasOwnProperty.call(draftValues,id)?draftValues[id]:''}
+function num(label){const v=parseFloat(valueOf(label));return Number.isFinite(v)?v:null}
+function fmt(v){return Number.isFinite(v)?(Math.round(v*100)/100).toString():''}
+function setComputed(label,value){const id=fieldId(label);if(!id)return;draftValues[id]=value==null?'':String(value);const el=document.getElementById(id);if(el)el.value=draftValues[id]}
+function calculateFormulas(){
+ const pairs=[
+  ['Kapasitas Rectifier','Kapasitas Modul Power Terpasang','Jumlah Modul Power Terpasang'],
+  ['Kapasitas Rectifier 2','Kapasitas Modul Power Terpasang 2','Jumlah Modul Power Terpasang 2']
+ ];
+ pairs.forEach(([out,a,b])=>{const x=num(a),y=num(b);setComputed(out,x==null||y==null?'':fmt(x*y))});
+ [[' Presentase Utilisasi Recti','Load Rectifier','Kapasitas Rectifier'],[' Presentase Utilisasi Recti 2','Load Rectifier 2','Kapasitas Rectifier 2']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
+ [['Status Utilisasi Rectifier',' Presentase Utilisasi Recti'],['Status Utilisasi Rectifier 2',' Presentase Utilisasi Recti 2']].forEach(([out,pct])=>{const raw=valueOf(pct).replace('%',''),v=parseFloat(raw);setComputed(out,Number.isFinite(v)?(v>80?'WARNING':v>51?'ALERT':'GOOD'):'')});
+ // Mengikuti Initial Value AppSheet untuk Daya Listrik KWH:
+ // SWITCH([Jumlah PHASA KWH], "1 Phasa", 1, "3 Phasa", 3, 0)
+ // * [Kapasitas MCB KWH] * 220
+ const phases=String(valueOf('Jumlah PHASA KWH')).trim();
+ const mcb=num('Kapasitas MCB KWH');
+ const phaseCount=phases==='1 Phasa'?1:(phases==='3 Phasa'?3:0);
+ const daya=mcb==null?null:phaseCount*mcb*220;
+ setComputed('Daya Listrik KWH',daya==null?'':fmt(daya));
+
+ // Mengikuti App Formula IFS untuk Total Daya Terpakai KWH.
+ const r=num('Beban MCB KWH Phase R');
+ const s=num('Beban MCB KWH Phase S ');
+ const t=num('Beban MCB KWH  Phase T');
+ let total=null;
+ if(phases==='1 Phasa' && r!==null) total=r*220;
+ if(phases==='3 Phasa' && r!==null && s!==null && t!==null) total=(r+s+t)*220;
+ setComputed('Total Daya Terpakai KWH',total==null?'':fmt(total));
+
+ // App Formula: [Total Daya Terpakai KWH] / [Daya Listrik KWH].
+ const utilization=total==null||daya==null||daya===0?null:total/daya;
+ setComputed('Presentasi Utilisasi kWH',utilization==null?'':fmt(utilization*100)+'%');
+
+ // App Formula IFS: >0.8 WARNING, >0.51 ALERT, selain itu GOOD.
+ let status='';
+ if(utilization!==null){
+  if(utilization>0.8) status='WARNING';
+  else if(utilization>0.51) status='ALERT';
+  else status='GOOD';
+ }
+ setComputed('Status KWH ',status);
+ [['Presentasi Utilisasi MCB ACPDB Phasa R','Load MCB ACPDB Phasa R','Kapasitas MCB ACPDB Phasa R'],['Presentasi Utilisasi MCB ACPDB Phasa S','Load MCB ACPDB Phasa S','Kapasitas MCB ACPDB Phasa S'],['Presentasi Utilisasi MCB ACPDB Phasa T','Load MCB ACPDB Phasa T','Kapasitas MCB ACPDB Phasa T'],['Presentasi Utilisasi MCB DCPDB Main','Load MCB DCPDB Main','Kapasitas MCB DCPDB Main']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
+}
+function applyVisibility(){
+ const show=(selector,yes)=>{document.querySelectorAll(selector).forEach(el=>el.classList.toggle('hide',!yes))};
+ const groupFields=(start)=>{const g=groups[start];if(!g)return;g.fields.forEach((f,i)=>{const id='f-'+start+'-'+i+'-'+slug(f.trim()),el=document.getElementById(id);if(el)el.closest('.field-wrap')?.classList.toggle('hide',false)})};
+ const conditional=(labels,yes)=>labels.forEach(label=>{const id=fieldId(label),el=id&&document.getElementById(id);if(el)el.closest('.field-wrap')?.classList.toggle('hide',!yes)});
+ conditional(groups[1].fields.filter(f=>/ 2$/.test(f)||f==='Ada Rectifier 2?'),valueOf('Ada Rectifier 2?')==='Y');
+ conditional(groups[2].fields.filter(f=>/ 2$/.test(f)||f==='Apakah ada batre 2?'),valueOf('Apakah ada batre 2?')==='Y');
+ conditional(groups[3].fields.filter(f=>f!=='Ada KWH?'),valueOf('Ada KWH?')==='Y');
+ conditional(groups[5].fields.filter(f=>f!=='Ada AC?'),valueOf('Ada AC?')==='Y');
+ conditional(groups[4].fields.filter(f=>f!=='Ada Genset?'),valueOf('Ada Genset?')==='Y');
+ conditional(groups[8].fields.filter(f=>f!=='Ada Inverter?'),valueOf('Ada Inverter?')==='Y');
+ conditional(groups[9].fields.filter(f=>f!=='Ada ACPDB?'),valueOf('Ada ACPDB?')==='Y');
+ conditional(groups[10].fields.filter(f=>f!=='Ada DCPDB?'),valueOf('Ada DCPDB?')==='Y');
+ const phase=String(valueOf('Jumlah PHASA KWH')).trim();
+ conditional(['Beban MCB KWH Phase S ','Beban MCB KWH  Phase T'],phase==='3 Phasa');
+}
+// Daftar Enum dirangkum dari sheet referensi dan nilai historis workbook JAKUTIM JUARA.
+const enumOptions={
+ "Merk Rectifier":["EMERSON","ALPHA","AEG","EATON","SMARTPACK","No Brand","HUAWEI","EXICOM","SINERGI","VERTIV"],
+ "Merk Batre Bank 1":["NAGOYA","NARADA","SINERGI","HUAWEI","SHOTO","NS","NO BATTERY","FORTIS POWER","SACRED SUN","SAFE ENERGY","BS POWER","SEG","WOLONG","NIPRESS NS","SINELITH","NO BRAND"],
+ "Jenis Batre 1":["VRLA","LITHIUM"],
+ "Tipe Batre 1":["LFPG12100FT","LFPG12100F","48NPFC50","48MPFC50","SINELITH","ESM-48100B1","ESM-48100N1","SDA10-48100","LIB 48-100","FP-4850-LI-ICO","SSI1FP15S4850B","NSAG 12-200","LFP48S-100","SEG12-100","LFG12100FT","GB12-12","48NPFC100","SSIFP48100B LI-ION","BATERAI RAKITAN","BATERAI CUSTOM","WL48-100FT46-3U","SEG12/100"],
+ "Tipe Modul Control":["ETON","ACM1000","SMART PACK","SMARTPACK","FLATPACK","SINERGI","SMU11B","SMARTPACK R","M810G","VERTIV","SMARTPAK","HUAWEI","M820B","M830B","NETSURE 531","SMU11C","M1000H","M1000S-H","SMARTPACK S","NETSURE501 A91-S1","NETSURE 531 A32-S1","M380B","SMART SYS"],
+ "Tipe Modul Power":["APR48","AEG SM2000","SC350","FLATPACK 2","FLATPACK2","FLATPACK2 48/2000 HE","SINERGI","R4830G","R4830B","ELTEK FLATPACK","HUAWEI R4830G","R48-5800A","VERTIV R48-200E3","R4830G1","SMARTPAK","SMARTPACK","R48-2000","SMART POWER 48-3000HE","SM2000","HE513102","R48-2000E3","DRC-CM48/1000HE","FLATPACK HE","48V/1100W","DCR-C-M48/1000HE","48V/2000W","FLATPACK S HE","QUANTUM 48V/1100W","48V/3000W","APR 48","SMART POWER","FLATPACK 2 HE"]
+};
+const enumListFields=new Set(["Merk Batre Bank 1","Tipe Modul Control","Tipe Modul Power"]);
+function enumKey(label){
+ const x=label.trim().toLowerCase();
+ if(x.startsWith("merk rectifier"))return "merkRectifier";
+ if(x.startsWith("merk batre bank"))return "merkBatre";
+ if(x.startsWith("jenis batre"))return "jenisBatre";
+ if(x.startsWith("tipe batre"))return "tipeBatre";
+ if(x.startsWith("tipe modul control"))return "tipeModulControl";
+ if(x.startsWith("tipe modul power"))return "tipeModulPower";
+ return null;
+}
+let masterData={pops:[],kwhHistory:[],enums:{}};
+async function loadMasterData(){
+ try{
+  const response=await fetch("./form-bb-data.json",{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  masterData=await response.json();
+  Object.entries(masterData.enums||{}).forEach(([key,values])=>{if(Array.isArray(values))enumOptions[key]=values});
+  render();
+  const n=document.getElementById('masterDataStatus');
+  if(n)n.textContent='Master POP '+masterData.pops.length+' data • riwayat KWH '+masterData.kwhHistory.length+' data • Enum dari workbook';
+ }catch(err){
+  const n=document.getElementById('masterDataStatus');
+  if(n)n.textContent='Master data belum terpasang. Tambahkan form-bb-data.json dari workbook JAKUTIM JUARA.';
+ }
+}
+function normKey(v){return String(v??'').normalize('NFKC').replace(/\s+/g,' ').trim().toLocaleLowerCase('id-ID')}
+function normPopKey(v){return normKey(v).replace(/\s*:\s*pop-[a-z0-9]+\s*$/i,'').replace(/\s+(shelter|mini pop|gh|gd)\s*$/i,'').trim()}
+function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function historyDate(value){
+ if(!value)return 0;const s=String(value);
+ let m=s.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})(?:\\s+(\\d{1,2})\\.(\\d{2})\\.(\\d{2}))?/);
+ if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),Number(m[4]||0),Number(m[5]||0),Number(m[6]||0)).getTime();
+ const t=Date.parse(s);return Number.isFinite(t)?t:0;
+}
+function latestKwh(popName){
+ const key=normKey(popName);
+ return (masterData.kwhHistory||[]).filter(r=>normPopKey(r['Nama POP'])===normPopKey(popName)).sort((a,b)=>historyDate(b['Tanggal Pelaksanaan'])-historyDate(a['Tanggal Pelaksanaan']))[0]||null;
+}
+function fillKwhFromHistory(rec){
+ if(!rec)return;
+ setComputed('Ada KWH?','Y');
+ // Identitas KWH bersifat tetap untuk POP; beban R/S/T wajib diukur ulang.
+ [['ID PEL LISTRIK','ID PEL LISTRIK'],['Jumlah PHASA KWH','Jumlah PHASA KWH'],['Kapasitas MCB KWH','Kapasitas MCB KWH']].forEach(([label,key])=>{if(rec[key]!==null&&rec[key]!==undefined&&rec[key]!=='')setComputed(label,rec[key])});
+ calculateFormulas();
+ const info=document.getElementById('kwhHistoryInfo');
+ if(info){info.textContent='Identitas KWH diambil dari laporan '+(rec['Tanggal Pelaksanaan']||'historis')+'. Beban R/S/T dikosongkan agar teknisi mengukur ulang.';info.classList.remove('hide')}
+ saveDraftLocal();
+}
+function latestGenset(popName){return (masterData.gensetHistory||[]).find(r=>normPopKey(r.name)===normPopKey(popName))||null;}
+function fillGensetFromHistory(rec){if(!rec)return;setComputed('Ada Genset?','Y');Object.entries(rec.values||{}).forEach(([label,value])=>{if(value!==null&&value!==undefined&&value!=='')setComputed(label,value)});const info=document.getElementById('gensetHistoryInfo');if(info){info.textContent='Identitas genset diambil dari laporan '+(rec.date||'historis')+'. Teknisi cukup memeriksa kondisi dan pengukuran.';info.classList.remove('hide')}saveDraftLocal();}
+function searchPopResults(query){
+ const box=document.getElementById('popSearchResults');if(!box)return;
+ const q=normKey(query);
+ if(q.length<2){box.classList.add('hide');return}
+ const matches=(masterData.pops||[]).filter(p=>normKey(p.name).includes(q)).slice(0,30);
+ box._matches=matches;
+ box.innerHTML=matches.length?matches.map((p,i)=>'<button type="button" data-pop-index="'+i+'" class="block w-full text-left px-3 py-3 border-b border-slate-100 hover:bg-blue-50"><b class="block text-xs">'+esc(p.name)+'</b><span class="text-[10px] text-slate-500">'+esc([p.category,p.building,p.area].filter(Boolean).join(' • '))+'</span></button>').join(''):'<div class="p-3 text-xs text-slate-500">Tidak ada POP yang cocok.</div>';
+ box.classList.remove('hide');
+}
+function resetPopSpecificHistory(){
+ ['Ada KWH?','Ada Genset?','ID PEL LISTRIK','Jumlah PHASA KWH','Kapasitas MCB KWH','Merk Genset','MERK ENGINE','KAPASITAS','MERK GENERATOR','SN GENSET','Beban MCB KWH Phase R','Beban MCB KWH Phase S ','Beban MCB KWH  Phase T','Daya Listrik KWH','Total Daya Terpakai KWH','Presentasi Utilisasi kWH','Status KWH '].forEach(label=>{const id=fieldId(label);if(id)delete draftValues[id]});
+}
+function choosePop(p){
+ resetPopSpecificHistory();
+ const id=fieldId('Nama POP'),el=document.getElementById(id);
+ if(el){el.value=p.name;draftValues[id]=p.name}
+ const results=document.getElementById('popSearchResults');if(results)results.classList.add('hide');
+ const meta=document.getElementById('popSelectionInfo');
+ if(meta){meta.textContent=[p.category,p.building,p.area].filter(Boolean).join(' • ');meta.classList.remove('hide')}
+ const hist=latestKwh(p.name),info=document.getElementById('kwhHistoryInfo');
+ if(info)info.classList.add('hide');
+ if(hist)fillKwhFromHistory(hist);
+ else if(info){info.textContent='Belum ada riwayat KWH untuk POP ini. Identitas perlu diisi sekali.';info.classList.remove('hide')}
+ const genset=latestGenset(p.name);if(genset)fillGensetFromHistory(genset);
+ const gi=document.getElementById('gensetHistoryInfo');if(gi)gi.classList.add('hide');
+ if(!genset&&gi){gi.textContent='Belum ada identitas genset pada data historis POP ini.';gi.classList.remove('hide')}
+ saveDraftLocal();applyVisibility();
+}
+function inputType(label){const x=label.toLowerCase();if(enumKey(label))return'select';if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail|jumlah phasa kwh/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
+function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),kind=inputType(clean),computed=formulaFields.has(label),fixed=isHistoricalField(clean)&&Object.prototype.hasOwnProperty.call(draftValues,id),multi=enumListFields.has(clean);let control='';if(label==='Nama POP'){control='<div class="relative"><input id="'+id+'" type="search" class="field" autocomplete="off" placeholder="Cari nama atau kode POP"><div id="popSearchResults" class="hide absolute z-30 top-full mt-1 left-0 right-0 max-h-64 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl"></div><div id="popSelectionInfo" class="hide text-[10px] text-slate-500 mt-1"></div></div>'}else if(kind==='file'){control='<div class="photo-box"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center text-lg">＋</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-700">Ambil foto / pilih file</div><div class="text-[10px] text-slate-400">Penyimpanan foto akan diatur pada tahap integrasi</div><input id="'+id+'" type="file" accept="image/*" capture="environment" class="mt-2 block w-full"></div></div>'}else if(kind==='select'){const key=enumKey(clean);const opts=key?(enumOptions[key]||[]):(clean==='Jumlah PHASA KWH'?['1 Phasa','3 Phasa']:['Y','N']);control=multi?'<select id="'+id+'" class="field enum-multi" multiple size="4" '+(fixed?'disabled':'')+'>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select><p class="text-[10px] text-slate-400 mt-1">Pilih lebih dari satu nilai jika diperlukan (tekan/tandai beberapa pilihan).</p>':'<select id="'+id+'" class="field" '+(fixed?'disabled':'')+'><option value="">Pilih '+(key?'nilai':'jawaban')+'</option>'+opts.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select>'}else if(kind==='textarea'){control='<textarea id="'+id+'" rows="3" class="field resize-y" placeholder="Isi '+clean.toLowerCase()+'"></textarea>'}else{control='<input id="'+id+'" type="'+(kind==='number'?'number':kind==='date'?'date':'text')+'" '+(kind==='number'?'step="any" inputmode="decimal"':'')+' class="field" placeholder="'+(computed?'Dihitung otomatis setelah formula AppSheet diverifikasi':'Isi '+clean.toLowerCase())+'" '+(computed||fixed?'readonly':'')+'>'}return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':fixed?' <span class="text-[9px] text-emerald-700 font-extrabold">DATA TETAP • HISTORIS</span>':'')+'</label>'+control+'</div>'}
+function currentStepFieldIds(){
+ const ids=[];
+ steps[current].groups.forEach(g=>groups[g].fields.forEach((f,i)=>ids.push('f-'+g+'-'+i+'-'+slug(f.trim()))));
+ return ids;
+}
+function validateCurrentStep(showErrors=false){
+ const errors=[];
+ currentStepFieldIds().forEach(id=>{
+  const rule=validationRules[id];if(!rule)return;
+  const el=document.getElementById(id);if(!el||el.closest('.field-wrap')?.classList.contains('hide'))return;
+  const val=(el.type==='file'?(el.files&&el.files.length?'selected':''):el.value).trim();
+  if(rule.required&& !val)errors.push((rule.label||el.labels?.[0]?.textContent||id)+' wajib diisi');
+  if(val&&Array.isArray(rule.allowed)&&!rule.allowed.includes(val))errors.push((rule.label||id)+' tidak sesuai pilihan yang diizinkan');
+  if(val&&rule.pattern&&!new RegExp(rule.pattern).test(val))errors.push((rule.label||id)+' tidak sesuai format');
+  if(val&&el.type==='number'){
+   const n=Number(val);
+   if(Number.isFinite(rule.min)&&n<rule.min)errors.push((rule.label||id)+' minimal '+rule.min);
+   if(Number.isFinite(rule.max)&&n>rule.max)errors.push((rule.label||id)+' maksimal '+rule.max);
+  }
+  if(val&&typeof rule.validate==='function'&&!rule.validate(val,draftValues))errors.push(rule.message||((rule.label||id)+' tidak valid'));
+ });
+ const summary=document.getElementById('validationSummary'),box=document.getElementById('validationErrors'),text=document.getElementById('completionText');
+ if(summary)summary.textContent=Object.keys(validationRules).length?'Pemeriksaan mengikuti aturan yang sudah dipetakan.':'Kerangka validasi siap; belum ada aturan Required/Valid If AppSheet yang dipetakan.';
+ if(text)text.textContent=errors.length?'Ada '+errors.length+' pemeriksaan yang perlu diperbaiki':'Tahap '+(current+1)+' diperiksa';
+ if(box){box.textContent=errors.slice(0,5).join(' • ');box.classList.toggle('hide',!showErrors||!errors.length)}
+ return errors;
+}
+function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div><div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+(g===3?'<div id="kwhHistoryInfo" class="hide col-span-full rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-800"></div><div id="gensetHistoryInfo" class="hide col-span-full rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-800"></div>':'')+''+group.fields.map((f,i)=>fieldHTML(f,g+'-'+i)).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id)){if(el.multiple){const selected=String(draftValues[el.id]).split(' | ');Array.from(el.options).forEach(o=>o.selected=selected.includes(o.value))}else el.value=draftValues[el.id]}});calculateFormulas();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
+document.getElementById('formSections').addEventListener('input',e=>{
+ const el=e.target;
+ if(el&&el.id===fieldId('Nama POP')){searchPopResults(el.value);return}
+ if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(' | '):el.value;calculateFormulas();applyVisibility();saveDraftLocal()}
+});
+document.getElementById('formSections').addEventListener('click',e=>{
+ const btn=e.target.closest('[data-pop-index]');if(!btn)return;
+ const box=document.getElementById('popSearchResults');const p=box?box._matches?.[Number(btn.dataset.popIndex)]:null;if(p)choosePop(p);
+});
+document.addEventListener('click',e=>{const box=document.getElementById('popSearchResults');if(box&&!e.target.closest('#popSearchResults')&&e.target.id!==fieldId('Nama POP'))box.classList.add('hide')});
+document.getElementById('formSections').addEventListener('change',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(' | '):el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
+function move(d){if(d>0){const errors=validateCurrentStep(true);if(errors.length){alert('Periksa isian pada tahap ini sebelum melanjutkan.');return}}if(current===steps.length-1&&d>0){alert('Preview tampilan selesai. Belum ada data yang dikirim atau disimpan.');return}current=Math.max(0,Math.min(steps.length-1,current+d));render();window.scrollTo({top:0,behavior:'smooth'})}
+loadDraftLocal();
+loadMasterData();
+document.getElementById("clearDraftBtn").addEventListener("click",clearDraftLocal);
+window.addEventListener("beforeunload",saveDraftLocal);
+render();
+</script></body></html>
