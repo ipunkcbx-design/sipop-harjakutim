@@ -1463,11 +1463,11 @@
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Form BB Preview</h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1">Pratinjau tampilan dan alur pengisian Form BB. Halaman ini masih tahap uji coba dan tidak mengirim data ke Supabase.</p>
               </div>
-              <a href="form-bb-preview.html?v=direct-bridge-4" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 text-xs font-bold">Buka halaman terpisah ↗</a>
+              <a href="form-bb-preview.html?v=bb-build-7ed0de7-check" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-blue-50 text-blue-700 border border-blue-100 text-xs font-bold">Buka halaman terpisah ↗</a>
             </div>
             <div class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
               <iframe
-                src="form-bb-preview.html?v=direct-bridge-4"
+                src="form-bb-preview.html?v=bb-build-7ed0de7-check"
                 title="Pratinjau Form BB Mobile"
                 loading="lazy"
                 class="w-full border-0 bg-slate-50"
@@ -4696,18 +4696,6 @@ WHERE tanggal_open IS NULL;</pre>
       }
     };
   
-    // API same-origin khusus preview Form BB: baca Master POP langsung dari state SIPOP.
-    window.getSipopMasterPopForFormBB = function() {
-      const rows = (appState.data.master_pop || []).map(p => ({
-        kode_pop: String(p.kode_pop || ''),
-        nama_pop: String(p.nama_pop_lengkap || p.nama_pop || ''),
-        kategori_pop: String(p.kategori_pop || p.jenis_pop || p.kategori || ''),
-        building: String(p.building || ''),
-        area: String(p.area || '')
-      })).filter(p => p.kode_pop || p.nama_pop);
-      return { mode: appState.mode, rows };
-    };
-
     // Berikan daftar Master POP yang sudah dimuat aplikasi utama ke Form BB Preview (iframe same-origin).
     window.addEventListener('message', function(event) {
       if (!event.data || event.data.type !== 'SIPOP_FORMBB_REQUEST_MASTER_POP') return;
