@@ -11,7 +11,7 @@
  <div class="px-4 pb-3"><div class="flex justify-between text-[11px] text-slate-500 mb-2"><span id="stepCounter">Tahap 1 dari 9</span><span id="stepPercent">11%</span></div><div class="flex gap-1.5" id="progress"></div></div>
 </header>
 <main class="safe px-3 sm:px-5 pt-4">
- <div class="rounded-2xl bg-blue-50 border border-blue-100 p-3 mb-4 flex gap-3"><div class="text-blue-700 text-xl">ℹ</div><div><div class="text-xs font-extrabold text-blue-900">Rancangan tampilan mobile</div><p class="text-[11px] text-blue-800 mt-1 leading-relaxed">Alur dan nama field mengikuti workbook FORM BB. Tipe input, formula, validasi, dan kondisi tampil akan dikunci setelah dicocokkan dengan konfigurasi AppSheet.</p></div></div>
+ <div class="rounded-2xl bg-blue-50 border border-blue-100 p-3 mb-4 flex gap-3"><div class="text-blue-700 text-xl">ℹ</div><div><div class="text-xs font-extrabold text-blue-900">Rancangan tampilan mobile</div><p class="text-[11px] text-blue-800 mt-1 leading-relaxed">Rumus KWH sudah dicocokkan dengan konfigurasi AppSheet: Daya Listrik, Total Daya Terpakai, Utilisasi, dan Status. Formula bagian lain masih menunggu verifikasi.</p></div></div>
  <div class="flex items-end justify-between gap-3 mb-3"><div><div class="text-[10px] font-extrabold uppercase tracking-widest text-blue-700" id="stepEyebrow">IDENTITAS</div><h1 class="text-xl font-extrabold tracking-tight mt-1" id="stepTitle">Identitas Pekerjaan</h1><p class="text-xs text-slate-500 mt-1" id="stepDesc">Informasi dasar pelaksanaan PM ISP.</p></div><div class="text-right shrink-0"><div class="text-2xl font-black text-slate-200" id="stepNumber">01</div><div class="text-[9px] font-bold text-slate-400">FORM BB</div></div></div>
  <div id="formSections" class="space-y-4"></div>
  <div class="mt-4 rounded-2xl bg-white border border-slate-200 p-3 flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center">✓</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-800" id="completionText">Tahap ini belum diperiksa</div><div class="text-[10px] text-slate-500" id="validationSummary">Kerangka validasi aktif; aturan AppSheet akan dimasukkan setelah pemetaan.</div><div class="text-[11px] text-rose-600 mt-1 hide" id="validationErrors"></div></div></div>
@@ -82,17 +82,36 @@ function calculateFormulas(){
  pairs.forEach(([out,a,b])=>{const x=num(a),y=num(b);setComputed(out,x==null||y==null?'':fmt(x*y))});
  [[' Presentase Utilisasi Recti','Load Rectifier','Kapasitas Rectifier'],[' Presentase Utilisasi Recti 2','Load Rectifier 2','Kapasitas Rectifier 2']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
  [['Status Utilisasi Rectifier',' Presentase Utilisasi Recti'],['Status Utilisasi Rectifier 2',' Presentase Utilisasi Recti 2']].forEach(([out,pct])=>{const raw=valueOf(pct).replace('%',''),v=parseFloat(raw);setComputed(out,Number.isFinite(v)?(v>80?'WARNING':v>51?'ALERT':'GOOD'):'')});
+ // Mengikuti Initial Value AppSheet untuk Daya Listrik KWH:
+ // SWITCH([Jumlah PHASA KWH], "1 Phasa", 1, "3 Phasa", 3, 0)
+ // * [Kapasitas MCB KWH] * 220
  const phases=String(valueOf('Jumlah PHASA KWH')).trim();
  const mcb=num('Kapasitas MCB KWH');
- const phaseCount=phases==='1 Phasa'?1:(phases==='3 Phasa'?3:null);
- const daya=phaseCount==null||mcb==null?null:phaseCount*mcb*220;
+ const phaseCount=phases==='1 Phasa'?1:(phases==='3 Phasa'?3:0);
+ const daya=mcb==null?null:phaseCount*mcb*220;
  setComputed('Daya Listrik KWH',daya==null?'':fmt(daya));
- const r=num('Beban MCB KWH Phase R'),ss=num('Beban MCB KWH Phase S '),t=num('Beban MCB KWH  Phase T');
- const total=phases==='1 Phasa'?(r==null?null:r*220):(phases==='3 Phasa'?(r==null||ss==null||t==null?null:(r+ss+t)*220):null);
+
+ // Mengikuti App Formula IFS untuk Total Daya Terpakai KWH.
+ const r=num('Beban MCB KWH Phase R');
+ const s=num('Beban MCB KWH Phase S ');
+ const t=num('Beban MCB KWH  Phase T');
+ let total=null;
+ if(phases==='1 Phasa' && r!==null) total=r*220;
+ if(phases==='3 Phasa' && r!==null && s!==null && t!==null) total=(r+s+t)*220;
  setComputed('Total Daya Terpakai KWH',total==null?'':fmt(total));
+
+ // App Formula: [Total Daya Terpakai KWH] / [Daya Listrik KWH].
  const utilization=total==null||daya==null||daya===0?null:total/daya;
  setComputed('Presentasi Utilisasi kWH',utilization==null?'':fmt(utilization*100)+'%');
- setComputed('Status KWH ',utilization==null?'':(utilization>0.8?'WARNING':(utilization>0.51?'ALERT':'GOOD')));
+
+ // App Formula IFS: >0.8 WARNING, >0.51 ALERT, selain itu GOOD.
+ let status='';
+ if(utilization!==null){
+  if(utilization>0.8) status='WARNING';
+  else if(utilization>0.51) status='ALERT';
+  else status='GOOD';
+ }
+ setComputed('Status KWH ',status);
  [['Presentasi Utilisasi MCB ACPDB Phasa R','Load MCB ACPDB Phasa R','Kapasitas MCB ACPDB Phasa R'],['Presentasi Utilisasi MCB ACPDB Phasa S','Load MCB ACPDB Phasa S','Kapasitas MCB ACPDB Phasa S'],['Presentasi Utilisasi MCB ACPDB Phasa T','Load MCB ACPDB Phasa T','Kapasitas MCB ACPDB Phasa T'],['Presentasi Utilisasi MCB DCPDB Main','Load MCB DCPDB Main','Kapasitas MCB DCPDB Main']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
 }
 function applyVisibility(){
