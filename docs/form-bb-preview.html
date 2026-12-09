@@ -251,7 +251,7 @@ const airconHints={
  'SN INDOOR AC':'Isi nomor seri pada unit indoor.',
  'SN OUTDOOR AC':'Isi nomor seri pada unit outdoor.'
 };
-const airconHintKey=clean.replace(/ \\d+$/,'');
+const airconHintKey=clean.replace(/ \d+$/,'');
 const airconHint=airconHints[airconHintKey];
 if(airconHint)control+='<p class="text-[10px] text-slate-400 mt-1">'+airconHint+'</p>';
 const gensetHints={
