@@ -153,7 +153,7 @@ function enumKey(label){
  return null;
 }
 let masterData={pops:[],kwhHistory:[],enums:{}};
-async function loadMasterData(){
+async async function loadMasterData(){
  try{
   const response=await fetch('./form-bb-data.json',{cache:'no-store'});
   if(!response.ok)throw new Error('HTTP '+response.status);
