@@ -198,7 +198,11 @@ function searchPopResults(query){
  box.innerHTML=matches.length?matches.map((p,i)=>'<button type="button" data-pop-index="'+i+'" class="block w-full text-left px-3 py-3 border-b border-slate-100 hover:bg-blue-50"><b class="block text-xs">'+esc(p.name)+'</b><span class="text-[10px] text-slate-500">'+esc([p.category,p.building,p.area].filter(Boolean).join(' • '))+'</span></button>').join(''):'<div class="p-3 text-xs text-slate-500">Tidak ada POP yang cocok.</div>';
  box.classList.remove('hide');
 }
+function resetPopSpecificHistory(){
+ ['ID PEL LISTRIK','Jumlah PHASA KWH','Kapasitas MCB KWH','Merk Genset','MERK ENGINE','KAPASITAS','MERK GENERATOR','SN GENSET','Beban MCB KWH Phase R','Beban MCB KWH Phase S ','Beban MCB KWH  Phase T','Daya Listrik KWH','Total Daya Terpakai KWH','Presentasi Utilisasi kWH','Status KWH '].forEach(label=>{const id=fieldId(label);if(id)delete draftValues[id]});
+}
 function choosePop(p){
+ resetPopSpecificHistory();
  const id=fieldId('Nama POP'),el=document.getElementById(id);
  if(el){el.value=p.name;draftValues[id]=p.name}
  const results=document.getElementById('popSearchResults');if(results)results.classList.add('hide');
