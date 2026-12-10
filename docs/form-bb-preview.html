@@ -536,6 +536,10 @@ const acpdbHint={
  'Kondisi Terminal dan Kabel ACPDB':'Periksa visual terminal dan kabel. Jangan menyentuh bagian bertegangan.',
 };
 if(acpdbHint[clean])control+='<p class="text-[10px] text-slate-500 mt-1">'+acpdbHint[clean]+'</p>';
+if(/^Merk MCB Utama ACPDB Fasa [RST]$/.test(clean)){
+ const brands=['ABB','Merlin Gerin','Schneider','No brand'];
+ control='<select id="'+id+'" class="field"><option value="">Pilih merk MCB</option>'+brands.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+}
 if(/^Merk MCB Cabang [RST]-[1-8]$/.test(clean)){
  const brands=['ABB','Merlin Gerin','Schneider','No brand'];
  control='<select id="'+id+'" class="field"><option value="">Pilih merk MCB</option>'+brands.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
