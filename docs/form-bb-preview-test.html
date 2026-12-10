@@ -182,7 +182,7 @@ function normPopKey(v){return normKey(v).replace(/\s*:\s*pop-[a-z0-9]+\s*$/i,'')
 function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function historyDate(value){
  if(!value)return 0;const s=String(value);
- let m=s.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})(?:\\s+(\\d{1,2})\\.(\\d{2})\\.(\\d{2}))?/);
+ let m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2})\.(\d{2})\.(\d{2}))?/);
  if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]),Number(m[4]||0),Number(m[5]||0),Number(m[6]||0)).getTime();
  const t=Date.parse(s);return Number.isFinite(t)?t:0;
 }
