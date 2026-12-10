@@ -307,10 +307,19 @@ function calculateFormulas(){
   conditional(mainLabels,active);
   const countLabel='Jumlah MCB Cabang ACPDB Fasa '+ph;
   conditional([countLabel],active);
-  const count=active?Number(valueOf(countLabel)||0):0;
+  const rawCount=String(valueOf(countLabel)||'').trim();
+  const parsedCount=Number.parseInt(rawCount,10);
+  const count=active&&Number.isFinite(parsedCount)?Math.max(0,Math.min(8,parsedCount)):0;
   for(let n=1;n<=8;n++){
+   const visible=active&&n<=count;
    const labels=['Nama Beban','Kapasitas MCB','Load MCB','Utilisasi'].map(k=>k+' MCB Cabang '+ph+'-'+n);
-   conditional(labels,active&&n<=count);
+   labels.forEach(label=>{
+    const id=fieldId(label),el=id&&document.getElementById(id),wrap=el&&el.closest('.field-wrap');
+    if(!wrap)return;
+    wrap.classList.toggle('hide',!visible);
+    wrap.style.display=visible?'':'none';
+    wrap.querySelectorAll('input,select,textarea').forEach(control=>{control.disabled=!visible;});
+   });
   }
  }
  conditional(groups[10].fields.filter(f=>f!=='Ada DCPDB?'),valueOf('Ada DCPDB?')==='Y');
@@ -516,7 +525,7 @@ if(acpdbSelectOptions[clean]){
  control='<select id="'+id+'" class="field"><option value="">Pilih '+clean.toLowerCase()+'</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
 }else if(acpdbMatch){
  control='<select id="'+id+'" class="field"><option value="">Pilih jumlah cabang</option>'+Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' cabang</option>').join('')+'</select>';
-}else if(/^Utilisasi MCB (Utama|Cabang) ACPDB/.test(clean)){
+}else if(/^Utilisasi MCB (Utama|Cabang) ACPDB/.test(clean)||/^Utilisasi MCB Cabang [RST]-[1-8]$/.test(clean)){
  // Hasil berformat teks persen (contoh 31,25%); input number akan menolak tanda %.
  control='<input id="'+id+'" type="text" inputmode="decimal" class="field bg-slate-100" placeholder="Persentase utilisasi (%)" readonly>';
 }
