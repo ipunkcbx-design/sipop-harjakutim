@@ -102,21 +102,51 @@ function getMasterPopHost(){
  try{if(window.opener&&!window.opener.closed)return window.opener}catch(e){}
  return null;
 }
+async function loadMasterPopDirect(){
+ const status=document.getElementById('popSourceStatus');
+ try{
+  const url=(localStorage.getItem('sipop_sb_url')||'').replace(/\\/$/,'');
+  const key=localStorage.getItem('sipop_sb_key')||'';
+  if(!url||!key)throw new Error('Konfigurasi koneksi SIPOP belum tersedia pada browser ini.');
+  const response=await fetch(url+'/rest/v1/master_pop?select=*', {
+   headers:{apikey:key,Authorization:'Bearer '+key}
+  });
+  if(!response.ok)throw new Error('Supabase master_pop HTTP '+response.status);
+  const rows=await response.json();
+  masterPopOptions=(Array.isArray(rows)?rows:[]).map(p=>{
+   const kode=String(p.kode_pop||p.kode_site||p.id_pop||'').trim();
+   const full=String(p.nama_pop_lengkap||p.nama_pop||p.nama_site||'').trim();
+   const name=String(p.nama_pop||p.nama_site||full.replace(/^.*?_[^_]+_/,'')).trim();
+   return {kode_pop:kode,nama_pop:name,nama_pop_lengkap:full,kategori_pop:String(p.kategori_pop||p.kategori_site||p.kategori||p.jenis_pop||''),building:String(p.building||''),area:String(p.area||''),label:[kode,full||name].filter(Boolean).join(' — ')};
+  }).filter(p=>p.kode_pop||p.nama_pop_lengkap||p.nama_pop);
+  populateMasterPopOptions();
+  if(status)status.textContent=masterPopOptions.length+' pilihan dimuat langsung dari public.master_pop SIPOP.';
+  return masterPopOptions.length;
+ }catch(error){
+  if(status)status.textContent='Gagal memuat public.master_pop SIPOP: '+error.message+'. Pastikan akses SELECT/RLS tersedia.';
+  console.error('Master POP SIPOP:',error);
+  return 0;
+ }
+}
+function populateMasterPopOptions(){
+ const id=fieldId('Nama POP'),input=id&&document.getElementById(id),list=id&&document.getElementById(id+'-options');
+ if(!input||!list)return;
+ list.innerHTML=masterPopOptions.map(p=>'<option value="'+String(p.label).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'"></option>').join('');
+ const saved=draftValues[id];if(saved){const selected=masterPopOptions.find(p=>p.kode_pop===saved||p.label===saved);if(selected)applySelectedMasterPop(selected)}
+}
 function requestMasterPop(){
  const host=getMasterPopHost();
  const status=document.getElementById('popSourceStatus');
- if(!host){if(status)status.textContent='Buka Form BB melalui dashboard SIPOP agar daftar Master POP live dapat dimuat.';return}
- if(status)status.textContent='Menghubungkan ke Master Site SIPOP...';
- host.postMessage({type:'SIPOP_FORMBB_REQUEST_MASTER_POP'},location.origin);
+ if(status)status.textContent='Mengambil daftar dari public.master_pop SIPOP...';
+ if(host)host.postMessage({type:'SIPOP_FORMBB_REQUEST_MASTER_POP'},location.origin);
+ loadMasterPopDirect();
 }
 window.addEventListener('message',event=>{
  const host=getMasterPopHost();
  if(!host||event.source!==host||event.origin!==location.origin||event.data?.type!=='SIPOP_FORMBB_MASTER_POP')return;
- masterPopOptions=(Array.isArray(event.data.rows)?event.data.rows:[]).map(p=>({...p,label:[p.kode_pop,p.nama_pop].filter(Boolean).join(' — ')}));
- const id=fieldId('Nama POP'),input=id&&document.getElementById(id),list=id&&document.getElementById(id+'-options');if(!input||!list)return;
- list.innerHTML=masterPopOptions.map(p=>'<option value="'+String(p.label).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'"></option>').join('');
- const status=document.getElementById('popSourceStatus');if(status)status.textContent=event.data.source_counts?.ready===false?'Master Site SIPOP belum tersinkron. Kembali ke dashboard, pastikan status Supabase Live, lalu buka Form BB lagi.':masterPopOptions.length+' pilihan dimuat dari Master Site SIPOP (Supabase). Ketik kode atau nama site lalu pilih hasilnya.';
- const saved=draftValues[id];if(saved){const selected=masterPopOptions.find(p=>p.kode_pop===saved||p.label===saved);if(selected)applySelectedMasterPop(selected)}
+ masterPopOptions=(Array.isArray(event.data.rows)?event.data.rows:[]).map(p=>({...p,nama_pop_lengkap:p.nama_pop,nama_pop:p.nama_pop,label:[p.kode_pop,p.nama_pop].filter(Boolean).join(' — ')}));
+ populateMasterPopOptions();
+ const status=document.getElementById('popSourceStatus');if(status&&masterPopOptions.length)status.textContent=masterPopOptions.length+' pilihan diterima dari Master Site SIPOP.';
 });
 document.addEventListener('input',event=>{
  const id=fieldId('Nama POP');if(!id||event.target?.id!==id)return;
