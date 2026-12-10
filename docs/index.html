@@ -4696,10 +4696,10 @@ WHERE tanggal_open IS NULL;</pre>
       }
     };
   
-    // Kirim Master POP live ke Form BB; lengkapi kode yang belum ada dari snapshot workbook.
-    // Data live Supabase selalu menang jika kode POP sama.
+    // Master POP Form BB: hanya sumber live dari tabel master_pop Supabase.
+    // Tidak memakai snapshot workbook/Excel sebagai fallback.
     window.addEventListener('message', async function(event) {
-      if (!event.data || event.data.type !== 'SIPOP_FORMBB_REQUEST_MASTER_POP') return;
+      if (event.origin !== location.origin || !event.data || event.data.type !== 'SIPOP_FORMBB_REQUEST_MASTER_POP') return;
       const liveRows = (appState.data.master_pop || []).map(p => ({
         kode_pop: String(p.kode_pop || '').trim(),
         nama_pop: String(p.nama_pop_lengkap || p.nama_pop || '').trim(),
@@ -4707,40 +4707,10 @@ WHERE tanggal_open IS NULL;</pre>
         building: String(p.building || '').trim(),
         area: String(p.area || '').trim()
       })).filter(p => p.kode_pop || p.nama_pop);
-
-      const byCode = new Map();
-      liveRows.forEach(p => { if (p.kode_pop) byCode.set(p.kode_pop.toUpperCase(), p); });
-      let fallbackCount = 0;
-      try {
-        const response = await fetch('form-bb-data.json', { cache: 'no-store' });
-        if (response.ok) {
-          const backup = await response.json();
-          (backup.pops || []).forEach(item => {
-            const fullName = String(item.name || '').trim();
-            const match = fullName.match(/^([^_]+_[^_]+)_(.+)$/);
-            if (!match) return;
-            const code = match[1].trim();
-            const key = code.toUpperCase();
-            if (!byCode.has(key)) {
-              byCode.set(key, {
-                kode_pop: code,
-                nama_pop: fullName,
-                kategori_pop: String(item.category || '').trim(),
-                building: String(item.building || '').trim(),
-                area: String(item.area || '').trim()
-              });
-              fallbackCount++;
-            }
-          });
-        }
-      } catch (error) {
-        console.warn('Snapshot POP cadangan tidak dapat dimuat:', error);
-      }
-      const rows = Array.from(byCode.values());
       event.source?.postMessage({
         type: 'SIPOP_FORMBB_MASTER_POP',
-        rows,
-        source_counts: { live: liveRows.length, fallback: fallbackCount, total: rows.length }
+        rows: liveRows,
+        source_counts: { live: liveRows.length, fallback: 0, total: liveRows.length }
       }, event.origin);
     });
 </script>
