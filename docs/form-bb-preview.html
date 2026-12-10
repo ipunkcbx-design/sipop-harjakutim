@@ -589,7 +589,7 @@ if(branchMatch){
 }
 // Petunjuk pengisian khusus DCPDB pada setiap field.
 let dcpdbHint='';
-if(/^Ada DCPDB\\?$/.test(clean))dcpdbHint='Pilih YA jika POP memiliki panel distribusi DC. Pilih TIDAK jika tidak ada.';
+if(/^Ada DCPDB\?$/.test(clean))dcpdbHint='Pilih YA jika POP memiliki panel distribusi DC. Pilih TIDAK jika tidak ada.';
 else if(/^Apakah ada DCPDB [2-5]\\?$/.test(clean))dcpdbHint='Pilih YA untuk mengisi panel berikutnya. Pilih TIDAK jika tidak ada panel tambahan.';
 else if(/^Jenis Panel DCPDB/.test(clean))dcpdbHint='Single menggunakan satu sumber rectifier. Coupled menggunakan dua rectifier dengan kelompok MCB utama dan cabang masing-masing.';
 else if(/^ID\\/Nama Panel DCPDB/.test(clean))dcpdbHint='Isi nama atau kode identitas panel sesuai label di lokasi POP agar mudah dikenali.';
