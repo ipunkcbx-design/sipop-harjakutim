@@ -408,6 +408,33 @@ const gensetHints={
 };
 const hint=gensetHints[clean];
 if(hint)control+='<p class="text-[10px] text-slate-400 mt-1">'+hint+'</p>';
+// Renderer khusus inverter ditempatkan setelah renderer umum agar dropdown tidak tertimpa input teks.
+const inverterGuide={
+ 'Ada Inverter?':'Pilih YA jika unit inverter terpasang di POP. Pilih TIDAK jika tidak ada inverter.',
+ 'Merk Inverter':'Isi merek sesuai tulisan pada unit atau nameplate inverter.',
+ 'SN Inverter':'Isi serial number yang tertera pada nameplate. Jika tidak terbaca, tulis Tidak terbaca.',
+ 'Type Inverter':'Isi tipe/model inverter sesuai nameplate.',
+ 'Kapasitas Inverter':'Masukkan kapasitas sesuai nameplate dan sertakan satuan VA atau kVA.',
+ 'Load Inverter':'Catat beban yang tampil pada display inverter. Sertakan satuan persen (%) atau Watt.',
+ 'Input DC Inverter':'Ukur tegangan masukan DC dari baterai/rectifier ke inverter menggunakan multimeter (VDC).',
+ 'Input AC Inverter':'Ukur tegangan AC dari sumber PLN/AC bypass pada terminal input AC inverter (VAC), jika tersedia.',
+ 'Output AC Inverter':'Ukur tegangan keluaran AC inverter menuju beban menggunakan multimeter (VAC).',
+ 'Status Inverter':'Pilih kondisi unit saat pemeriksaan berdasarkan display/indikator inverter.',
+ 'Status Bypass AC':'Pilih jalur yang sedang menyuplai beban. Bypass aktif berarti beban disuplai langsung dari jalur AC bypass.',
+ 'Sumber AC Bypass':'Isi sumber jalur bypass, misalnya PLN melalui ACPDB atau sumber AC lain sesuai instalasi POP.',
+ 'Foto Inverter':'Ambil foto keseluruhan inverter dan display/indikator agar kondisi unit terbaca.'
+};
+if(clean==='Ada Inverter?'){
+ const opts=['YA','TIDAK'];
+ control='<select id="'+id+'" class="field"><option value="">Pilih YA / TIDAK</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+}else if(clean==='Status Inverter'){
+ const opts=['Normal','Alarm','Fault / Gangguan','OFF'];
+ control='<select id="'+id+'" class="field"><option value="">Pilih status inverter</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+}else if(clean==='Status Bypass AC'){
+ const opts=['Inverter aktif (normal)','Bypass AC aktif','Gangguan bypass','Tidak menggunakan bypass'];
+ control='<select id="'+id+'" class="field"><option value="">Pilih status bypass AC</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+}
+if(inverterGuide[clean])control+='<p class="text-[10px] text-slate-500 mt-1 leading-relaxed">'+inverterGuide[clean]+'</p>';
 const photoLabels={};
 const displayLabel=photoLabels[clean]||clean;
 return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+displayLabel+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
