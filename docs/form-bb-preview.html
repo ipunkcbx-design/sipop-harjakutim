@@ -105,7 +105,7 @@ function getMasterPopHost(){
 async function loadMasterPopDirect(){
  const status=document.getElementById('popSourceStatus');
  try{
-  const url=(localStorage.getItem('sipop_sb_url')||'').replace(/\\/$/,'');
+  const url=(localStorage.getItem('sipop_sb_url')||'').replace(/\/$/,'');
   const key=localStorage.getItem('sipop_sb_key')||'';
   if(!url||!key)throw new Error('Konfigurasi koneksi SIPOP belum tersedia pada browser ini.');
   const response=await fetch(url+'/rest/v1/master_pop?select=*', {
