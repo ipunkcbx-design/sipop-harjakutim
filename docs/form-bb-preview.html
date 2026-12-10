@@ -396,7 +396,12 @@ function deviceFieldHTML(clean,idx){
  }else return null;
  return '<div class="field-wrap '+(/^Foto Perangkat/.test(clean)?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'</div>';
 }
-function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),computed=formulaFields.has(clean),kind=computed?'text':inputType(clean);let control='';const deviceHTML=deviceFieldHTML(clean,idx);if(deviceHTML)return deviceHTML;
+function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),computed=formulaFields.has(clean),kind=computed?'text':inputType(clean);let control='';
+if(/^Nama Beban MCB Cabang DCPDB /.test(clean)){
+ control='<input id="'+id+'" type="text" inputmode="text" class="field" placeholder="Isi nama perangkat/beban yang disuplai MCB cabang">';
+ return '<div class="field-wrap"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'<p class="text-[10px] text-slate-400 mt-1 leading-relaxed">Isi nama perangkat atau beban yang disuplai oleh MCB cabang ini, misalnya DWDM, SDH, NPE, atau perangkat lainnya.</p></div>';
+}
+const deviceHTML=deviceFieldHTML(clean,idx);if(deviceHTML)return deviceHTML;
  const inverterHints={
  'Merk Inverter':'Isi merek sesuai tulisan pada unit atau nameplate inverter.',
  'SN Inverter':'Isi serial number yang tertera pada nameplate. Jika tidak terbaca, tulis Tidak terbaca.',
