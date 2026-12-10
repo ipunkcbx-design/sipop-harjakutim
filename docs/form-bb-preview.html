@@ -97,12 +97,21 @@ function applySelectedMasterPop(pop){
  });
  saveDraftLocal();
 }
+function getMasterPopHost(){
+ if(window.parent!==window)return window.parent;
+ try{if(window.opener&&!window.opener.closed)return window.opener}catch(e){}
+ return null;
+}
 function requestMasterPop(){
- if(window.parent===window)return;
- window.parent.postMessage({type:'SIPOP_FORMBB_REQUEST_MASTER_POP'},'*');
+ const host=getMasterPopHost();
+ const status=document.getElementById('popSourceStatus');
+ if(!host){if(status)status.textContent='Buka Form BB melalui dashboard SIPOP agar daftar Master POP live dapat dimuat.';return}
+ if(status)status.textContent='Menghubungkan ke Master Site SIPOP...';
+ host.postMessage({type:'SIPOP_FORMBB_REQUEST_MASTER_POP'},location.origin);
 }
 window.addEventListener('message',event=>{
- if(event.source!==window.parent||event.data?.type!=='SIPOP_FORMBB_MASTER_POP')return;
+ const host=getMasterPopHost();
+ if(!host||event.source!==host||event.origin!==location.origin||event.data?.type!=='SIPOP_FORMBB_MASTER_POP')return;
  masterPopOptions=(Array.isArray(event.data.rows)?event.data.rows:[]).map(p=>({...p,label:[p.kode_pop,p.nama_pop].filter(Boolean).join(' — ')}));
  const id=fieldId('Nama POP'),input=id&&document.getElementById(id),list=id&&document.getElementById(id+'-options');if(!input||!list)return;
  list.innerHTML=masterPopOptions.map(p=>'<option value="'+String(p.label).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'"></option>').join('');
