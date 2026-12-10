@@ -279,7 +279,7 @@ function calculateFormulas(){
   previousAC=exists;
  }
  conditional(groups[4].fields.filter(f=>f!=='Ada Genset?'),valueOf('Ada Genset?')==='Y');
- conditional(groups[8].fields.filter(f=>f!=='Ada Inverter?'),valueOf('Ada Inverter?')==='Y');
+ conditional(groups[8].fields.filter(f=>f!=='Ada Inverter?'),valueOf('Ada Inverter?')==='YA');
  conditional(groups[9].fields.filter(f=>f!=='Ada ACPDB?'),valueOf('Ada ACPDB?')==='Y');
  conditional(groups[10].fields.filter(f=>f!=='Ada DCPDB?'),valueOf('Ada DCPDB?')==='Y');
  const phase=String(valueOf('Jumlah PHASA KWH')).trim();
