@@ -127,11 +127,23 @@ function applyDeviceVisibility(){
   if(el)el.disabled=!hasDevices;
  });
 }
+function clearRectifier2Values(){
+ const labels=groups[1].fields.filter(f=>/ 2$/.test(f));
+ labels.forEach(label=>{
+  const id=fieldId(label);if(!id)return;
+  delete draftValues[id];
+  const el=document.getElementById(id);if(el){el.value='';el.disabled=true}
+ });
+}
 function applyVisibility(){
  const show=(selector,yes)=>{document.querySelectorAll(selector).forEach(el=>el.classList.toggle('hide',!yes))};
  const groupFields=(start)=>{const g=groups[start];if(!g)return;g.fields.forEach((f,i)=>{const id='f-'+start+'-'+i+'-'+slug(f.trim()),el=document.getElementById(id);if(el)el.closest('.field-wrap')?.classList.toggle('hide',false)})};
- const conditional=(labels,yes)=>labels.forEach(label=>{const id=fieldId(label),el=id&&document.getElementById(id);if(el)el.closest('.field-wrap')?.classList.toggle('hide',!yes)});
- conditional(groups[1].fields.filter(f=>/ 2$/.test(f)||f==='Ada Rectifier 2?'),valueOf('Ada Rectifier 2?')==='Y');
+ const conditional=(labels,yes)=>labels.forEach(label=>{const id=fieldId(label),el=id&&document.getElementById(id);if(el){el.closest('.field-wrap')?.classList.toggle('hide',!yes);el.disabled=!yes}});
+ const hasRectifier2=valueOf('Ada Rectifier 2?')==='Y';
+ conditional(groups[1].fields.filter(f=>/ 2$/.test(f)),hasRectifier2);
+ const rect2GateId=fieldId('Ada Rectifier 2?'),rect2Gate=rect2GateId&&document.getElementById(rect2GateId);
+ if(rect2Gate){rect2Gate.disabled=false;rect2Gate.closest('.field-wrap')?.classList.remove('hide')}
+ if(!hasRectifier2)clearRectifier2Values();
  conditional(groups[2].fields.filter(f=>/ 2$/.test(f)||f==='Apakah ada batre 2?'),valueOf('Apakah ada batre 2?')==='Y');
  conditional(groups[3].fields.filter(f=>f!=='Ada KWH?'),valueOf('Ada KWH?')==='Y');
  conditional(groups[5].fields.filter(f=>f!=='Ada AC?'),valueOf('Ada AC?')==='Y');
