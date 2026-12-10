@@ -31,16 +31,23 @@ for(const phase of ['R','S','T']){
  }
 }
 groups[9].fields.splice(groups[9].fields.indexOf('Merk Arrester ACPDB'),0,...acpdbBranchFields);
-// Form DCPDB: maksimal 5 panel per POP, setiap panel memiliki sumber rectifier dan pemeriksaan distribusi sendiri.
+// Form DCPDB: pengisian bertahap sampai maksimal 5 panel, mengikuti pola Battery/Rectifier/AC.
 const dcpdbFields=[];
+const dcpdbQuestions=[];
 for(let p=1;p<=5;p++){
- dcpdbFields.push(`Nama/ID Panel DCPDB ${p}`,`Lokasi Panel DCPDB ${p}`,`Konfigurasi Sumber DCPDB ${p}`,
+ const panelFields=[`Nama/ID Panel DCPDB ${p}`,`Lokasi Panel DCPDB ${p}`,`Konfigurasi Sumber DCPDB ${p}`,
   `Merk Rectifier 1 DCPDB ${p}`,`ID Rectifier 1 DCPDB ${p}`,`Tegangan Rectifier 1 DCPDB ${p}`,`Status Rectifier 1 DCPDB ${p}`,
   `Merk Rectifier 2 DCPDB ${p}`,`ID Rectifier 2 DCPDB ${p}`,`Tegangan Rectifier 2 DCPDB ${p}`,`Status Rectifier 2 DCPDB ${p}`,
   `Tegangan Bus DC DCPDB ${p}`,`Merk MCB Main DCPDB ${p}`,`Kapasitas MCB Main DCPDB ${p}`,`Load MCB Main DCPDB ${p}`,`Utilisasi MCB Main DCPDB ${p}`,
-  `Jumlah MCB Cabang DCPDB ${p}`,`Foto Panel Luar DCPDB ${p}`,`Foto Panel Dalam DCPDB ${p}`,`Foto MCB Main DCPDB ${p}`);
+  `Jumlah MCB Cabang DCPDB ${p}`,`Foto Panel Luar DCPDB ${p}`,`Foto Panel Dalam DCPDB ${p}`,`Foto MCB Main DCPDB ${p}`];
+ dcpdbFields.push(...panelFields);
+ groups[10].fields.push(...panelFields);
+ if(p<5){
+  const question=`Apakah ada DCPDB ${p+1}?`;
+  dcpdbQuestions.push(question);
+  groups[10].fields.push(question);
+ }
 }
-groups[10].fields.push(...dcpdbFields);
 // Form Perangkat: perangkat 1 selalu ada; perangkat 2-20 ditambahkan bertahap.
 const deviceCoreFields=n=>[`Merk / Hostname Perangkat ${n}`,`Type Perangkat ${n}`,`Sumber Power Perangkat ${n}`,`Status Perangkat ${n}`,`Foto Perangkat ${n}`];
 const deviceFields=[];
@@ -338,23 +345,28 @@ function calculateFormulas(){
    });
   }
  }
- conditional(groups[10].fields.filter(f=>f!=='Ada DCPDB?'&&f!=='Jumlah Panel DCPDB'),valueOf('Ada DCPDB?')==='Y');
+ // Panel 1 tampil jika POP memiliki DCPDB. Panel berikutnya dibuka satu per satu dengan jawaban YA.
  const dcpdbEnabled=valueOf('Ada DCPDB?')==='Y';
- const rawPanelCount=Number.parseInt(String(valueOf('Jumlah Panel DCPDB')||'').trim(),10);
- const panelCount=dcpdbEnabled&&Number.isFinite(rawPanelCount)?Math.max(0,Math.min(5,rawPanelCount)):0;
+ conditional(['Ada DCPDB?'],true);
+ const setDcpdbField=(label,visible)=>{
+  const id=fieldId(label),el=id&&document.getElementById(id),wrap=el&&el.closest('.field-wrap');
+  if(!wrap)return;
+  wrap.classList.toggle('hide',!visible);
+  wrap.querySelectorAll('input,select,textarea').forEach(control=>{
+   control.disabled=!visible;
+   if(!visible){control.value='';draftValues[control.id]='';}
+  });
+ };
  for(let p=1;p<=5;p++){
-  const visible=dcpdbEnabled&&p<=panelCount;
-  const labels=dcpdbFields.filter(label=>label.endsWith(' '+p));
-  labels.forEach(label=>{
-   const id=fieldId(label),el=id&&document.getElementById(id),wrap=el&&el.closest('.field-wrap');
-   if(!wrap)return;
+  const visible=dcpdbEnabled&&(p===1||valueOf(`Apakah ada DCPDB ${p}?`)==='Y');
+  dcpdbFields.filter(label=>label.endsWith(' '+p)).forEach(label=>{
    let showField=visible;
    if(/^Merk Rectifier 2|^ID Rectifier 2|^Tegangan Rectifier 2|^Status Rectifier 2/.test(label)){
     showField=visible&&valueOf('Konfigurasi Sumber DCPDB '+p)==='2 Rectifier Coupled';
    }
-   wrap.classList.toggle('hide',!showField);
-   wrap.querySelectorAll('input,select,textarea').forEach(control=>{control.disabled=!showField;});
+   setDcpdbField(label,showField);
   });
+  if(p<5)setDcpdbField(`Apakah ada DCPDB ${p+1}?`,dcpdbEnabled&&visible);
  }
 
  const phase=String(valueOf('Jumlah PHASA KWH')).trim();
@@ -569,7 +581,10 @@ const acpdbHint={
  'Kondisi Terminal dan Kabel ACPDB':'Periksa visual terminal dan kabel. Jangan menyentuh bagian bertegangan.',
 };
 if(acpdbHint[clean])control+='<p class="text-[10px] text-slate-500 mt-1">'+acpdbHint[clean]+'</p>';
-if(/^Konfigurasi Sumber DCPDB [1-5]$/.test(clean)){
+if(/^Apakah ada DCPDB [2-5]\?$/.test(clean)){
+ const opts=['Y','N'];
+ control='<select id="'+id+'" class="field"><option value="">Pilih Ya / Tidak</option><option value="Y">Ya</option><option value="N">Tidak</option></select>';
+}else if(/^Konfigurasi Sumber DCPDB [1-5]$/.test(clean)){
  const opts=['1 Rectifier','2 Rectifier Coupled'];
  control='<select id="'+id+'" class="field"><option value="">Pilih konfigurasi sumber</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
 }else if(/^Status Rectifier [12] DCPDB [1-5]$/.test(clean)){
