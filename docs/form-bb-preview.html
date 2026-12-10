@@ -374,6 +374,10 @@ function calculateFormulas(){
   });
  }
  // Environment: keberadaan External Alarm mengendalikan seluruh field alarm.
+ const aparExists=['Y','YA','ADA'].includes(String(valueOf('Apakah ada apar?')).trim().toUpperCase());
+ envSet('Apakah ada apar?',true);
+ envSet('Tanggal Exp. APAR',aparExists);
+ envSet('Foto tanggal exp apar',aparExists);
  const extExists=valueOf('Ada External Alarm')==='Ada';
  const envSet=(label,visible)=>{const id=fieldId(label),el=id&&document.getElementById(id),w=el&&el.closest('.field-wrap');if(!w)return;w.classList.toggle('hide',!visible);w.querySelectorAll('input,select,textarea').forEach(c=>{c.disabled=!visible;})};
  const alarmFields=['Merk External Alarm','Type External Alarm','Foto External Alarm','Ada Door Open? ','Foto Door Open','Test Mainfail?','Foto Mainfail','Apakah ada alram manfail high temp','Foto high temp','Apakah ada alarm mainfail genset run/fail','Foto genset run','Apakah ada alarm mainfail smoke & fire?','Foto smoke and fire'];
@@ -415,6 +419,14 @@ function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clea
 if(/^Nama Beban MCB Cabang DCPDB /.test(clean)){
  control='<input id="'+id+'" type="text" inputmode="text" class="field" placeholder="Isi nama perangkat/beban yang disuplai MCB cabang">';
  return '<div class="field-wrap"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'<p class="text-[10px] text-slate-400 mt-1 leading-relaxed">Isi nama perangkat atau beban yang disuplai oleh MCB cabang ini, misalnya DWDM, SDH, NPE, atau perangkat lainnya.</p></div>';
+}
+if(clean==='Pembersihan AC Terakhir'){
+ control='<input id="'+id+'" type="date" class="field">';
+ return '<div class="field-wrap"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'</div>';
+}
+if(clean==='Tanda Tangan'){
+ control='<div class="border border-slate-300 rounded-xl bg-white overflow-hidden"><canvas id="'+id+'" class="w-full touch-none" style="height:180px;display:block;touch-action:none"></canvas><div class="flex items-center justify-between px-3 py-2 bg-slate-50 border-t border-slate-200"><span class="text-[10px] text-slate-500">Bubuhkan tanda tangan dengan jari di layar</span><button type="button" class="text-xs font-bold text-rose-600" onclick="clearSignature(\''+id+'\')">Hapus tanda tangan</button></div></div>';
+ return '<div class="field-wrap wide"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'</div>';
 }
 if(clean==='Ada External Alarm'){
  control='<select id="'+id+'" class="field"><option value="">Pilih keberadaan External Alarm</option><option value="Ada">Ada</option><option value="Tidak Ada">Tidak Ada</option></select><p class="text-[10px] text-slate-400 mt-1">Jika tidak ada, pemeriksaan titik alarm tidak perlu diisi.</p>';
@@ -674,7 +686,29 @@ function validateCurrentStep(showErrors=false){
  if(box){box.textContent=errors.slice(0,5).join(' • ');box.classList.toggle('hide',!showErrors||!errors.length)}
  return errors;
 }
-function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div><div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>{try{return fieldHTML(f,g+'-'+i)}catch(err){console.error('Form BB field render error',f,err);return '<div class="field-wrap border border-rose-200 bg-rose-50 p-3"><strong class="text-rose-700">'+f+'</strong><p class="text-xs text-rose-600">Gagal menampilkan field: '+String(err.message||err)+'</p></div>'}}).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id)){if(el.multiple){const chosen=String(draftValues[el.id]).split(',').map(x=>x.trim());Array.from(el.options).forEach(o=>o.selected=chosen.includes(o.value))}else if(el.id===fieldId('Nama POP')){const pop=masterPopOptions.find(x=>x.kode_pop===draftValues[el.id]||x.label===draftValues[el.id]);el.value=pop?pop.label:draftValues[el.id]}else el.value=draftValues[el.id] }});calculateFormulas();updateRectifierUtilization();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
+function clearSignature(id){
+ const canvas=document.getElementById(id);if(!canvas)return;
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
+ draftValues[id]='';saveDraftLocal();
+}
+function initSignaturePads(){
+ document.querySelectorAll('canvas[id^="f-"][id$="-tanda-tangan"]').forEach(canvas=>{
+  const dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();
+  if(!rect.width)return;
+  const saved=draftValues[canvas.id];
+  canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(180*dpr);
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#172033';
+  if(saved){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,rect.width,180);img.src=saved;}
+  let drawing=false;
+  const point=e=>{const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+  canvas.onpointerdown=e=>{drawing=true;canvas.setPointerCapture(e.pointerId);const p=point(e);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+.1,p.y+.1);ctx.stroke();};
+  canvas.onpointermove=e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();};
+  const end=()=>{if(!drawing)return;drawing=false;draftValues[canvas.id]=canvas.toDataURL('image/png');saveDraftLocal();};
+  canvas.onpointerup=end;canvas.onpointercancel=end;canvas.onpointerleave=end;
+ });
+}
+function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div><div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>{try{return fieldHTML(f,g+'-'+i)}catch(err){console.error('Form BB field render error',f,err);return '<div class="field-wrap border border-rose-200 bg-rose-50 p-3"><strong class="text-rose-700">'+f+'</strong><p class="text-xs text-rose-600">Gagal menampilkan field: '+String(err.message||err)+'</p></div>'}}).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;initSignaturePads();document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id)){if(el.multiple){const chosen=String(draftValues[el.id]).split(',').map(x=>x.trim());Array.from(el.options).forEach(o=>o.selected=chosen.includes(o.value))}else if(el.id===fieldId('Nama POP')){const pop=masterPopOptions.find(x=>x.kode_pop===draftValues[el.id]||x.label===draftValues[el.id]);el.value=pop?pop.label:draftValues[el.id]}else el.value=draftValues[el.id] }});calculateFormulas();updateRectifierUtilization();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
 document.getElementById('formSections').addEventListener('input',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(', '):el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
 document.getElementById('formSections').addEventListener('change',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
 // Hitung ulang utilisasi setiap input berubah; output dicari berdasarkan akhiran ID field.
