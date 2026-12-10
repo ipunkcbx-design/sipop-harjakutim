@@ -31,23 +31,11 @@ for(const phase of ['R','S','T']){
  }
 }
 groups[9].fields.splice(groups[9].fields.indexOf('Merk Arrester ACPDB'),0,...acpdbBranchFields);
-// Form DCPDB: pengisian bertahap sampai maksimal 5 panel, mengikuti pola Battery/Rectifier/AC.
-const dcpdbFields=[];
-const dcpdbQuestions=[];
-for(let p=1;p<=5;p++){
- const panelFields=[`Nama/ID Panel DCPDB ${p}`,`Lokasi Panel DCPDB ${p}`,`Konfigurasi Sumber DCPDB ${p}`,
-  `Merk Rectifier 1 DCPDB ${p}`,`ID Rectifier 1 DCPDB ${p}`,`Tegangan Rectifier 1 DCPDB ${p}`,`Status Rectifier 1 DCPDB ${p}`,
-  `Merk Rectifier 2 DCPDB ${p}`,`ID Rectifier 2 DCPDB ${p}`,`Tegangan Rectifier 2 DCPDB ${p}`,`Status Rectifier 2 DCPDB ${p}`,
-  `Tegangan Bus DC DCPDB ${p}`,`Merk MCB Main DCPDB ${p}`,`Kapasitas MCB Main DCPDB ${p}`,`Load MCB Main DCPDB ${p}`,`Utilisasi MCB Main DCPDB ${p}`,
-  `Jumlah MCB Cabang DCPDB ${p}`,`Foto Panel Luar DCPDB ${p}`,`Foto Panel Dalam DCPDB ${p}`,`Foto MCB Main DCPDB ${p}`];
- dcpdbFields.push(...panelFields);
- groups[10].fields.push(...panelFields);
- if(p<5){
-  const question=`Apakah ada DCPDB ${p+1}?`;
-  dcpdbQuestions.push(question);
-  groups[10].fields.push(question);
- }
-}
+// DCPDB baru: maksimal 5 panel, Single (12 cabang) atau Coupled (masing-masing 6 cabang).
+const dcpdbPanelFields={};
+function dcpdbBranches(p,g,max){const f=[];for(let n=1;n<=max;n++){f.push(`Merk MCB Cabang DCPDB ${p} ${g} ${n}`,`Nama Beban MCB Cabang DCPDB ${p} ${g} ${n}`,`Kapasitas MCB Cabang DCPDB ${p} ${g} ${n}`,`Load MCB Cabang DCPDB ${p} ${g} ${n}`,`Utilisasi MCB Cabang DCPDB ${p} ${g} ${n}`);if(n<max)f.push(`Apakah ada MCB Cabang DCPDB ${p} ${g} ${n+1}?`)}return f}
+groups[10].fields=['Ada DCPDB?'];
+for(let p=1;p<=5;p++){const f=[`Jenis Panel DCPDB ${p}`,`ID/Nama Panel DCPDB ${p}`,`Sumber Input Rectifier DCPDB ${p}`,`Tegangan Input DC DCPDB ${p}`,`Merk MCB Utama DCPDB ${p}`,`Kapasitas MCB Utama DCPDB ${p}`,`Load MCB Utama DCPDB ${p}`,`Utilisasi MCB Utama DCPDB ${p}`,...dcpdbBranches(p,'Single',12)];for(const r of ['1','2'])f.push(`Tegangan Input DC Rectifier ${r} DCPDB ${p}`,`Merk MCB Utama Rectifier ${r} DCPDB ${p}`,`Kapasitas MCB Utama Rectifier ${r} DCPDB ${p}`,`Load MCB Utama Rectifier ${r} DCPDB ${p}`,`Utilisasi MCB Utama Rectifier ${r} DCPDB ${p}`,...dcpdbBranches(p,'Rectifier '+r,6));f.push(`Merk Arrester DCPDB ${p}`,`Warna Arrester DCPDB ${p}`,`Kondisi Indikator Arrester DCPDB ${p}`,`Kondisi Fisik Arrester DCPDB ${p}`,`Kondisi Terminal dan Kabel DCPDB ${p}`,`Foto Tampak Dalam Panel DCPDB ${p}`,`Foto Tampak Luar Panel DCPDB ${p}`,`Foto MCB DCPDB ${p}`,`Foto Arrester DCPDB ${p}`);dcpdbPanelFields[p]=f;groups[10].fields.push(...f);if(p<5)groups[10].fields.push(`Apakah ada DCPDB ${p+1}?`)}
 // Form Perangkat: perangkat 1 selalu ada; perangkat 2-20 ditambahkan bertahap.
 const deviceCoreFields=n=>[`Merk / Hostname Perangkat ${n}`,`Type Perangkat ${n}`,`Sumber Power Perangkat ${n}`,`Status Perangkat ${n}`,`Foto Perangkat ${n}`];
 const deviceFields=[];
@@ -110,7 +98,7 @@ function clearDraftLocal(){
 // Isi hanya setelah aturan Required/Valid If AppSheet dicocokkan. Tidak ada kewajiban yang diasumsikan.
 const validationRules={};
 // Rumus KWH di preview adalah perhitungan sementara (220V satu fasa; 380V tiga fasa), belum diverifikasi terhadap ekspresi AppSheet.
-const formulaFields=new Set(["Kapasitas Rectifier","Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2","Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Total Daya Terpakai KWH","Presentasi Utilisasi kWH","Status KWH","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main"]);
+const formulaFields=new Set(["Kapasitas Rectifier","Presentase Utilisasi Recti","Status Utilisasi Rectifier","Kapasitas Rectifier 2","Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Daya Listrik KWH","Total Daya Terpakai KWH","Presentasi Utilisasi kWH","Status KWH","Presentasi Utilisasi MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa T","Presentasi Utilisasi MCB DCPDB Main","Utilisasi MCB Utama DCPDB 1","Utilisasi MCB Utama Rectifier 1 DCPDB 1","Utilisasi MCB Utama Rectifier 2 DCPDB 1","Utilisasi MCB Cabang DCPDB 1 Single 1","Utilisasi MCB Cabang DCPDB 1 Single 2","Utilisasi MCB Cabang DCPDB 1 Single 3","Utilisasi MCB Cabang DCPDB 1 Single 4","Utilisasi MCB Cabang DCPDB 1 Single 5","Utilisasi MCB Cabang DCPDB 1 Single 6","Utilisasi MCB Cabang DCPDB 1 Single 7","Utilisasi MCB Cabang DCPDB 1 Single 8","Utilisasi MCB Cabang DCPDB 1 Single 9","Utilisasi MCB Cabang DCPDB 1 Single 10","Utilisasi MCB Cabang DCPDB 1 Single 11","Utilisasi MCB Cabang DCPDB 1 Single 12","Utilisasi MCB Cabang DCPDB 1 Rectifier 1 1","Utilisasi MCB Cabang DCPDB 1 Rectifier 1 2","Utilisasi MCB Cabang DCPDB 1 Rectifier 1 3","Utilisasi MCB Cabang DCPDB 1 Rectifier 1 4","Utilisasi MCB Cabang DCPDB 1 Rectifier 1 5","Utilisasi MCB Cabang DCPDB 1 Rectifier 1 6","Utilisasi MCB Cabang DCPDB 1 Rectifier 2 1","Utilisasi MCB Cabang DCPDB 1 Rectifier 2 2","Utilisasi MCB Cabang DCPDB 1 Rectifier 2 3","Utilisasi MCB Cabang DCPDB 1 Rectifier 2 4","Utilisasi MCB Cabang DCPDB 1 Rectifier 2 5","Utilisasi MCB Cabang DCPDB 1 Rectifier 2 6","Utilisasi MCB Utama DCPDB 2","Utilisasi MCB Utama Rectifier 1 DCPDB 2","Utilisasi MCB Utama Rectifier 2 DCPDB 2","Utilisasi MCB Cabang DCPDB 2 Single 1","Utilisasi MCB Cabang DCPDB 2 Single 2","Utilisasi MCB Cabang DCPDB 2 Single 3","Utilisasi MCB Cabang DCPDB 2 Single 4","Utilisasi MCB Cabang DCPDB 2 Single 5","Utilisasi MCB Cabang DCPDB 2 Single 6","Utilisasi MCB Cabang DCPDB 2 Single 7","Utilisasi MCB Cabang DCPDB 2 Single 8","Utilisasi MCB Cabang DCPDB 2 Single 9","Utilisasi MCB Cabang DCPDB 2 Single 10","Utilisasi MCB Cabang DCPDB 2 Single 11","Utilisasi MCB Cabang DCPDB 2 Single 12","Utilisasi MCB Cabang DCPDB 2 Rectifier 1 1","Utilisasi MCB Cabang DCPDB 2 Rectifier 1 2","Utilisasi MCB Cabang DCPDB 2 Rectifier 1 3","Utilisasi MCB Cabang DCPDB 2 Rectifier 1 4","Utilisasi MCB Cabang DCPDB 2 Rectifier 1 5","Utilisasi MCB Cabang DCPDB 2 Rectifier 1 6","Utilisasi MCB Cabang DCPDB 2 Rectifier 2 1","Utilisasi MCB Cabang DCPDB 2 Rectifier 2 2","Utilisasi MCB Cabang DCPDB 2 Rectifier 2 3","Utilisasi MCB Cabang DCPDB 2 Rectifier 2 4","Utilisasi MCB Cabang DCPDB 2 Rectifier 2 5","Utilisasi MCB Cabang DCPDB 2 Rectifier 2 6","Utilisasi MCB Utama DCPDB 3","Utilisasi MCB Utama Rectifier 1 DCPDB 3","Utilisasi MCB Utama Rectifier 2 DCPDB 3","Utilisasi MCB Cabang DCPDB 3 Single 1","Utilisasi MCB Cabang DCPDB 3 Single 2","Utilisasi MCB Cabang DCPDB 3 Single 3","Utilisasi MCB Cabang DCPDB 3 Single 4","Utilisasi MCB Cabang DCPDB 3 Single 5","Utilisasi MCB Cabang DCPDB 3 Single 6","Utilisasi MCB Cabang DCPDB 3 Single 7","Utilisasi MCB Cabang DCPDB 3 Single 8","Utilisasi MCB Cabang DCPDB 3 Single 9","Utilisasi MCB Cabang DCPDB 3 Single 10","Utilisasi MCB Cabang DCPDB 3 Single 11","Utilisasi MCB Cabang DCPDB 3 Single 12","Utilisasi MCB Cabang DCPDB 3 Rectifier 1 1","Utilisasi MCB Cabang DCPDB 3 Rectifier 1 2","Utilisasi MCB Cabang DCPDB 3 Rectifier 1 3","Utilisasi MCB Cabang DCPDB 3 Rectifier 1 4","Utilisasi MCB Cabang DCPDB 3 Rectifier 1 5","Utilisasi MCB Cabang DCPDB 3 Rectifier 1 6","Utilisasi MCB Cabang DCPDB 3 Rectifier 2 1","Utilisasi MCB Cabang DCPDB 3 Rectifier 2 2","Utilisasi MCB Cabang DCPDB 3 Rectifier 2 3","Utilisasi MCB Cabang DCPDB 3 Rectifier 2 4","Utilisasi MCB Cabang DCPDB 3 Rectifier 2 5","Utilisasi MCB Cabang DCPDB 3 Rectifier 2 6","Utilisasi MCB Utama DCPDB 4","Utilisasi MCB Utama Rectifier 1 DCPDB 4","Utilisasi MCB Utama Rectifier 2 DCPDB 4","Utilisasi MCB Cabang DCPDB 4 Single 1","Utilisasi MCB Cabang DCPDB 4 Single 2","Utilisasi MCB Cabang DCPDB 4 Single 3","Utilisasi MCB Cabang DCPDB 4 Single 4","Utilisasi MCB Cabang DCPDB 4 Single 5","Utilisasi MCB Cabang DCPDB 4 Single 6","Utilisasi MCB Cabang DCPDB 4 Single 7","Utilisasi MCB Cabang DCPDB 4 Single 8","Utilisasi MCB Cabang DCPDB 4 Single 9","Utilisasi MCB Cabang DCPDB 4 Single 10","Utilisasi MCB Cabang DCPDB 4 Single 11","Utilisasi MCB Cabang DCPDB 4 Single 12","Utilisasi MCB Cabang DCPDB 4 Rectifier 1 1","Utilisasi MCB Cabang DCPDB 4 Rectifier 1 2","Utilisasi MCB Cabang DCPDB 4 Rectifier 1 3","Utilisasi MCB Cabang DCPDB 4 Rectifier 1 4","Utilisasi MCB Cabang DCPDB 4 Rectifier 1 5","Utilisasi MCB Cabang DCPDB 4 Rectifier 1 6","Utilisasi MCB Cabang DCPDB 4 Rectifier 2 1","Utilisasi MCB Cabang DCPDB 4 Rectifier 2 2","Utilisasi MCB Cabang DCPDB 4 Rectifier 2 3","Utilisasi MCB Cabang DCPDB 4 Rectifier 2 4","Utilisasi MCB Cabang DCPDB 4 Rectifier 2 5","Utilisasi MCB Cabang DCPDB 4 Rectifier 2 6","Utilisasi MCB Utama DCPDB 5","Utilisasi MCB Utama Rectifier 1 DCPDB 5","Utilisasi MCB Utama Rectifier 2 DCPDB 5","Utilisasi MCB Cabang DCPDB 5 Single 1","Utilisasi MCB Cabang DCPDB 5 Single 2","Utilisasi MCB Cabang DCPDB 5 Single 3","Utilisasi MCB Cabang DCPDB 5 Single 4","Utilisasi MCB Cabang DCPDB 5 Single 5","Utilisasi MCB Cabang DCPDB 5 Single 6","Utilisasi MCB Cabang DCPDB 5 Single 7","Utilisasi MCB Cabang DCPDB 5 Single 8","Utilisasi MCB Cabang DCPDB 5 Single 9","Utilisasi MCB Cabang DCPDB 5 Single 10","Utilisasi MCB Cabang DCPDB 5 Single 11","Utilisasi MCB Cabang DCPDB 5 Single 12","Utilisasi MCB Cabang DCPDB 5 Rectifier 1 1","Utilisasi MCB Cabang DCPDB 5 Rectifier 1 2","Utilisasi MCB Cabang DCPDB 5 Rectifier 1 3","Utilisasi MCB Cabang DCPDB 5 Rectifier 1 4","Utilisasi MCB Cabang DCPDB 5 Rectifier 1 5","Utilisasi MCB Cabang DCPDB 5 Rectifier 1 6","Utilisasi MCB Cabang DCPDB 5 Rectifier 2 1","Utilisasi MCB Cabang DCPDB 5 Rectifier 2 2","Utilisasi MCB Cabang DCPDB 5 Rectifier 2 3","Utilisasi MCB Cabang DCPDB 5 Rectifier 2 4","Utilisasi MCB Cabang DCPDB 5 Rectifier 2 5","Utilisasi MCB Cabang DCPDB 5 Rectifier 2 6"]);
 function slug(s){return s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function fieldId(label){for(let g=0;g<groups.length;g++){const i=groups[g].fields.findIndex(f=>f.trim()===label.trim());if(i>=0)return 'f-'+g+'-'+i+'-'+slug(label.trim())}return null}
 function valueOf(label){const id=fieldId(label);if(!id)return '';const el=document.getElementById(id);if(el&&el.type!=='file')return el.value;return Object.prototype.hasOwnProperty.call(draftValues,id)?draftValues[id]:''}
@@ -222,11 +210,8 @@ function calculateFormulas(){
  setComputed('Presentasi Utilisasi kWH',util==null?'':(util*100).toFixed(2).replace('.',',')+'%');
  setComputed('Status KWH ',util==null?'':util>0.8?'WARNING':util>0.51?'ALERT':'GOOD');
  [['Presentasi Utilisasi MCB ACPDB Phasa R','Load MCB ACPDB Phasa R','Kapasitas MCB ACPDB Phasa R'],['Presentasi Utilisasi MCB ACPDB Phasa S','Load MCB ACPDB Phasa S','Kapasitas MCB ACPDB Phasa S'],['Presentasi Utilisasi MCB ACPDB Phasa T','Load MCB ACPDB Phasa T','Kapasitas MCB ACPDB Phasa T'],['Presentasi Utilisasi MCB DCPDB Main','Load MCB DCPDB Main','Kapasitas MCB DCPDB Main']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
- // Utilisasi MCB Main DCPDB per panel.
- for(let p=1;p<=5;p++){
-  const load=num('Load MCB Main DCPDB '+p),cap=num('Kapasitas MCB Main DCPDB '+p);
-  setComputed('Utilisasi MCB Main DCPDB '+p,load==null||cap==null||cap<=0?'':(load/cap*100).toFixed(2).replace('.',',')+'%');
- }
+ // Rumus utilisasi seluruh MCB DCPDB.
+ for(let p=1;p<=5;p++){const mains=[['MCB Utama DCPDB '+p,'Load MCB Utama DCPDB '+p,'Kapasitas MCB Utama DCPDB '+p]];for(const r of ['1','2'])mains.push([`MCB Utama Rectifier ${r} DCPDB ${p}`,`Load MCB Utama Rectifier ${r} DCPDB ${p}`,`Kapasitas MCB Utama Rectifier ${r} DCPDB ${p}`]);mains.forEach(([n,l,c])=>{const x=num(l),y=num(c);setComputed('Utilisasi '+n,x==null||y==null||y<=0?'':(x/y*100).toFixed(2).replace('.',',')+'%')});for(const g of ['Single','Rectifier 1','Rectifier 2'])for(let n=1;n<=(g==='Single'?12:6);n++){const base=`DCPDB ${p} ${g} ${n}`,x=num(`Load MCB Cabang ${base}`),y=num(`Kapasitas MCB Cabang ${base}`);setComputed(`Utilisasi MCB Cabang ${base}`,x==null||y==null||y<=0?'':(x/y*100).toFixed(2).replace('.',',')+'%')}}
  // Utilisasi MCB ACPDB: load / kapasitas x 100, hasil dalam persen.
  ['R','S','T'].forEach(ph=>{
   const load=num('Load MCB Utama ACPDB Fasa '+ph),cap=num('Kapasitas MCB Utama ACPDB Fasa '+ph);
@@ -345,29 +330,15 @@ function calculateFormulas(){
    });
   }
  }
- // Panel 1 tampil jika POP memiliki DCPDB. Panel berikutnya dibuka satu per satu dengan jawaban YA.
- const dcpdbEnabled=valueOf('Ada DCPDB?')==='Y';
- conditional(['Ada DCPDB?'],true);
- const setDcpdbField=(label,visible)=>{
-  const id=fieldId(label),el=id&&document.getElementById(id),wrap=el&&el.closest('.field-wrap');
-  if(!wrap)return;
-  wrap.classList.toggle('hide',!visible);
-  wrap.querySelectorAll('input,select,textarea').forEach(control=>{
-   control.disabled=!visible;
-   if(!visible){control.value='';draftValues[control.id]='';}
-  });
- };
- for(let p=1;p<=5;p++){
-  const visible=dcpdbEnabled&&(p===1||valueOf(`Apakah ada DCPDB ${p}?`)==='Y');
-  dcpdbFields.filter(label=>label.endsWith(' '+p)).forEach(label=>{
-   let showField=visible;
-   if(/^Merk Rectifier 2|^ID Rectifier 2|^Tegangan Rectifier 2|^Status Rectifier 2/.test(label)){
-    showField=visible&&valueOf('Konfigurasi Sumber DCPDB '+p)==='2 Rectifier Coupled';
-   }
-   setDcpdbField(label,showField);
-  });
-  if(p<5)setDcpdbField(`Apakah ada DCPDB ${p+1}?`,dcpdbEnabled&&visible);
- }
+ // DCPDB bertahap: panel dan cabang hanya muncul setelah jawaban YA.
+ const dcpdbOn=valueOf('Ada DCPDB?')==='Y';
+ const dset=(label,yes)=>{const id=fieldId(label),el=id&&document.getElementById(id),w=el&&el.closest('.field-wrap');if(w){w.classList.toggle('hide',!yes);w.querySelectorAll('input,select,textarea').forEach(c=>c.disabled=!yes)}};
+ dset('Ada DCPDB?',true);
+ for(let p=1;p<=5;p++){const on=dcpdbOn&&(p===1||valueOf(`Apakah ada DCPDB ${p}?`)==='Y'),type=valueOf(`Jenis Panel DCPDB ${p}`);
+ (dcpdbPanelFields[p]||[]).forEach(label=>{let yes=on;if(label.includes('Single'))yes=on&&type==='Single';if(label.includes('Rectifier 1')||label.includes('Rectifier 2'))yes=on&&type==='Coupled';if(/^(Sumber Input Rectifier|Tegangan Input DC DCPDB|Merk MCB Utama DCPDB|Kapasitas MCB Utama DCPDB|Load MCB Utama DCPDB|Utilisasi MCB Utama DCPDB)/.test(label))yes=on&&type==='Single';if(/^(Tegangan Input DC Rectifier|Merk MCB Utama Rectifier|Kapasitas MCB Utama Rectifier|Load MCB Utama Rectifier|Utilisasi MCB Utama Rectifier)/.test(label))yes=on&&type==='Coupled';if(/^(Merk Arrester|Warna Arrester|Kondisi |Foto )/.test(label))yes=on;dset(label,yes)});
+ for(const g of ['Single','Rectifier 1','Rectifier 2']){const max=g==='Single'?12:6,active=on&&(g==='Single'?type==='Single':type==='Coupled');let prev=true;for(let n=1;n<=max;n++){const base=`DCPDB ${p} ${g} ${n}`;[`Merk MCB Cabang ${base}`,`Nama Beban MCB Cabang ${base}`,`Kapasitas MCB Cabang ${base}`,`Load MCB Cabang ${base}`,`Utilisasi MCB Cabang ${base}`].forEach(x=>dset(x,active&&prev));if(n<max){const q=`Apakah ada MCB Cabang DCPDB ${p} ${g} ${n+1}?`;dset(q,active&&prev);prev=prev&&valueOf(q)==='Y'}}}
+ if(p<5)dset(`Apakah ada DCPDB ${p+1}?`,dcpdbOn&&on)}
+
 
  const phase=String(valueOf('Jumlah PHASA KWH')).trim();
  const phaseValue=String(phase).trim().toUpperCase();
@@ -584,6 +555,14 @@ if(acpdbHint[clean])control+='<p class="text-[10px] text-slate-500 mt-1">'+acpdb
 if(/^Apakah ada DCPDB [2-5]\?$/.test(clean)){
  const opts=['Y','N'];
  control='<select id="'+id+'" class="field"><option value="">Pilih Ya / Tidak</option><option value="Y">Ya</option><option value="N">Tidak</option></select>';
+}else if(/^Jenis Panel DCPDB [1-5]$/.test(clean)){const o=['Single','Coupled'];control='<select id="'+id+'" class="field"><option value="">Pilih jenis panel</option>'+o.map(v=>'<option>'+v+'</option>').join('')+'</select>';
+}else if(/^Sumber Input Rectifier DCPDB [1-5]$/.test(clean)){const o=['Rectifier 1','Rectifier 2'];control='<select id="'+id+'" class="field"><option value="">Pilih sumber rectifier</option>'+o.map(v=>'<option>'+v+'</option>').join('')+'</select>';
+}else if(/^Merk MCB (Utama|Utama Rectifier [12]|Cabang) DCPDB/.test(clean)){const o=['ABB','Merlin Gerin','Schneider','No brand'];control='<select id="'+id+'" class="field"><option value="">Pilih merk MCB</option>'+o.map(v=>'<option>'+v+'</option>').join('')+'</select>';
+}else if(/^Utilisasi MCB (Utama|Utama Rectifier [12]|Cabang) DCPDB/.test(clean)){control='<input id="'+id+'" type="text" class="field bg-slate-100" placeholder="Persentase utilisasi (%)" readonly>';
+}else if(/^Apakah ada (DCPDB [2-5]|MCB Cabang DCPDB)/.test(clean)){control='<select id="'+id+'" class="field"><option value="">Pilih Ya / Tidak</option><option value="Y">Ya</option><option value="N">Tidak</option></select>';
+}else if(/^Kondisi Indikator Arrester DCPDB [1-5]$/.test(clean)){const o=['Normal','Alarm','Rusak','Tidak Ada Indikator'];control='<select id="'+id+'" class="field"><option value="">Pilih kondisi</option>'+o.map(v=>'<option>'+v+'</option>').join('')+'</select>';
+}else if(/^Kondisi Fisik Arrester DCPDB [1-5]$/.test(clean)){const o=['Normal','Retak','Terbakar','Rusak'];control='<select id="'+id+'" class="field"><option value="">Pilih kondisi</option>'+o.map(v=>'<option>'+v+'</option>').join('')+'</select>';
+}else if(/^Kondisi Terminal dan Kabel DCPDB [1-5]$/.test(clean)){const o=['Normal','Kendor','Korosi','Panas','Rusak'];control='<select id="'+id+'" class="field"><option value="">Pilih kondisi</option>'+o.map(v=>'<option>'+v+'</option>').join('')+'</select>';
 }else if(/^Konfigurasi Sumber DCPDB [1-5]$/.test(clean)){
  const opts=['1 Rectifier','2 Rectifier Coupled'];
  control='<select id="'+id+'" class="field"><option value="">Pilih konfigurasi sumber</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
