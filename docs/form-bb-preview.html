@@ -373,13 +373,22 @@ function calculateFormulas(){
    }
   });
  }
- // Environment: keberadaan External Alarm mengendalikan seluruh field alarm.
- const aparExists=['Y','YA','ADA'].includes(String(valueOf('Apakah ada apar?')).trim().toUpperCase());
+ // Environment: satu pengendali visibilitas untuk APAR dan External Alarm.
+ const envSet=(label,visible)=>{
+  const id=fieldId(label),el=id&&document.getElementById(id),w=el&&el.closest('.field-wrap');
+  if(!w)return;
+  w.classList.toggle('hide',!visible);
+  w.querySelectorAll('input,select,textarea').forEach(c=>{
+   c.disabled=!visible;
+   if(!visible){c.value='';draftValues[c.id]='';}
+  });
+ };
+ const aparAnswer=String(valueOf('Apakah ada apar?')).trim().toUpperCase();
+ const aparExists=['Y','YA','ADA'].includes(aparAnswer);
  envSet('Apakah ada apar?',true);
  envSet('Tanggal Exp. APAR',aparExists);
  envSet('Foto tanggal exp apar',aparExists);
  const extExists=valueOf('Ada External Alarm')==='Ada';
- const envSet=(label,visible)=>{const id=fieldId(label),el=id&&document.getElementById(id),w=el&&el.closest('.field-wrap');if(!w)return;w.classList.toggle('hide',!visible);w.querySelectorAll('input,select,textarea').forEach(c=>{c.disabled=!visible;})};
  const alarmFields=['Merk External Alarm','Type External Alarm','Foto External Alarm','Ada Door Open? ','Foto Door Open','Test Mainfail?','Foto Mainfail','Apakah ada alram manfail high temp','Foto high temp','Apakah ada alarm mainfail genset run/fail','Foto genset run','Apakah ada alarm mainfail smoke & fire?','Foto smoke and fire'];
  envSet('Ada External Alarm',true);
  alarmFields.forEach(label=>envSet(label,extExists));
