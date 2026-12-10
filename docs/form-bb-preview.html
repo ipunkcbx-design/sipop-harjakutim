@@ -23,9 +23,14 @@
 </div>
 <script>
 const groups=[{"title":"Identitas Pekerjaan","fields":["NO WO","Tanggal Pelaksanaan","Nama Pelaksana","Nama POP","Kategori POP","Building","Area"]},{"title":"Form Rectifier","fields":["Merk Rectifier ","Jumlah Slot Modul Power","Jumlah Modul Power Terpasang","Kapasitas Modul Power Terpasang","Kapasitas Rectifier","Load Rectifier"," Presentase Utilisasi Recti","Status Utilisasi Rectifier","Tegangan Rectifier","Foto Display Rectifier","Foto Rectifier","foto Rck Rectifier","Ada Rectifier 2?","Merk Rectifier 2","Jumlah Slot Modul Power 2","Jumlah Modul Power Terpasang 2","Kapasitas Modul Power Terpasang 2","Kapasitas Rectifier 2","Load Rectifier 2"," Presentase Utilisasi Recti 2","Status Utilisasi Rectifier 2","Tegangan Rectifier 2","Foto Display Rectifier 2","Foto Rectifier 2","foto Rack Rectifier 2"]},{"title":"FORM BATRE","fields":["Merk Batre Bank 1 ","Jenis Batre 1","Tipe Batre 1","Kapasitas Batre 1","Tegangan Pack 1","Tegangan Bank 1 Unit 1","Tegangan Bank 1 Unit 2","Tegangan Bank 1 Unit 3","Tegangan Bank 1 Unit 4","foto Batre bank 1","Apakah ada batre 2?","Merk Batre Bank 2","Jenis Batre 2","Tipe Batre 2","Kapasitas Batre 2","Tegangan Pack 2","Tegangan Bank 2 Unit 1","Tegangan Bank 2 Unit 2","Tegangan Bank 2 Unit 3","Tegangan Bank 2 Unit 4","foto Batre 2","Apakah ada batre 3?","Merk Batre Bank 3","Jenis Batre 3","Tipe Batre 3","Kapasitas Batre 3","Tegangan Pack 3","Tegangan Bank 3 Unit 1","Tegangan Bank 3 Unit 2","Tegangan Bank 3 Unit 3","Tegangan Bank 3 Unit 4","foto Batre 3"]},{"title":"FORM KWH","fields":["Ada KWH?","ID PEL LISTRIK","Jumlah PHASA KWH","Kapasitas MCB KWH","Daya Listrik KWH","Beban MCB KWH Phase R","Beban MCB KWH Phase S ","Beban MCB KWH  Phase T","Total Daya Terpakai KWH","Presentasi Utilisasi kWH","Status KWH ","Merk Arrester KWH","warna Arrester KWH","Foto Panel KWH","Foto MCB KWH","Foto Arrester KWH"]},{"title":"FORM GENSET","fields":["Ada Genset?","Merk Genset","MERK ENGINE","KAPASITAS","MERK GENERATOR","SN GENSET","BBM","FUEL LEVEL","HOUR METER","TEGANGAN ACCU","TANGGAL PASANG ACCU","MERK ACCU","KAPASITAS ACCU","HEALTH ACCU","TEGANGAN CHARGER","TEG DENGAN BEBAN R#V","TEG DENGAN BEBAN S#V","TEG DENGAN BEBAN T#V","ARUS DENGAN BEBAN R#A","ARUS DENGAN BEBAN S#A","ARUS DENGAN BEBAN T#A","TEG TANPA BEBAN R#V","TEG TANPA BEBAN S#V","TEG TANPA BEBAN T#V","ARUS TANPA BEBAN R#A","ARUS TANPA BEBAN S#A","ARUS TANPA BEBAN T#A","KEBERSIHAN INTER & EKSTERIOR GENSET","KONDISI AIR RADIATOR","FOTO GENSET BAGIAN DEPAN","FOTO GENSET BAGIAN SAMPING","FOTO GENSET SPEK","FOTO GENSET BBM","FOTO KERANGKENG"]},{"title":"FORM AIRCON","fields":["Ada AC?","Merk AC 1","Tipe AC 1","Jenis AC 1","PK AC 1","Jenis Freon AC 1","Tahun Manufaktur AC 1","Tanggal Instalasi AC 1","SN INDOOR AC 1","SN OUTDOOR AC 1","Foto Indoor AC 1","Foto Outdoor AC 1","Foto Nameplate AC 1","Foto Filter dan Cleaning AC 1","Foto Pengukuran Suhu AC 1","Foto Setelah PM AC 1","Apakah ada AC 2?","Merk AC 2","Tipe AC 2","Jenis AC 2","PK AC 2","Jenis Freon AC 2","Tahun Manufaktur AC 2","Tanggal Instalasi AC 2","SN INDOOR AC 2","SN OUTDOOR AC 2","Foto Indoor AC 2","Foto Outdoor AC 2","Foto Nameplate AC 2","Foto Filter dan Cleaning AC 2","Foto Pengukuran Suhu AC 2","Foto Setelah PM AC 2","Apakah ada AC 3?","Merk AC 3","Tipe AC 3","Jenis AC 3","PK AC 3","Jenis Freon AC 3","Tahun Manufaktur AC 3","Tanggal Instalasi AC 3","SN INDOOR AC 3","SN OUTDOOR AC 3","Foto Indoor AC 3","Foto Outdoor AC 3","Foto Nameplate AC 3","Foto Filter dan Cleaning AC 3","Foto Pengukuran Suhu AC 3","Foto Setelah PM AC 3","Apakah ada AC 4?","Merk AC 4","Tipe AC 4","Jenis AC 4","PK AC 4","Jenis Freon AC 4","Tahun Manufaktur AC 4","Tanggal Instalasi AC 4","SN INDOOR AC 4","SN OUTDOOR AC 4","Foto Indoor AC 4","Foto Outdoor AC 4","Foto Nameplate AC 4","Foto Filter dan Cleaning AC 4","Foto Pengukuran Suhu AC 4","Foto Setelah PM AC 4","Apakah ada AC 5?","Merk AC 5","Tipe AC 5","Jenis AC 5","PK AC 5","Jenis Freon AC 5","Tahun Manufaktur AC 5","Tanggal Instalasi AC 5","SN INDOOR AC 5","SN OUTDOOR AC 5","Foto Indoor AC 5","Foto Outdoor AC 5","Foto Nameplate AC 5","Foto Filter dan Cleaning AC 5","Foto Pengukuran Suhu AC 5","Foto Setelah PM AC 5","Apakah ada AC 6?","Merk AC 6","Tipe AC 6","Jenis AC 6","PK AC 6","Jenis Freon AC 6","Tahun Manufaktur AC 6","Tanggal Instalasi AC 6","SN INDOOR AC 6","SN OUTDOOR AC 6","Foto Indoor AC 6","Foto Outdoor AC 6","Foto Nameplate AC 6","Foto Filter dan Cleaning AC 6","Foto Pengukuran Suhu AC 6","Foto Setelah PM AC 6","Apakah ada AC 7?","Merk AC 7","Tipe AC 7","Jenis AC 7","PK AC 7","Jenis Freon AC 7","Tahun Manufaktur AC 7","Tanggal Instalasi AC 7","SN INDOOR AC 7","SN OUTDOOR AC 7","Foto Indoor AC 7","Foto Outdoor AC 7","Foto Nameplate AC 7","Foto Filter dan Cleaning AC 7","Foto Pengukuran Suhu AC 7","Foto Setelah PM AC 7","Apakah ada AC 8?","Merk AC 8","Tipe AC 8","Jenis AC 8","PK AC 8","Jenis Freon AC 8","Tahun Manufaktur AC 8","Tanggal Instalasi AC 8","SN INDOOR AC 8","SN OUTDOOR AC 8","Foto Indoor AC 8","Foto Outdoor AC 8","Foto Nameplate AC 8","Foto Filter dan Cleaning AC 8","Foto Pengukuran Suhu AC 8","Foto Setelah PM AC 8","Temuan dan Rekomendasi AC","Status AC POP"]},{"title":"Form Grounding","fields":["Pengukuran Bak Kontrol Indoor","Pengukuran Bak Kontrol Outdoor","Foto Ukur Dekat","Foto Ukur Jauh"]},{"title":"Form Perangkat","fields":[]},{"title":"Form Inverter","fields":["Ada Inverter?","Merk Inverter","SN Inverter","Type Inverter","Kapasitas Inverter","Load Inverter","Input DC Inverter","Input AC Inverter","Foto Inverter"]},{"title":"FORM ACPDB","fields":["Ada ACPDB?","Merk MCB ACPDB Phasa R","Kapasitas MCB ACPDB Phasa R","Load MCB ACPDB Phasa R","Presentasi Utilisasi MCB ACPDB Phasa R","Merk MCB ACPDB Phasa S","Kapasitas MCB ACPDB Phasa S","Load MCB ACPDB Phasa S","Presentasi Utilisasi MCB ACPDB Phasa S","Merk MCB ACPDB Phasa T","Kapasitas MCB ACPDB Phasa T","Load MCB ACPDB Phasa T","Presentasi Utilisasi MCB ACPDB Phasa T","Merk Arrester ACPDB","warna Arrester ACPDB","Foto Panel ACPDB","Foto MCB ACPDB","Foto Arrester ACPDB","Foto Panel Luar ACPDB","Foto Panel Dalam ACPDB"]},{"title":"FORM DCPDB","fields":["Ada DCPDB?","Merk MCB DCPDB MAIN","Kapasitas MCB DCPDB Main","Load MCB DCPDB Main","Presentasi Utilisasi MCB DCPDB Main","Foto MCB MAIN DCPDB","Foto Panel Luar DCPDB","Foto Panel Dalam DCPDB"]},{"title":"FORM Room Layout","fields":["Upload Data Room Layout"]},{"title":"FORM SLD","fields":["UPLOAD DATA SLD"]},{"title":"FORM ENVIRONMENT","fields":["Suhu Ruangan","Foto suhu Ruangan","Pembersihan AC Terakhir","Ada External Alarm","Merk External Alarm","Type External Alarm","Foto External Alarm","Ada Door Open? ","Foto Door Open","Test Mainfail?","Foto Mainfail","Apakah ada alram manfail high temp","Foto high temp","Apakah ada alarm mainfail genset run/fail","Foto genset run","Apakah ada alarm mainfail smoke & fire?","Foto smoke and fire","Apakah ada apar?","Tanggal Exp. APAR","Foto tanggal exp apar","Bangunan Fisik","Kebersihan Bangunan fisik","Kondisi Pintu Shelter"]},{"title":"Form Dokumentasi","fields":["Foto Before Kebersihan#1","Foto Before Kebersihan#2","Foto Before Kebersihan#3","Foto Before Kebersihan#4","Foto Proses Kebersihan#1","Foto Proses Kebersihan#2","Foto Proses Kebersihan#3","Foto Proses Kebersihan#4","Foto After Kebersihan#1","Foto After Kebersihan#2","Foto After Kebersihan#3","FotoAfter Kebersihan#4","Progress","Laporan Progress","Temuan","Rekomendasi","Tanda Tangan"]}];
-// Form Perangkat: satu pertanyaan pembuka dan 14 field untuk maksimal 10 perangkat.
-const deviceFieldPrefixes=['Nama Perangkat','Merk Perangkat','Type Perangkat','Sumber Power Perangkat','Serial Number Perangkat','Tegangan Kerja Perangkat','Lokasi Rack Slot Perangkat','Status Perangkat','Kondisi Perangkat','Temuan PM Perangkat','Rekomendasi Perangkat','Foto Perangkat','Foto Label Perangkat','Foto Temuan Perangkat'];
-groups[7].fields=['Ada Perangkat?',...Array.from({length:10},(_,i)=>deviceFieldPrefixes.map(prefix=>prefix+' '+(i+1))).flat()];
+// Form Perangkat: perangkat 1 selalu ada; perangkat 2-20 ditambahkan bertahap.
+const deviceCoreFields=n=>[`Merk / Hostname Perangkat ${n}`,`Type Perangkat ${n}`,`Sumber Power Perangkat ${n}`,`Foto Perangkat ${n}`];
+const deviceFields=[];
+deviceFields.push(...deviceCoreFields(1));
+for(let n=2;n<=20;n++){
+ deviceFields.push(`Ada Perangkat ${n}?`,...deviceCoreFields(n));
+}
+groups[7].fields=deviceFields;
 // Battery Bank: satu pola field untuk Bank/Pack 1 sampai 14.
 const batteryFields=[];
 for(let n=1;n<=14;n++){
@@ -195,18 +200,25 @@ function calculateFormulas(){
  updateRectifierUtilization();
 }function applyVisibility(){
  const show=(selector,yes)=>{document.querySelectorAll(selector).forEach(el=>el.classList.toggle('hide',!yes))};
- const hasDevices=valueOf('Ada Perangkat?')==='Y';
- groups[7].fields.filter(f=>f!=='Ada Perangkat?').forEach(label=>{
+ // Perangkat 1 selalu ditampilkan. Perangkat 2-20 mengikuti jawaban perangkat sebelumnya.
+ const setDeviceField=(label,visible)=>{
   const id=fieldId(label),el=id&&document.getElementById(id),wrap=el&&el.closest('.field-wrap');
   if(!wrap)return;
-  wrap.classList.toggle('hide',!hasDevices);
+  wrap.classList.toggle('hide',!visible);
   wrap.querySelectorAll('input,select,textarea').forEach(control=>{
-   control.disabled=!hasDevices;
-   if(!hasDevices){if(control.type==='file')control.value='';else control.value='';draftValues[control.id]='';}
+   control.disabled=!visible;
+   if(!visible){if(control.type==='file')control.value='';else control.value='';draftValues[control.id]='';}
   });
- });
- const deviceGateId=fieldId('Ada Perangkat?'),deviceGate=deviceGateId&&document.getElementById(deviceGateId);
- if(deviceGate){deviceGate.disabled=false;deviceGate.closest('.field-wrap')?.classList.remove('hide')}
+ };
+ deviceCoreFields(1).forEach(label=>setDeviceField(label,true));
+ let previousDeviceExists=true;
+ for(let n=2;n<=20;n++){
+  const question=`Ada Perangkat ${n}?`;
+  setDeviceField(question,previousDeviceExists);
+  const exists=previousDeviceExists&&valueOf(question)==='Y';
+  deviceCoreFields(n).forEach(label=>setDeviceField(label,exists));
+  previousDeviceExists=exists;
+ }
 
  const groupFields=(start)=>{const g=groups[start];if(!g)return;g.fields.forEach((f,i)=>{const id='f-'+start+'-'+i+'-'+slug(f.trim()),el=document.getElementById(id);if(el)el.closest('.field-wrap')?.classList.toggle('hide',false)})};
  const conditional=(labels,yes)=>labels.forEach(label=>{const id=fieldId(label),el=id&&document.getElementById(id);if(el)el.closest('.field-wrap')?.classList.toggle('hide',!yes)});
@@ -276,16 +288,22 @@ function calculateFormulas(){
 }
 function inputType(label){const x=label.toLowerCase();if(label.trim()==='Jumlah PHASA KWH')return'select';if(/^jenis batre \d+$/.test(x))return'select';if(/^tipe modul (control|power)( 2)?$/.test(x))return'text';if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
 function deviceFieldHTML(clean,idx){
- const id='f-'+idx+'-'+slug(clean),gate=clean==='Ada Perangkat?';
- const role=gate?'gate':clean.startsWith('Nama Perangkat')?'nama':clean.startsWith('Merk Perangkat')?'merk':clean.startsWith('Type Perangkat')?'type':clean.startsWith('Sumber Power Perangkat')?'power':clean.startsWith('Serial Number')?'serial':clean.startsWith('Tegangan Kerja')?'tegangan':clean.startsWith('Lokasi Rack Slot')?'lokasi':clean.startsWith('Status Perangkat')?'status':clean.startsWith('Kondisi Perangkat')?'kondisi':clean.startsWith('Temuan PM')?'temuan':clean.startsWith('Rekomendasi Perangkat')?'rekomendasi':clean.startsWith('Foto Label')?'fotolabel':clean.startsWith('Foto Temuan')?'fototemuan':clean.startsWith('Foto Perangkat')?'foto':'';
- if(!role)return null;
+ const id='f-'+idx+'-'+slug(clean);
  let control='';
- if(gate)control='<select id="'+id+'" class="field"><option value="">Pilih jawaban</option><option value="Y">YA</option><option value="N">TIDAK</option></select>';
- else if(['temuan','rekomendasi'].includes(role))control='<textarea id="'+id+'" rows="3" class="field resize-y" placeholder="Isi '+clean.toLowerCase()+'"></textarea>';
- else if(['foto','fotolabel','fototemuan'].includes(role))control='<div class="photo-box"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center text-lg">＋</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-700">Ambil foto / pilih file</div><div class="text-[10px] text-slate-400">Foto hanya tersimpan sebagai pilihan lokal preview, belum diunggah.</div><input id="'+id+'" type="file" accept="image/*" capture="environment" class="mt-2 block w-full"></div></div>';
- else control='<input id="'+id+'" type="text" class="field" placeholder="Isi '+clean.toLowerCase()+'">';
- const required=['nama','merk','type','power','status','kondisi'].includes(role);
- return '<div class="field-wrap '+(['foto','fotolabel','fototemuan','temuan','rekomendasi'].includes(role)?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+(required?' <span class="text-rose-600">*</span>':'')+'</label>'+control+'</div>';
+ if(/^Ada Perangkat \\d+\\?$/.test(clean)){
+  control='<select id="'+id+'" class="field"><option value="">Pilih jawaban</option><option value="Y">YA</option><option value="N">TIDAK</option></select>';
+ }else if(/^Type Perangkat \\d+$/.test(clean)){
+  const options=['NPE','UPE','CPE','SDH','PDH','CONVERTER'];
+  control='<select id="'+id+'" class="field"><option value="">Pilih type perangkat</option>'+options.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+ }else if(/^Sumber Power Perangkat \\d+$/.test(clean)){
+  const options=['220V AC INVERTER ICON+','220V AC INVERTER PS GI','DC -48 RECTIFIER ICON+','DC -48 PS GI','POE'];
+  control='<select id="'+id+'" class="field"><option value="">Pilih sumber power</option>'+options.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+ }else if(/^Foto Perangkat \\d+$/.test(clean)){
+  control='<div class="photo-box"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center text-lg">＋</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-700">Ambil foto / pilih file</div><div class="text-[10px] text-slate-400">Foto tersimpan sebagai pilihan lokal preview, belum diunggah.</div><input id="'+id+'" type="file" accept="image/*" capture="environment" class="mt-2 block w-full"></div></div>';
+ }else if(/^Merk \/ Hostname Perangkat \\d+$/.test(clean)){
+  control='<input id="'+id+'" type="text" class="field" placeholder="Isi merk atau hostname perangkat">';
+ }else return null;
+ return '<div class="field-wrap '+(/^Foto Perangkat/.test(clean)?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'</div>';
 }
 function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),computed=formulaFields.has(clean),kind=computed?'text':inputType(clean);let control='';const deviceHTML=deviceFieldHTML(clean,idx);if(deviceHTML)return deviceHTML;
  if(clean==='Status AC POP'){
