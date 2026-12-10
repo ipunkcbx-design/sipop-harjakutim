@@ -27,7 +27,7 @@ const groups=[{"title":"Identitas Pekerjaan","fields":["NO WO","Tanggal Pelaksan
 const acpdbBranchFields=[];
 for(const phase of ['R','S','T']){
  for(let n=1;n<=8;n++){
-  acpdbBranchFields.push(`Nama Beban MCB Cabang ${phase}-${n}`,`Kapasitas MCB Cabang ${phase}-${n}`,`Load MCB Cabang ${phase}-${n}`,`Utilisasi MCB Cabang ${phase}-${n}`);
+  acpdbBranchFields.push(`Merk MCB Cabang ${phase}-${n}`,`Nama Beban MCB Cabang ${phase}-${n}`,`Kapasitas MCB Cabang ${phase}-${n}`,`Load MCB Cabang ${phase}-${n}`,`Utilisasi MCB Cabang ${phase}-${n}`);
  }
 }
 groups[9].fields.splice(groups[9].fields.indexOf('Merk Arrester ACPDB'),0,...acpdbBranchFields);
@@ -536,6 +536,10 @@ const acpdbHint={
  'Kondisi Terminal dan Kabel ACPDB':'Periksa visual terminal dan kabel. Jangan menyentuh bagian bertegangan.',
 };
 if(acpdbHint[clean])control+='<p class="text-[10px] text-slate-500 mt-1">'+acpdbHint[clean]+'</p>';
+if(/^Merk MCB Cabang [RST]-[1-8]$/.test(clean)){
+ const brands=['ABB','Merlin Gerin','Schneider','No brand'];
+ control='<select id="'+id+'" class="field"><option value="">Pilih merk MCB</option>'+brands.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+}
 const branchMatch=clean.match(/^(Nama Beban|Kapasitas MCB|Load MCB|Utilisasi) MCB Cabang ([RST])-([1-8])$/);
 if(branchMatch){
  const hints={'Nama Beban':'Isi nama beban/perangkat yang disuplai MCB ini.','Kapasitas MCB':'Isi rating arus pada label MCB (A).','Load MCB':'Catat arus beban terukur menggunakan clamp meter (A).','Utilisasi':'Dihitung otomatis: Load MCB / Kapasitas MCB × 100%.'};
