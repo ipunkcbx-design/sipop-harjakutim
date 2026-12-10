@@ -317,6 +317,21 @@ function calculateFormulas(){
  const phase=String(valueOf('Jumlah PHASA KWH')).trim();
  const phaseValue=String(phase).trim().toUpperCase();
  conditional(['Beban MCB KWH Phase S ','Beban MCB KWH  Phase T'],phaseValue==='3 PHASA'||phaseValue==='3');
+ // Pengunci visibilitas ACPDB berbasis indeks grup agar tidak bergantung pada pencarian label.
+ const acpdbEnabled=valueOf('Ada ACPDB?')==='Y';
+ groups[9].fields.forEach((label,index)=>{
+  if(label==='Ada ACPDB?')return;
+  const id='f-9-'+index+'-'+slug(label.trim());
+  const el=document.getElementById(id);
+  const wrap=el&&el.closest('.field-wrap');
+  if(!wrap)return;
+  if(!acpdbEnabled){
+   wrap.classList.add('hide');
+   wrap.querySelectorAll('input,select,textarea').forEach(control=>{control.disabled=true;});
+  }else{
+   wrap.querySelectorAll('input,select,textarea').forEach(control=>{control.disabled=false;});
+  }
+ });
 }
 function inputType(label){const x=label.toLowerCase();if(label.trim()==='Jumlah PHASA KWH')return'select';if(/^jenis batre \d+$/.test(x))return'select';if(/^tipe modul (control|power)( 2)?$/.test(x))return'text';if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
 function deviceFieldHTML(clean,idx){
