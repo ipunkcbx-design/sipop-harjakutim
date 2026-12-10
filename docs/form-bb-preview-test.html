@@ -93,7 +93,9 @@ function calculateFormulas(){
  });
  // Match AppSheet IFS thresholds against the underlying Percent ratio.
  [['Status Utilisasi Rectifier',' Presentase Utilisasi Recti'],['Status Utilisasi Rectifier 2',' Presentase Utilisasi Recti 2']].forEach(([out,pct])=>{
-  const v=num(pct);setComputed(out,v==null?'':(v>0.8?'WARNING':v>0.51?'ALERT':'GOOD'));
+  const id=fieldId(pct),raw=id&&Object.prototype.hasOwnProperty.call(draftValues,id)?draftValues[id]:'';
+  const v=raw===''?null:Number(raw);
+  setComputed(out,v==null||!Number.isFinite(v)?'':(v>0.8?'WARNING':v>0.51?'ALERT':'GOOD'));
  });
  // Mengikuti Initial Value AppSheet untuk Daya Listrik KWH:
  // SWITCH([Jumlah PHASA KWH], "1 Phasa", 1, "3 Phasa", 3, 0)
