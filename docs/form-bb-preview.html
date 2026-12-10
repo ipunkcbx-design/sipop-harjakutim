@@ -215,6 +215,11 @@ function calculateFormulas(){
  setComputed('Presentasi Utilisasi kWH',util==null?'':(util*100).toFixed(2).replace('.',',')+'%');
  setComputed('Status KWH ',util==null?'':util>0.8?'WARNING':util>0.51?'ALERT':'GOOD');
  [['Presentasi Utilisasi MCB ACPDB Phasa R','Load MCB ACPDB Phasa R','Kapasitas MCB ACPDB Phasa R'],['Presentasi Utilisasi MCB ACPDB Phasa S','Load MCB ACPDB Phasa S','Kapasitas MCB ACPDB Phasa S'],['Presentasi Utilisasi MCB ACPDB Phasa T','Load MCB ACPDB Phasa T','Kapasitas MCB ACPDB Phasa T'],['Presentasi Utilisasi MCB DCPDB Main','Load MCB DCPDB Main','Kapasitas MCB DCPDB Main']].forEach(([out,load,cap])=>{const x=num(load),y=num(cap);setComputed(out,x==null||y==null||y===0?'':fmt(x/y*100)+'%')});
+ // Utilisasi MCB Main DCPDB per panel.
+ for(let p=1;p<=5;p++){
+  const load=num('Load MCB Main DCPDB '+p),cap=num('Kapasitas MCB Main DCPDB '+p);
+  setComputed('Utilisasi MCB Main DCPDB '+p,load==null||cap==null||cap<=0?'':(load/cap*100).toFixed(2).replace('.',',')+'%');
+ }
  // Utilisasi MCB ACPDB: load / kapasitas x 100, hasil dalam persen.
  ['R','S','T'].forEach(ph=>{
   const load=num('Load MCB Utama ACPDB Fasa '+ph),cap=num('Kapasitas MCB Utama ACPDB Fasa '+ph);
@@ -333,7 +338,25 @@ function calculateFormulas(){
    });
   }
  }
- conditional(groups[10].fields.filter(f=>f!=='Ada DCPDB?'),valueOf('Ada DCPDB?')==='Y');
+ conditional(groups[10].fields.filter(f=>f!=='Ada DCPDB?'&&f!=='Jumlah Panel DCPDB'),valueOf('Ada DCPDB?')==='Y');
+ const dcpdbEnabled=valueOf('Ada DCPDB?')==='Y';
+ const rawPanelCount=Number.parseInt(String(valueOf('Jumlah Panel DCPDB')||'').trim(),10);
+ const panelCount=dcpdbEnabled&&Number.isFinite(rawPanelCount)?Math.max(0,Math.min(5,rawPanelCount)):0;
+ for(let p=1;p<=5;p++){
+  const visible=dcpdbEnabled&&p<=panelCount;
+  const labels=dcpdbFields.filter(label=>label.endsWith(' '+p));
+  labels.forEach(label=>{
+   const id=fieldId(label),el=id&&document.getElementById(id),wrap=el&&el.closest('.field-wrap');
+   if(!wrap)return;
+   let showField=visible;
+   if(/^Merk Rectifier 2|^ID Rectifier 2|^Tegangan Rectifier 2|^Status Rectifier 2/.test(label)){
+    showField=visible&&valueOf('Konfigurasi Sumber DCPDB '+p)==='2 Rectifier Coupled';
+   }
+   wrap.classList.toggle('hide',!showField);
+   wrap.querySelectorAll('input,select,textarea').forEach(control=>{control.disabled=!showField;});
+  });
+ }
+
  const phase=String(valueOf('Jumlah PHASA KWH')).trim();
  const phaseValue=String(phase).trim().toUpperCase();
  conditional(['Beban MCB KWH Phase S ','Beban MCB KWH  Phase T'],phaseValue==='3 PHASA'||phaseValue==='3');
@@ -546,7 +569,18 @@ const acpdbHint={
  'Kondisi Terminal dan Kabel ACPDB':'Periksa visual terminal dan kabel. Jangan menyentuh bagian bertegangan.',
 };
 if(acpdbHint[clean])control+='<p class="text-[10px] text-slate-500 mt-1">'+acpdbHint[clean]+'</p>';
-if(/^Merk MCB Utama ACPDB Fasa [RST]$/.test(clean)){
+if(/^Konfigurasi Sumber DCPDB [1-5]$/.test(clean)){
+ const opts=['1 Rectifier','2 Rectifier Coupled'];
+ control='<select id="'+id+'" class="field"><option value="">Pilih konfigurasi sumber</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+}else if(/^Status Rectifier [12] DCPDB [1-5]$/.test(clean)){
+ const opts=['Normal','Alarm','Fault / Gangguan','OFF'];
+ control='<select id="'+id+'" class="field"><option value="">Pilih status rectifier</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+}else if(/^Merk MCB Main DCPDB [1-5]$/.test(clean)){
+ const opts=['ABB','Merlin Gerin','Schneider','No brand'];
+ control='<select id="'+id+'" class="field"><option value="">Pilih merk MCB</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+}else if(/^Utilisasi MCB Main DCPDB [1-5]$/.test(clean)){
+ control='<input id="'+id+'" type="text" class="field bg-slate-100" placeholder="Persentase utilisasi (%)" readonly>';
+}else if(/^Merk MCB Utama ACPDB Fasa [RST]$/.test(clean)){
  const brands=['ABB','Merlin Gerin','Schneider','No brand'];
  control='<select id="'+id+'" class="field"><option value="">Pilih merk MCB</option>'+brands.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
 }
