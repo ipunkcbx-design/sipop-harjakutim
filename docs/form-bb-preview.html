@@ -115,7 +115,7 @@ window.addEventListener('message',event=>{
  masterPopOptions=(Array.isArray(event.data.rows)?event.data.rows:[]).map(p=>({...p,label:[p.kode_pop,p.nama_pop].filter(Boolean).join(' — ')}));
  const id=fieldId('Nama POP'),input=id&&document.getElementById(id),list=id&&document.getElementById(id+'-options');if(!input||!list)return;
  list.innerHTML=masterPopOptions.map(p=>'<option value="'+String(p.label).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'"></option>').join('');
- const status=document.getElementById('popSourceStatus');if(status)status.textContent=masterPopOptions.length+' pilihan dimuat dari Master POP SIPOP. Ketik untuk mencari lalu pilih site.';
+ const status=document.getElementById('popSourceStatus');if(status)status.textContent=event.data.source_counts?.ready===false?'Master Site SIPOP belum tersinkron. Kembali ke dashboard, pastikan status Supabase Live, lalu buka Form BB lagi.':masterPopOptions.length+' pilihan dimuat dari Master Site SIPOP (Supabase). Ketik kode atau nama site lalu pilih hasilnya.';
  const saved=draftValues[id];if(saved){const selected=masterPopOptions.find(p=>p.kode_pop===saved||p.label===saved);if(selected)applySelectedMasterPop(selected)}
 });
 document.addEventListener('input',event=>{
