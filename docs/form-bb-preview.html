@@ -587,6 +587,30 @@ if(branchMatch){
  const hints={'Nama Beban':'Isi nama beban/perangkat yang disuplai MCB ini.','Kapasitas MCB':'Isi rating arus pada label MCB (A).','Load MCB':'Catat arus beban terukur menggunakan clamp meter (A).','Utilisasi':'Dihitung otomatis: Load MCB / Kapasitas MCB × 100%.'};
  control+='<p class="text-[10px] text-slate-500 mt-1">'+hints[branchMatch[1]]+'</p>';
 }
+// Petunjuk pengisian khusus DCPDB pada setiap field.
+let dcpdbHint='';
+if(/^Ada DCPDB\\?$/.test(clean))dcpdbHint='Pilih YA jika POP memiliki panel distribusi DC. Pilih TIDAK jika tidak ada.';
+else if(/^Apakah ada DCPDB [2-5]\\?$/.test(clean))dcpdbHint='Pilih YA untuk mengisi panel berikutnya. Pilih TIDAK jika tidak ada panel tambahan.';
+else if(/^Jenis Panel DCPDB/.test(clean))dcpdbHint='Single menggunakan satu sumber rectifier. Coupled menggunakan dua rectifier dengan kelompok MCB utama dan cabang masing-masing.';
+else if(/^ID\\/Nama Panel DCPDB/.test(clean))dcpdbHint='Isi nama atau kode identitas panel sesuai label di lokasi POP agar mudah dikenali.';
+else if(/^Sumber Input Rectifier/.test(clean))dcpdbHint='Pilih rectifier yang benar-benar menjadi sumber input DC ke panel Single ini.';
+else if(/^Tegangan Input DC/.test(clean))dcpdbHint='Ukur tegangan DC pada terminal input panel menggunakan multimeter. Catat hasil dalam VDC.';
+else if(/^Merk MCB/.test(clean))dcpdbHint='Pilih merek yang tertera pada badan MCB. Pilih No brand jika merek tidak tercantum atau tidak terbaca.';
+else if(/^Kapasitas MCB/.test(clean))dcpdbHint='Isi rating arus nominal MCB sesuai label, dalam Ampere (A), bukan hasil pengukuran beban.';
+else if(/^Load MCB/.test(clean))dcpdbHint='Ukur arus aktual pada kabel keluaran MCB menggunakan clamp meter. Catat dalam Ampere (A).';
+else if(/^Utilisasi MCB/.test(clean))dcpdbHint='Dihitung otomatis dari Load MCB dibagi Kapasitas MCB dikali 100%. Tidak perlu diisi manual.';
+else if(/^Apakah ada MCB Cabang DCPDB/.test(clean))dcpdbHint='Pilih YA jika masih ada MCB cabang berikutnya pada kelompok ini. Pilih TIDAK untuk mengakhiri pengisian cabang.';
+else if(/^Nama Beban MCB Cabang DCPDB/.test(clean))dcpdbHint='Isi nama perangkat atau beban yang disuplai oleh MCB cabang ini, misalnya DWDM, SDH, NPE, atau perangkat lainnya.';
+else if(/^Merk Arrester DCPDB/.test(clean))dcpdbHint='Isi merek arrester sesuai label atau nameplate perangkat.';
+else if(/^Warna Arrester DCPDB/.test(clean))dcpdbHint='Catat warna indikator arrester yang terlihat saat pemeriksaan.';
+else if(/^Kondisi Indikator Arrester/.test(clean))dcpdbHint='Periksa indikator visual arrester dan pilih kondisi yang sesuai dengan tampilan aktual.';
+else if(/^Kondisi Fisik Arrester/.test(clean))dcpdbHint='Periksa kondisi fisik arrester. Catat jika ada retak, bekas terbakar, atau kerusakan.';
+else if(/^Kondisi Terminal dan Kabel/.test(clean))dcpdbHint='Periksa visual terminal dan kabel dari kekendoran, korosi, panas, atau kerusakan. Jangan menyentuh bagian bertegangan.';
+else if(/^Foto Tampak Dalam Panel/.test(clean))dcpdbHint='Ambil foto bagian dalam panel secara jelas, termasuk susunan MCB dan kondisi instalasi.';
+else if(/^Foto Tampak Luar Panel/.test(clean))dcpdbHint='Ambil foto keseluruhan bagian luar panel sehingga identitas dan kondisi fisiknya terlihat.';
+else if(/^Foto MCB DCPDB/.test(clean))dcpdbHint='Ambil foto MCB utama dan susunan MCB cabang agar label serta rating terbaca.';
+else if(/^Foto Arrester DCPDB/.test(clean))dcpdbHint='Ambil foto arrester beserta indikatornya dari jarak yang cukup dekat agar kondisinya terlihat.';
+if(dcpdbHint)control+='<p class="text-[10px] text-slate-500 mt-1 leading-relaxed">'+dcpdbHint+'</p>';
 const photoLabels={};
 const displayLabel=photoLabels[clean]||clean;
 return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+displayLabel+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
