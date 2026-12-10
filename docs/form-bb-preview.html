@@ -517,7 +517,8 @@ if(acpdbSelectOptions[clean]){
 }else if(acpdbMatch){
  control='<select id="'+id+'" class="field"><option value="">Pilih jumlah cabang</option>'+Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+' cabang</option>').join('')+'</select>';
 }else if(/^Utilisasi MCB (Utama|Cabang) ACPDB/.test(clean)){
- control='<input id="'+id+'" type="number" step="any" class="field" placeholder="Persentase utilisasi (%)" readonly>';
+ // Hasil berformat teks persen (contoh 31,25%); input number akan menolak tanda %.
+ control='<input id="'+id+'" type="text" inputmode="decimal" class="field bg-slate-100" placeholder="Persentase utilisasi (%)" readonly>';
 }
 const acpdbHint={
  'Jenis ACPDB':'Pilih jenis panel. Pilihan ini menentukan fasa dan kelompok MCB cabang yang ditampilkan.',
