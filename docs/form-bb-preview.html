@@ -332,6 +332,18 @@ function calculateFormulas(){
    wrap.querySelectorAll('input,select,textarea').forEach(control=>{control.disabled=false;});
   }
  });
+ // Final guard: hide every ACPDB input except the yes/no question when answer is N.
+ const acpdbSection=Array.from(document.querySelectorAll('#formSections section')).find(section=>section.querySelector('h2')?.textContent.trim()==='FORM ACPDB');
+ if(acpdbSection){
+  const answer=acpdbSection.querySelector('.field-wrap select');
+  if(answer&&answer.value==='N'){
+   acpdbSection.querySelectorAll('.field-wrap').forEach(wrap=>{
+    if(wrap.contains(answer))return;
+    wrap.classList.add('hide');
+    wrap.querySelectorAll('input,select,textarea').forEach(control=>{control.disabled=true;});
+   });
+  }
+ }
 }
 function inputType(label){const x=label.toLowerCase();if(label.trim()==='Jumlah PHASA KWH')return'select';if(/^jenis batre \d+$/.test(x))return'select';if(/^tipe modul (control|power)( 2)?$/.test(x))return'text';if(/foto|upload|dokumentasi/.test(x))return'file';if(/tanggal|date/.test(x))return'date';if(/ada\s|apakah ada|test mainfail/.test(x))return'select';if(/tegangan|kapasitas|load|beban|utilisasi|suhu|\bpk\b|jumlah|slot|modul|daya|arus|hour meter|fuel level|pengukuran|phasa|health|\b#v|\#a/.test(x))return'number';if(/temuan|rekomendasi|laporan progress|kebersihan|kondisi|catatan/.test(x))return'textarea';return'text'}
 function deviceFieldHTML(clean,idx){
