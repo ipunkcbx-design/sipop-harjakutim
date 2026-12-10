@@ -290,17 +290,17 @@ function inputType(label){const x=label.toLowerCase();if(label.trim()==='Jumlah 
 function deviceFieldHTML(clean,idx){
  const id='f-'+idx+'-'+slug(clean);
  let control='';
- if(/^Ada Perangkat \\d+\\?$/.test(clean)){
+ if(/^Ada Perangkat \d+\?$/.test(clean)){
   control='<select id="'+id+'" class="field"><option value="">Pilih jawaban</option><option value="Y">YA</option><option value="N">TIDAK</option></select>';
- }else if(/^Type Perangkat \\d+$/.test(clean)){
+ }else if(/^Type Perangkat \d+$/.test(clean)){
   const options=['NPE','UPE','CPE','SDH','PDH','CONVERTER'];
   control='<select id="'+id+'" class="field"><option value="">Pilih type perangkat</option>'+options.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
- }else if(/^Sumber Power Perangkat \\d+$/.test(clean)){
+ }else if(/^Sumber Power Perangkat \d+$/.test(clean)){
   const options=['220V AC INVERTER ICON+','220V AC INVERTER PS GI','DC -48 RECTIFIER ICON+','DC -48 PS GI','POE'];
   control='<select id="'+id+'" class="field"><option value="">Pilih sumber power</option>'+options.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
- }else if(/^Foto Perangkat \\d+$/.test(clean)){
+ }else if(/^Foto Perangkat \d+$/.test(clean)){
   control='<div class="photo-box"><div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 grid place-items-center text-lg">＋</div><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-700">Ambil foto / pilih file</div><div class="text-[10px] text-slate-400">Foto tersimpan sebagai pilihan lokal preview, belum diunggah.</div><input id="'+id+'" type="file" accept="image/*" capture="environment" class="mt-2 block w-full"></div></div>';
- }else if(/^Merk \/ Hostname Perangkat \\d+$/.test(clean)){
+ }else if(/^Merk \/ Hostname Perangkat \d+$/.test(clean)){
   control='<input id="'+id+'" type="text" class="field" placeholder="Isi merk atau hostname perangkat">';
  }else return null;
  return '<div class="field-wrap '+(/^Foto Perangkat/.test(clean)?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'</div>';
@@ -350,7 +350,7 @@ const photoHintMap={
  'Foto Pengukuran Suhu AC':'Dokumentasikan pengukuran suhu udara keluaran AC dengan alat ukur.',
  'Foto Setelah PM AC':'Kondisi unit setelah pemeriksaan dan pembersihan selesai.'
 };
-const acPhotoMatch=clean.match(/^(Foto Indoor AC|Foto Outdoor AC|Foto Nameplate AC|Foto Filter dan Cleaning AC|Foto Pengukuran Suhu AC|Foto Setelah PM AC) (\\d+)$/);
+const acPhotoMatch=clean.match(/^(Foto Indoor AC|Foto Outdoor AC|Foto Nameplate AC|Foto Filter dan Cleaning AC|Foto Pengukuran Suhu AC|Foto Setelah PM AC) (\d+)$/);
 if(acPhotoMatch)control+='<p class="text-[10px] text-slate-400 mt-1">'+photoHintMap[acPhotoMatch[1]]+'</p>';
 if(airconHint)control+='<p class="text-[10px] text-slate-400 mt-1">'+airconHint+'</p>';
 const gensetHints={
