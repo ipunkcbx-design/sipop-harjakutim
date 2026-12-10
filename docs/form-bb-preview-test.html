@@ -76,7 +76,7 @@ const formulaFields=new Set(["Kapasitas Rectifier"," Presentase Utilisasi Recti"
 function slug(s){return s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function fieldId(label){for(let g=0;g<groups.length;g++){const i=groups[g].fields.findIndex(f=>f.trim()===label.trim());if(i>=0)return 'f-'+g+'-'+i+'-'+slug(label.trim())}return null}
 function valueOf(label){const id=fieldId(label);return id&&Object.prototype.hasOwnProperty.call(draftValues,id)?draftValues[id]:''}
-function num(label){const v=parseFloat(valueOf(label));return Number.isFinite(v)?v:null}
+function num(label){const id=fieldId(label),el=id&&document.getElementById(id),raw=el?el.value:valueOf(label),normalized=String(raw??'').trim().replace(/,/g,'.').replace(/[^0-9.+-]/g,'');if(!normalized)return null;const v=Number(normalized);return Number.isFinite(v)?v:null}
 function fmt(v){return Number.isFinite(v)?(Math.round(v*100)/100).toString():''}
 function setComputed(label,value){const id=fieldId(label);if(!id)return;draftValues[id]=value==null?'':String(value);const el=document.getElementById(id);if(el)el.value=draftValues[id]}
 function calculateFormulas(){
@@ -89,7 +89,7 @@ function calculateFormulas(){
  [[' Presentase Utilisasi Recti','Load Rectifier','Kapasitas Rectifier'],[' Presentase Utilisasi Recti 2','Load Rectifier 2','Kapasitas Rectifier 2']].forEach(([out,load,cap])=>{
   const x=num(load),y=num(cap),ratio=x==null||y==null||y===0?null:x/y;
   const id=fieldId(out);
-  if(id){draftValues[id]=ratio==null?'':String(ratio);const el=document.getElementById(id);if(el)el.value=ratio==null?'':fmt(ratio*100)+'%'}
+  if(id){draftValues[id]=ratio==null?'':String(ratio);const el=document.getElementById(id);if(el){el.value=ratio==null?'':fmt(ratio*100)+'%';el.placeholder=ratio==null?'Masukkan kapasitas dan load Rectifier untuk menghitung':'Hasil perhitungan AppSheet'}}
  });
  // Match AppSheet IFS thresholds against the underlying Percent ratio.
  [['Status Utilisasi Rectifier',' Presentase Utilisasi Recti'],['Status Utilisasi Rectifier 2',' Presentase Utilisasi Recti 2']].forEach(([out,pct])=>{
