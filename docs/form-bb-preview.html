@@ -424,7 +424,10 @@ const inverterGuide={
  'Sumber AC Bypass':'Isi sumber jalur bypass, misalnya PLN melalui ACPDB atau sumber AC lain sesuai instalasi POP.',
  'Foto Inverter':'Ambil foto keseluruhan inverter dan display/indikator agar kondisi unit terbaca.'
 };
-if(clean==='Ada Inverter?'){
+if(clean==='Sumber AC Bypass'){
+ const opts=['220VAC PS GI','220VAC ACPDB Shelter'];
+ control='<select id="'+id+'" class="field"><option value="">Pilih sumber AC bypass</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
+}else if(clean==='Ada Inverter?'){
  const opts=['YA','TIDAK'];
  control='<select id="'+id+'" class="field"><option value="">Pilih YA / TIDAK</option>'+opts.map(v=>'<option value="'+v+'">'+v+'</option>').join('')+'</select>';
 }else if(clean==='Status Inverter'){
