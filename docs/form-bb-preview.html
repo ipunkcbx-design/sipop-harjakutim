@@ -313,7 +313,7 @@ function calculateFormulas(){
   for(let n=1;n<=8;n++){
    const visible=active&&n<=count;
    const suffix='MCB Cabang '+ph+'-'+n;
-   const labels=['Nama Beban '+suffix,'Kapasitas '+suffix,'Load '+suffix,'Utilisasi '+suffix];
+   const labels=['Merk '+suffix,'Nama Beban '+suffix,'Kapasitas '+suffix,'Load '+suffix,'Utilisasi '+suffix];
    labels.forEach(label=>{
     const id=fieldId(label),el=id&&document.getElementById(id),wrap=el&&el.closest('.field-wrap');
     if(!wrap)return;
