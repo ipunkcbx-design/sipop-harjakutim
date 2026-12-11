@@ -706,6 +706,38 @@ else if(/^Foto Tampak Luar Panel/.test(clean))dcpdbHint='Ambil foto keseluruhan 
 else if(/^Foto MCB DCPDB/.test(clean))dcpdbHint='Ambil foto MCB utama dan susunan MCB cabang agar label serta rating terbaca.';
 else if(/^Foto Arrester DCPDB/.test(clean))dcpdbHint='Ambil foto arrester beserta indikatornya dari jarak yang cukup dekat agar kondisinya terlihat.';
 if(dcpdbHint)control+='<p class="text-[10px] text-slate-500 mt-1 leading-relaxed">'+dcpdbHint+'</p>';
+// Petunjuk pengisian khusus Form Rectifier saja. Tidak memengaruhi grup/form lain.
+if(String(idx).startsWith('1-')){
+ const rectifierHelp={
+  'Merk Rectifier':'Pilih merek rectifier sesuai label atau nameplate pada perangkat. Jika merek tidak tercantum, pilih opsi No Brand bila tersedia.',
+  'Jumlah Slot Modul Power':'Isi jumlah seluruh slot modul power yang tersedia pada rak rectifier, bukan jumlah modul yang sedang terpasang.',
+  'Jumlah Modul Power Terpasang':'Isi jumlah modul power yang benar-benar terpasang dan aktif/siap operasi saat pemeriksaan.',
+  'Kapasitas Modul Power Terpasang':'Isi kapasitas arus satu modul power sesuai nameplate (A). Pastikan satuan dan rating sesuai spesifikasi modul.',
+  'Kapasitas Rectifier':'Dihitung otomatis dari kapasitas satu modul dikalikan jumlah modul power terpasang. Periksa kembali data sumber jika hasil tidak sesuai kondisi perangkat.',
+  'Load Rectifier':'Isi arus beban total rectifier yang terbaca pada display/controller atau hasil pengukuran, dalam Ampere (A).',
+  'Presentase Utilisasi Recti':'Dihitung otomatis: Load Rectifier ÷ Kapasitas Rectifier × 100%. Tidak perlu diisi manual.',
+  'Status Utilisasi Rectifier':'Dihitung otomatis dari utilisasi: GOOD sampai 51%, ALERT di atas 51% sampai 80%, dan WARNING di atas 80%. Ambang ini mengikuti rumus preview saat ini.',
+  'Tegangan Rectifier':'Isi tegangan output DC sistem yang terbaca pada display/controller atau hasil ukur multimeter, dalam Volt DC (VDC).',
+  'Foto Display Rectifier':'Ambil foto layar/controller rectifier yang memperlihatkan tegangan, arus/load, alarm, atau informasi status yang terbaca.',
+  'Foto Rectifier':'Ambil foto tampak keseluruhan unit/rak rectifier agar kondisi fisik dan susunan modul terlihat.',
+  'foto Rck Rectifier':'Ambil foto bagian rack rectifier, termasuk posisi modul power dan controller. Pastikan foto cukup jelas untuk identifikasi.',
+  'Ada Rectifier 2?':'Pilih YA jika POP memiliki rectifier kedua yang perlu diperiksa. Pilih TIDAK jika hanya ada satu unit.',
+  'Merk Rectifier 2':'Pilih merek rectifier kedua sesuai label atau nameplate perangkat.',
+  'Jumlah Slot Modul Power 2':'Isi jumlah seluruh slot modul power yang tersedia pada rack rectifier kedua.',
+  'Jumlah Modul Power Terpasang 2':'Isi jumlah modul power yang benar-benar terpasang pada rectifier kedua.',
+  'Kapasitas Modul Power Terpasang 2':'Isi kapasitas arus satu modul power pada rectifier kedua sesuai nameplate, dalam Ampere (A).',
+  'Kapasitas Rectifier 2':'Dihitung otomatis dari kapasitas satu modul dikalikan jumlah modul power terpasang pada rectifier kedua.',
+  'Load Rectifier 2':'Isi arus beban total rectifier kedua yang terbaca pada display/controller atau hasil pengukuran, dalam Ampere (A).',
+  'Presentase Utilisasi Recti 2':'Dihitung otomatis: Load Rectifier 2 ÷ Kapasitas Rectifier 2 × 100%. Tidak perlu diisi manual.',
+  'Status Utilisasi Rectifier 2':'Dihitung otomatis dari utilisasi rectifier kedua: GOOD sampai 51%, ALERT di atas 51% sampai 80%, dan WARNING di atas 80%. Ambang ini mengikuti rumus preview saat ini.',
+  'Tegangan Rectifier 2':'Isi tegangan output DC rectifier kedua yang terbaca pada display/controller atau hasil ukur multimeter, dalam Volt DC (VDC).',
+  'Foto Display Rectifier 2':'Ambil foto display/controller rectifier kedua yang memperlihatkan parameter dan status perangkat.',
+  'Foto Rectifier 2':'Ambil foto tampak keseluruhan unit/rak rectifier kedua.',
+  'foto Rack Rectifier 2':'Ambil foto rack rectifier kedua, termasuk susunan modul power dan controller.'
+ };
+ const help=rectifierHelp[clean];
+ if(help)control+='<p class="text-[11px] text-slate-500 mt-2 leading-relaxed">'+help+'</p>';
+}
 const photoLabels={};
 const displayLabel=photoLabels[clean]||clean;
 return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+displayLabel+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
