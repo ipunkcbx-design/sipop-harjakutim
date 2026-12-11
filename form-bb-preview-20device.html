@@ -3,38 +3,6 @@
 <script src="https://cdn.tailwindcss.com"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;background:#f3f6fb;color:#172033;margin:0}.safe{padding-bottom:calc(112px + env(safe-area-inset-bottom))}.field{width:100%;min-height:48px;border:1px solid #d8e0eb;border-radius:13px;padding:12px 13px;background:#fff;font-size:14px;color:#172033;outline:none}.field:focus{border-color:#2563eb;box-shadow:0 0 0 3px #dbeafe}.enum-multi{height:auto;min-height:140px;padding:8px}.field[readonly]{background:#f1f5f9;color:#64748b}.field-label{display:block;font-size:12px;font-weight:700;color:#536176;margin-bottom:7px}.field-wrap{min-width:0}.step{min-width:0;flex:1;height:5px;border-radius:99px;background:#e3e9f2}.step.active{background:#2563eb}.step.done{background:#16a34a}.photo-box{border:1.5px dashed #bdc9d9;background:#f8fafc;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;min-height:76px}.photo-box input{font-size:11px;max-width:100%}.bottom-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.hide{display:none!important}@media(min-width:760px){.app{max-width:920px;margin:auto}.fields-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field-wrap.wide{grid-column:span 2}}@media(max-width:420px){.field{min-height:50px}.step-label{font-size:9px}}
-
-/* Laptop-only form layout refinement.
-   Intentionally scoped to >=1024px; phone/tablet styles remain unchanged. */
-@media (min-width:1024px){
-  .app{width:100%;max-width:1360px;margin:0 auto;background:#f3f6fb}
-  header > div:first-child,
-  header > div:nth-child(2){max-width:1360px;margin-left:auto;margin-right:auto;padding-left:32px;padding-right:32px}
-  main.safe{padding-left:32px;padding-right:32px;padding-top:26px;padding-bottom:150px}
-  #formSections{display:flex;flex-direction:column;gap:20px}
-  #formSections > section{width:100%;border-radius:18px}
-  #formSections > section > div:first-child{padding:17px 22px}
-  #formSections > section > div:nth-child(2){padding:22px;gap:16px}
-  #formSections .fields-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-  #formSections .field-wrap{min-width:0;padding:13px 14px;border:1px solid #e5eaf1;border-radius:13px;background:#fbfdff;display:flex;flex-direction:column;justify-content:flex-start}
-  #formSections .field-label{font-size:12px;line-height:1.4;margin-bottom:8px;color:#475569;min-height:1.4em}
-  #formSections .field{min-height:44px;border-radius:10px;padding:10px 12px}
-  #formSections .field-wrap > p{display:block;margin-top:8px!important;font-size:10px!important;line-height:1.45!important;color:#64748b!important;overflow-wrap:anywhere}
-  #formSections .field-wrap.wide{grid-column:1/-1}
-  #formSections .photo-box{min-height:88px;padding:13px 15px}
-  #formSections .photo-box input{font-size:12px}
-  #formSections .enum-multi{min-height:128px}
-  #stepTitle{font-size:25px;line-height:1.2}
-  #stepDesc{font-size:13px;line-height:1.55;max-width:900px}
-  #stepEyebrow{font-size:11px}
-  #completionText{font-size:13px}
-  #validationSummary{font-size:11px;line-height:1.5}
-  .bottom-bar > .app{max-width:1360px;padding-left:32px;padding-right:32px}
-}
-@media (min-width:1200px){
-  #formSections .fields-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-
 </style></head>
 <body>
 <div class="app min-h-screen">
