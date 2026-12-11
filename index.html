@@ -826,6 +826,102 @@
       #appShell main section { min-width: 0; }
       #view-master .leaflet-container { width: 100% !important; max-width: 100%; }
     }
+/* SIPOP PM Form BB — laptop-only layout refinement.
+   Scoped to the create modal and >=1024px; mobile/tablet layout is untouched. */
+@media (min-width:1024px){
+  #formBbCreateModal{padding:24px 28px !important}
+  #formBbCreateModal > div{
+    width:min(96vw,1360px) !important;
+    max-width:1360px !important;
+    margin:12px auto 28px !important;
+    border-radius:22px !important;
+  }
+  #formBbCreateModal > div > div:first-child{
+    padding:22px 30px !important;
+    align-items:center !important;
+  }
+  #formBbCreateModal > div > div:first-child h2{font-size:22px !important;line-height:1.25}
+  #formBbCreateModal > div > div:first-child p{font-size:12px !important;line-height:1.5}
+  #formBbCreateModal #formBbCreateForm{
+    padding:28px 32px !important;
+    gap:22px !important;
+  }
+  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\:grid-cols-2{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:16px 18px !important;
+  }
+  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\:grid-cols-2 > label{
+    min-width:0;
+    display:flex;flex-direction:column;justify-content:flex-start;
+    font-size:12px !important;line-height:1.45;
+    color:#475569 !important;
+  }
+  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\:grid-cols-2 > label:nth-child(3),
+  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\:grid-cols-2 > label:nth-child(8){
+    grid-column:1/-1 !important;
+  }
+  #formBbCreateModal #formBbCreateForm input:not([type=file]),
+  #formBbCreateModal #formBbCreateForm select,
+  #formBbCreateModal #formBbCreateForm textarea{
+    min-width:0;
+    min-height:44px;
+    border-radius:10px !important;
+    font-size:13px !important;
+    line-height:1.45;
+  }
+  #formBbCreateModal #formBbCreateForm > section{
+    padding-top:20px !important;
+    border-color:#e2e8f0 !important;
+  }
+  #formBbCreateModal #formBbCreateForm > section > div:first-child h3{
+    font-size:14px !important;line-height:1.35;
+    letter-spacing:-.01em;
+  }
+  #formBbCreateModal #formBbCreateForm > section > div:first-child p{
+    max-width:980px;
+    margin-top:6px !important;
+    font-size:12px !important;
+    line-height:1.55 !important;
+    color:#64748b !important;
+  }
+  #formBbCreateModal #formBbCreateForm .grid.grid-cols-1.lg\:grid-cols-2{
+    gap:16px !important;
+  }
+  #formBbCreateModal #formBbCreateForm .grid.grid-cols-1.lg\:grid-cols-2 > div{
+    min-width:0;padding:16px !important;border-radius:15px !important;
+  }
+  #formBbCreateModal #formBbCreateForm .grid.grid-cols-2{
+    gap:12px !important;
+  }
+  #formBbCreateModal #formBbCreateForm label{
+    min-width:0;overflow-wrap:anywhere;
+  }
+  #formBbCreateModal #formBbCreateForm label > input,
+  #formBbCreateModal #formBbCreateForm label > select,
+  #formBbCreateModal #formBbCreateForm label > textarea{
+    width:100%;max-width:100%;
+  }
+  #formBbCreateModal #formBbCreateForm .text-\[10px\],
+  #formBbCreateModal #formBbCreateForm .text-\[11px\]{
+    line-height:1.5 !important;
+  }
+  #formBbCreateModal #formBbCreateForm > section:last-of-type .grid{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:14px !important;
+  }
+  #formBbCreateModal #formBbCreateForm > div:last-child{
+    padding-top:20px !important;
+  }
+}
+@media (min-width:1360px){
+  #formBbCreateModal #formBbCreateForm .grid.grid-cols-2{
+    gap:16px !important;
+  }
+  #formBbCreateModal #formBbCreateForm .grid.grid-cols-2 > label{
+    padding:2px 0;
+  }
+}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
