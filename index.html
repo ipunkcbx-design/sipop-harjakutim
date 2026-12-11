@@ -826,6 +826,102 @@
       #appShell main section { min-width: 0; }
       #view-master .leaflet-container { width: 100% !important; max-width: 100%; }
     }
+/* SIPOP PM Form BB — laptop-only layout refinement.
+   Scoped to the create modal and >=1024px; mobile/tablet layout is untouched. */
+@media (min-width:1024px){
+  #formBbCreateModal{padding:24px 28px !important}
+  #formBbCreateModal > div{
+    width:min(96vw,1360px) !important;
+    max-width:1360px !important;
+    margin:12px auto 28px !important;
+    border-radius:22px !important;
+  }
+  #formBbCreateModal > div > div:first-child{
+    padding:22px 30px !important;
+    align-items:center !important;
+  }
+  #formBbCreateModal > div > div:first-child h2{font-size:22px !important;line-height:1.25}
+  #formBbCreateModal > div > div:first-child p{font-size:12px !important;line-height:1.5}
+  #formBbCreateModal #formBbCreateForm{
+    padding:28px 32px !important;
+    gap:22px !important;
+  }
+  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\\:grid-cols-2{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:16px 18px !important;
+  }
+  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\\:grid-cols-2 > label{
+    min-width:0;
+    display:flex;flex-direction:column;justify-content:flex-start;
+    font-size:12px !important;line-height:1.45;
+    color:#475569 !important;
+  }
+  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\\:grid-cols-2 > label:nth-child(3),
+  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\\:grid-cols-2 > label:nth-child(8){
+    grid-column:1/-1 !important;
+  }
+  #formBbCreateModal #formBbCreateForm input:not([type=file]),
+  #formBbCreateModal #formBbCreateForm select,
+  #formBbCreateModal #formBbCreateForm textarea{
+    min-width:0;
+    min-height:44px;
+    border-radius:10px !important;
+    font-size:13px !important;
+    line-height:1.45;
+  }
+  #formBbCreateModal #formBbCreateForm > section{
+    padding-top:20px !important;
+    border-color:#e2e8f0 !important;
+  }
+  #formBbCreateModal #formBbCreateForm > section > div:first-child h3{
+    font-size:14px !important;line-height:1.35;
+    letter-spacing:-.01em;
+  }
+  #formBbCreateModal #formBbCreateForm > section > div:first-child p{
+    max-width:980px;
+    margin-top:6px !important;
+    font-size:12px !important;
+    line-height:1.55 !important;
+    color:#64748b !important;
+  }
+  #formBbCreateModal #formBbCreateForm .grid.grid-cols-1.lg\\:grid-cols-2{
+    gap:16px !important;
+  }
+  #formBbCreateModal #formBbCreateForm .grid.grid-cols-1.lg\\:grid-cols-2 > div{
+    min-width:0;padding:16px !important;border-radius:15px !important;
+  }
+  #formBbCreateModal #formBbCreateForm .grid.grid-cols-2{
+    gap:12px !important;
+  }
+  #formBbCreateModal #formBbCreateForm label{
+    min-width:0;overflow-wrap:anywhere;
+  }
+  #formBbCreateModal #formBbCreateForm label > input,
+  #formBbCreateModal #formBbCreateForm label > select,
+  #formBbCreateModal #formBbCreateForm label > textarea{
+    width:100%;max-width:100%;
+  }
+  #formBbCreateModal #formBbCreateForm .text-\\[10px\\],
+  #formBbCreateModal #formBbCreateForm .text-\\[11px\\]{
+    line-height:1.5 !important;
+  }
+  #formBbCreateModal #formBbCreateForm > section:last-of-type .grid{
+    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+    gap:14px !important;
+  }
+  #formBbCreateModal #formBbCreateForm > div:last-child{
+    padding-top:20px !important;
+  }
+}
+@media (min-width:1360px){
+  #formBbCreateModal #formBbCreateForm .grid.grid-cols-2{
+    gap:16px !important;
+  }
+  #formBbCreateModal #formBbCreateForm .grid.grid-cols-2 > label{
+    padding:2px 0;
+  }
+}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -3875,102 +3971,6 @@ WHERE tanggal_open IS NULL;</pre>
       else pages.push(section('DOKUMENTASI PM ISP','<div class="no-photo">Dokumentasi foto tidak tersedia pada data laporan ini.</div>','photo-page'));
       const css='@page{size:13.333in 7.5in;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;color:#17324e}.slide{width:13.333in;height:7.5in;position:relative;overflow:hidden;padding:.34in .48in .42in;background:radial-gradient(ellipse at 10% 10%,rgba(53,129,184,.65),transparent 42%),radial-gradient(ellipse at 90% 80%,rgba(1,23,53,.55),transparent 50%),linear-gradient(125deg,#0b315e,#1c5b91 48%,#0b2e58);color:#fff;page-break-after:always;break-after:page}.slide:last-child{page-break-after:auto;break-after:auto}header{height:.55in;display:flex;align-items:flex-start;justify-content:space-between;gap:15px}header h1{font-size:23px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.4px;color:#fff;text-transform:uppercase}.logos{display:flex;align-items:center;gap:5px;color:#fff}.danantara{font-size:12px;font-weight:900;line-height:.8;background:#fff;color:#bd2636;padding:3px}.danantara small{font-size:6px;color:#17324e}.pln{background:#fff200;color:#e31b23;padding:3px 5px;font-size:15px;line-height:.8}.pln b{font-size:13px}.pln small{display:block;font-size:6px;color:#183b60}.cover{padding:.5in .65in;background:radial-gradient(ellipse at 20% 22%,rgba(44,107,166,.8),transparent 43%),linear-gradient(120deg,#061b45,#123f78 55%,#081c43)}.orb{position:absolute;left:-.4in;top:-.25in;width:5.2in;height:5.2in;border:2px solid rgba(105,204,255,.5);border-radius:50%;box-shadow:inset 0 0 50px rgba(66,175,255,.25),0 0 55px rgba(46,160,240,.25)}.orb:before,.orb:after{content:"";position:absolute;inset:12%;border:1px solid rgba(118,211,255,.28);border-radius:50%;transform:scaleX(.45)}.orb:after{transform:scaleY(.45)}.city{position:absolute;bottom:0;left:0;right:0;height:1.4in;background:linear-gradient(0deg,rgba(4,14,36,.85),transparent);border-bottom:2px solid rgba(56,192,255,.35)}.cover-logos{position:absolute;right:.9in;top:.65in}.cover-text{position:absolute;right:.7in;top:2.05in;width:5.1in;text-align:center}.cover-text h1{font-size:23px;line-height:1.35;color:#fff}.cover-text b{display:block;margin-top:.55in;font-size:18px;color:#ffdf39}.cover-text small{display:block;margin-top:.22in;font-size:8px;color:#d7e7f6}.cover-foot{position:absolute;bottom:.28in;right:.55in;font-size:8px;color:#d4e4f3}.light{background:#fff;color:#193958}.light header h1{color:#123c65}.light footer{color:#637b93;border-color:#d9e0e7}.light .logos{color:#183c5d}footer{position:absolute;bottom:.13in;left:.48in;right:.48in;border-top:1px solid rgba(255,255,255,.15);padding-top:5px;display:flex;justify-content:space-between;font-size:7px;color:#c5d7e8}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;background:#fff;color:#243d57}th{background:#173c63;color:#fff;text-align:center;font-weight:800;padding:9px 8px;font-size:11px;border:1px solid #d9e1e9}td{padding:11px 9px;border:1px solid #fff;vertical-align:middle;line-height:1.25;font-size:11px}tbody tr:nth-child(odd) td{background:#cbd5e3}tbody tr:nth-child(even) td{background:#e4eaf2}.highlight{background:#fff}.highlight table{margin-top:.45in}.highlight th:nth-child(1){width:26%}.highlight th:nth-child(2){width:12%}.highlight th:nth-child(3){width:62%}.detail table{margin-top:.28in}.detail th:nth-child(1){width:24%}.detail th:nth-child(2){width:43%}.detail th:nth-child(3){width:33%}.progress table{margin-top:.25in}.progress th:nth-child(1){width:24%}.progress th:nth-child(2){width:76%}.progress th:nth-child(3){display:none}.progress td:last-child{display:none}.progress td{padding:12px}.photo-sheet{height:5.85in;background:#fff;margin:.08in auto 0;padding:.16in;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:8px;max-width:10.8in}.photo-sheet figure{margin:0;display:flex;flex-direction:column;min-height:0;border:1px solid #e2e8f0}.photo-frame{flex:1;min-height:0;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden}.photo-frame img{width:100%;height:100%;object-fit:contain}.photo-sheet figcaption{font-size:8px;font-weight:700;padding:5px;color:#193958}.no-photo{margin-top:.4in;height:5.3in;border:1px dashed rgba(255,255,255,.4);display:flex;align-items:center;justify-content:center;color:#d7e7f6}@media screen{body{background:#dbe4ef;padding:16px}.slide{margin:0 auto 16px;box-shadow:0 8px 28px #10243c40}}';
       const html='<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PM ISP - '+esc(row.no_wo)+'</title><style>'+css+'
-/* SIPOP PM Form BB — laptop-only layout refinement.
-   Scoped to the create modal and >=1024px; mobile/tablet layout is untouched. */
-@media (min-width:1024px){
-  #formBbCreateModal{padding:24px 28px !important}
-  #formBbCreateModal > div{
-    width:min(96vw,1360px) !important;
-    max-width:1360px !important;
-    margin:12px auto 28px !important;
-    border-radius:22px !important;
-  }
-  #formBbCreateModal > div > div:first-child{
-    padding:22px 30px !important;
-    align-items:center !important;
-  }
-  #formBbCreateModal > div > div:first-child h2{font-size:22px !important;line-height:1.25}
-  #formBbCreateModal > div > div:first-child p{font-size:12px !important;line-height:1.5}
-  #formBbCreateModal #formBbCreateForm{
-    padding:28px 32px !important;
-    gap:22px !important;
-  }
-  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\\:grid-cols-2{
-    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-    gap:16px 18px !important;
-  }
-  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\\:grid-cols-2 > label{
-    min-width:0;
-    display:flex;flex-direction:column;justify-content:flex-start;
-    font-size:12px !important;line-height:1.45;
-    color:#475569 !important;
-  }
-  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\\:grid-cols-2 > label:nth-child(3),
-  #formBbCreateModal #formBbCreateForm > .grid.grid-cols-1.sm\\:grid-cols-2 > label:nth-child(8){
-    grid-column:1/-1 !important;
-  }
-  #formBbCreateModal #formBbCreateForm input:not([type=file]),
-  #formBbCreateModal #formBbCreateForm select,
-  #formBbCreateModal #formBbCreateForm textarea{
-    min-width:0;
-    min-height:44px;
-    border-radius:10px !important;
-    font-size:13px !important;
-    line-height:1.45;
-  }
-  #formBbCreateModal #formBbCreateForm > section{
-    padding-top:20px !important;
-    border-color:#e2e8f0 !important;
-  }
-  #formBbCreateModal #formBbCreateForm > section > div:first-child h3{
-    font-size:14px !important;line-height:1.35;
-    letter-spacing:-.01em;
-  }
-  #formBbCreateModal #formBbCreateForm > section > div:first-child p{
-    max-width:980px;
-    margin-top:6px !important;
-    font-size:12px !important;
-    line-height:1.55 !important;
-    color:#64748b !important;
-  }
-  #formBbCreateModal #formBbCreateForm .grid.grid-cols-1.lg\\:grid-cols-2{
-    gap:16px !important;
-  }
-  #formBbCreateModal #formBbCreateForm .grid.grid-cols-1.lg\\:grid-cols-2 > div{
-    min-width:0;padding:16px !important;border-radius:15px !important;
-  }
-  #formBbCreateModal #formBbCreateForm .grid.grid-cols-2{
-    gap:12px !important;
-  }
-  #formBbCreateModal #formBbCreateForm label{
-    min-width:0;overflow-wrap:anywhere;
-  }
-  #formBbCreateModal #formBbCreateForm label > input,
-  #formBbCreateModal #formBbCreateForm label > select,
-  #formBbCreateModal #formBbCreateForm label > textarea{
-    width:100%;max-width:100%;
-  }
-  #formBbCreateModal #formBbCreateForm .text-\\[10px\\],
-  #formBbCreateModal #formBbCreateForm .text-\\[11px\\]{
-    line-height:1.5 !important;
-  }
-  #formBbCreateModal #formBbCreateForm > section:last-of-type .grid{
-    grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-    gap:14px !important;
-  }
-  #formBbCreateModal #formBbCreateForm > div:last-child{
-    padding-top:20px !important;
-  }
-}
-@media (min-width:1360px){
-  #formBbCreateModal #formBbCreateForm .grid.grid-cols-2{
-    gap:16px !important;
-  }
-  #formBbCreateModal #formBbCreateForm .grid.grid-cols-2 > label{
-    padding:2px 0;
-  }
-}
-
 </style></head><body>'+pages.join('')+'</body></html>';
       const win=window.open('','_blank');if(!win){showToast('Popup diblokir. Izinkan pop-up SIPOP lalu coba Unduh PDF kembali.');return;}
       win.document.open();win.document.write(html);win.document.close();
