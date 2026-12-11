@@ -753,6 +753,27 @@ if(String(idx).startsWith('2-')){
  else if((m=clean.match(/^Apakah ada batre (\d+)\?$/i)))batteryHelp='Pilih YA jika POP memiliki battery bank '+m[1]+' dan bank tersebut perlu dicatat. Pilih TIDAK jika tidak ada bank tambahan.';
  if(batteryHelp)control+='<p class="text-[11px] text-slate-500 mt-2 leading-relaxed">'+batteryHelp+'</p>';
 }
+// Petunjuk pengisian khusus FORM KWH saja. Tidak memengaruhi grup/form lain.
+if(String(idx).startsWith('3-')){
+ let kwhHelp='';
+ if(clean==='Ada KWH?')kwhHelp='Pilih Y jika meter KWH tersedia dan menjadi sumber pemeriksaan di POP. Pilih N jika tidak tersedia; lengkapi kolom lanjutan hanya jika meter ada.';
+ else if(clean==='ID PEL LISTRIK')kwhHelp='Masukkan nomor ID pelanggan PLN sesuai stiker meter/tagihan. Periksa kembali setiap digit agar tidak tertukar.';
+ else if(clean==='Jumlah PHASA KWH')kwhHelp='Pilih jumlah fasa sesuai spesifikasi meter dan sambungan listrik: 1 Phasa atau 3 Phasa. Cocokkan dengan label meter/MCB.';
+ else if(clean==='Kapasitas MCB KWH')kwhHelp='Masukkan rating arus nominal MCB utama meter dalam Ampere (A), sesuai angka pada label MCB (misalnya 16 A).';
+ else if(clean==='Daya Listrik KWH')kwhHelp='Nilai dihitung otomatis oleh form berdasarkan konfigurasi fasa dan kapasitas MCB yang diinput. Tidak perlu diisi manual; verifikasi dengan data daya terpasang PLN.';
+ else if(clean==='Beban MCB KWH Phase R')kwhHelp='Catat arus yang terbaca/terukur pada fasa R saat pemeriksaan, dalam Ampere (A). Untuk instalasi 1 phasa, isi sesuai fasa yang digunakan.';
+ else if(clean==='Beban MCB KWH Phase S ')kwhHelp='Catat arus yang terbaca/terukur pada fasa S saat pemeriksaan, dalam Ampere (A). Jika instalasi 1 phasa dan fasa S tidak digunakan, biarkan kosong.';
+ else if(clean==='Beban MCB KWH  Phase T')kwhHelp='Catat arus yang terbaca/terukur pada fasa T saat pemeriksaan, dalam Ampere (A). Jika instalasi 1 phasa dan fasa T tidak digunakan, biarkan kosong.';
+ else if(clean==='Total Daya Terpakai KWH')kwhHelp='Nilai dihitung otomatis dari data arus beban dan konfigurasi fasa yang dimasukkan. Tidak perlu diisi manual.';
+ else if(clean==='Presentasi Utilisasi kWH')kwhHelp='Persentase dihitung otomatis oleh form dari daya terpakai dibanding daya listrik terpasang. Tidak perlu diisi manual.';
+ else if(clean==='Status KWH')kwhHelp='Status dihitung otomatis berdasarkan persentase utilisasi sesuai rumus yang saat ini tertanam di preview. Periksa hasilnya jika tidak sesuai kondisi aktual.';
+ else if(clean==='Merk Arrester KWH')kwhHelp='Isi merek arrester yang terpasang pada panel KWH sesuai label/nameplate. Jika tidak ada arrester, ikuti pilihan/ketentuan form yang tersedia dan jangan mengarang merek.';
+ else if(clean==='warna Arrester KWH')kwhHelp='Catat warna indikator/penanda arrester yang terlihat pada perangkat sesuai kondisi saat pemeriksaan. Jika tidak ada arrester, jangan mengisi berdasarkan perkiraan.';
+ else if(clean==='Foto Panel KWH')kwhHelp='Ambil foto keseluruhan panel KWH sehingga kondisi panel dan identitas meter terlihat.';
+ else if(clean==='Foto MCB KWH')kwhHelp='Ambil foto MCB KWH dari dekat agar rating arus (A), posisi, dan kondisi fisiknya dapat dibaca.';
+ else if(clean==='Foto Arrester KWH')kwhHelp='Ambil foto arrester dan indikatornya dari dekat agar kondisi/warna indikator dapat diperiksa.';
+ if(kwhHelp)control+='<p class="text-[11px] text-slate-500 mt-2 leading-relaxed">'+kwhHelp+'</p>';
+}
 const photoLabels={};
 const displayLabel=photoLabels[clean]||clean;
 return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+displayLabel+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
