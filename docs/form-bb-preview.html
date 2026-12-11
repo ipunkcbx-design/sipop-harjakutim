@@ -422,6 +422,16 @@ function deviceFieldHTML(clean,idx){
  }else if(/^Merk \/ Hostname Perangkat \d+$/.test(clean)){
   control='<input id="'+id+'" type="text" class="field" placeholder="Isi merk atau hostname perangkat">';
  }else return null;
+ // Petunjuk pengisian khusus Form Perangkat. Hanya fungsi renderer perangkat yang diubah.
+ let deviceHelp='';
+ let match;
+ if((match=clean.match(/^Merk \/ Hostname Perangkat (\d+)$/)))deviceHelp='Isi merek dan model perangkat sesuai label/nameplate. Jika label tidak tersedia, isi hostname/perangkat yang digunakan pada inventaris POP (misalnya Cisco ME3600).';
+ else if((match=clean.match(/^Type Perangkat (\d+)$/)))deviceHelp='Pilih kategori perangkat sesuai fungsi di jaringan: NPE, UPE, CPE, SDH, PDH, atau CONVERTER. Pilih berdasarkan fungsi aktual, bukan hanya merek perangkat.';
+ else if((match=clean.match(/^Sumber Power Perangkat (\d+)$/)))deviceHelp='Pilih sumber catu daya yang benar-benar menyuplai perangkat: AC dari inverter, DC -48V dari rectifier, atau POE. Cocokkan dengan jalur power aktual.';
+ else if((match=clean.match(/^Status Perangkat (\d+)$/)))deviceHelp='Pilih kondisi saat pemeriksaan: Normal dan Aktif (berfungsi dan digunakan), Normal dan tidak aktif (normal tetapi tidak sedang aktif digunakan), atau Power OFF dan tidak aktif (tidak mendapat catu daya/posisi OFF).';
+ else if((match=clean.match(/^Foto Perangkat (\d+)$/)))deviceHelp='Ambil foto perangkat secara jelas. Usahakan label/hostname, indikator status, dan koneksi power terlihat tanpa membuka atau menyentuh bagian bertegangan.';
+ else if((match=clean.match(/^Ada Perangkat (\d+)\?$/)))deviceHelp='Pilih YA jika ada perangkat tambahan berikutnya yang perlu dicatat. Pilih TIDAK jika tidak ada; pengisian daftar perangkat berikutnya dihentikan.';
+ if(deviceHelp)control+='<p class="text-[11px] text-slate-500 mt-2 leading-relaxed">'+deviceHelp+'</p>';
  return '<div class="field-wrap '+(/^Foto Perangkat/.test(clean)?'wide':'')+'"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'</div>';
 }
 function filterTechOptions(id,query){
