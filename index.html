@@ -870,9 +870,11 @@
       #appShell main section > *, #appShell main .grid, #appShell main .grid > * { min-width: 0; }
       #appShell header { padding-left: 20px; padding-right: 20px; }
     }
-    /* Wide tables scroll inside their own container, not across the page. */
-    #appShell main .overflow-x-auto {
-      max-width: 100%; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    /* Wide tables scroll inside their own container on tablet/laptop only. */
+    @media (min-width: 768px) and (max-width: 1350px) {
+      #appShell main .overflow-x-auto {
+        max-width: 100%; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+      }
     }
 
   </style>
