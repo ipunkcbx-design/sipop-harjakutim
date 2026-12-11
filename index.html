@@ -3816,7 +3816,7 @@ WHERE tanggal_open IS NULL;</pre>
       const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');
       const flat=[];
       const walk=(o,p='')=>{if(!o||typeof o!=='object')return;Object.entries(o).forEach(([k,v])=>{if(/^(id|created_at|updated_at|row_key|raw_payload|form_sections)$/i.test(k))return;if(v&&typeof v==='object'&&!Array.isArray(v))walk(v,p+' '+k);else if(v!==null&&v!==undefined&&String(v).trim()!==''&&!/(foto|photo|image|gambar|dokumentasi|drive.?url|filename)/i.test(k)&&!(typeof v==='string'&&/^https?:\/\//i.test(v)))flat.push({key:k,path:(p+' '+k).trim(),value:v});});};
-      walk(sections);walk(raw);
+      walk(sections);walk(raw);walk(row);
       const aliases=(keys)=>{const wanted=keys.map(norm);const x=flat.find(f=>wanted.includes(norm(f.key))||wanted.includes(norm(f.path)));return x?x.value:'';};
       const esc=v=>escapeMasterLokasi(v==null?'':String(v));
       const fmt=v=>v==null||String(v).trim()===''?'':formBbDisplayValue('',v);
