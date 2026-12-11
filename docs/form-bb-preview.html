@@ -738,6 +738,21 @@ if(String(idx).startsWith('1-')){
  const help=rectifierHelp[clean];
  if(help)control+='<p class="text-[11px] text-slate-500 mt-2 leading-relaxed">'+help+'</p>';
 }
+// Petunjuk pengisian khusus FORM BATRE saja. Tidak memengaruhi grup/form lain.
+if(String(idx).startsWith('2-')){
+ let batteryHelp='';
+ let m=clean.match(/^Merk Batre Bank (\d+)$/i);
+ let n=m?m[1]:null;
+ if(n)batteryHelp='Isi merek baterai sesuai label atau nameplate pada battery bank '+n+'. Jika tulisan tidak terbaca, catat sesuai kondisi aktual dan jangan menebak merek.';
+ else if((m=clean.match(/^Jenis Batre (\d+)$/i)))batteryHelp='Pilih jenis baterai sesuai teknologi yang terpasang pada bank ini. Pastikan pilihan sesuai label/nameplate baterai.';
+ else if((m=clean.match(/^Tipe Batre (\d+)$/i)))batteryHelp='Isi tipe atau model baterai sesuai tulisan pada label/nameplate. Jangan mengisi dengan kapasitas atau merek jika kolom ini meminta tipe/model.';
+ else if((m=clean.match(/^Kapasitas Batre (\d+)$/i)))batteryHelp='Isi kapasitas nominal baterai sesuai nameplate/datasheet, gunakan satuan Ah. Jika kapasitas tertulis per unit atau per string, pastikan yang dicatat sesuai konfigurasi bank.';
+ else if((m=clean.match(/^Tegangan Pack (\d+)$/i)))batteryHelp='Catat tegangan total pack/bank baterai saat pemeriksaan menggunakan alat ukur atau display BMS, dalam Volt (V).';
+ else if((m=clean.match(/^Tegangan Bank (\d+) Unit ([1-4])$/i)))batteryHelp='Ukur tegangan baterai Unit '+m[2]+' pada Bank '+m[1]+' sesuai titik ukur yang digunakan di lapangan. Catat hasil aktual dalam Volt (V), bukan nilai nominal nameplate.';
+ else if((m=clean.match(/^foto Batre(?: bank)? (\d+)$/i)))batteryHelp='Ambil foto bank baterai '+m[1]+' yang memperlihatkan kondisi fisik dan susunan baterai. Pastikan label/nameplate terlihat bila memungkinkan.';
+ else if((m=clean.match(/^Apakah ada batre (\d+)\?$/i)))batteryHelp='Pilih YA jika POP memiliki battery bank '+m[1]+' dan bank tersebut perlu dicatat. Pilih TIDAK jika tidak ada bank tambahan.';
+ if(batteryHelp)control+='<p class="text-[11px] text-slate-500 mt-2 leading-relaxed">'+batteryHelp+'</p>';
+}
 const photoLabels={};
 const displayLabel=photoLabels[clean]||clean;
 return '<div class="field-wrap '+(kind==='file'||kind==='textarea'?'wide':'')+'"><label class="field-label" for="'+id+'">'+displayLabel+(computed?' <span class="text-[9px] text-blue-600 font-extrabold">OTOMATIS*</span>':'')+'</label>'+control+'</div>'}
