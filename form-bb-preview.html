@@ -3,6 +3,71 @@
 <script src="https://cdn.tailwindcss.com"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light}*{box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;background:#f3f6fb;color:#172033;margin:0}.safe{padding-bottom:calc(112px + env(safe-area-inset-bottom))}.field{width:100%;min-height:48px;border:1px solid #d8e0eb;border-radius:13px;padding:12px 13px;background:#fff;font-size:14px;color:#172033;outline:none}.field:focus{border-color:#2563eb;box-shadow:0 0 0 3px #dbeafe}.field[readonly]{background:#f1f5f9;color:#64748b}.field-label{display:block;font-size:12px;font-weight:700;color:#536176;margin-bottom:7px}.field-wrap{min-width:0}.step{min-width:0;flex:1;height:5px;border-radius:99px;background:#e3e9f2}.step.active{background:#2563eb}.step.done{background:#16a34a}.photo-box{border:1.5px dashed #bdc9d9;background:#f8fafc;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;min-height:76px}.photo-box input{font-size:11px;max-width:100%}.bottom-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.hide{display:none!important}@media(min-width:760px){.app{max-width:920px;margin:auto}.fields-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field-wrap.wide{grid-column:span 2}}@media(max-width:420px){.field{min-height:50px}.step-label{font-size:9px}}
+
+/* Tablet + laptop: consistent two-column Form BB layout.
+   Existing phone styles below 700px are intentionally untouched. */
+@media (min-width:700px){
+  .app{width:100%;max-width:1280px;margin:0 auto}
+  main.safe{width:100%;padding:22px 24px 150px;overflow-x:clip}
+  #formSections{display:flex;flex-direction:column;gap:18px;width:100%;min-width:0}
+  #formSections > section{width:100%;max-width:100%;min-width:0}
+  #formSections > section > div:nth-child(2),
+  #formSections .fields-grid{
+    display:grid !important;
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    align-items:start !important;
+    gap:16px 18px !important;
+    padding:18px 20px !important;
+    width:100%;min-width:0;
+  }
+  #formSections .field-wrap{
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    grid-column:auto;
+    width:100% !important;min-width:0 !important;max-width:100% !important;
+    margin:0 !important;padding:0 !important;
+  }
+  #formSections .field-wrap.wide{grid-column:1/-1 !important}
+  #formSections .field-wrap > label,
+  #formSections .field-wrap .field-label{
+    display:block !important;position:static !important;float:none !important;
+    width:100% !important;min-width:0 !important;
+    margin:0 0 7px !important;padding:0 !important;
+    line-height:1.45 !important;white-space:normal !important;overflow-wrap:anywhere;
+  }
+  #formSections .field-wrap input,
+  #formSections .field-wrap select,
+  #formSections .field-wrap textarea,
+  #formSections .field-wrap .field,
+  #formSections .field-wrap .photo-box,
+  #formSections .field-wrap .relative{
+    display:block;position:relative;float:none;
+    width:100% !important;min-width:0 !important;max-width:100% !important;
+    box-sizing:border-box;
+  }
+  #formSections .field-wrap p,
+  #formSections .field-wrap .relative > div[id$="SourceStatus"],
+  #formSections .field-wrap .relative > div[id$="SelectionInfo"]{
+    display:block !important;position:static !important;float:none !important;clear:both;
+    width:100% !important;min-width:0 !important;max-width:100% !important;
+    margin:7px 0 0 !important;padding:0 !important;
+    font-size:10px !important;line-height:1.5 !important;
+    white-space:normal !important;overflow-wrap:anywhere;word-break:normal;
+  }
+  #formSections .field{min-height:46px;border-radius:11px}
+  #formSections .photo-box{display:flex;align-items:center;min-height:84px;padding:12px}
+  #formSections .field-wrap.hide{display:none !important}
+  .bottom-bar .app{width:100%;max-width:1280px;padding-left:24px;padding-right:24px}
+}
+@media (min-width:1100px){
+  main.safe{padding-left:32px;padding-right:32px}
+  #formSections > section > div:nth-child(2),
+  #formSections .fields-grid{gap:18px 22px !important;padding:22px 26px !important}
+  #formSections .field-wrap p{font-size:11px !important}
+  .bottom-bar .app{padding-left:32px;padding-right:32px}
+}
 </style></head>
 <body>
 <div class="app min-h-screen">
