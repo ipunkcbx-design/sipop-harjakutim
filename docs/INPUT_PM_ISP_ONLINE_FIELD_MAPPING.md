@@ -1,6 +1,12 @@
 # Pemetaan Field Form BB — INPUT PM ISP ONLINE
 
-Dokumen ini memisahkan field yang benar-benar tersedia pada form web saat ini dari nama field historis yang terlihat pada contoh record Supabase id 94. Pemetaan ini belum mengaktifkan INSERT.
+## Prinsip acuan data
+
+**Form/menu INPUT PM ISP ONLINE versi terbaru adalah acuan utama struktur dan kelengkapan laporan.** Contoh record Supabase id 94 hanya dipakai sebagai referensi kompatibilitas terhadap data historis dan nama kolom yang sudah ada, bukan sebagai batasan untuk mengurangi atau mengubah kelengkapan form terbaru.
+
+Jika field pada form terbaru belum memiliki pasangan di tabel/format historis, pertahankan field tersebut dalam struktur laporan baru (misalnya pada `form_sections` atau struktur payload yang disepakati). Jangan membuang, menyederhanakan, atau memaksa field baru agar menyerupai record 94. Untuk kolom tabel lama, isi hanya bila makna field benar-benar cocok; selain itu biarkan tidak dipetakan sampai skema penyimpanan diperluas atau disepakati.
+
+Dokumen ini memetakan field form terbaru terhadap struktur historis yang tersedia. Pemetaan ini belum mengaktifkan INSERT.
 
 ## 1. Identitas
 
