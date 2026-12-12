@@ -107,7 +107,27 @@ Kategori foto UI belum cukup untuk memilih satu nama field historis secara aman 
 
 1. Lengkapi/konfirmasi field UI yang belum tersedia jika memang wajib untuk laporan operasional.
 2. Sepakati makna dan nilai Enum untuk status rectifier, status genset, status AC, status PM, dan kondisi baterai.
-3. Konfirmasi field progres pekerjaan: form saat ini memiliki `catatan`, tetapi belum ada input terpisah bernama `progress` atau `laporan_progress`.
+3. Field `progress` dan `laporan_progress` kini sudah tersedia terpisah pada UI. Pemetaan `progress` ke `form_sections.kesimpulan.progress` merupakan penambahan key baru (belum terlihat pada sampel `form_sections` id 94), sedangkan `raw_payload.progress` dan `raw_payload.laporan_progress` sudah terlihat pada struktur historis. `catatan` tetap field terpisah dan jangan digabungkan ke dua field tersebut.
 4. Jalankan dan verifikasi migration Storage/RLS sebelum upload foto atau INSERT online.
 5. Verifikasi mekanisme pembuatan PDF dan kolom tujuan link PDF. Fungsi cetak browser saat ini belum membuat file PDF server-side.
 6. Setelah seluruh poin diverifikasi, implementasikan payload builder, upload, INSERT idempotent, PDF, dan retry. Sampai saat itu draft lokal tetap dipertahankan.
+
+
+## 10. Status verifikasi implementasi berikutnya
+
+Pemeriksaan ulang terhadap fungsi `saveFormBbDraft()` pada branch `feature/input-pm-isp-online` mengonfirmasi nama field draft yang benar-benar disimpan oleh UI. Draft menyimpan:
+- `rectifier_1` dan `rectifier_2`: `merk`, `tipe`, `tegangan`, `kapasitas`, `load`, `utilisasi`, `jumlah_slot`, `jumlah_modul`.
+- `baterai`: `merk`, `tipe`, `jumlah_string`, `tegangan_pack_1`, `tegangan_pack_2`, `kondisi`.
+- `pln_kwh`: `id_pelanggan`, `total_daya_kwh`, `tegangan_ac`, `meter_kwh`.
+- `genset`: `status`, `merk`, `kapasitas`, `hasil_uji`.
+- `ac`: `status`, `suhu_ruangan`, `catatan`.
+- `kesimpulan`: `status_pm`, `progress`, `temuan`, `laporan_progress`, `rekomendasi`, `catatan`.
+
+Catatan teknis:
+- `tipe` pada draft rectifier belum dapat dianggap sebagai `modul_power` atau `modul_control`; jangan dipetakan ke salah satunya.
+- `jumlah_modul` pada draft belum membedakan jumlah modul power dan control; jangan dipetakan ke kolom historis yang lebih spesifik tanpa keputusan.
+- `tegangan_pack_1` dan `tegangan_pack_2` sudah punya kandidat pasangan historis, tetapi field baterai lainnya belum cukup untuk merekonstruksi detail Bank 1/Bank 2.
+- Foto masih berupa data URL JPEG di draft lokal. Saat online nanti, setiap foto harus diunggah ke Storage dan payload hanya menyimpan path/URL referensi, bukan base64.
+- Fungsi penyimpanan saat ini tetap hanya menyimpan draft ke `localStorage`; tidak ada INSERT Supabase dari fungsi ini.
+
+Karena perbedaan granularitas tersebut, tahap aman berikutnya adalah menyepakati beberapa field UI yang ambigu dan daftar nilai status sebelum membuat payload INSERT. Jangan mengaktifkan tombol submit online berdasarkan tebakan pemetaan.
