@@ -19,9 +19,32 @@ Mengubah alur PM ISP (Form BB) dari draft lokal menjadi input operasional online
 - Menu Operasional sudah memuat navigasi `formbb`.
 - Halaman PM ISP memiliki tombol **Buat Laporan PM**.
 - Form saat ini adalah rancangan sembilan tahap dan `saveFormBbDraft()` hanya menyimpan ke `localStorage` dengan kunci `sipop_formbb_drafts_v1`.
-- UI form menampilkan peringatan bahwa data belum dikirim ke Supabase.
+- Draft browser saat ini memakai kelompok `rectifier_1`, `rectifier_2`, `baterai`, `pln_kwh`, `genset`, `ac`, dan `kesimpulan`; struktur ini belum sama dengan JSON historis.
 - Daftar PM membaca data `appState.data.trx_form_bb`.
-- Fungsi `exportFormBbReportPdf()` sudah tersedia untuk mengekspor PDF dari baris laporan aktif; perlu audit apakah output dapat dipakai sebagai PDF final otomatis setelah insert.
+- Fungsi `exportFormBbReportPdf()` membuka jendela cetak dan memanggil print; ini bukan proses pembuatan PDF otomatis yang tersimpan di server.
+
+## Hasil pemeriksaan record historis Supabase
+
+Pengguna memberikan satu contoh aktual `public.trx_form_bb`, record **id 94**. Struktur `form_sections` yang terlihat pada record tersebut:
+
+- `identitas`: `area`, `no_wo`, `building`, `nama_pop`, `kategori_pop`, `nama_pelaksana`, `tanggal_pelaksanaan`.
+- `rectifier_1`: `merk`, `tegangan`, `jumlah_slot`, `modul_power`, `modul_control`, `load_rectifier`, `status_utilisasi`, `kapasitas_rectifier`, `presentase_utilisasi`, `jumlah_modul_terpasang`, `kapasitas_modul_terpasang`.
+- `rectifier_2`: `ada` dan parameter rectifier kedua.
+- `baterai`: status Bank 2, merk/tipe/jenis, unit Bank 1, kapasitas, dan tegangan pack.
+- `kwh_genset_ac`: keberadaan AC/KWH/Genset, data genset, data listrik, status AC, dan suhu ruangan.
+- `kesimpulan`: `temuan`, `rekomendasi`, `laporan_progress`.
+
+Contoh record 94 memperlihatkan beberapa nilai non-null: `rectifier_1.merk = "Tidak"`, `modul_power = "2"`, `modul_control = "2"`, `load_rectifier = "Ok"`, `kapasitas_rectifier = 0.58`, `jumlah_modul_terpasang = "2"`, dan `kapasitas_modul_terpasang = "3"`. Karena satu sampel ini sebagian besar kosong, ia mengonfirmasi nama/kelompok field, tetapi belum membuktikan seluruh aturan nilai atau field wajib.
+
+`raw_payload` adalah objek field datar dengan banyak nama lama AppSheet, termasuk `merk_rectifier`, `tipe_modul_power`, `tipe_modul_control`, `jumlah_modul_power_terpasang`, `kapasitas_modul_power_terpasang`, `tegangan_rectifier`, `tegangan_pack_1`, `id_pel_listrik`, `total_daya_kwh`, `status_genset`, `suhu_ruangan`, `temuan`, `rekomendasi`, dan `laporan_progress`. Terdapat juga banyak field dokumentasi, misalnya `foto_rectifier`, `foto_display_rectifier`, `foto_batre_bank_1`, `foto_genset_run`, dan foto sebelum/sesudah kebersihan.
+
+### Keputusan pemetaan
+
+- Payload baru harus mengisi **kedua** bentuk: `form_sections` terkelompok dan `raw_payload` datar, agar konsisten dengan pembaca laporan dan histori.
+- Field identitas tingkat atas pada tabel (`no_wo`, `tanggal_pelaksanaan`, `nama_pelaksana`, `nama_pop`, `kode_pop`, `kategori_pop`, `area`, `building`) harus tetap diisi, tidak hanya ditaruh di JSON.
+- Field nilai numerik yang memang numerik harus dikonversi dengan validasi; field Enum/teks seperti contoh `"2"` jangan dipaksa menjadi angka tanpa pemeriksaan definisi form.
+- Foto draft saat ini disimpan sebagai data URL base64. Sebelum insert, foto harus diunggah ke private Storage dan JSON hanya menyimpan referensi/path yang disepakati; jangan simpan base64 mentah di JSON laporan.
+- Jangan mengarang isi field lama yang tidak tersedia di UI draft. Perluas pemetaan hanya setelah field UI dan aturan pengisiannya diverifikasi.
 
 ## Tahapan implementasi
 
