@@ -3105,7 +3105,7 @@ WHERE tanggal_open IS NULL;</pre>
       try{
         const {data:authData,error:authError}=await sb.auth.getSession();
         if(authError)throw authError;
-        if(String(authData?.session?.user?.email||'').toLowerCase()!=='jakban.harjakutim@gmail.com')throw new Error('Sesi Admin Google tidak valid. Silakan login ulang.');
+        if(!pmIsGoogleAdmin() || String(authData?.session?.user?.email||'').toLowerCase()!==String(appState.authSession?.username||'').toLowerCase())throw new Error('Sesi Admin Google tidak valid. Silakan login ulang.');
         const result=await sb.from('pm_history_2026').update({link_laporan_pm:url}).eq('pm_history_id',historyId).select('pm_history_id,link_laporan_pm').single();
         if(result.error)throw result.error;
         row.link_laporan_pm=result.data.link_laporan_pm;
