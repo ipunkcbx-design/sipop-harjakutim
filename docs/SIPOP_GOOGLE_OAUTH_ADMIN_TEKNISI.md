@@ -12,9 +12,10 @@
 
 1. Buka Supabase Dashboard untuk project SIPOP.
 2. Masuk ke **SQL Editor**.
-3. Jalankan seluruh isi file:
-   `supabase/migrations/20261212000100_sipop_google_oauth_user_access.sql`
-4. Pastikan hasil eksekusi berhasil dan tabel `public.sipop_user_access` berisi 2 Admin dan 9 Teknisi.
+3. Jalankan migration berikut secara berurutan di SQL Editor:
+   - `supabase/migrations/20261212000100_sipop_google_oauth_user_access.sql`
+   - `supabase/migrations/20261212000200_allow_sipop_admins_update_pm_history_pdf_link.sql`
+4. Pastikan hasil eksekusi keduanya berhasil dan tabel `public.sipop_user_access` berisi 2 Admin dan 9 Teknisi.
 5. Buka **Authentication → Providers → Google** dan pastikan provider Google aktif serta Client ID dan Client Secret OAuth Google sudah diisi.
 6. Buka **Authentication → URL Configuration**. Tambahkan URL website SIPOP yang sedang dipakai sebagai Redirect URL yang diizinkan. Nilainya harus sama dengan URL halaman yang mengawali login; aplikasi mengirim `window.location.origin + window.location.pathname` sebagai `redirectTo`.
 7. Jika menggunakan domain preview atau domain produksi yang berbeda, daftarkan masing-masing URL yang benar.
