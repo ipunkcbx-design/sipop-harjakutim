@@ -51,6 +51,16 @@ Catatan: draft UI saat ini tidak memiliki input eksplisit untuk modul control at
 
 Draft UI belum mengumpulkan Bank 2 secara lengkap, jenis baterai, kapasitas bank, dan tegangan tiap unit baterai. Field-field tersebut tidak boleh diisi otomatis.
 
+## 6. Summary Pekerjaan (form UI diperbarui)
+
+Form kini memisahkan empat hal:
+- `progress`: kegiatan yang dilakukan selama pekerjaan PM. Disimpan dalam `form_sections.kesimpulan.progress` dan `raw_payload.progress`.
+- `temuan`: hanya diisi jika temuan belum dapat diselesaikan pada hari yang sama. Disimpan dalam `form_sections.kesimpulan.temuan`, `raw_payload.temuan`, dan kolom tabel `temuan`.
+- `laporan_progress`: ringkasan laporan progress. Disimpan dalam `form_sections.kesimpulan.laporan_progress`, `raw_payload.laporan_progress`, dan kolom tabel `laporan_progress`.
+- `rekomendasi`: tindak lanjut, disimpan dalam JSON dan kolom tabel yang sesuai.
+
+Jika temuan sudah diselesaikan pada hari yang sama, petunjuk form meminta teknisi mencatatnya pada Progress dan Laporan Progress, bukan pada Temuan.
+
 ## 4. PLN / KWH
 
 | Field UI / draft | form_sections.kwh_genset_ac | raw_payload historis |
@@ -72,24 +82,28 @@ Draft UI belum mengumpulkan Bank 2 secara lengkap, jenis baterai, kapasitas bank
 | Suhu ruangan | suhu_ruangan | suhu_ruangan |
 | Catatan AC | belum ada field setara yang terkonfirmasi | belum ada field setara yang terkonfirmasi |
 
-## 6. Kesimpulan
+## 7. Kesimpulan
 
 | Field UI / draft | Kolom tabel | form_sections.kesimpulan | raw_payload |
 |---|---|---|---|
 | Status PM | status_pm | belum ada field status_pm pada contoh kesimpulan | belum ada field status_pm yang terkonfirmasi |
 | Temuan | temuan | temuan | temuan |
 | Rekomendasi | rekomendasi | rekomendasi | rekomendasi |
-| Catatan tambahan | belum ada padanan pasti | laporan_progress bukan padanan otomatis | laporan_progress bukan padanan otomatis |
+| Progress / kegiatan dilakukan | belum ada pada contoh kesimpulan (ditambahkan sebagai key baru) | progress (key sudah ada pada raw_payload historis) |
+| Temuan | temuan | temuan |
+| Laporan Progress | laporan_progress | laporan_progress |
+| Rekomendasi | rekomendasi | rekomendasi |
+| Catatan tambahan | belum ada padanan pasti | belum ada padanan pasti |
 
 Jangan memetakan catatan tambahan menjadi laporan_progress sebelum arti dan aturan pengisiannya disepakati.
 
-## 7. Dokumentasi foto
+## 8. Dokumentasi foto
 
 Form web saat ini mengumpulkan enam kategori: `rectifier`, `baterai`, `genset`, `ac`, `before`, dan `after`. Sampel historis memakai nama yang lebih spesifik, misalnya `foto_rectifier`, `foto_display_rectifier`, `foto_batre_bank_1`, `foto_genset_run`, `foto_before_kebersihan_no_1`, dan `foto_after_kebersihan_no_1`.
 
 Kategori foto UI belum cukup untuk memilih satu nama field historis secara aman pada seluruh jenis dokumentasi. Perlu keputusan apakah foto disimpan dalam daftar JSON referensi Storage baru atau ditautkan ke field foto historis yang tepat. Jangan masukkan data URL base64 ke `raw_payload`.
 
-## 8. Keputusan sebelum submit online
+## 9. Keputusan sebelum submit online
 
 1. Lengkapi/konfirmasi field UI yang belum tersedia jika memang wajib untuk laporan operasional.
 2. Sepakati makna dan nilai Enum untuk status rectifier, status genset, status AC, status PM, dan kondisi baterai.
