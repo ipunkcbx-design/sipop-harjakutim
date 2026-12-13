@@ -64,21 +64,6 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,a
 let activeUser=null, activeTechnicians=[], masterPopRows=[], selectedPopCode=null, selectedPopName=null, selectedPopArea=null;
 const $=s=>document.querySelector(s);
 const form=$('#fotForm'), authStatus=$('#authStatus'), saveStatus=$('#saveStatus'), saveBtn=$('#saveBtn');
-const categoryFields={
-'Link Down':['Status interface','Speed / duplex','Hasil link test'],
-'No ARP':['IP pelanggan','MAC address','Hasil pengecekan ARP'],
-'No WiFi':['SSID','Status Access Point','Hasil uji koneksi WiFi'],
-'Configuration Error':['Konfigurasi sebelum perubahan','Konfigurasi sesudah perubahan'],
-'VLAN / Routing':['VLAN ID','Gateway','Hasil pengecekan routing'],
-'Port Down':['Status port','Keterangan port / interface'],
-'Device Unreachable':['IP tujuan','Hasil ping','Status perangkat']
-};
-$('#category').addEventListener('change',()=>{
- const box=$('#conditional'), names=categoryFields[$('#category').value];
- if(!names){box.classList.add('hidden');box.innerHTML='';return}
- box.classList.remove('hidden');
- box.innerHTML='<b style="font-size:12px">Pemeriksaan khusus — '+$('#category').value+'</b><div class="grid" style="margin-top:10px">'+names.map((name,i)=>'<label class="field">'+name+'<input data-extra="'+i+'" placeholder="Isi '+name.toLowerCase()+'" style="margin-top:6px"></label>').join('')+'</div>';
-});
 function bindPhotoInput(input){
  input.addEventListener('change',()=>{
   const upload=input.closest('.upload'),preview=upload.querySelector('.preview');
@@ -182,7 +167,6 @@ function selectTechnician(email){
 function selectedTechnicians(){
  return [...$('#technicianOptions').querySelectorAll('input[name="technician_ids"]:checked')].map(input=>activeTechnicians.find(u=>u.email===input.value)).filter(Boolean);
 }
-function collectExtra(){const result={};$('#conditional').querySelectorAll('[data-extra]').forEach(input=>{if(input.value.trim())result[input.parentElement.textContent.trim().split('\n')[0]]=input.value.trim()});return result}
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(!activeUser)return;
  if(!form.reportValidity())return;
@@ -212,7 +196,7 @@ form.addEventListener('submit',async e=>{
    fault_category:value('fault_category'),symptom_description:value('symptom_description'),
    investigation_checks:value('investigation_checks'),findings_cause:value('findings_cause'),
    action_taken:value('action_taken'),config_change_notes:value('config_change_notes'),
-   conditional_checks:collectExtra(),work_status:value('work_status'),
+   conditional_checks:{},work_status:value('work_status'),
    finished_at:value('finished_at')?new Date(value('finished_at')).toISOString():null,
    verification_result:value('verification_result'),follow_up:value('follow_up'),
    documentation_notes:value('documentation_notes'),created_by:activeUser.email
@@ -220,8 +204,13 @@ form.addEventListener('submit',async e=>{
   const {error:reportError}=await sb.from('trx_gangguan_fot').insert(report);
   if(reportError)throw reportError;
   if(docs.length){const {error:docError}=await sb.from('trx_gangguan_fot_dokumentasi').insert(docs);if(docError)throw new Error('Laporan tersimpan, tetapi metadata foto belum lengkap: '+docError.message)}
-  setStatus('Laporan berhasil disimpan. No. Insiden: '+report.incident_no+' · ID: '+reportId,'ok');
-  form.reset();selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popSearchResults').classList.add('hidden');$('#conditional').classList.add('hidden');$('#conditional').innerHTML='';
+  saveStatus.className='status ok';
+  saveStatus.innerHTML='';
+  const successText=document.createElement('div');successText.textContent='Laporan berhasil disimpan. No. Insiden: '+report.incident_no;
+  const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='btn primary';exportBtn.style.marginTop='10px';exportBtn.textContent='Export PDF Laporan';
+  exportBtn.addEventListener('click',()=>window.open('gangguan-fot-report.html?id='+encodeURIComponent(reportId),'_blank','noopener'));
+  saveStatus.append(successText,exportBtn);saveStatus.classList.remove('hidden');
+  form.reset();selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popSearchResults').classList.add('hidden');
   const now=new Date();form.elements.reported_at.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);selectTechnician(activeUser.email);
  }catch(err){
   if(uploaded.length&&!(err.message||'').includes('metadata foto')){try{await sb.storage.from(BUCKET).remove(uploaded)}catch(cleanErr){console.warn('Cleanup upload gagal',cleanErr)}}
