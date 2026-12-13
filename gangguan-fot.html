@@ -119,19 +119,40 @@ async function init(){
  }catch(err){showLogin('Akses belum tersedia: '+(err.message||'Gagal memeriksa akun')+'. Jika Google login belum kembali ke halaman ini, admin perlu menambahkan URL GitHub Pages ke Supabase Auth → URL Configuration → Redirect URLs.');}
 }
 async function loadMasterPop(){
- const select=$('#popMaster');
  const {data,error}=await sb.from('master_pop').select('kode_pop,nama_pop_lengkap,area').order('nama_pop_lengkap');
- if(error){select.innerHTML='<option value="">Master POP gagal dimuat</option>';throw error}
+ if(error)throw error;
  masterPopRows=data||[];
- select.innerHTML='<option value="">Pilih POP / lokasi</option>'+masterPopRows.map(p=>'<option value="'+escapeHtml(p.kode_pop)+'">'+escapeHtml(p.nama_pop_lengkap)+'</option>').join('')+'<option value="__other__">+ Lokasi / POP belum ada di Master</option>';
- select.addEventListener('change',()=>{
-  const other=select.value==='__other__';
-  $('#popExtraWrap').classList.toggle('hidden',!other);
-  $('#popExtra').required=other;
-  const row=masterPopRows.find(p=>p.kode_pop===select.value);
-  if(row)form.elements.area.value=row.area||'';
-  else if(other)form.elements.area.value='';
+ const search=$('#popSearch'), results=$('#popSearchResults');
+ search.addEventListener('input',()=>{
+  const q=search.value.trim().toLowerCase();
+  selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popMaster').value='';
+  if(q.length<2){results.classList.add('hidden');results.innerHTML='';return;}
+  const matches=masterPopRows.filter(p=>[p.nama_pop_lengkap,p.kode_pop,p.area].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,30);
+  results.innerHTML='';
+  matches.forEach(p=>{
+   const button=document.createElement('button');button.type='button';button.className='search-result';
+   button.innerHTML='<strong>'+escapeHtml(p.nama_pop_lengkap)+'</strong><span class="search-meta">'+escapeHtml(p.kode_pop)+' · '+escapeHtml(p.area||'Area tidak tersedia')+'</span>';
+   button.addEventListener('click',()=>chooseMasterPop(p));results.appendChild(button);
+  });
+  if(!matches.some(p=>String(p.nama_pop_lengkap||'').toLowerCase()===q)){
+   const button=document.createElement('button');button.type='button';button.className='search-result';
+   button.innerHTML='<strong>Gunakan lokasi tambahan: '+escapeHtml(search.value.trim())+'</strong><span class="search-meta">Hanya dicatat pada laporan ini, tidak menambah Master POP.</span>';
+   button.addEventListener('click',()=>chooseExtraPop(search.value.trim()));results.appendChild(button);
+  }
+  results.classList.remove('hidden');
  });
+ search.addEventListener('focus',()=>{if(search.value.trim().length>=2)search.dispatchEvent(new Event('input'));});
+ document.addEventListener('click',event=>{if(!event.target.closest('#popSearchResults')&&event.target!==search)results.classList.add('hidden')});
+}
+function chooseMasterPop(pop){
+ selectedPopCode=pop.kode_pop;selectedPopName=pop.nama_pop_lengkap;selectedPopArea=pop.area||null;
+ $('#popMaster').value=pop.kode_pop;$('#popSearch').value=pop.nama_pop_lengkap;
+ form.elements.area.value=pop.area||'';$('#popSearchResults').classList.add('hidden');
+}
+function chooseExtraPop(name){
+ selectedPopCode=null;selectedPopName=name;selectedPopArea=null;
+ $('#popMaster').value='';$('#popSearch').value=name;form.elements.area.value='';
+ $('#popSearchResults').classList.add('hidden');
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 async function loadTechnicians(){
@@ -159,9 +180,9 @@ form.addEventListener('submit',async e=>{
  const value=name=>form.elements[name]?.value?.trim()||null;
  const team=selectedTechnicians();
  if(!team.length){setStatus('Pilih minimal satu pelaksana.','error');saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';return;}
- const popRow=masterPopRows.find(p=>p.kode_pop===value('pop_master'));
- const popName=popRow?.nama_pop_lengkap||(value('pop_extra')||null);
- if(!popName){setStatus('Pilih POP atau isi lokasi tambahan.','error');saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';return;}
+ const popRow=selectedPopCode?masterPopRows.find(p=>p.kode_pop===selectedPopCode):null;
+ const popName=selectedPopName;
+ if(!popName){setStatus('Cari lalu pilih POP, atau gunakan lokasi tambahan.','error');saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';return;}
  const files=[...document.querySelectorAll('input[type=file][data-stage]')].flatMap(input=>[...input.files].map(file=>({file,stage:input.dataset.stage,caption:value('caption_'+(input.dataset.stage==='sebelum'?'before':input.dataset.stage==='proses'?'process':'after'))})));
  try{
   for(const item of files){
