@@ -141,3 +141,15 @@ Sebelum mengaktifkan empat kategori dalam satu rekap, perlu diputuskan model dat
 5. Apakah rekap baru boleh berdiri pada tabel baru terpisah dari data lama, selama seluruh kategori tampil pada satu halaman Report Harian?
 
 Catatan: Bagian D–E masih usulan teknis awal dan perlu divalidasi. FOC sudah disepakati sebagai rancangan field, tetapi preview belum menjadi form aktif dan belum terhubung ke penyimpanan.
+
+
+## Keputusan bersama — lokasi dan pelaksana (FOT & FOC)
+- Nama POP/Lokasi menggunakan searchable dropdown dari `public.master_pop` (seluruh wilayah, bukan dibatasi Jakarta Utara/Selatan).
+- Jika lokasi belum ada di Master POP, teknisi memilih opsi lokasi tambahan dan mengetik nama lokasi tersebut. Nilai tambahan hanya dicatat pada laporan; tidak otomatis menambah `master_pop`. Admin dapat memvalidasi kemudian.
+- Nama pelaksana menggunakan EnumList / multi-select dari akun Google aktif yang terdaftar pada `public.sipop_user_access`.
+- Akun yang sedang login otomatis terpilih; teknisi dapat menambah/mengurangi anggota tim.
+- Identitas akun (email) dipakai untuk referensi, nama tampilan dipakai pada laporan.
+- FOT dan FOC preview telah disesuaikan pada branch pengembangan.
+
+### Catatan akses yang masih menghalangi daftar tim penuh
+Policy SELECT saat ini pada `sipop_user_access` hanya mengizinkan pengguna membaca baris akunnya sendiri. Karena itu query dari browser belum dapat menampilkan semua akun aktif untuk EnumList. Jangan mengubah policy secara otomatis. Sebelum multi-select seluruh tim dapat diuji, perlu disepakati mekanisme akses aman (misalnya RPC/view terbatas yang hanya mengembalikan email, display_name, role untuk akun aktif, atau policy SELECT yang disetujui).
