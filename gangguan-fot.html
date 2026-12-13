@@ -25,7 +25,7 @@
 <section class="card"><h2>2. Informasi perangkat / layanan</h2><p class="hint">Tidak mencakup gangguan fisik kabel atau jalur FO.</p><div class="grid">
 <div class="field"><label>Jenis perangkat <span class="required">*</span></label><select name="device_type" required><option value="">Pilih perangkat</option><option>CPE</option><option>UPE</option><option>OLT</option><option>Router</option><option>Switch</option><option>Access Point (AP)</option><option>SDH</option><option>PDH</option><option>Mikrotik</option><option>Perangkat lainnya</option></select></div>
 <div class="field"><label>Hostname / nama perangkat</label><input name="hostname"></div>
-<div class="field"><label>IP perangkat</label><input name="device_ip" placeholder="10.x.x.x"></div>
+
 <div class="field"><label>Interface / port</label><input name="interface_port" placeholder="GE0/1"></div>
 <div class="field full"><label>Nama pelanggan / layanan / SID</label><input name="service_identity"></div>
 </div></section>
@@ -196,7 +196,7 @@ form.addEventListener('submit',async e=>{
   const report={
    id:reportId,incident_no:value('incident_no'),reported_at:new Date(value('reported_at')).toISOString(),
    pop_name:popName,area:popRow?.area||selectedPopArea||value('area'),technician_name:team.map(u=>u.display_name).join(', '),
-   device_type:value('device_type'),hostname:value('hostname'),device_ip:value('device_ip'),
+   device_type:value('device_type'),hostname:value('hostname'),
    interface_port:value('interface_port'),service_identity:value('service_identity'),
    fault_category:value('fault_category'),symptom_description:value('symptom_description'),
    investigation_checks:value('investigation_checks'),findings_cause:value('findings_cause'),
