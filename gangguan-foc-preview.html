@@ -35,9 +35,9 @@
 </div></section>
 <section class="card"><h2>3. Pengukuran sebelum perbaikan</h2><p class="hint">Isi nilai yang tersedia; kolom yang tidak dapat diukur boleh dikosongkan.</p><div class="grid">
 <div class="field"><label>OPM RX (dBm)</label><input name="before_opm_rx" type="number" step="0.01"></div><div class="field"><label>OPM TX (dBm)</label><input name="before_opm_tx" type="number" step="0.01"></div>
-<div class="field"><label>OTDR RX (dBm)</label><input name="before_otdr_rx" type="number" step="0.01"></div><div class="field"><label>OTDR TX (dBm)</label><input name="before_otdr_tx" type="number" step="0.01"></div>
+<div class="field"><label>OTDR RX (meter)</label><input name="before_otdr_rx" type="number" step="0.1" placeholder="Jarak event RX"></div><div class="field"><label>OTDR TX (meter)</label><input name="before_otdr_tx" type="number" step="0.1" placeholder="Jarak event TX"></div>
 <div class="field"><label>Panjang gelombang (nm)</label><select name="before_wavelength"><option value="">Pilih</option><option>1310</option><option>1490</option><option>1550</option><option>1625</option></select></div>
-<div class="field"><label>Jarak indikasi OTDR (meter)</label><input name="before_otdr_distance" type="number" step="0.1"></div>
+
 <div class="field full"><label>Catatan hasil pengukuran awal</label><textarea name="before_measure_notes" placeholder="Ringkasan hasil ukur / kondisi trace"></textarea></div></div></section>
 <section class="card"><h2>4. Penanganan / action</h2><div class="grid">
 <div class="field full"><label>Tindakan perbaikan <span class="req">*</span></label><select required><option value="">Pilih tindakan</option><option>Penelusuran / lokalisir gangguan</option><option>Splicing / penyambungan</option><option>Penggantian kabel</option><option>Perbaikan Joint Closure</option><option>Perbaikan ODF / konektor</option><option>Rerouting / penataan jalur</option><option>Lainnya</option></select></div>
@@ -50,8 +50,8 @@
 </div></section>
 <section class="card"><h2>5. Pengujian setelah perbaikan</h2><p class="hint">Isi nilai pengukuran akhir yang tersedia.</p><div class="grid">
 <div class="field"><label>OPM RX (dBm)</label><input name="after_opm_rx" type="number" step="0.01"></div><div class="field"><label>OPM TX (dBm)</label><input name="after_opm_tx" type="number" step="0.01"></div>
-<div class="field"><label>OTDR RX (dBm)</label><input name="after_otdr_rx" type="number" step="0.01"></div><div class="field"><label>OTDR TX (dBm)</label><input name="after_otdr_tx" type="number" step="0.01"></div>
-<div class="field"><label>Panjang gelombang (nm)</label><select name="after_wavelength"><option value="">Pilih</option><option>1310</option><option>1490</option><option>1550</option><option>1625</option></select></div><div class="field"><label>Jarak event OTDR sesudah (meter)</label><input name="after_otdr_distance" type="number" step="0.1"></div>
+<div class="field"><label>OTDR RX (meter)</label><input name="after_otdr_rx" type="number" step="0.1" placeholder="Jarak event RX"></div><div class="field"><label>OTDR TX (meter)</label><input name="after_otdr_tx" type="number" step="0.1" placeholder="Jarak event TX"></div>
+<div class="field"><label>Panjang gelombang (nm)</label><select name="after_wavelength"><option value="">Pilih</option><option>1310</option><option>1490</option><option>1550</option><option>1625</option></select></div>
 <div class="field"><label>Status link <span class="req">*</span></label><select name="link_status" required><option value="">Pilih status</option><option>Normal</option><option>Degradasi</option><option>Belum normal</option></select></div>
 <div class="field"><label>Status layanan <span class="req">*</span></label><select name="service_status" required><option value="">Pilih status</option><option>Up</option><option>Down</option><option>Monitoring</option></select></div>
 <div class="field full"><label>Hasil pengujian / verifikasi <span class="req">*</span></label><textarea name="verification_result" required placeholder="Jelaskan hasil OPM, OTDR, redaman, dan pengujian layanan."></textarea></div></div></section>
