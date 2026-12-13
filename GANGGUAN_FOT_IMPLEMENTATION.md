@@ -64,3 +64,9 @@ Bucket is private. Uploads are limited to JPEG, PNG, WebP, maximum 10 MiB per fi
 - [ ] An admin can inspect reports for operational follow-up.
 - [ ] FOT test record and photos persist after reload.
 - [ ] Existing AppSheet sync triggers and tables remain unchanged.
+
+
+## Unified Report Harian category design
+- `report-harian.html` is the single category-selection entry point.
+- `REPORT_HARIAN_FORM_SPEC_DRAFT.md` contains the draft common fields and proposed FOC, Survey, and Migrasi fields. Sections C–E are proposals only and must be validated before implementation.
+- Important architecture gap: the current FOT form writes to dedicated FOT tables, while the legacy Report Harian list reads `trx_report_harian`. It is not yet one consolidated data store. A new-generation parent/detail model is proposed in the draft specification, but no such schema has been created or applied.
