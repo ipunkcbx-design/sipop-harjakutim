@@ -1006,6 +1006,12 @@
                   </button>
                 </li>
                 <li>
+                  <button id="navGangguanFot" onclick="window.location.href='gangguan-fot.html'" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer hidden">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M10.3 3.9 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+                    <span>Gangguan FOT</span>
+                  </button>
+                </li>
+                <li>
                   <button onclick="navigate('harian')" data-nav="harian" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <span>Report Harian</span>
@@ -2132,6 +2138,8 @@ WHERE tanggal_open IS NULL;</pre>
       const isAdmin = session.role === 'admin';
 
       const adminMenu = document.getElementById('adminConfigMenuGroup');
+      const fotMenu = document.getElementById('navGangguanFot');
+      if (fotMenu) fotMenu.classList.toggle('hidden', !isAdmin);
       const sidebarCta = document.getElementById('sidebarAdminCta');
       const badge = document.getElementById('headerRoleBadge');
       const label = document.getElementById('headerRoleLabel');
