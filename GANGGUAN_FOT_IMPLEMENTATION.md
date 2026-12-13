@@ -77,3 +77,11 @@ Bucket is private. Uploads are limited to JPEG, PNG, WebP, maximum 10 MiB per fi
 - Pelaksana is an EnumList/multi-select sourced from active Google accounts registered in `sipop_user_access`; current signed-in account is preselected.
 - **Known access blocker:** the current SELECT policy on `sipop_user_access` only permits each user to read their own row. The browser therefore cannot enumerate the full active team. No policy or database change has been applied. A safe read-only team directory mechanism must be approved before this behavior can be fully verified.
 - FOT persistence schema stores `technician_name` as text; current implementation stores selected display names joined by comma. If future reporting needs reliable per-person filtering, a normalized child table or JSON-compatible column should be considered in a separately approved migration.
+
+
+## FOT field refinements — 13 Dec 2026
+- POP/Lokasi is now a text search field with inline matching results, not a native dropdown. Search checks POP name, code, and area. Selecting a Master POP stores its code/name and fills Area. A typed unlisted location can be explicitly selected and is stored on the report only; it does not insert into `master_pop`.
+- Device type options now include SDH, PDH, and Mikrotik.
+- Pelaksana list now calls `public.get_sipop_active_team_directory()` instead of directly selecting `sipop_user_access`.
+- The read-only RPC returns only email, display_name, and role for active Admin/Technician users, and only when the caller is an active Admin/Technician. Existing table RLS policies remain unchanged. RPC result count verified as 12 for an active SIPOP user.
+- Production RPC definition is tracked in `supabase/migrations/20261213_create_sipop_active_team_directory.sql`.
