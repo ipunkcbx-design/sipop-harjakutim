@@ -107,18 +107,28 @@ async function restorePhotoDraftsForCurrentStep(){
    try{
     const file=record.file instanceof File?record.file:new File([record.file],record.name||'dokumentasi.jpg',{type:record.type||'image/jpeg'});
     const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
-    const note=document.createElement('p');note.className='text-[10px] text-emerald-700 mt-1';note.textContent='Foto draft dipulihkan: '+(record.name||file.name);
-    const photoBox=input.closest('.photo-box');if(photoBox)photoBox.insertAdjacentElement('afterend',note);
+    renderPhotoDraftPreview(input,file,true);
    }catch(err){console.warn('Tidak dapat memulihkan file foto',input.id,err)}
   }
  }catch(err){console.warn('Gagal membaca draft foto',err)}
  finally{db.close()}
+}
+function renderPhotoDraftPreview(input,file,restored=false){
+ const box=input?.closest('.photo-box');if(!box||!file)return;
+ const wrapId=input.id+'-draft-preview';
+ let wrap=document.getElementById(wrapId);
+ if(!wrap){wrap=document.createElement('div');wrap.id=wrapId;wrap.className='mt-2 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-2';box.insertAdjacentElement('afterend',wrap)}
+ if(wrap.dataset.objectUrl)URL.revokeObjectURL(wrap.dataset.objectUrl);
+ const url=URL.createObjectURL(file);wrap.dataset.objectUrl=url;
+ const safeName=String(file.name||'Foto dokumentasi').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+ wrap.innerHTML='<img src="'+url+'" alt="Preview foto dokumentasi" class="h-24 w-24 rounded-lg border border-slate-200 object-cover"><div class="min-w-0 pt-1"><p class="text-xs font-semibold text-slate-700 break-all">'+safeName+'</p><p class="text-[10px] mt-1 '+(restored?'text-emerald-700':'text-blue-700')+'">'+(restored?'Foto draft dipulihkan':'Foto siap disimpan dalam draft')+'</p></div>';
 }
 async function handlePhotoDraftChange(input){
  if(!input||input.type!=='file')return;
  const file=input.files&&input.files[0];if(!file)return;
  if(!file.type.startsWith('image/')){updateDraftStatus('File harus berupa gambar');input.value='';return}
  if(file.size>10*1024*1024){updateDraftStatus('Foto melebihi batas 10 MB. Pilih foto yang lebih kecil.');input.value='';return}
+ renderPhotoDraftPreview(input,file,false);
  try{
   await savePhotoDraft(input.id,file);
   updateDraftStatus('Foto tersimpan di draft perangkat • '+file.name);
