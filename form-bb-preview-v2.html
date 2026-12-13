@@ -108,7 +108,7 @@ async function restorePhotoDraftsForCurrentStep(){
     const file=record.file instanceof File?record.file:new File([record.file],record.name||'dokumentasi.jpg',{type:record.type||'image/jpeg'});
     const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
     const note=document.createElement('p');note.className='text-[10px] text-emerald-700 mt-1';note.textContent='Foto draft dipulihkan: '+(record.name||file.name);
-    input.closest('.photo-box')?.appendChild(note);
+    const photoBox=input.closest('.photo-box');if(photoBox)photoBox.insertAdjacentElement('afterend',note);
    }catch(err){console.warn('Tidak dapat memulihkan file foto',input.id,err)}
   }
  }catch(err){console.warn('Gagal membaca draft foto',err)}
