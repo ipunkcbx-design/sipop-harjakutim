@@ -80,6 +80,29 @@
 <div id="formStatus" class="status" hidden></div>
 </main>
 <script>
+const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+async function loadLookups(){
+ const status=document.querySelector('#lookupStatus');
+ try{
+  const {data:{session},error:se}=await sb.auth.getSession();if(se)throw se;
+  if(!session?.user?.email)throw new Error('Sesi login SIPOP tidak ditemukan.');
+  const email=session.user.email.toLowerCase();
+  const {data:me,error:meErr}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('email',email).eq('is_active',true).maybeSingle();
+  if(meErr)throw meErr;if(!me)throw new Error('Akun tidak aktif atau belum terdaftar.');
+  const {data:pops,error:pe}=await sb.from('master_pop').select('kode_pop,nama_pop_lengkap,area').order('nama_pop_lengkap');if(pe)throw pe;
+  const pop=document.querySelector('#popMaster');
+  pop.innerHTML='<option value="">Pilih POP / lokasi</option>'+(pops||[]).map(p=>'<option value="'+esc(p.kode_pop)+'">'+esc(p.nama_pop_lengkap)+'</option>').join('')+'<option value="__other__">+ Lokasi / POP belum ada di Master</option>';
+  pop.addEventListener('change',()=>{const other=pop.value==='__other__';document.querySelector('#popExtraWrap').hidden=!other;document.querySelector('#popExtra').required=other;});
+  const {data:users,error:ue}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('is_active',true).order('display_name');if(ue)throw ue;
+  const rows=(users||[]).filter(u=>['admin','technician'].includes(String(u.role).toLowerCase()));
+  document.querySelector('#technicianOptions').innerHTML=rows.map(u=>'<label class="multi-option"><input type="checkbox" name="tech" value="'+esc(u.email)+'" '+(u.email===email?'checked':'')+'><span>'+esc(u.display_name)+'</span></label>').join('')||'Tidak ada akun aktif.';
+  status.textContent='Login terverifikasi: '+(me.display_name||email)+'. Master POP tersedia: '+(pops||[]).length+'.';
+ }catch(err){status.textContent='Daftar belum dapat dimuat: '+err.message;status.style.background='#fef2f2';status.style.color='#991b1b';}
+}
+loadLookups();
 document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',()=>{
  const list=input.parentElement.querySelector('.photo-list');list.innerHTML='';
  const files=[...input.files];const bad=files.find(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024);
