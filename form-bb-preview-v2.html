@@ -69,6 +69,75 @@ let current=0;
 const draftValues={};
 const DRAFT_STORAGE_KEY="sipop_form_bb_draft_v1";
 function updateDraftStatus(message){const el=document.getElementById("draftStatus");if(el)el.textContent=message}
+
+const PHOTO_DB_NAME='sipop_form_bb_photo_drafts_v1';
+const PHOTO_STORE_NAME='photos';
+function openPhotoDraftDb(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('IndexedDB tidak tersedia'));return}
+  const request=indexedDB.open(PHOTO_DB_NAME,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(PHOTO_STORE_NAME))db.createObjectStore(PHOTO_STORE_NAME,{keyPath:'key'})};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error('Gagal membuka penyimpanan foto'));
+ });
+}
+async function savePhotoDraft(fileId,file){
+ const db=await openPhotoDraftDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(PHOTO_STORE_NAME,'readwrite');
+  tx.objectStore(PHOTO_STORE_NAME).put({key:DRAFT_STORAGE_KEY+':'+fileId,file,name:file.name||'dokumentasi',type:file.type||'image/jpeg',savedAt:new Date().toISOString()});
+  tx.oncomplete=()=>{db.close();resolve(true)};
+  tx.onerror=()=>{db.close();reject(tx.error||new Error('Gagal menyimpan foto'))};
+  tx.onabort=()=>{db.close();reject(tx.error||new Error('Penyimpanan foto dibatalkan'))};
+ });
+}
+async function restorePhotoDraftsForCurrentStep(){
+ const inputs=Array.from(document.querySelectorAll('#formSections input[type="file"]'));
+ if(!inputs.length)return;
+ let db;
+ try{db=await openPhotoDraftDb()}catch(err){return}
+ try{
+  const records=await new Promise((resolve,reject)=>{
+   const tx=db.transaction(PHOTO_STORE_NAME,'readonly'),req=tx.objectStore(PHOTO_STORE_NAME).getAll();
+   req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);
+  });
+  for(const input of inputs){
+   const record=records.find(x=>x.key===DRAFT_STORAGE_KEY+':'+input.id);
+   if(!record||!record.file)continue;
+   try{
+    const file=record.file instanceof File?record.file:new File([record.file],record.name||'dokumentasi.jpg',{type:record.type||'image/jpeg'});
+    const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
+    const note=document.createElement('p');note.className='text-[10px] text-emerald-700 mt-1';note.textContent='Foto draft dipulihkan: '+(record.name||file.name);
+    input.closest('.photo-box')?.appendChild(note);
+   }catch(err){console.warn('Tidak dapat memulihkan file foto',input.id,err)}
+  }
+ }catch(err){console.warn('Gagal membaca draft foto',err)}
+ finally{db.close()}
+}
+async function handlePhotoDraftChange(input){
+ if(!input||input.type!=='file')return;
+ const file=input.files&&input.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){updateDraftStatus('File harus berupa gambar');input.value='';return}
+ if(file.size>10*1024*1024){updateDraftStatus('Foto melebihi batas 10 MB. Pilih foto yang lebih kecil.');input.value='';return}
+ try{
+  await savePhotoDraft(input.id,file);
+  updateDraftStatus('Foto tersimpan di draft perangkat • '+file.name);
+ }catch(err){
+  updateDraftStatus('Foto belum tersimpan: '+err.message);
+ }
+}
+async function clearPhotoDrafts(){
+ try{
+  const db=await openPhotoDraftDb();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(PHOTO_STORE_NAME,'readwrite'),store=tx.objectStore(PHOTO_STORE_NAME),req=store.getAllKeys();
+   req.onsuccess=()=>req.result.filter(k=>String(k).startsWith(DRAFT_STORAGE_KEY+':')).forEach(k=>store.delete(k));
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+  });
+  db.close();
+ }catch(err){console.warn('Draft foto tidak dapat dibersihkan',err)}
+}
+
 function saveDraftLocal(){
  try{
   const fields={};
@@ -92,7 +161,7 @@ function loadDraftLocal(){
 }
 function clearDraftLocal(){
  if(!confirm("Hapus draft Form BB yang tersimpan di perangkat ini?"))return;
- try{localStorage.removeItem(DRAFT_STORAGE_KEY);Object.keys(draftValues).forEach(id=>delete draftValues[id]);render();updateDraftStatus("Draft lokal dihapus");}
+ try{localStorage.removeItem(DRAFT_STORAGE_KEY);clearPhotoDrafts();Object.keys(draftValues).forEach(id=>delete draftValues[id]);render();updateDraftStatus("Draft lokal dihapus");}
  catch(err){updateDraftStatus("Draft tidak dapat dihapus dari penyimpanan browser")}
 }
 // Isi hanya setelah aturan Required/Valid If AppSheet dicocokkan. Tidak ada kewajiban yang diasumsikan.
@@ -845,8 +914,9 @@ function initSignaturePads(){
   canvas.onpointerup=end;canvas.onpointercancel=end;canvas.onpointerleave=end;
  });
 }
-function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div>'+'<div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>{try{return (group.title==='Form Dokumentasi'&&f==='Progress'?'<div class="mx-3 mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3"><div class="text-xs font-extrabold text-blue-900 mb-2">PETUNJUK PENGISIAN SUMMARY PEKERJAAN</div><div class="space-y-2 text-[11px] leading-relaxed text-slate-700"><p><b>Progress</b><br>Isi kegiatan atau tindakan pekerjaan yang dilakukan oleh teknisi.</p><p><b>Laporan Progress</b><br>Isi hasil dari kegiatan yang telah dilakukan.</p><p><b>Temuan</b><br>Diisi hanya apabila terdapat temuan yang belum diselesaikan pada hari yang sama. Jika temuan sudah selesai pada hari yang sama, tidak perlu diisi di bagian Temuan; cukup tuliskan pada Progress dan Laporan Progress.</p><p><b>Rekomendasi / Tindak Lanjut</b><br>Isi saran tindak lanjut untuk temuan yang belum selesai, berdasarkan analisa awal di lapangan.</p></div></div>':'')+fieldHTML(f,g+'-'+i)}catch(err){console.error('Form BB field render error',f,err);return '<div class="field-wrap border border-rose-200 bg-rose-50 p-3"><strong class="text-rose-700">'+f+'</strong><p class="text-xs text-rose-600">Gagal menampilkan field: '+String(err.message||err)+'</p></div>'}}).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;initSignaturePads();document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id)){if(el.multiple){const chosen=String(draftValues[el.id]).split(',').map(x=>x.trim());Array.from(el.options).forEach(o=>o.selected=chosen.includes(o.value))}else if(el.id===fieldId('Nama POP')){const pop=masterPopOptions.find(x=>x.kode_pop===draftValues[el.id]||x.label===draftValues[el.id]);el.value=pop?pop.label:draftValues[el.id]}else el.value=draftValues[el.id] }});document.querySelectorAll('#formSections input[data-enumlist-for]').forEach(box=>{const saved=String(draftValues[box.dataset.enumlistFor]||'').split(', ').filter(Boolean);box.checked=saved.includes(box.dataset.enumlistValue)});const techPicker=document.querySelector('#formSections input[data-enumlist-for][data-enumlist-value]');if(techPicker)updateTechSelectionSummary(techPicker.dataset.enumlistFor);document.querySelectorAll('#formSections input[data-enum-radio-for]').forEach(radio=>{radio.checked=String(draftValues[radio.dataset.enumRadioFor]||'')===radio.value});calculateFormulas();updateRectifierUtilization();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
+function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div>'+'<div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>{try{return (group.title==='Form Dokumentasi'&&f==='Progress'?'<div class="mx-3 mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3"><div class="text-xs font-extrabold text-blue-900 mb-2">PETUNJUK PENGISIAN SUMMARY PEKERJAAN</div><div class="space-y-2 text-[11px] leading-relaxed text-slate-700"><p><b>Progress</b><br>Isi kegiatan atau tindakan pekerjaan yang dilakukan oleh teknisi.</p><p><b>Laporan Progress</b><br>Isi hasil dari kegiatan yang telah dilakukan.</p><p><b>Temuan</b><br>Diisi hanya apabila terdapat temuan yang belum diselesaikan pada hari yang sama. Jika temuan sudah selesai pada hari yang sama, tidak perlu diisi di bagian Temuan; cukup tuliskan pada Progress dan Laporan Progress.</p><p><b>Rekomendasi / Tindak Lanjut</b><br>Isi saran tindak lanjut untuk temuan yang belum selesai, berdasarkan analisa awal di lapangan.</p></div></div>':'')+fieldHTML(f,g+'-'+i)}catch(err){console.error('Form BB field render error',f,err);return '<div class="field-wrap border border-rose-200 bg-rose-50 p-3"><strong class="text-rose-700">'+f+'</strong><p class="text-xs text-rose-600">Gagal menampilkan field: '+String(err.message||err)+'</p></div>'}}).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;initSignaturePads();restorePhotoDraftsForCurrentStep();document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id)){if(el.multiple){const chosen=String(draftValues[el.id]).split(',').map(x=>x.trim());Array.from(el.options).forEach(o=>o.selected=chosen.includes(o.value))}else if(el.id===fieldId('Nama POP')){const pop=masterPopOptions.find(x=>x.kode_pop===draftValues[el.id]||x.label===draftValues[el.id]);el.value=pop?pop.label:draftValues[el.id]}else el.value=draftValues[el.id] }});document.querySelectorAll('#formSections input[data-enumlist-for]').forEach(box=>{const saved=String(draftValues[box.dataset.enumlistFor]||'').split(', ').filter(Boolean);box.checked=saved.includes(box.dataset.enumlistValue)});const techPicker=document.querySelector('#formSections input[data-enumlist-for][data-enumlist-value]');if(techPicker)updateTechSelectionSummary(techPicker.dataset.enumlistFor);document.querySelectorAll('#formSections input[data-enum-radio-for]').forEach(radio=>{radio.checked=String(draftValues[radio.dataset.enumRadioFor]||'')===radio.value});calculateFormulas();updateRectifierUtilization();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
 document.getElementById('formSections').addEventListener('input',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(', '):el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
+document.getElementById('formSections').addEventListener('change',e=>{if(e.target?.matches('input[type="file"]'))handlePhotoDraftChange(e.target)});
 document.getElementById('formSections').addEventListener('change',e=>{
  const el=e.target;
  if(el?.matches('input[data-enumlist-for]')){
