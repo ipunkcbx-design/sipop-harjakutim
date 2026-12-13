@@ -87,11 +87,28 @@ async function main(){
 }
 $('#pdfBtn').addEventListener('click',async()=>{
  const btn=$('#pdfBtn');btn.disabled=true;btn.textContent='Membuat PDF...';
+ let exportHost=null;
  try{
-  const opt={margin:0,filename:'Laporan_Gangguan_FOT_'+(id||'')+'.pdf',image:{type:'jpeg',quality:.94},html2canvas:{scale:1.5,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape'},pagebreak:{mode:['css','legacy']}};
-  await html2pdf().set(opt).from($('#report')).save();
+  // Render dari salinan khusus agar transform skala tampilan HP tidak ikut masuk ke PDF.
+  const source=$('#report');
+  exportHost=document.createElement('div');
+  exportHost.id='pdfExportHost';
+  Object.assign(exportHost.style,{position:'fixed',left:'0',top:'0',width:'1280px',margin:'0',padding:'0',opacity:'0.01',pointerEvents:'none',zIndex:'-1',background:'#ffffff',overflow:'visible'});
+  const clone=source.cloneNode(true);
+  clone.classList.remove('hidden');
+  Object.assign(clone.style,{display:'block',position:'static',width:'1280px',maxWidth:'none',height:'auto',margin:'0',padding:'0',transform:'none',transformOrigin:'top left',overflow:'visible'});
+  clone.querySelectorAll('.page').forEach((el,index)=>{
+   Object.assign(el.style,{display:'block',boxSizing:'border-box',width:'1280px',minWidth:'1280px',maxWidth:'1280px',height:'720px',minHeight:'720px',maxHeight:'720px',margin:'0',transform:'none',breakAfter:index===clone.querySelectorAll('.page').length-1?'auto':'page',pageBreakAfter:index===clone.querySelectorAll('.page').length-1?'auto':'always'});
+  });
+  exportHost.appendChild(clone);
+  document.body.appendChild(exportHost);
+  const imgs=[...clone.querySelectorAll('img')];
+  await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,8000)})));
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const opt={margin:0,filename:'Laporan_Gangguan_FOT_'+(id||'')+'.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:['css']}};
+  await html2pdf().set(opt).from(clone).save();
  }catch(e){$('#status').textContent='Export PDF gagal: '+e.message;$('#status').classList.add('error');}
- finally{btn.disabled=false;btn.textContent='Unduh PDF';}
+ finally{if(exportHost)exportHost.remove();btn.disabled=false;btn.textContent='Unduh PDF';}
 });
 main().catch(e=>{$('#status').textContent='Tidak dapat membuat laporan: '+(e.message||e);$('#status').classList.add('error');});
 </script></body></html>
