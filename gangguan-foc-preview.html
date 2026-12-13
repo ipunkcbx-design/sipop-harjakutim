@@ -12,66 +12,49 @@
 <main class="content">
 <div class="notice"><b>Autosave & PDF aktif.</b> Draft dan laporan disimpan lokal pada browser/perangkat ini. Setelah simpan, pilih “Save as PDF” pada dialog cetak. Penyimpanan pusat Supabase dan sinkronisasi lintas perangkat belum diaktifkan.</div><div id="lookupStatus" class="status">Memuat Master POP dan akun SIPOP...</div>
 <form id="focForm" hidden>
-<section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas tiket, layanan, lokasi, dan pelaksana.</p><div class="grid">
+<section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas insiden, lokasi, dan tim pelaksana.</p><div class="grid">
 <div class="field"><label>No. Insiden / Tiket <span class="req">*</span></label><input name="incident_no" required placeholder="Masukkan nomor insiden"></div>
 <div class="field"><label>Tanggal & waktu laporan <span class="req">*</span></label><input name="reported_at" type="datetime-local" required></div>
-<div class="field full"><label>Nama POP / Lokasi <span class="req">*</span></label><input type="search" id="popSearch" placeholder="Cari nama POP atau lokasi..." autocomplete="off" required><div id="popSearchResults" class="search-results" hidden></div><div class="field-note">Ketik minimal 2 karakter untuk mencari Master POP. Jika tidak ditemukan, pilih lokasi tambahan.</div><input type="hidden" name="pop_master" id="popMaster"></div>
+<div class="field full"><label>Nama POP / Lokasi <span class="req">*</span></label><input type="search" id="popSearch" placeholder="Cari nama POP atau lokasi..." autocomplete="off" required><div id="popSearchResults" class="search-results" hidden></div><div class="field-note">Cari di Master POP seluruh wilayah. Jika tidak tersedia, gunakan lokasi tambahan.</div><input type="hidden" name="pop_master" id="popMaster"></div>
 <div class="field"><label>Area</label><input id="areaInput" name="area" placeholder="Area kerja"></div>
 <div class="field full"><label>Nama teknisi / pelaksana <span class="req">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun teknisi...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat. Akun login otomatis dipilih.</div></div>
-<div class="field"><label>Nama layanan / link terdampak</label><input placeholder="Nama link / layanan"></div>
-<div class="field"><label>SID / ID layanan</label><input placeholder="SID jika tersedia"></div>
-<div class="field full"><label>Lokasi gangguan / koordinat</label><input placeholder="Alamat, patokan lokasi, atau koordinat GPS"></div>
 </div></section>
-<section class="card"><h2>2. Identifikasi gangguan</h2><div class="grid">
-<div class="field"><label>Jenis gangguan <span class="req">*</span></label><select required><option value="">Pilih jenis gangguan</option><option>FO Cut / kabel putus</option><option>Loss tinggi</option><option>Spanloss</option><option>Core bermasalah</option><option>Konektor / patchcord</option><option>ODF bermasalah</option><option>Joint Closure bermasalah</option><option>Lainnya</option></select></div>
-<div class="field"><label>Dampak gangguan <span class="req">*</span></label><select required><option value="">Pilih dampak</option><option>Down total</option><option>Degradasi layanan</option><option>Intermittent</option><option>Tidak berdampak layanan</option></select></div>
-<div class="field"><label>Segmen kabel / rute</label><input placeholder="Contoh: POP A – POP B"></div>
-<div class="field"><label>Core terdampak</label><input placeholder="Nomor / warna core"></div>
-<div class="field"><label>Titik A / POP asal</label><input placeholder="Nama titik A"></div>
-<div class="field"><label>Titik B / POP tujuan</label><input placeholder="Nama titik B"></div>
-<div class="field"><label>Penyebab gangguan</label><select><option value="">Pilih / belum diketahui</option><option>Pekerjaan pihak ketiga / konstruksi</option><option>Kabel tertarik / tertekuk</option><option>Kabel putus</option><option>Perangkat pasif / konektor</option><option>Joint / sambungan</option><option>Belum diketahui</option><option>Lainnya</option></select></div>
-<div class="field"><label>Jarak indikasi gangguan</label><input type="number" min="0" step="0.01" placeholder="Nilai jarak"><small>Gunakan satuan meter atau km pada keterangan.</small></div>
-<div class="field full"><label>Deskripsi / kronologi gangguan <span class="req">*</span></label><textarea required placeholder="Jelaskan gejala, waktu diketahui, kondisi jalur, dan dampak layanan."></textarea></div>
+<section class="card"><h2>2. Informasi gangguan</h2><p class="hint">Cukup catat jenis gangguan, dampak, lokasi, dan gejala awal.</p><div class="grid">
+<div class="field"><label>Jenis gangguan <span class="req">*</span></label><select name="fault_type" required><option value="">Pilih jenis gangguan</option><option>FO Cut / kabel putus</option><option>Loss tinggi</option><option>Spanloss</option><option>Core bermasalah</option><option>Konektor / patchcord</option><option>ODF bermasalah</option><option>Joint Closure bermasalah</option><option>Lainnya</option></select></div>
+<div class="field"><label>Dampak gangguan <span class="req">*</span></label><select name="impact" required><option value="">Pilih dampak</option><option>Down total</option><option>Degradasi layanan</option><option>Intermittent</option><option>Tidak berdampak layanan</option></select></div>
+<div class="field full"><label>Lokasi / segmen gangguan</label><input name="fault_location" placeholder="Contoh: depan gedung, jalur POP A – POP B, patokan lokasi"></div>
+<div class="field full"><label>Troubleshooting awal / kronologi <span class="req">*</span></label><textarea name="initial_troubleshooting" required placeholder="Jelaskan gejala, waktu diketahui, kondisi jalur, dan dampak layanan."></textarea></div>
 </div></section>
-<section class="card"><h2>3. Pengukuran sebelum perbaikan</h2><p class="hint">Isi nilai yang tersedia; kolom yang tidak dapat diukur boleh dikosongkan.</p><div class="grid">
-<div class="field"><label>Hostname perangkat</label><input name="measurement_hostname" type="text" placeholder="Hostname perangkat"></div><div class="field"><label>Port perangkat</label><input name="measurement_port" type="text" placeholder="Contoh: GE0/1, PON 1/1/1, ODF 12"></div><div class="field"><label>OPM RX (dBm)</label><input name="before_opm_rx" type="text"></div><div class="field"><label>OPM TX (dBm)</label><input name="before_opm_tx" type="text"></div>
-<div class="field"><label>OTDR RX (meter)</label><input name="before_otdr_rx" type="text" placeholder="Jarak event RX"></div><div class="field"><label>OTDR TX (meter)</label><input name="before_otdr_tx" type="text" placeholder="Jarak event TX"></div>
+<section class="card"><h2>3. Pengukuran</h2><p class="hint">Isi data yang tersedia. Kolom yang tidak diukur boleh dikosongkan.</p><div class="grid">
+<div class="field"><label>Hostname perangkat</label><input name="measurement_hostname" type="text" placeholder="Hostname perangkat"></div>
+<div class="field"><label>Port perangkat</label><input name="measurement_port" type="text" placeholder="Contoh: ODF 12 / port 2"></div>
+<div class="field"><label>OPM RX sebelum (dBm)</label><input name="before_opm_rx" type="text"></div>
+<div class="field"><label>OPM TX sebelum (dBm)</label><input name="before_opm_tx" type="text"></div>
+<div class="field"><label>OTDR RX sebelum (meter)</label><input name="before_otdr_rx" type="text"></div>
+<div class="field"><label>OTDR TX sebelum (meter)</label><input name="before_otdr_tx" type="text"></div>
 <div class="field"><label>Panjang gelombang (nm)</label><select name="before_wavelength"><option value="">Pilih</option><option>1310</option><option>1490</option><option>1550</option><option>1625</option></select></div>
-
-<div class="field full"><label>Catatan hasil pengukuran awal</label><textarea name="before_measure_notes" placeholder="Ringkasan hasil ukur / kondisi trace"></textarea></div></div></section>
-<section class="card"><h2>4. Penanganan / action</h2><div class="grid">
-<div class="field full"><label>Tindakan perbaikan <span class="req">*</span></label><select required><option value="">Pilih tindakan</option><option>Penelusuran / lokalisir gangguan</option><option>Splicing / penyambungan</option><option>Penggantian kabel</option><option>Perbaikan Joint Closure</option><option>Perbaikan ODF / konektor</option><option>Rerouting / penataan jalur</option><option>Lainnya</option></select></div>
-<div class="field full"><label>Detail pekerjaan <span class="req">*</span></label><textarea required placeholder="Uraikan langkah penanganan yang dilakukan."></textarea></div>
-<div class="field"><label>Jumlah core diperbaiki</label><input type="number" min="0" step="1"></div>
-<div class="field"><label>Jumlah titik sambungan / joint</label><input type="number" min="0" step="1"></div>
-<div class="field"><label>Material yang digunakan</label><input placeholder="Nama material"></div>
-<div class="field"><label>Jumlah material</label><input placeholder="Jumlah dan satuan"></div>
-<div class="field full"><label>Lokasi / koordinat titik perbaikan</label><input placeholder="Alamat, patokan lokasi, atau koordinat"></div>
+<div class="field full"><label>Catatan pengukuran</label><textarea name="before_measure_notes" placeholder="Ringkasan hasil ukur / kondisi trace."></textarea></div>
 </div></section>
-<section class="card"><h2>5. Pengujian setelah perbaikan</h2><p class="hint">Isi nilai pengukuran akhir yang tersedia.</p><div class="grid">
-<div class="field"><label>OPM RX (dBm)</label><input name="after_opm_rx" type="text"></div><div class="field"><label>OPM TX (dBm)</label><input name="after_opm_tx" type="text"></div>
-<div class="field"><label>OTDR RX (meter)</label><input name="after_otdr_rx" type="text" placeholder="Jarak event RX"></div><div class="field"><label>OTDR TX (meter)</label><input name="after_otdr_tx" type="text" placeholder="Jarak event TX"></div>
-<div class="field"><label>Panjang gelombang (nm)</label><select name="after_wavelength"><option value="">Pilih</option><option>1310</option><option>1490</option><option>1550</option><option>1625</option></select></div>
+<section class="card"><h2>4. Penanganan & hasil pengujian</h2><div class="grid">
+<div class="field full"><label>Tindakan perbaikan <span class="req">*</span></label><select name="repair_action" required><option value="">Pilih tindakan</option><option>Penelusuran / lokalisir gangguan</option><option>Splicing / penyambungan</option><option>Penggantian kabel</option><option>Perbaikan Joint Closure</option><option>Perbaikan ODF / konektor</option><option>Rerouting / penataan jalur</option><option>Lainnya</option></select></div>
+<div class="field full"><label>Detail pekerjaan / material</label><textarea name="repair_detail" placeholder="Ringkas tindakan yang dilakukan, jumlah core/joint, atau material yang digunakan."></textarea></div>
+<div class="field"><label>OPM RX sesudah (dBm)</label><input name="after_opm_rx" type="text"></div>
+<div class="field"><label>OPM TX sesudah (dBm)</label><input name="after_opm_tx" type="text"></div>
+<div class="field"><label>OTDR RX sesudah (meter)</label><input name="after_otdr_rx" type="text"></div>
+<div class="field"><label>OTDR TX sesudah (meter)</label><input name="after_otdr_tx" type="text"></div>
 <div class="field"><label>Status link <span class="req">*</span></label><select name="link_status" required><option value="">Pilih status</option><option>Normal</option><option>Degradasi</option><option>Belum normal</option></select></div>
 <div class="field"><label>Status layanan <span class="req">*</span></label><select name="service_status" required><option value="">Pilih status</option><option>Up</option><option>Down</option><option>Monitoring</option></select></div>
-<div class="field full"><label>Hasil pengujian / verifikasi <span class="req">*</span></label><textarea name="verification_result" required placeholder="Jelaskan hasil OPM, OTDR, redaman, dan pengujian layanan."></textarea></div></div></section>
-<section class="card"><h2>6. Dokumentasi pekerjaan</h2><p class="hint">Unggah beberapa foto pada setiap tahap. Setiap foto memiliki caption sendiri. JPG, PNG, atau WebP; maksimal 10 MB per foto pada rancangan ini.</p>
-<div class="grid">
-<div class="upload"><b>Foto sebelum pekerjaan</b><small>Kondisi kabel, lokasi gangguan, ODF / closure. Minimal 1 foto.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sebelum"><div class="photo-list"></div></div>
-<div class="upload"><b>Foto proses pekerjaan</b><small>Penelusuran, splicing, penggantian kabel, atau perbaikan. Minimal 1 foto.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="proses"><div class="photo-list"></div></div>
-<div class="upload"><b>Foto sesudah pekerjaan</b><small>Kondisi akhir kabel, closure, ODF, dan lokasi. Minimal 1 foto.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sesudah"><div class="photo-list"></div></div>
-<div class="upload"><b>Hasil OTDR</b><small>Foto / screenshot hasil OTDR sebelum atau sesudah, jika tersedia.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="otdr"><div class="photo-list"></div></div>
-<div class="upload"><b>Hasil pengukuran lainnya</b><small>Foto alat ukur atau bukti nilai pengukuran, jika tersedia.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="pengukuran"><div class="photo-list"></div></div>
+<div class="field full"><label>Hasil pengujian / verifikasi</label><textarea name="verification_result" placeholder="Ringkasan hasil ukur akhir dan verifikasi layanan."></textarea></div>
 </div></section>
-<section class="card"><h2>7. Summary pekerjaan</h2><div class="grid">
-<div class="field"><label>Status pekerjaan <span class="req">*</span></label><select required><option value="">Pilih status</option><option>Done</option><option>Progress</option><option>Pending</option></select></div>
-<div class="field"><label>Status akhir layanan</label><select><option value="">Pilih status</option><option>Normal</option><option>Monitoring</option><option>Belum normal</option></select></div>
-<div class="field"><label>Jam mulai</label><input type="time"></div>
-<div class="field"><label>Jam selesai</label><input type="time"></div>
-<div class="field full"><label>Resume pekerjaan <span class="req">*</span></label><textarea required placeholder="Ringkasan pekerjaan dan hasil akhirnya."></textarea></div>
-<div class="field full"><label>Temuan yang belum selesai</label><textarea placeholder="Isi hanya jika masih ada temuan yang belum diselesaikan."></textarea></div>
-<div class="field full"><label>Action / tindak lanjut</label><textarea placeholder="Rencana tindak lanjut atau monitoring."></textarea></div>
-<div class="field full"><label>Catatan tambahan</label><textarea></textarea></div>
+<section class="card"><h2>5. Dokumentasi & summary pekerjaan</h2><p class="hint">Tambahkan beberapa foto pada setiap tahap. Setiap foto dapat diberi caption.</p><div class="grid">
+<div class="upload"><b>Foto sebelum</b><small>Kondisi awal / bukti gangguan.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sebelum"><div class="photo-list"></div></div>
+<div class="upload"><b>Foto proses</b><small>Aktivitas penanganan / perbaikan.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="proses"><div class="photo-list"></div></div>
+<div class="upload"><b>Foto sesudah</b><small>Kondisi akhir / hasil pekerjaan.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sesudah"><div class="photo-list"></div></div>
+<div class="field"><label>Status pekerjaan <span class="req">*</span></label><select name="work_status" required><option value="">Pilih status</option><option>Selesai</option><option>Progress</option><option>Pending</option></select></div>
+<div class="field"><label>Jam mulai</label><input name="start_time" type="time"></div>
+<div class="field"><label>Jam selesai</label><input name="end_time" type="time"></div>
+<div class="field full"><label>Resume pekerjaan <span class="req">*</span></label><textarea name="work_summary" required placeholder="Ringkasan pekerjaan dan hasil akhirnya."></textarea></div>
+<div class="field full"><label>Temuan belum selesai / tindak lanjut</label><textarea name="follow_up" placeholder="Isi jika masih ada pekerjaan lanjutan atau monitoring."></textarea></div>
 </div></section>
 <div class="actions"><button id="saveFocBtn" class="btn" type="submit">Simpan Laporan</button></div>
 </form>
