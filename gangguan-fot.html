@@ -160,7 +160,12 @@ form.addEventListener('submit',async e=>{
  if(!form.reportValidity())return;
  saveBtn.disabled=true;saveBtn.textContent='Menyimpan...';setStatus('Menyimpan laporan dan mengunggah dokumentasi...');
  const reportId=crypto.randomUUID(), uploaded=[], docs=[];
- const value=name=>form.elements[name]?.value?.trim()||null;\n const team=selectedTechnicians();\n if(!team.length){setStatus('Pilih minimal satu pelaksana.','error');saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';return;}\n const popRow=masterPopRows.find(p=>p.kode_pop===value('pop_master'));\n const popName=popRow?.nama_pop_lengkap||(value('pop_extra')||null);\n if(!popName){setStatus('Pilih POP atau isi lokasi tambahan.','error');saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';return;}
+ const value=name=>form.elements[name]?.value?.trim()||null;
+ const team=selectedTechnicians();
+ if(!team.length){setStatus('Pilih minimal satu pelaksana.','error');saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';return;}
+ const popRow=masterPopRows.find(p=>p.kode_pop===value('pop_master'));
+ const popName=popRow?.nama_pop_lengkap||(value('pop_extra')||null);
+ if(!popName){setStatus('Pilih POP atau isi lokasi tambahan.','error');saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';return;}
  const files=[...document.querySelectorAll('input[type=file][data-stage]')].flatMap(input=>[...input.files].map(file=>({file,stage:input.dataset.stage,caption:value('caption_'+(input.dataset.stage==='sebelum'?'before':input.dataset.stage==='proses'?'process':'after'))})));
  try{
   for(const item of files){
