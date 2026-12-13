@@ -83,7 +83,14 @@ drop policy if exists fot_report_update_own_or_admin on public.trx_gangguan_fot;
 create policy fot_report_update_own_or_admin
 on public.trx_gangguan_fot for update to authenticated
 using (
-  created_by = lower(coalesce(auth.jwt() ->> 'email',''))
+  (
+    created_by = lower(coalesce(auth.jwt() ->> 'email',''))
+    and exists (
+      select 1 from public.sipop_user_access ua
+      where ua.email = lower(coalesce(auth.jwt() ->> 'email',''))
+        and ua.is_active = true
+    )
+  )
   or exists (
     select 1 from public.sipop_user_access ua
     where ua.email = lower(coalesce(auth.jwt() ->> 'email',''))
@@ -91,7 +98,14 @@ using (
   )
 )
 with check (
-  created_by = lower(coalesce(auth.jwt() ->> 'email',''))
+  (
+    created_by = lower(coalesce(auth.jwt() ->> 'email',''))
+    and exists (
+      select 1 from public.sipop_user_access ua
+      where ua.email = lower(coalesce(auth.jwt() ->> 'email',''))
+        and ua.is_active = true
+    )
+  )
   or exists (
     select 1 from public.sipop_user_access ua
     where ua.email = lower(coalesce(auth.jwt() ->> 'email',''))
@@ -122,6 +136,11 @@ create policy fot_document_insert_via_report
 on public.trx_gangguan_fot_dokumentasi for insert to authenticated
 with check (
   uploaded_by = lower(coalesce(auth.jwt() ->> 'email',''))
+  and exists (
+    select 1 from public.sipop_user_access ua
+    where ua.email = lower(coalesce(auth.jwt() ->> 'email',''))
+      and ua.is_active = true
+  )
   and exists (
     select 1 from public.trx_gangguan_fot r
     where r.id = report_id
@@ -173,7 +192,14 @@ on storage.objects for delete to authenticated
 using (
   bucket_id = 'gangguan-fot-dokumentasi'
   and (
-    (storage.foldername(name))[1] = lower(coalesce(auth.jwt() ->> 'email',''))
+    (
+      (storage.foldername(name))[1] = lower(coalesce(auth.jwt() ->> 'email',''))
+      and exists (
+        select 1 from public.sipop_user_access ua
+        where ua.email = lower(coalesce(auth.jwt() ->> 'email',''))
+          and ua.is_active = true
+      )
+    )
     or exists (
       select 1 from public.sipop_user_access ua
       where ua.email = lower(coalesce(auth.jwt() ->> 'email',''))
