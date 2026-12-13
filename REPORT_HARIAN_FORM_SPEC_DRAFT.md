@@ -33,20 +33,72 @@ Ini merupakan usulan pemetaan ke pola laporan lama; wajib dikonfirmasi terhadap 
 ## B. Gangguan FOT
 Modul sudah dibuat di `gangguan-fot.html`. Scope yang telah disepakati: gangguan perangkat aktif, konektivitas layanan, dan konfigurasi; bukan gangguan fisik kabel/jalur FO. Contoh kategori: Link Down, No ARP, No WiFi, Configuration Error, VLAN/Routing, Port Down, Device Unreachable.
 
-## C. FOC — rancangan awal, perlu validasi teknis tim
-Maksud FOC dan cakupan aktivitas harus dipastikan. Jika yang dimaksud adalah gangguan fisik fiber optic, field yang diusulkan:
-- Nomor insiden / tiket
-- Nama layanan / link terdampak
-- Titik A dan titik B / POP terkait
-- Lokasi indikasi gangguan dan segmen kabel
-- Jenis indikasi (putus kabel, loss tinggi, spanloss, core bermasalah, konektor/ODF, lainnya)
-- Hasil pengukuran awal (alat, panjang gelombang bila relevan, nilai dB, jarak/lokasi indikasi)
-- Aktivitas penanganan (penelusuran, pengamanan lokasi, splicing, penggantian/penataan kabel, lainnya)
-- Core / joint / titik perbaikan (bila relevan)
-- Hasil pengukuran akhir dan uji layanan
-- Status layanan setelah penanganan
-- Foto sebelum, proses, sesudah; foto alat ukur bila ada
+## C. FOC — field disepakati untuk rancangan form
+Cakupan: gangguan fisik jaringan fiber optic, termasuk FO cut, loss tinggi, spanloss, core, konektor/ODF, dan Joint Closure. Form preview tersedia di `gangguan-foc-preview.html`; belum terhubung ke database.
 
+### 1. Identitas laporan
+- Tanggal pelaksanaan (wajib)
+- Nomor WO / tiket (wajib)
+- Nomor insiden (opsional)
+- Nama POP (wajib)
+- Area
+- Nama pelaksana (wajib)
+- Nama layanan / link terdampak
+- SID / ID layanan
+- Lokasi gangguan / koordinat
+
+### 2. Identifikasi gangguan
+- Jenis gangguan (wajib): FO Cut/kabel putus, Loss tinggi, Spanloss, Core bermasalah, Konektor/Patchcord, ODF, Joint Closure, Lainnya
+- Dampak gangguan (wajib): Down total, Degradasi layanan, Intermittent, Tidak berdampak layanan
+- Segmen kabel / rute
+- Core terdampak
+- Titik A / POP asal dan Titik B / POP tujuan
+- Penyebab gangguan
+- Jarak indikasi gangguan
+- Deskripsi / kronologi gangguan (wajib)
+
+### 3. Pengukuran sebelum perbaikan
+- Alat ukur (OTDR, Optical Power Meter, Light Source, Lainnya)
+- Panjang gelombang (nm)
+- Redaman / power sebelum (dBm)
+- Jarak indikasi OTDR (m)
+- Catatan hasil pengukuran awal
+- Bagian ini kondisional: diisi jika pengukuran awal dapat dilakukan.
+
+### 4. Penanganan / action
+- Tindakan perbaikan (wajib): penelusuran/lokalisir, splicing, penggantian kabel, perbaikan Joint Closure, perbaikan ODF/konektor, rerouting/penataan jalur, Lainnya
+- Detail pekerjaan (wajib)
+- Jumlah core diperbaiki
+- Jumlah titik sambungan / joint
+- Material yang digunakan dan jumlah/satuan
+- Lokasi / koordinat titik perbaikan
+
+### 5. Pengujian setelah perbaikan
+- Redaman / power sesudah (dBm)
+- Jarak event OTDR sesudah (m)
+- Status link (wajib): Normal, Degradasi, Belum normal
+- Status layanan (wajib): Up, Down, Monitoring
+- Hasil pengujian / verifikasi (wajib)
+
+### 6. Dokumentasi pekerjaan — multiple image
+- Foto sebelum pekerjaan: multiple image, minimal 1 foto.
+- Foto proses pekerjaan: multiple image, minimal 1 foto.
+- Foto sesudah pekerjaan: multiple image, minimal 1 foto.
+- Hasil OTDR: multiple image, kondisional jika tersedia.
+- Hasil pengukuran lainnya: multiple image, kondisional jika tersedia.
+- Setiap foto memiliki caption sendiri; dapat preview sebelum dikirim.
+- Rancangan validasi file: JPG, PNG, WebP, maksimal 10 MB per foto.
+
+### 7. Summary pekerjaan
+- Status pekerjaan (wajib): Done, Progress, Pending
+- Status akhir layanan: Normal, Monitoring, Belum normal
+- Jam mulai dan jam selesai
+- Resume pekerjaan (wajib)
+- Temuan yang belum selesai
+- Action / tindak lanjut
+- Catatan tambahan
+
+Catatan: field pengukuran awal/akhir dan hasil OTDR bersifat kondisional sesuai kondisi gangguan. Preview saat ini belum menyimpan laporan atau foto.
 ## D. Survey — rancangan awal, perlu validasi tim
 - Tujuan / jenis survey
 - Pemohon / PIC / kontak lapangan
@@ -81,11 +133,11 @@ Saat ini Gangguan FOT menyimpan ke tabel khusus `trx_gangguan_fot` dan `trx_gang
 
 Sebelum mengaktifkan empat kategori dalam satu rekap, perlu diputuskan model data terpusat yang aman. Rekomendasi awal: buat tabel induk baru khusus Report Harian generasi baru dan tabel detail per kategori, tanpa mengubah atau menulis ke tabel lama AppSheet. Setelah model disepakati, data ringkasan kategori bisa ditampilkan bersama dalam satu daftar Report Harian. Jangan mengubah `trx_report_harian` atau menjalankan migrasi produksi sebelum persetujuan desain.
 
-## Hal yang harus dipastikan sebelum form FOC, Survey, dan Migrasi diaktifkan
+## Hal yang harus dipastikan sebelum form Survey dan Migrasi diaktifkan
 1. Apakah FOC memang khusus gangguan fisik fiber optic (FO cut, loss, OTDR, splicing), atau cakupannya lebih luas?
 2. Untuk Survey, apakah fokusnya survey jalur FO, survey lokasi POP/perangkat, atau keduanya?
 3. Untuk Migrasi, apakah yang dicatat migrasi layanan/link, migrasi perangkat, relokasi jalur FO, atau seluruhnya?
 4. Apakah jam mulai/selesai, nomor insiden/WO, dan foto sebelum-proses-sesudah wajib untuk semua kategori atau kondisional?
 5. Apakah rekap baru boleh berdiri pada tabel baru terpisah dari data lama, selama seluruh kategori tampil pada satu halaman Report Harian?
 
-Catatan: Bagian C–E adalah usulan teknis awal, bukan field yang sudah disetujui pengguna. Jangan mengaktifkan form berdasarkan rancangan ini sebelum divalidasi.
+Catatan: Bagian D–E masih usulan teknis awal dan perlu divalidasi. FOC sudah disepakati sebagai rancangan field, tetapi preview belum menjadi form aktif dan belum terhubung ke penyimpanan.
