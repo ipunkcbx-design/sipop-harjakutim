@@ -73,7 +73,7 @@
 <div class="field full"><label>Action / tindak lanjut</label><textarea placeholder="Rencana tindak lanjut atau monitoring."></textarea></div>
 <div class="field full"><label>Catatan tambahan</label><textarea></textarea></div>
 </div></section>
-<div class="actions"><button class="btn" type="submit">Simpan Laporan & Export PDF</button></div>
+<div class="actions"><button id="saveFocBtn" class="btn" type="submit">Simpan Laporan</button></div>
 </form>
 <div id="formStatus" class="status" hidden></div>
 </main>
@@ -170,6 +170,31 @@ async function loadLookups(){
 document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',()=>{const files=[...input.files],bad=files.find(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024);if(bad){input.value='';draftMsg('File harus JPG, PNG, atau WebP maksimal 10 MB.');return;}files.forEach(file=>focPhotos.push({file,stage:input.dataset.stage,caption:''}));input.value='';renderPhotos();queueDraft();}));
 loadLookups();
 
-document.querySelector('#focForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('#formStatus');status.hidden=false;const team=[...document.querySelectorAll('input[name=technician_ids]:checked')];if(!team.length){status.textContent='Pilih minimal satu pelaksana.';return;}if(!selectedPopName){status.textContent='Pilih POP dari hasil pencarian atau lokasi tambahan.';return;}if(!$('#focForm').reportValidity())return;try{await saveDraft();const record={id:'FOC-'+Date.now(),kind:'saved',savedAt:new Date().toISOString(),values:valuesNow()};await putRecord(record);await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readwrite');tx.objectStore(FOC_STORE).delete('draft:'+activeUser.email.toLowerCase());tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});status.textContent='Laporan tersimpan di perangkat. Pilih Save as PDF pada dialog cetak.';printPdf(record);}catch(err){status.textContent='Gagal menyimpan laporan: '+err.message;}status.scrollIntoView({behavior:'smooth',block:'center'});});
+document.querySelector('#focForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const status=$('#formStatus'),saveBtn=$('#saveFocBtn');
+ status.hidden=false;
+ const team=[...document.querySelectorAll('input[name=technician_ids]:checked')];
+ if(!team.length){status.textContent='Pilih minimal satu pelaksana.';return;}
+ if(!selectedPopName){status.textContent='Pilih POP dari hasil pencarian atau lokasi tambahan.';return;}
+ if(!$('#focForm').reportValidity())return;
+ saveBtn.disabled=true;saveBtn.textContent='Menyimpan laporan...';
+ try{
+  await saveDraft();
+  const record={id:'FOC-'+Date.now(),kind:'saved',savedAt:new Date().toISOString(),values:valuesNow()};
+  await putRecord(record);
+  await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readwrite');tx.objectStore(FOC_STORE).delete('draft:'+activeUser.email.toLowerCase());tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});
+  status.replaceChildren();
+  const message=document.createElement('p');
+  message.textContent='Laporan berhasil disimpan di perangkat. Data tersimpan dan PDF dapat diekspor kapan saja dari tombol di bawah.';
+  const exportBtn=document.createElement('button');
+  exportBtn.type='button';exportBtn.className='btn';exportBtn.textContent='Export PDF Laporan';
+  exportBtn.addEventListener('click',()=>printPdf(record));
+  status.append(message,exportBtn);
+  status.classList.add('saved');
+ }catch(err){status.textContent='Gagal menyimpan laporan: '+err.message;}
+ finally{saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';}
+ status.scrollIntoView({behavior:'smooth',block:'center'});
+});
 </script>
 </body></html>
