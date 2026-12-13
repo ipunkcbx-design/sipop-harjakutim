@@ -11,13 +11,13 @@
 <header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Form Gangguan FOC</h1><p>Gangguan fisik jaringan fiber optik.</p></div><a href="report-harian.html">← Kembali</a></div></header>
 <main class="content">
 <div class="notice"><b>Preview rancangan field.</b> Master POP dan daftar pelaksana dimuat dari Supabase untuk pemeriksaan tampilan. Simpan laporan dan upload foto belum diaktifkan.</div><div id="lookupStatus" class="status">Memuat Master POP dan akun SIPOP...</div>
-<form id="focForm">
+<form id="focForm" hidden>
 <section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas tiket, layanan, lokasi, dan pelaksana.</p><div class="grid">
 <div class="field"><label>Tanggal pelaksanaan <span class="req">*</span></label><input type="date" required></div>
 <div class="field"><label>Nomor WO / tiket <span class="req">*</span></label><input required placeholder="Nomor WO / tiket"></div>
 <div class="field"><label>Nomor insiden</label><input placeholder="Nomor insiden jika ada"></div>
 <div class="field"><label>Nama POP / Lokasi <span class="req">*</span></label><select id="popMaster" required><option value="">Memuat Master POP...</option></select><div class="field-note">Pilih dari Master POP. Jika belum tersedia, pilih lokasi tambahan.</div><div id="popExtraWrap" class="location-extra" hidden><input id="popExtra" placeholder="Ketik nama POP / lokasi baru"></div></div>
-<div class="field"><label>Area</label><input placeholder="Area kerja"></div>
+<div class="field"><label>Area</label><input id="areaInput" placeholder="Area kerja"></div>
 <div class="field full"><label>Nama teknisi / pelaksana <span class="req">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat.</div></div>
 <div class="field"><label>Nama layanan / link terdampak</label><input placeholder="Nama link / layanan"></div>
 <div class="field"><label>SID / ID layanan</label><input placeholder="SID jika tersedia"></div>
@@ -82,25 +82,46 @@
 <script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co';
 const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+let activeUser=null,popRows=[],techRows=[];
+async function loginWithGoogle(){
+ const status=document.querySelector('#lookupStatus');
+ try{
+  status.textContent='Mengarahkan ke login Google SIPOP...';
+  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href,queryParams:{prompt:'select_account'}}});
+  if(error)throw error;
+ }catch(err){status.textContent='Login Google gagal: '+err.message;status.style.color='#991b1b';}
+}
+function showLogin(message){
+ const status=document.querySelector('#lookupStatus');status.textContent=message;
+ const button=document.createElement('button');button.type='button';button.className='btn';button.style.marginTop='10px';button.textContent='Login dengan Google SIPOP';button.addEventListener('click',loginWithGoogle);status.appendChild(document.createElement('br'));status.appendChild(button);
+}
 async function loadLookups(){
  const status=document.querySelector('#lookupStatus');
  try{
   const {data:{session},error:se}=await sb.auth.getSession();if(se)throw se;
-  if(!session?.user?.email)throw new Error('Sesi login SIPOP tidak ditemukan.');
+  if(!session?.user?.email){showLogin('Sesi login belum tersedia di domain preview ini. Silakan login dengan akun Google yang terdaftar di SIPOP.');return;}
   const email=session.user.email.toLowerCase();
   const {data:me,error:meErr}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('email',email).eq('is_active',true).maybeSingle();
-  if(meErr)throw meErr;if(!me)throw new Error('Akun tidak aktif atau belum terdaftar.');
+  if(meErr)throw meErr;if(!me||!['admin','technician'].includes(String(me.role).toLowerCase())){await sb.auth.signOut();showLogin('Akun belum terdaftar aktif sebagai Admin / Technician di SIPOP.');return;}
+  activeUser=me;
   const {data:pops,error:pe}=await sb.from('master_pop').select('kode_pop,nama_pop_lengkap,area').order('nama_pop_lengkap');if(pe)throw pe;
+  popRows=pops||[];
   const pop=document.querySelector('#popMaster');
-  pop.innerHTML='<option value="">Pilih POP / lokasi</option>'+(pops||[]).map(p=>'<option value="'+esc(p.kode_pop)+'">'+esc(p.nama_pop_lengkap)+'</option>').join('')+'<option value="__other__">+ Lokasi / POP belum ada di Master</option>';
-  pop.addEventListener('change',()=>{const other=pop.value==='__other__';document.querySelector('#popExtraWrap').hidden=!other;document.querySelector('#popExtra').required=other;});
-  const {data:users,error:ue}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('is_active',true).order('display_name');if(ue)throw ue;
-  const rows=(users||[]).filter(u=>['admin','technician'].includes(String(u.role).toLowerCase()));
-  document.querySelector('#technicianOptions').innerHTML=rows.map(u=>'<label class="multi-option"><input type="checkbox" name="tech" value="'+esc(u.email)+'" '+(u.email===email?'checked':'')+'><span>'+esc(u.display_name)+'</span></label>').join('')||'Tidak ada akun aktif.';
-  status.textContent='Login terverifikasi: '+(me.display_name||email)+'. Master POP tersedia: '+(pops||[]).length+'.';
- }catch(err){status.textContent='Daftar belum dapat dimuat: '+err.message;status.style.background='#fef2f2';status.style.color='#991b1b';}
+  pop.innerHTML='<option value="">Pilih POP / lokasi</option>'+popRows.map(p=>'<option value="'+esc(p.kode_pop)+'">'+esc(p.nama_pop_lengkap)+'</option>').join('')+'<option value="__other__">+ Lokasi / POP belum ada di Master</option>';
+  pop.addEventListener('change',()=>{const other=pop.value==='__other__';document.querySelector('#popExtraWrap').hidden=!other;document.querySelector('#popExtra').required=other;const row=popRows.find(p=>p.kode_pop===pop.value);const area=document.querySelector('#areaInput');if(area&&row)area.value=row.area||'';});
+  const {data:users,error:ue}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('is_active',true).order('display_name');
+  if(ue){
+   techRows=[me];
+   document.querySelector('#technicianOptions').innerHTML='<label class="multi-option"><input type="checkbox" name="tech" checked value="'+esc(email)+'"><span>'+esc(me.display_name||email)+' · akun login</span></label><div class="field-note">Policy keamanan saat ini membatasi daftar akun lain. Pemilihan seluruh tim memerlukan direktori akun read-only yang aman.</div>';
+  }else{
+   techRows=(users||[]).filter(u=>['admin','technician'].includes(String(u.role).toLowerCase()));
+   document.querySelector('#technicianOptions').innerHTML=techRows.map(u=>'<label class="multi-option"><input type="checkbox" name="tech" value="'+esc(u.email)+'" '+(u.email===email?'checked':'')+'><span>'+esc(u.display_name)+'</span></label>').join('')||'Tidak ada akun aktif.';
+  }
+  status.textContent='Login terverifikasi: '+(me.display_name||email)+'. Master POP tersedia: '+popRows.length+'.';
+  document.querySelector('#focForm').hidden=false;
+ }catch(err){showLogin('Gagal memeriksa akses: '+err.message+'. Jika login tidak kembali ke halaman ini, URL GitHub Pages perlu ditambahkan ke Supabase Auth → URL Configuration → Redirect URLs.');}
 }
 loadLookups();
 document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',()=>{
