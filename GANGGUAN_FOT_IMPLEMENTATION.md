@@ -85,3 +85,11 @@ Bucket is private. Uploads are limited to JPEG, PNG, WebP, maximum 10 MiB per fi
 - Pelaksana list now calls `public.get_sipop_active_team_directory()` instead of directly selecting `sipop_user_access`.
 - The read-only RPC returns only email, display_name, and role for active Admin/Technician users, and only when the caller is an active Admin/Technician. Existing table RLS policies remain unchanged. RPC result count verified as 12 for an active SIPOP user.
 - Production RPC definition is tracked in `supabase/migrations/20261213_create_sipop_active_team_directory.sql`.
+
+
+## FOT PDF export
+- After a successful insert into `trx_gangguan_fot` and documentation metadata insert, the form displays an **Export PDF Laporan** button for the saved report ID.
+- `gangguan-fot-report.html?id=<report-uuid>` loads the saved report and documentation metadata using the signed-in Supabase user, creates short-lived signed URLs for private photos, and renders a 16:9 report.
+- Report sections: cover, highlight, report identity, investigation/findings, action/results, then photo pages grouped by Sebelum/Proses/Sesudah. All uploaded images are included, six per documentation page, with captions/filename.
+- PDF generation uses browser-side html2pdf.js; no service-role key, server PDF function, or legacy Report Harian/Form BB write is involved.
+- The export page is protected by the existing report SELECT RLS and private bucket SELECT policy. End-to-end browser export, image CORS, and mobile download acceptance tests remain pending.
