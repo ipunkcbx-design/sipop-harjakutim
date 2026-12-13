@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIPOP — Gangguan FOT</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.top{background:#073b66;color:white;padding:18px 16px}.wrap{max-width:900px;margin:auto}.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}.top h1{font-size:22px;margin:7px 0}.top p{font-size:12px;color:#dbeafe;margin:0}.top a{color:white;text-decoration:none;font-size:12px;border:1px solid #ffffff55;border-radius:9px;padding:9px 11px}.content{max-width:900px;margin:auto;padding:15px}.notice{padding:11px 13px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:12px;line-height:1.5;margin-bottom:13px}.card{background:white;border:1px solid #e1e8f0;border-radius:15px;padding:16px;margin-bottom:12px}.card h2{font-size:15px;margin:0 0 4px}.hint{font-size:12px;color:#64748b;margin:0 0 14px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}input,select,textarea{width:100%;border:1px solid #d6dfeb;border-radius:9px;padding:11px 12px;font:inherit;font-size:13px;background:#fff;color:#172033}textarea{min-height:80px;resize:vertical}.sub{margin-top:12px;background:#f8fafc;border:1px solid #e5ebf2;border-radius:11px;padding:12px}.uploadgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.upload{padding:11px;border:1px dashed #b7c5d6;border-radius:10px;background:#fbfdff}.upload b{font-size:12px}.upload small{display:block;font-size:11px;color:#64748b;margin:5px 0 8px}.upload input[type=file]{font-size:11px;padding:8px}.upload input[type=text]{margin-top:8px}.btns{display:flex;gap:9px;justify-content:flex-end;padding:6px 0 25px}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:700;font-size:13px;cursor:pointer}.primary{background:#0877bd;color:white}.secondary{background:#e8eef5;color:#334155}.status{background:#f1f5f9;color:#334155;padding:11px;border-radius:10px;font-size:12px;margin:10px 0}.status.error{background:#fef2f2;color:#991b1b}.status.ok{background:#ecfdf5;color:#065f46}.hidden{display:none!important}.preview{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.preview img{width:64px;height:64px;object-fit:cover;border-radius:7px}.required{color:#dc2626}
+@media(max-width:620px){.content{padding:11px}.card{padding:13px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.uploadgrid{grid-template-columns:1fr}.btns{position:sticky;bottom:0;background:#f3f6fb;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:3}.btn{flex:1}.top h1{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Form Gangguan FOT</h1><p>Gangguan perangkat aktif, konektivitas layanan, dan konfigurasi jaringan.</p></div><a href="index.html">← Kembali ke SIPOP</a></div></header>
+<main class="content">
+<div class="notice"><b>Modul terpisah.</b> Data disimpan hanya ke tabel Gangguan FOT dan bucket dokumentasi khusus. Tidak menggunakan tabel Form BB, Report Harian, Google Sheet, atau sinkronisasi AppSheet.</div>
+<div id="authStatus" class="status">Memeriksa sesi login SIPOP...</div>
+<form id="fotForm" class="hidden">
+<section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas tiket dan lokasi penanganan.</p><div class="grid">
+<div class="field"><label>No. Insiden / Tiket <span class="required">*</span></label><input name="incident_no" required></div>
+<div class="field"><label>Tanggal & waktu laporan <span class="required">*</span></label><input name="reported_at" type="datetime-local" required></div>
+<div class="field"><label>Nama POP / Lokasi <span class="required">*</span></label><input name="pop_name" required></div>
+<div class="field"><label>Area</label><input name="area"></div>
+<div class="field full"><label>Nama teknisi / pelaksana <span class="required">*</span></label><input name="technician_name" required></div>
+</div></section>
+<section class="card"><h2>2. Informasi perangkat / layanan</h2><p class="hint">Tidak mencakup gangguan fisik kabel atau jalur FO.</p><div class="grid">
+<div class="field"><label>Jenis perangkat <span class="required">*</span></label><select name="device_type" required><option value="">Pilih perangkat</option><option>CPE</option><option>UPE</option><option>OLT</option><option>Router</option><option>Switch</option><option>Access Point (AP)</option><option>Perangkat lainnya</option></select></div>
+<div class="field"><label>Hostname / nama perangkat</label><input name="hostname"></div>
+<div class="field"><label>IP perangkat</label><input name="device_ip" placeholder="10.x.x.x"></div>
+<div class="field"><label>Interface / port</label><input name="interface_port" placeholder="GE0/1"></div>
+<div class="field full"><label>Nama pelanggan / layanan / SID</label><input name="service_identity"></div>
+</div></section>
+<section class="card"><h2>3. Kategori gangguan</h2><p class="hint">Pilih gejala utama. Pemeriksaan khusus akan menyesuaikan kategori.</p><div class="grid">
+<div class="field full"><label>Kategori gangguan <span class="required">*</span></label><select name="fault_category" id="category" required><option value="">Pilih kategori</option><option>Link Down</option><option>No ARP</option><option>No WiFi</option><option>Configuration Error</option><option>VLAN / Routing</option><option>Port Down</option><option>Device Unreachable</option><option>Lainnya</option></select></div>
+<div class="field full"><label>Deskripsi gejala</label><textarea name="symptom_description"></textarea></div>
+</div><div id="conditional" class="sub hidden"></div></section>
+<section class="card"><h2>4. Investigasi & temuan</h2><div class="grid">
+<div class="field full"><label>Pemeriksaan yang dilakukan <span class="required">*</span></label><textarea name="investigation_checks" required></textarea></div>
+<div class="field full"><label>Temuan / penyebab gangguan</label><textarea name="findings_cause"></textarea></div>
+</div></section>
+<section class="card"><h2>5. Action / progress penanganan</h2><div class="grid">
+<div class="field full"><label>Tindakan yang dilakukan <span class="required">*</span></label><textarea name="action_taken" required></textarea></div>
+<div class="field full"><label>Catatan konfigurasi / perubahan</label><textarea name="config_change_notes"></textarea></div>
+</div></section>
+<section class="card"><h2>6. Dokumentasi pekerjaan</h2><p class="hint">Maksimal 10 MB per foto. JPG, PNG, atau WebP. Hindari menampilkan password, secret, atau data sensitif.</p><div class="uploadgrid">
+<div class="upload"><b>Sebelum</b><small>Kondisi awal / bukti gejala.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sebelum"><input type="text" name="caption_before" placeholder="Keterangan foto sebelum"><div class="preview"></div></div>
+<div class="upload"><b>Proses</b><small>Aktivitas pemeriksaan / penanganan.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="proses"><input type="text" name="caption_process" placeholder="Keterangan foto proses"><div class="preview"></div></div>
+<div class="upload"><b>Sesudah</b><small>Kondisi akhir / hasil pengujian.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sesudah"><input type="text" name="caption_after" placeholder="Keterangan foto sesudah"><div class="preview"></div></div>
+</div><div class="field" style="margin-top:12px"><label>Keterangan dokumentasi tambahan</label><textarea name="documentation_notes"></textarea></div></section>
+<section class="card"><h2>7. Hasil pekerjaan</h2><div class="grid">
+<div class="field"><label>Status pekerjaan <span class="required">*</span></label><select name="work_status" required><option value="">Pilih status</option><option>Selesai</option><option>Belum Selesai</option><option>Monitoring</option></select></div>
+<div class="field"><label>Waktu selesai</label><input type="datetime-local" name="finished_at"></div>
+<div class="field full"><label>Hasil pengujian / verifikasi layanan</label><textarea name="verification_result"></textarea></div>
+<div class="field full"><label>Rekomendasi / tindak lanjut</label><textarea name="follow_up"></textarea></div>
+</div></section>
+<div class="btns"><button type="reset" class="btn secondary">Reset</button><button id="saveBtn" type="submit" class="btn primary">Simpan Laporan</button></div>
+</form>
+<div id="saveStatus" class="status hidden" role="status"></div>
+</main>
+<script>
+const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const BUCKET='gangguan-fot-dokumentasi';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+let activeUser=null;
+const $=s=>document.querySelector(s);
+const form=$('#fotForm'), authStatus=$('#authStatus'), saveStatus=$('#saveStatus'), saveBtn=$('#saveBtn');
+const categoryFields={
+'Link Down':['Status interface','Speed / duplex','Hasil link test'],
+'No ARP':['IP pelanggan','MAC address','Hasil pengecekan ARP'],
+'No WiFi':['SSID','Status Access Point','Hasil uji koneksi WiFi'],
+'Configuration Error':['Konfigurasi sebelum perubahan','Konfigurasi sesudah perubahan'],
+'VLAN / Routing':['VLAN ID','Gateway','Hasil pengecekan routing'],
+'Port Down':['Status port','Keterangan port / interface'],
+'Device Unreachable':['IP tujuan','Hasil ping','Status perangkat']
+};
+$('#category').addEventListener('change',()=>{
+ const box=$('#conditional'), names=categoryFields[$('#category').value];
+ if(!names){box.classList.add('hidden');box.innerHTML='';return}
+ box.classList.remove('hidden');
+ box.innerHTML='<b style="font-size:12px">Pemeriksaan khusus — '+$('#category').value+'</b><div class="grid" style="margin-top:10px">'+names.map((name,i)=>'<label class="field">'+name+'<input data-extra="'+i+'" placeholder="Isi '+name.toLowerCase()+'" style="margin-top:6px"></label>').join('')+'</div>';
+});
+document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',()=>{
+ const preview=input.parentElement.querySelector('.preview');preview.innerHTML='';
+ const files=[...input.files], allowed=['image/jpeg','image/png','image/webp'];
+ const invalid=files.find(f=>!allowed.includes(f.type)||f.size>10*1024*1024);
+ if(invalid){input.value='';saveStatus.className='status error';saveStatus.textContent='File ditolak. Gunakan JPG, PNG, WebP maksimal 10 MB per foto.';saveStatus.classList.remove('hidden');return}
+ files.forEach(file=>{const img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);preview.appendChild(img)});
+}));
+function setStatus(message,type=''){saveStatus.className='status '+type;saveStatus.textContent=message;saveStatus.classList.remove('hidden')}
+async function init(){
+ try{
+  const {data:{session},error}=await sb.auth.getSession();if(error)throw error;
+  if(!session?.user?.email)throw new Error('Sesi Supabase tidak ditemukan. Silakan login SIPOP menggunakan akun Google yang terdaftar.');
+  const email=session.user.email.toLowerCase();
+  const {data:access,error:accessError}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('email',email).eq('is_active',true).maybeSingle();
+  if(accessError)throw accessError;
+  if(!access||!['admin','technician'].includes(String(access.role).toLowerCase()))throw new Error('Akun tidak aktif atau belum memiliki role Admin / Technician pada SIPOP.');
+  activeUser={email,displayName:access.display_name||email,role:String(access.role).toLowerCase()};
+  authStatus.className='status ok';authStatus.textContent='Login terverifikasi: '+activeUser.displayName+' · '+activeUser.role.toUpperCase();
+  form.classList.remove('hidden');
+  const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  form.elements.reported_at.value=local;form.elements.technician_name.value=activeUser.displayName;
+ }catch(err){authStatus.className='status error';authStatus.textContent='Akses belum tersedia: '+(err.message||'Gagal memeriksa akun')+' Kembali ke SIPOP dan pastikan sesi login Admin ISP aktif.'}
+}
+function collectExtra(){const result={};$('#conditional').querySelectorAll('[data-extra]').forEach(input=>{if(input.value.trim())result[input.parentElement.textContent.trim().split('\n')[0]]=input.value.trim()});return result}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(!activeUser)return;
+ if(!form.reportValidity())return;
+ saveBtn.disabled=true;saveBtn.textContent='Menyimpan...';setStatus('Menyimpan laporan dan mengunggah dokumentasi...');
+ const reportId=crypto.randomUUID(), uploaded=[], docs=[];
+ const value=name=>form.elements[name]?.value?.trim()||null;
+ const files=[...document.querySelectorAll('input[type=file][data-stage]')].flatMap(input=>[...input.files].map(file=>({file,stage:input.dataset.stage,caption:value('caption_'+(input.dataset.stage==='sebelum'?'before':input.dataset.stage==='proses'?'process':'after'))})));
+ try{
+  for(const item of files){
+   const ext=item.file.type==='image/jpeg'?'jpg':item.file.type==='image/png'?'png':'webp';
+   const path=activeUser.email+'/'+reportId+'/'+item.stage+'/'+crypto.randomUUID()+'.'+ext;
+   const {error}=await sb.storage.from(BUCKET).upload(path,item.file,{contentType:item.file.type,upsert:false});
+   if(error)throw error;
+   uploaded.push(path);
+   docs.push({report_id:reportId,stage:item.stage,file_path:path,file_name:item.file.name,caption:item.caption,uploaded_by:activeUser.email});
+  }
+  const report={
+   id:reportId,incident_no:value('incident_no'),reported_at:new Date(value('reported_at')).toISOString(),
+   pop_name:value('pop_name'),area:value('area'),technician_name:value('technician_name'),
+   device_type:value('device_type'),hostname:value('hostname'),device_ip:value('device_ip'),
+   interface_port:value('interface_port'),service_identity:value('service_identity'),
+   fault_category:value('fault_category'),symptom_description:value('symptom_description'),
+   investigation_checks:value('investigation_checks'),findings_cause:value('findings_cause'),
+   action_taken:value('action_taken'),config_change_notes:value('config_change_notes'),
+   conditional_checks:collectExtra(),work_status:value('work_status'),
+   finished_at:value('finished_at')?new Date(value('finished_at')).toISOString():null,
+   verification_result:value('verification_result'),follow_up:value('follow_up'),
+   documentation_notes:value('documentation_notes'),created_by:activeUser.email
+  };
+  const {error:reportError}=await sb.from('trx_gangguan_fot').insert(report);
+  if(reportError)throw reportError;
+  if(docs.length){const {error:docError}=await sb.from('trx_gangguan_fot_dokumentasi').insert(docs);if(docError)throw new Error('Laporan tersimpan, tetapi metadata foto belum lengkap: '+docError.message)}
+  setStatus('Laporan berhasil disimpan. No. Insiden: '+report.incident_no+' · ID: '+reportId,'ok');
+  form.reset();$('#conditional').classList.add('hidden');$('#conditional').innerHTML='';
+  const now=new Date();form.elements.reported_at.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);form.elements.technician_name.value=activeUser.displayName;
+ }catch(err){
+  if(uploaded.length&&!(err.message||'').includes('metadata foto')){try{await sb.storage.from(BUCKET).remove(uploaded)}catch(cleanErr){console.warn('Cleanup upload gagal',cleanErr)}}
+  setStatus('Gagal menyimpan: '+(err.message||'Periksa koneksi dan hak akses Supabase.'),'error');
+ }finally{saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan'}
+});
+form.addEventListener('reset',()=>{setTimeout(()=>document.querySelectorAll('.preview').forEach(p=>p.innerHTML=''),0)});
+init();
+</script>
+</body></html>
