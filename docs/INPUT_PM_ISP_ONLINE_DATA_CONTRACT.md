@@ -1,3 +1,5 @@
+> **Status dokumen:** Kontrak ringkas ini merupakan referensi historis dan tidak lagi menjadi sumber kebenaran implementasi. Gunakan `docs/INPUT_PM_ISP_ONLINE_DATA_CONTRACT_V2.md`, yang diaudit langsung dari Form BB 9 tahap pada branch `preview-pages`. Jangan gunakan daftar field ringkas di bawah untuk membatasi payload atau menghilangkan field.
+
 # Kontrak Data — INPUT PM ISP ONLINE
 
 ## Prinsip sumber kebenaran
