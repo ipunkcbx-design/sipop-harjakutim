@@ -60,7 +60,7 @@
 const SB_URL='https://engyuzaleykweuymexso.supabase.co';
 const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const BUCKET='gangguan-fot-dokumentasi';
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let activeUser=null, activeTechnicians=[], masterPopRows=[];
 const $=s=>document.querySelector(s);
 const form=$('#fotForm'), authStatus=$('#authStatus'), saveStatus=$('#saveStatus'), saveBtn=$('#saveBtn');
@@ -87,20 +87,36 @@ document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.a
  files.forEach(file=>{const img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);preview.appendChild(img)});
 }));
 function setStatus(message,type=''){saveStatus.className='status '+type;saveStatus.textContent=message;saveStatus.classList.remove('hidden')}
+async function loginWithGoogle(){
+ try{
+  authStatus.className='status';authStatus.textContent='Mengarahkan ke login Google SIPOP...';
+  const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href,queryParams:{prompt:'select_account'}}});
+  if(error)throw error;
+ }catch(err){authStatus.className='status error';authStatus.textContent='Login Google gagal: '+err.message}
+}
+function showLogin(message){
+ authStatus.className='status error';
+ authStatus.innerHTML='';
+ const text=document.createElement('div');text.textContent=message;
+ const button=document.createElement('button');button.type='button';button.className='btn primary';button.style.marginTop='10px';button.textContent='Login dengan Google SIPOP';button.addEventListener('click',loginWithGoogle);
+ authStatus.append(text,button);
+}
 async function init(){
  try{
   const {data:{session},error}=await sb.auth.getSession();if(error)throw error;
-  if(!session?.user?.email)throw new Error('Sesi Supabase tidak ditemukan. Silakan login SIPOP menggunakan akun Google yang terdaftar.');
+  if(!session?.user?.email){showLogin('Sesi login belum tersedia di domain preview ini. Login Google menggunakan akun yang sudah terdaftar di SIPOP.');return;}
   const email=session.user.email.toLowerCase();
   const {data:access,error:accessError}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('email',email).eq('is_active',true).maybeSingle();
   if(accessError)throw accessError;
-  if(!access||!['admin','technician'].includes(String(access.role).toLowerCase()))throw new Error('Akun tidak aktif atau belum memiliki role Admin / Technician pada SIPOP.');
+  if(!access||!['admin','technician'].includes(String(access.role).toLowerCase())){await sb.auth.signOut();showLogin('Akun Google ini belum aktif atau belum memiliki role Admin / Technician di SIPOP.');return;}
   activeUser={email,displayName:access.display_name||email,role:String(access.role).toLowerCase()};
   authStatus.className='status ok';authStatus.textContent='Login terverifikasi: '+activeUser.displayName+' · '+activeUser.role.toUpperCase();
+  await loadMasterPop();
+  await loadTechnicians();
   form.classList.remove('hidden');
   const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  form.elements.reported_at.value=local;selectTechnician(activeUser.email);
- }catch(err){authStatus.className='status error';authStatus.textContent='Akses belum tersedia: '+(err.message||'Gagal memeriksa akun')+' Kembali ke SIPOP dan pastikan sesi login Admin ISP aktif.'}
+  form.elements.reported_at.value=local;
+ }catch(err){showLogin('Akses belum tersedia: '+(err.message||'Gagal memeriksa akun')+'. Jika Google login belum kembali ke halaman ini, admin perlu menambahkan URL GitHub Pages ke Supabase Auth → URL Configuration → Redirect URLs.');}
 }
 async function loadMasterPop(){
  const select=$('#popMaster');
@@ -121,7 +137,11 @@ function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&'
 async function loadTechnicians(){
  const box=$('#technicianOptions');
  const {data,error}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('is_active',true).order('display_name');
- if(error)throw error;
+ if(error){
+  activeTechnicians=[{email:activeUser.email,display_name:activeUser.displayName,role:activeUser.role,is_active:true}];
+  box.innerHTML='<label class="multi-option"><input type="checkbox" name="technician_ids" value="'+escapeHtml(activeUser.email)+'" checked><span>'+escapeHtml(activeUser.displayName)+' · akun login</span></label><div class="field-note">Daftar seluruh tim dibatasi oleh policy keamanan Supabase. Multi-select tim belum tersedia sampai direktori akun read-only disiapkan.</div>';
+  return;
+ }
  activeTechnicians=(data||[]).filter(u=>['admin','technician'].includes(String(u.role).toLowerCase()));
  box.innerHTML=activeTechnicians.map(u=>'<label class="multi-option"><input type="checkbox" name="technician_ids" value="'+escapeHtml(u.email)+'"><span>'+escapeHtml(u.display_name)+' <small>· '+escapeHtml(u.role)+'</small></span></label>').join('')||'Tidak ada akun aktif yang dapat dipilih.';
  selectTechnician(activeUser.email);
