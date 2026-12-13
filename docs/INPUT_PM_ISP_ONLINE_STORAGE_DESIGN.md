@@ -159,3 +159,12 @@ PDF dibuat setelah data dan dokumentasi berhasil disimpan. Jika PDF gagal, janga
 - Browser belum upload foto atau INSERT laporan online.
 - Belum ada worker/Edge Function pembuat PDF otomatis.
 - Belum ada perubahan pada produksi atau workflow AppSheet.
+
+
+## 11. Keputusan arsitektur setelah audit Supabase (13 Desember 2026)
+
+Disepakati menggunakan tabel existing `public.trx_form_bb` untuk laporan online. Seluruh struktur form 9 tahap terbaru disimpan di `form_sections` JSONB. Kolom lama hanya diisi jika makna dan satuannya benar-benar cocok. Data historis 94 record dan integrasi AppSheet wajib dipertahankan.
+
+Audit read-only menemukan `id` sudah berupa BIGINT identity dengan sequence, RLS aktif, policy SELECT `read_all_bb` untuk authenticated, belum ada policy INSERT, dan bucket `pm-isp-dokumentasi` belum ada. Tidak ditemukan trigger pada `trx_form_bb` saat audit. Rincian lengkap ada di `docs/INPUT_PM_ISP_ONLINE_SUPABASE_AUDIT_20261213.md`.
+
+Keputusan ini hanya menyetujui desain. Migration belum dijalankan dan tidak ada perubahan database.
