@@ -41,7 +41,7 @@
 <div class="field full"><label>Tindakan yang dilakukan <span class="required">*</span></label><textarea name="action_taken" required></textarea></div>
 <div class="field full"><label>Catatan konfigurasi / perubahan</label><textarea name="config_change_notes"></textarea></div>
 </div></section>
-<section class="card"><h2>6. Dokumentasi pekerjaan</h2><p class="hint">Maksimal 10 MB per foto. JPG, PNG, atau WebP. Hindari menampilkan password, secret, atau data sensitif.</p><div class="uploadgrid">
+<section class="card"><h2>6. Dokumentasi pekerjaan</h2><p class="hint">Bisa menambahkan beberapa foto pada setiap tahap (Sebelum, Proses, dan Sesudah). Pilih beberapa foto sekaligus atau tekan “+ Tambah foto” untuk menambahkan foto berikutnya. Maksimal 10 MB per foto; JPG, PNG, atau WebP.</p><div class="uploadgrid">
 <div class="upload"><b>Sebelum</b><small>Kondisi awal / bukti gejala.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sebelum"><input type="text" name="caption_before" placeholder="Keterangan foto sebelum"><div class="preview"></div></div>
 <div class="upload"><b>Proses</b><small>Aktivitas pemeriksaan / penanganan.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="proses"><input type="text" name="caption_process" placeholder="Keterangan foto proses"><div class="preview"></div></div>
 <div class="upload"><b>Sesudah</b><small>Kondisi akhir / hasil pengujian.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sesudah"><input type="text" name="caption_after" placeholder="Keterangan foto sesudah"><div class="preview"></div></div>
@@ -79,13 +79,24 @@ $('#category').addEventListener('change',()=>{
  box.classList.remove('hidden');
  box.innerHTML='<b style="font-size:12px">Pemeriksaan khusus — '+$('#category').value+'</b><div class="grid" style="margin-top:10px">'+names.map((name,i)=>'<label class="field">'+name+'<input data-extra="'+i+'" placeholder="Isi '+name.toLowerCase()+'" style="margin-top:6px"></label>').join('')+'</div>';
 });
-document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',()=>{
- const preview=input.parentElement.querySelector('.preview');preview.innerHTML='';
- const files=[...input.files], allowed=['image/jpeg','image/png','image/webp'];
- const invalid=files.find(f=>!allowed.includes(f.type)||f.size>10*1024*1024);
- if(invalid){input.value='';saveStatus.className='status error';saveStatus.textContent='File ditolak. Gunakan JPG, PNG, WebP maksimal 10 MB per foto.';saveStatus.classList.remove('hidden');return}
- files.forEach(file=>{const img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);preview.appendChild(img)});
-}));
+function bindPhotoInput(input){
+ input.addEventListener('change',()=>{
+  const upload=input.closest('.upload'),preview=upload.querySelector('.preview');
+  const files=[...input.files],allowed=['image/jpeg','image/png','image/webp'];
+  const invalid=files.find(file=>!allowed.includes(file.type)||file.size>10*1024*1024);
+  if(invalid){input.value='';saveStatus.className='status error';saveStatus.textContent='File ditolak. Gunakan JPG, PNG, WebP maksimal 10 MB per foto.';saveStatus.classList.remove('hidden');return}
+  files.forEach(file=>{const img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);preview.appendChild(img)});
+  if(files.length&&!upload.querySelector('.add-photo')){
+   const add=document.createElement('button');add.type='button';add.className='add-photo';add.textContent='+ Tambah foto';
+   add.addEventListener('click',()=>{
+    const next=document.createElement('input');next.type='file';next.accept='image/jpeg,image/png,image/webp';next.multiple=true;next.dataset.stage=input.dataset.stage;
+    upload.insertBefore(next,upload.querySelector('.preview'));bindPhotoInput(next);next.click();
+   });
+   upload.insertBefore(add,upload.querySelector('.preview'));
+  }
+ });
+}
+document.querySelectorAll('input[type=file][data-stage]').forEach(bindPhotoInput);
 function setStatus(message,type=''){saveStatus.className='status '+type;saveStatus.textContent=message;saveStatus.classList.remove('hidden')}
 async function loginWithGoogle(){
  try{
