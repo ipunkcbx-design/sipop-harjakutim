@@ -168,3 +168,19 @@ Disepakati menggunakan tabel existing `public.trx_form_bb` untuk laporan online.
 Audit read-only menemukan `id` sudah berupa BIGINT identity dengan sequence, RLS aktif, policy SELECT `read_all_bb` untuk authenticated, belum ada policy INSERT, dan bucket `pm-isp-dokumentasi` belum ada. Tidak ditemukan trigger pada `trx_form_bb` saat audit. Rincian lengkap ada di `docs/INPUT_PM_ISP_ONLINE_SUPABASE_AUDIT_20261213.md`.
 
 Keputusan ini hanya menyetujui desain. Migration belum dijalankan dan tidak ada perubahan database.
+
+
+## 12. Keputusan operasional coexistence AppSheet dan SIPOP (13 Desember 2026)
+
+Keputusan pengguna: **AppSheet tetap menjadi aplikasi input utama untuk operasional harian sampai SIPOP benar-benar stabil dan bebas dari bug kritis.** SIPOP dikembangkan dan diuji secara bertahap; belum menggantikan AppSheet.
+
+Ketentuan kompatibilitas:
+1. AppSheet tetap menggunakan alur Google Sheet dan Google Apps Script/Webhook yang sedang berjalan.
+2. Jangan memutus, mengganti, atau mengubah integrasi AppSheet sebagai bagian dari migration SIPOP.
+3. Perubahan schema harus additive dan kompatibel; jangan rename/drop kolom lama atau mengubah arti/satuan kolom yang dipakai AppSheet.
+4. Laporan dari AppSheet yang tersinkron ke Supabase dan laporan yang kelak dikirim langsung dari SIPOP harus dapat dibedakan asalnya dan tidak boleh terduplikasi.
+5. Pengujian SIPOP dilakukan tanpa mengganggu input harian AppSheet. Gunakan data uji dan akun yang disetujui.
+6. Cutover hanya dilakukan setelah seluruh uji form, validasi, offline/draft, foto, sinkronisasi, idempotensi, PDF, role Admin/Teknisi, dan pemantauan dashboard lulus; pengguna memberikan persetujuan eksplisit.
+7. Sampai cutover disetujui, AppSheet tetap jalur produksi utama dan SIPOP merupakan jalur pengujian.
+
+Keputusan ini tidak mengaktifkan online submission, tidak menerapkan migration, dan tidak mengubah sistem produksi.
