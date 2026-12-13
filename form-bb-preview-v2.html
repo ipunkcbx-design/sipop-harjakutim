@@ -547,7 +547,14 @@ function updateTechSelectionSummary(id){
   row.classList.toggle('bg-slate-50',!box.checked);
  });
 }
+function acpdbSpecialControl(clean,id){
+ if(clean==='Jenis ACPDB')return '<select id="'+id+'" class="field"><option value="">Pilih jenis phasa ACPDB</option><option value="1 Phasa">1 Phasa</option><option value="3 Phasa">3 Phasa</option></select>';
+ const m=clean.match(/^Jumlah MCB Cabang ACPDB Fasa ([RST])$/);
+ if(m)return '<select id="'+id+'" class="field"><option value="">Pilih jumlah cabang fasa '+m[1]+'</option>'+Array.from({length:9},(_,n)=>'<option value="'+n+'">'+n+' cabang</option>').join('')+'</select>';
+ return null;
+}
 function fieldHTML(label,idx){const clean=label.trim(),id='f-'+idx+'-'+slug(clean),computed=formulaFields.has(clean),kind=computed?'text':inputType(clean);let control='';
+const acpdbControl=acpdbSpecialControl(clean,id);if(acpdbControl)return '<div class="field-wrap"><label class="field-label" for="'+id+'">'+clean+'</label>'+acpdbControl+'</div>';
 if(/^Nama Beban MCB Cabang DCPDB /.test(clean)){
  control='<input id="'+id+'" type="text" inputmode="text" class="field" placeholder="Isi nama perangkat/beban yang disuplai MCB cabang">';
  return '<div class="field-wrap"><label class="field-label" for="'+id+'">'+clean+'</label>'+control+'<p class="text-[10px] text-slate-400 mt-1 leading-relaxed">Isi nama perangkat atau beban yang disuplai oleh MCB cabang ini, misalnya DWDM, SDH, NPE, atau perangkat lainnya.</p></div>';
@@ -880,6 +887,33 @@ function currentStepFieldIds(){
  steps[current].groups.forEach(g=>groups[g].fields.forEach((f,i)=>ids.push('f-'+g+'-'+i+'-'+slug(f.trim()))));
  return ids;
 }
+function applyAcpdbVisibility(){
+ const enabled=String(valueOf('Ada ACPDB?')).trim().toUpperCase()==='Y';
+ const setField=(label,visible)=>{
+  const id=fieldId(label),el=id&&document.getElementById(id),wrap=el&&el.closest('.field-wrap');
+  if(!wrap)return;
+  wrap.classList.toggle('hide',!visible);
+  wrap.querySelectorAll('input,select,textarea').forEach(control=>{control.disabled=!visible});
+ };
+ setField('Ada ACPDB?',true);
+ setField('Jenis ACPDB',enabled);
+ const type=String(valueOf('Jenis ACPDB')).trim();
+ const phases=type==='1 Phasa'?['R']:type==='3 Phasa'?['R','S','T']:[];
+ for(const ph of ['R','S','T']){
+  const active=enabled&&phases.includes(ph);
+  const mainLabels=groups[9].fields.filter(label=>label.includes('Fasa '+ph)&&!label.startsWith('Jumlah MCB Cabang ACPDB'));
+  mainLabels.forEach(label=>setField(label,active));
+  const countLabel='Jumlah MCB Cabang ACPDB Fasa '+ph;
+  setField(countLabel,active);
+  const raw=String(valueOf(countLabel)||'').trim();
+  const count=raw===''?0:Math.max(0,Math.min(8,Number.parseInt(raw,10)||0));
+  for(let n=1;n<=8;n++){
+   const visible=active&&n<=count;
+   const suffix='MCB Cabang '+ph+'-'+n;
+   ['Merk '+suffix,'Nama Beban '+suffix,'Kapasitas '+suffix,'Load '+suffix,'Utilisasi '+suffix].forEach(label=>setField(label,visible));
+  }
+ }
+}
 function validateCurrentStep(showErrors=false){
  const errors=[];
  currentStepFieldIds().forEach(id=>{
@@ -924,8 +958,8 @@ function initSignaturePads(){
   canvas.onpointerup=end;canvas.onpointercancel=end;canvas.onpointerleave=end;
  });
 }
-function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div>'+'<div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>{try{return (group.title==='Form Dokumentasi'&&f==='Progress'?'<div class="mx-3 mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3"><div class="text-xs font-extrabold text-blue-900 mb-2">PETUNJUK PENGISIAN SUMMARY PEKERJAAN</div><div class="space-y-2 text-[11px] leading-relaxed text-slate-700"><p><b>Progress</b><br>Isi kegiatan atau tindakan pekerjaan yang dilakukan oleh teknisi.</p><p><b>Laporan Progress</b><br>Isi hasil dari kegiatan yang telah dilakukan.</p><p><b>Temuan</b><br>Diisi hanya apabila terdapat temuan yang belum diselesaikan pada hari yang sama. Jika temuan sudah selesai pada hari yang sama, tidak perlu diisi di bagian Temuan; cukup tuliskan pada Progress dan Laporan Progress.</p><p><b>Rekomendasi / Tindak Lanjut</b><br>Isi saran tindak lanjut untuk temuan yang belum selesai, berdasarkan analisa awal di lapangan.</p></div></div>':'')+fieldHTML(f,g+'-'+i)}catch(err){console.error('Form BB field render error',f,err);return '<div class="field-wrap border border-rose-200 bg-rose-50 p-3"><strong class="text-rose-700">'+f+'</strong><p class="text-xs text-rose-600">Gagal menampilkan field: '+String(err.message||err)+'</p></div>'}}).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;initSignaturePads();restorePhotoDraftsForCurrentStep();document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id)){if(el.multiple){const chosen=String(draftValues[el.id]).split(',').map(x=>x.trim());Array.from(el.options).forEach(o=>o.selected=chosen.includes(o.value))}else if(el.id===fieldId('Nama POP')){const pop=masterPopOptions.find(x=>x.kode_pop===draftValues[el.id]||x.label===draftValues[el.id]);el.value=pop?pop.label:draftValues[el.id]}else el.value=draftValues[el.id] }});document.querySelectorAll('#formSections input[data-enumlist-for]').forEach(box=>{const saved=String(draftValues[box.dataset.enumlistFor]||'').split(', ').filter(Boolean);box.checked=saved.includes(box.dataset.enumlistValue)});const techPicker=document.querySelector('#formSections input[data-enumlist-for][data-enumlist-value]');if(techPicker)updateTechSelectionSummary(techPicker.dataset.enumlistFor);document.querySelectorAll('#formSections input[data-enum-radio-for]').forEach(radio=>{radio.checked=String(draftValues[radio.dataset.enumRadioFor]||'')===radio.value});calculateFormulas();updateRectifierUtilization();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
-document.getElementById('formSections').addEventListener('input',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(', '):el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
+function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div>'+'<div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>{try{return (group.title==='Form Dokumentasi'&&f==='Progress'?'<div class="mx-3 mt-3 rounded-xl border border-blue-200 bg-blue-50 p-3"><div class="text-xs font-extrabold text-blue-900 mb-2">PETUNJUK PENGISIAN SUMMARY PEKERJAAN</div><div class="space-y-2 text-[11px] leading-relaxed text-slate-700"><p><b>Progress</b><br>Isi kegiatan atau tindakan pekerjaan yang dilakukan oleh teknisi.</p><p><b>Laporan Progress</b><br>Isi hasil dari kegiatan yang telah dilakukan.</p><p><b>Temuan</b><br>Diisi hanya apabila terdapat temuan yang belum diselesaikan pada hari yang sama. Jika temuan sudah selesai pada hari yang sama, tidak perlu diisi di bagian Temuan; cukup tuliskan pada Progress dan Laporan Progress.</p><p><b>Rekomendasi / Tindak Lanjut</b><br>Isi saran tindak lanjut untuk temuan yang belum selesai, berdasarkan analisa awal di lapangan.</p></div></div>':'')+fieldHTML(f,g+'-'+i)}catch(err){console.error('Form BB field render error',f,err);return '<div class="field-wrap border border-rose-200 bg-rose-50 p-3"><strong class="text-rose-700">'+f+'</strong><p class="text-xs text-rose-600">Gagal menampilkan field: '+String(err.message||err)+'</p></div>'}}).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;initSignaturePads();restorePhotoDraftsForCurrentStep();document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id)){if(el.multiple){const chosen=String(draftValues[el.id]).split(',').map(x=>x.trim());Array.from(el.options).forEach(o=>o.selected=chosen.includes(o.value))}else if(el.id===fieldId('Nama POP')){const pop=masterPopOptions.find(x=>x.kode_pop===draftValues[el.id]||x.label===draftValues[el.id]);el.value=pop?pop.label:draftValues[el.id]}else el.value=draftValues[el.id] }});document.querySelectorAll('#formSections input[data-enumlist-for]').forEach(box=>{const saved=String(draftValues[box.dataset.enumlistFor]||'').split(', ').filter(Boolean);box.checked=saved.includes(box.dataset.enumlistValue)});const techPicker=document.querySelector('#formSections input[data-enumlist-for][data-enumlist-value]');if(techPicker)updateTechSelectionSummary(techPicker.dataset.enumlistFor);document.querySelectorAll('#formSections input[data-enum-radio-for]').forEach(radio=>{radio.checked=String(draftValues[radio.dataset.enumRadioFor]||'')===radio.value});calculateFormulas();updateRectifierUtilization();applyVisibility();applyAcpdbVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
+document.getElementById('formSections').addEventListener('input',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(', '):el.value;calculateFormulas();applyVisibility();applyAcpdbVisibility();saveDraftLocal()}});
 document.getElementById('formSections').addEventListener('change',e=>{if(e.target?.matches('input[type="file"]'))handlePhotoDraftChange(e.target)});
 document.getElementById('formSections').addEventListener('change',e=>{
  const el=e.target;
@@ -940,7 +974,7 @@ document.getElementById('formSections').addEventListener('change',e=>{
   if(targetId===fieldId('Nama Pelaksana'))updateTechSelectionSummary(targetId);
   saveDraftLocal();return;
  }
- if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(', '):el.value;calculateFormulas();applyVisibility();saveDraftLocal()}
+ if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(', '):el.value;calculateFormulas();applyVisibility();applyAcpdbVisibility();saveDraftLocal()}
 });
 // Hitung ulang utilisasi setiap input berubah; output dicari berdasarkan akhiran ID field.
 document.addEventListener('input',function(e){
