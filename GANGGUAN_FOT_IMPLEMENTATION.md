@@ -9,9 +9,11 @@ This module records active-device and service/configuration faults only: Link Do
 - No writes to `trx_report_harian`, `trx_form_bb`, Google Sheets, Apps Script, AppSheet triggers, or existing Storage buckets.
 - Work is isolated on branch `feature/form-gangguan-fot-isolated`; production `main` is untouched.
 - The migration was applied to Supabase project `engyuzaleykweuymexso`; post-apply checks confirmed both tables exist with RLS enabled and the private bucket exists.
-- `gangguan-fot.html` is the Supabase-connected form page. It uses the existing Supabase JS session and publishable key; no service-role key is present.
+- `report-harian.html` is the unified Report Harian category selector with four choices: Gangguan FOT, FOC, Survey, and Migrasi.
+- `gangguan-fot.html` is the Supabase-connected Gangguan FOT form reached from the selector. It uses the existing Supabase JS session and publishable key; no service-role key is present.
+- FOC, Survey, and Migrasi are visible as choices but intentionally remain inactive until their field definitions and workflows are agreed; no fields have been invented.
 - `gangguan-fot-preview.html` remains a local-only preview.
-- The SIPOP navigation entry is currently Admin-only because the current main-app Google OAuth acceptance flow only admits the registered Admin ISP email. Technician sign-in must be extended separately before technicians can use this integrated page.
+- The standalone Gangguan FOT navigation entry has been removed. The existing Report Harian page now has a `Buat Report Harian` button that opens the unified selector.
 
 ## Data model
 ### trx_gangguan_fot
@@ -34,17 +36,21 @@ Bucket is private. Uploads are limited to JPEG, PNG, WebP, maximum 10 MiB per fi
 
 ## Current rollout status
 1. Migration applied and verified: both new tables have RLS enabled, the private bucket exists, and the FOT tables are empty pending a deliberate test submission.
-2. Integrated page created at `gangguan-fot.html`; it validates an active `sipop_user_access` account and writes only to the two FOT tables and dedicated bucket.
-3. Admin-only navigation entry added to the feature-branch copy of `index.html`.
-4. No test report or test photos have been submitted yet. End-to-end browser testing remains pending.
-5. Technician sign-in is not yet wired into the main SIPOP app; its existing Google OAuth gate only accepts the registered Admin ISP account.
+2. `report-harian.html` created as the single entry point with four category choices.
+3. Existing Report Harian page in `index.html` now links to the selector; the separate Gangguan FOT sidebar item was removed.
+4. Gangguan FOT form remains at `gangguan-fot.html` and returns to the category selector.
+5. FOC, Survey, and Migrasi choices are displayed but not yet active pending their form requirements.
+6. No test report or test photos have been submitted yet. End-to-end browser testing remains pending.
+7. Technician sign-in is not yet wired into the main SIPOP app; its existing Google OAuth gate only accepts the registered Admin ISP account.
 
 ## Safe rollout sequence
-1. Test Admin access and one dummy report with three dummy images in the feature-branch deployment.
-2. Verify persistence after reload and inspect the report/documentation rows.
-3. Extend sign-in for active technician accounts without changing the existing Admin login path.
-4. Test technician ownership restrictions and admin cross-user access.
-5. Do not merge this feature branch into `main` until user acceptance.
+1. Review the unified Report Harian selector and confirm the four category labels and descriptions.
+2. Define the exact FOC, Survey, and Migrasi fields and workflows before activating those choices.
+3. Test Admin access and one dummy Gangguan FOT report with dummy images in the feature-branch deployment.
+4. Verify persistence after reload and inspect the report/documentation rows.
+5. Extend sign-in for active technician accounts without changing the existing Admin login path.
+6. Test technician ownership restrictions and admin cross-user access.
+7. Do not merge this feature branch into `main` until user acceptance.
 
 ## Manual acceptance checklist
 - [ ] Form is usable on a phone without horizontal scrolling.
