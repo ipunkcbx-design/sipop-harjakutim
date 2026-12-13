@@ -65,6 +65,82 @@ let activeUser=null, activeTechnicians=[], masterPopRows=[], selectedPopCode=nul
 const $=s=>document.querySelector(s);
 const form=$('#fotForm'), authStatus=$('#authStatus'), saveStatus=$('#saveStatus'), saveBtn=$('#saveBtn');
 const selectedPhotoFiles=[];
+const DRAFT_DB='sipop_fot_drafts_v1',DRAFT_STORE='drafts';
+let draftDb=null,draftTimer=null,restoringDraft=false;
+function openDraftDb(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('Browser tidak mendukung penyimpanan draft lokal.'));return;}
+  const req=indexedDB.open(DRAFT_DB,1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(DRAFT_STORE))req.result.createObjectStore(DRAFT_STORE,{keyPath:'userEmail'});};
+  req.onsuccess=()=>{draftDb=req.result;resolve(draftDb)};
+  req.onerror=()=>reject(req.error||new Error('Gagal membuka penyimpanan draft.'));
+ });
+}
+function draftKey(){return activeUser?.email?.toLowerCase()||null}
+function draftFormValues(){
+ const values={};
+ [...form.elements].forEach(el=>{
+  if(!el.name||el.type==='file'||el.type==='button'||el.type==='submit'||el.type==='reset')return;
+  if(el.type==='checkbox'){
+   if(!values[el.name])values[el.name]=[];
+   if(el.checked)values[el.name].push(el.value);
+  }else if(el.type==='radio'){if(el.checked)values[el.name]=el.value;}
+  else values[el.name]=el.value;
+ });
+ return values;
+}
+function setDraftIndicator(message){
+ let el=$('#draftStatus');
+ if(!el){el=document.createElement('div');el.id='draftStatus';el.className='status';el.style.marginTop='8px';authStatus.insertAdjacentElement('afterend',el);}
+ el.textContent=message;
+}
+async function saveDraftNow(){
+ if(!activeUser||restoringDraft||!draftDb)return;
+ const key=draftKey();if(!key)return;
+ const record={userEmail:key,savedAt:new Date().toISOString(),values:draftFormValues(),
+  pop:{code:selectedPopCode,name:selectedPopName,area:selectedPopArea},
+  photos:selectedPhotoFiles.map((item,index)=>({id:index,stage:item.stage,file:item.file,name:item.file.name,type:item.file.type,lastModified:item.file.lastModified}))};
+ try{
+  await new Promise((resolve,reject)=>{const tx=draftDb.transaction(DRAFT_STORE,'readwrite');tx.objectStore(DRAFT_STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Draft batal disimpan'));});
+  setDraftIndicator('Draft otomatis tersimpan di perangkat · '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}));
+ }catch(err){console.warn('Draft otomatis gagal disimpan',err);setDraftIndicator('Peringatan: draft belum tersimpan di perangkat. '+err.message);}
+}
+function scheduleDraftSave(){
+ if(restoringDraft||!activeUser)return;
+ setDraftIndicator('Menyimpan draft otomatis...');
+ clearTimeout(draftTimer);draftTimer=setTimeout(saveDraftNow,650);
+}
+async function loadDraft(){
+ if(!draftDb||!activeUser)return false;
+ const record=await new Promise((resolve,reject)=>{const tx=draftDb.transaction(DRAFT_STORE,'readonly');const req=tx.objectStore(DRAFT_STORE).get(draftKey());req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});
+ if(!record)return false;
+ restoringDraft=true;
+ try{
+  Object.entries(record.values||{}).forEach(([name,val])=>{
+   const elements=[...form.querySelectorAll('[name="'+CSS.escape(name)+'"]')];
+   elements.forEach(el=>{
+    if(el.type==='checkbox')el.checked=Array.isArray(val)&&val.includes(el.value);
+    else if(el.type==='radio')el.checked=el.value===val;
+    else el.value=val??'';
+   });
+  });
+  selectedPopCode=record.pop?.code||null;selectedPopName=record.pop?.name||null;selectedPopArea=record.pop?.area||null;
+  $('#popMaster').value=selectedPopCode||'';
+  if(selectedPopName)$('#popSearch').value=selectedPopName;
+  if(selectedPopArea)form.elements.area.value=selectedPopArea;
+  selectedPhotoFiles.splice(0,...[]);
+  (record.photos||[]).forEach(photo=>{if(photo.file)selectedPhotoFiles.push({file:photo.file,stage:photo.stage});});
+  ['sebelum','proses','sesudah'].forEach(renderPhotoStage);
+ }finally{restoringDraft=false;}
+ setDraftIndicator('Draft sebelumnya dipulihkan dari perangkat · '+new Date(record.savedAt).toLocaleString('id-ID'));
+ return true;
+}
+async function clearDraft(){
+ if(!draftDb||!activeUser)return;
+ await new Promise((resolve,reject)=>{const tx=draftDb.transaction(DRAFT_STORE,'readwrite');tx.objectStore(DRAFT_STORE).delete(draftKey());tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+ setDraftIndicator('Draft lokal sudah dibersihkan.');
+}
+
 const stageCaption={sebelum:'before',proses:'process',sesudah:'after'};
 function renderPhotoStage(stage){
  const upload=document.querySelector('.upload[data-upload-stage="'+stage+'"]');
@@ -79,11 +155,11 @@ function renderPhotoStage(stage){
    const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';
    picker.onchange=()=>{const file=picker.files?.[0];if(!file)return;
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){setStatus('File pengganti harus JPG, PNG, atau WebP maksimal 10 MB.','error');return;}
-    item.file=file;renderPhotoStage(stage);
+    item.file=file;renderPhotoStage(stage);scheduleDraftSave();
    };picker.click();
   });
   const remove=document.createElement('button');remove.type='button';remove.className='remove-photo';remove.textContent='Hapus';
-  remove.addEventListener('click',()=>{const index=selectedPhotoFiles.indexOf(item);if(index>=0)selectedPhotoFiles.splice(index,1);renderPhotoStage(stage)});
+  remove.addEventListener('click',()=>{const index=selectedPhotoFiles.indexOf(item);if(index>=0)selectedPhotoFiles.splice(index,1);renderPhotoStage(stage);scheduleDraftSave()});
   actions.append(replace,remove);card.append(img,name,actions);preview.appendChild(card);
  });
 }
@@ -94,14 +170,14 @@ function bindPhotoInput(input){
   if(invalid){setStatus('File ditolak. Gunakan JPG, PNG, WebP maksimal 10 MB per foto.','error');input.value='';return;}
   files.forEach(file=>selectedPhotoFiles.push({file,stage}));
   input.value='';
-  renderPhotoStage(stage);
+  renderPhotoStage(stage);scheduleDraftSave();
  });
 }
 document.querySelectorAll('input[type=file][data-stage]').forEach(bindPhotoInput);
 document.querySelectorAll('.upload[data-upload-stage]').forEach(upload=>{
  const stage=upload.dataset.uploadStage;
  const add=document.createElement('button');add.type='button';add.className='add-photo';add.textContent='+ Tambah foto';
- add.addEventListener('click',()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.multiple=true;picker.onchange=()=>{const files=[...picker.files],bad=files.find(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024);if(bad){setStatus('File ditolak. Gunakan JPG, PNG, WebP maksimal 10 MB per foto.','error');return;}files.forEach(file=>selectedPhotoFiles.push({file,stage}));renderPhotoStage(stage)};picker.click();});
+ add.addEventListener('click',()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.multiple=true;picker.onchange=()=>{const files=[...picker.files],bad=files.find(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024);if(bad){setStatus('File ditolak. Gunakan JPG, PNG, WebP maksimal 10 MB per foto.','error');return;}files.forEach(file=>selectedPhotoFiles.push({file,stage}));renderPhotoStage(stage);scheduleDraftSave()};picker.click();});
  upload.appendChild(add);
 });
 form.addEventListener('reset',()=>{selectedPhotoFiles.splice(0);document.querySelectorAll('.preview').forEach(preview=>preview.innerHTML='');});
@@ -152,8 +228,8 @@ async function init(){
   await loadMasterPop();
   await loadTechnicians();
   form.classList.remove('hidden');
-  const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  form.elements.reported_at.value=local;
+  try{await openDraftDb();const restored=await loadDraft();if(!restored){const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);form.elements.reported_at.value=local;setDraftIndicator('Draft otomatis aktif. Isian dan foto disimpan di perangkat ini.');}}
+  catch(draftError){console.warn('Draft lokal tidak tersedia',draftError);setDraftIndicator('Autosave lokal tidak tersedia pada browser ini: '+draftError.message);}
  }catch(err){showLogin('Akses belum tersedia: '+(err.message||'Gagal memeriksa akun')+'. Jika Google login belum kembali ke halaman ini, admin perlu menambahkan URL GitHub Pages ke Supabase Auth → URL Configuration → Redirect URLs.');}
 }
 async function loadMasterPop(){
@@ -266,14 +342,23 @@ form.addEventListener('submit',async e=>{
   const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='btn primary';exportBtn.style.marginTop='10px';exportBtn.textContent='Export PDF Laporan';
   exportBtn.addEventListener('click',()=>window.open('gangguan-fot-report.html?id='+encodeURIComponent(reportId),'_blank','noopener'));
   saveStatus.append(successText,exportBtn);saveStatus.classList.remove('hidden');
-  form.reset();selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popSearchResults').classList.add('hidden');
+  await clearDraft();form.reset();selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popSearchResults').classList.add('hidden');
   const now=new Date();form.elements.reported_at.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);selectTechnician(activeUser.email);
  }catch(err){
   if(uploaded.length&&!(err.message||'').includes('metadata foto')){try{await sb.storage.from(BUCKET).remove(uploaded)}catch(cleanErr){console.warn('Cleanup upload gagal',cleanErr)}}
   setStatus('Gagal menyimpan. Isian form dan foto tetap dipertahankan. '+(err.message||'Periksa koneksi dan hak akses Supabase.'),'error');
  }finally{saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan'}
 });
-form.addEventListener('reset',()=>{setTimeout(()=>document.querySelectorAll('.preview').forEach(p=>p.innerHTML=''),0)});
+form.addEventListener('input',scheduleDraftSave);
+form.addEventListener('change',scheduleDraftSave);
+form.addEventListener('reset',()=>{
+ setTimeout(()=>{
+  selectedPhotoFiles.splice(0);
+  document.querySelectorAll('.preview').forEach(p=>p.innerHTML='');
+  if(activeUser&&!restoringDraft)clearDraft().catch(err=>console.warn('Draft cleanup gagal',err));
+ },0);
+});
+
 init();
 </script>
 </body></html>
