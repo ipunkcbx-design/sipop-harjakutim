@@ -30,16 +30,21 @@ Bucket is private. Uploads are limited to JPEG, PNG, WebP, maximum 10 MiB per fi
 - Technicians can read/update their own reports; active admins can read/update all reports.
 - Documentation metadata access is scoped through the parent report.
 - Storage objects are scoped by the first folder (authenticated email); admins can read/delete across this dedicated bucket.
-- Recheck policies and grants in a non-production test before applying the migration.
+- Policies and grants were checked after migration; end-to-end browser and per-role tests are still pending.
+
+## Current rollout status
+1. Migration applied and verified: both new tables have RLS enabled, the private bucket exists, and the FOT tables are empty pending a deliberate test submission.
+2. Integrated page created at `gangguan-fot.html`; it validates an active `sipop_user_access` account and writes only to the two FOT tables and dedicated bucket.
+3. Admin-only navigation entry added to the feature-branch copy of `index.html`.
+4. No test report or test photos have been submitted yet. End-to-end browser testing remains pending.
+5. Technician sign-in is not yet wired into the main SIPOP app; its existing Google OAuth gate only accepts the registered Admin ISP account.
 
 ## Safe rollout sequence
-1. Review this branch and test the standalone form preview on phone and desktop.
-2. Review the SQL migration and RLS policies.
-3. Apply the migration only after explicit production rollout approval; first verify project backup/restore readiness.
-4. Verify new tables and private bucket exist, and verify existing AppSheet tables and triggers are unchanged.
-5. Connect the form using the existing signed-in Supabase session (no service-role key in frontend).
-6. Test with one dummy report and three dummy images; confirm technician/admin access rules.
-7. Only then add a navigation entry in the SIPOP main application. Do not merge this feature branch into `main` until user acceptance.
+1. Test Admin access and one dummy report with three dummy images in the feature-branch deployment.
+2. Verify persistence after reload and inspect the report/documentation rows.
+3. Extend sign-in for active technician accounts without changing the existing Admin login path.
+4. Test technician ownership restrictions and admin cross-user access.
+5. Do not merge this feature branch into `main` until user acceptance.
 
 ## Manual acceptance checklist
 - [ ] Form is usable on a phone without horizontal scrolling.
