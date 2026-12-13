@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIPOP — Gangguan FOC</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.top{background:#073b66;color:#fff;padding:18px 16px}.wrap{max-width:920px;margin:auto}.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{font-size:22px;margin:7px 0}.top p{font-size:12px;color:#dbeafe;margin:0}.top a{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:9px;padding:9px 11px;font-size:12px}.content{max-width:920px;margin:auto;padding:15px}.notice{padding:11px 13px;background:#fff7e6;border:1px solid #f1d69a;border-radius:12px;color:#80540b;font-size:12px;line-height:1.55;margin-bottom:13px}.card{background:#fff;border:1px solid #e1e8f0;border-radius:15px;padding:16px;margin-bottom:12px}.card h2{font-size:15px;margin:0 0 4px}.hint{font-size:12px;color:#64748b;margin:0 0 14px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}input,select,textarea{width:100%;border:1px solid #d6dfeb;border-radius:9px;padding:11px 12px;font:inherit;font-size:13px;background:#fff;color:#172033}textarea{min-height:78px;resize:vertical}.req{color:#dc2626}.upload{border:1px dashed #b7c5d6;border-radius:11px;padding:12px;background:#fbfdff}.upload b{font-size:12px}.upload small{display:block;color:#64748b;font-size:11px;margin:5px 0 9px}.upload input[type=file]{font-size:11px;padding:8px}.photo-list{display:grid;gap:9px;margin-top:10px}.photo{display:grid;grid-template-columns:76px 1fr;gap:9px;align-items:start;background:#f8fafc;border:1px solid #e5ebf2;border-radius:9px;padding:8px}.photo img{width:76px;height:76px;object-fit:cover;border-radius:7px}.photo textarea{min-height:60px}.status{font-size:12px;color:#475569;background:#f1f5f9;border-radius:9px;padding:10px;margin:10px 0}.actions{display:flex;justify-content:flex-end;padding:8px 0 24px}.btn{border:0;border-radius:10px;padding:12px 16px;background:#0877bd;color:#fff;font-weight:700;cursor:pointer}@media(max-width:620px){.content{padding:11px}.card{padding:13px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.toprow{align-items:flex-start}.top h1{font-size:20px}.actions{position:sticky;bottom:0;background:#f3f6fb;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}.btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Form Gangguan FOC</h1><p>Gangguan fisik jaringan fiber optik.</p></div><a href="report-harian.html">← Kembali</a></div></header>
+<main class="content">
+<div class="notice"><b>Preview rancangan field.</b> Isian dan foto hanya tampil di halaman ini untuk pemeriksaan desain. Belum terhubung ke database atau penyimpanan foto.</div>
+<form id="focForm">
+<section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas tiket, layanan, lokasi, dan pelaksana.</p><div class="grid">
+<div class="field"><label>Tanggal pelaksanaan <span class="req">*</span></label><input type="date" required></div>
+<div class="field"><label>Nomor WO / tiket <span class="req">*</span></label><input required placeholder="Nomor WO / tiket"></div>
+<div class="field"><label>Nomor insiden</label><input placeholder="Nomor insiden jika ada"></div>
+<div class="field"><label>Nama POP <span class="req">*</span></label><input required placeholder="Nama POP"></div>
+<div class="field"><label>Area</label><input placeholder="Area kerja"></div>
+<div class="field"><label>Nama pelaksana <span class="req">*</span></label><input required placeholder="Nama teknisi / tim"></div>
+<div class="field"><label>Nama layanan / link terdampak</label><input placeholder="Nama link / layanan"></div>
+<div class="field"><label>SID / ID layanan</label><input placeholder="SID jika tersedia"></div>
+<div class="field full"><label>Lokasi gangguan / koordinat</label><input placeholder="Alamat, patokan lokasi, atau koordinat GPS"></div>
+</div></section>
+<section class="card"><h2>2. Identifikasi gangguan</h2><div class="grid">
+<div class="field"><label>Jenis gangguan <span class="req">*</span></label><select required><option value="">Pilih jenis gangguan</option><option>FO Cut / kabel putus</option><option>Loss tinggi</option><option>Spanloss</option><option>Core bermasalah</option><option>Konektor / patchcord</option><option>ODF bermasalah</option><option>Joint Closure bermasalah</option><option>Lainnya</option></select></div>
+<div class="field"><label>Dampak gangguan <span class="req">*</span></label><select required><option value="">Pilih dampak</option><option>Down total</option><option>Degradasi layanan</option><option>Intermittent</option><option>Tidak berdampak layanan</option></select></div>
+<div class="field"><label>Segmen kabel / rute</label><input placeholder="Contoh: POP A – POP B"></div>
+<div class="field"><label>Core terdampak</label><input placeholder="Nomor / warna core"></div>
+<div class="field"><label>Titik A / POP asal</label><input placeholder="Nama titik A"></div>
+<div class="field"><label>Titik B / POP tujuan</label><input placeholder="Nama titik B"></div>
+<div class="field"><label>Penyebab gangguan</label><select><option value="">Pilih / belum diketahui</option><option>Pekerjaan pihak ketiga / konstruksi</option><option>Kabel tertarik / tertekuk</option><option>Kabel putus</option><option>Perangkat pasif / konektor</option><option>Joint / sambungan</option><option>Belum diketahui</option><option>Lainnya</option></select></div>
+<div class="field"><label>Jarak indikasi gangguan</label><input type="number" min="0" step="0.01" placeholder="Nilai jarak"><small>Gunakan satuan meter atau km pada keterangan.</small></div>
+<div class="field full"><label>Deskripsi / kronologi gangguan <span class="req">*</span></label><textarea required placeholder="Jelaskan gejala, waktu diketahui, kondisi jalur, dan dampak layanan."></textarea></div>
+</div></section>
+<section class="card"><h2>3. Pengukuran sebelum perbaikan</h2><p class="hint">Isi jika pengukuran awal dapat dilakukan. Tidak semua kondisi gangguan memungkinkan pengukuran sebelum perbaikan.</p><div class="grid">
+<div class="field"><label>Alat ukur</label><select><option value="">Pilih alat</option><option>OTDR</option><option>Optical Power Meter</option><option>Light Source</option><option>Lainnya</option></select></div>
+<div class="field"><label>Panjang gelombang (nm)</label><input type="number" placeholder="1310 / 1550"></div>
+<div class="field"><label>Redaman / power sebelum (dBm)</label><input type="number" step="0.01" placeholder="Nilai dBm"></div>
+<div class="field"><label>Jarak indikasi OTDR (m)</label><input type="number" step="0.1" placeholder="Jarak event"></div>
+<div class="field full"><label>Catatan hasil pengukuran awal</label><textarea placeholder="Ringkasan hasil ukur, kondisi trace, atau parameter lain."></textarea></div>
+</div></section>
+<section class="card"><h2>4. Penanganan / action</h2><div class="grid">
+<div class="field full"><label>Tindakan perbaikan <span class="req">*</span></label><select required><option value="">Pilih tindakan</option><option>Penelusuran / lokalisir gangguan</option><option>Splicing / penyambungan</option><option>Penggantian kabel</option><option>Perbaikan Joint Closure</option><option>Perbaikan ODF / konektor</option><option>Rerouting / penataan jalur</option><option>Lainnya</option></select></div>
+<div class="field full"><label>Detail pekerjaan <span class="req">*</span></label><textarea required placeholder="Uraikan langkah penanganan yang dilakukan."></textarea></div>
+<div class="field"><label>Jumlah core diperbaiki</label><input type="number" min="0" step="1"></div>
+<div class="field"><label>Jumlah titik sambungan / joint</label><input type="number" min="0" step="1"></div>
+<div class="field"><label>Material yang digunakan</label><input placeholder="Nama material"></div>
+<div class="field"><label>Jumlah material</label><input placeholder="Jumlah dan satuan"></div>
+<div class="field full"><label>Lokasi / koordinat titik perbaikan</label><input placeholder="Alamat, patokan lokasi, atau koordinat"></div>
+</div></section>
+<section class="card"><h2>5. Pengujian setelah perbaikan</h2><p class="hint">Lengkapi parameter yang tersedia setelah pekerjaan selesai.</p><div class="grid">
+<div class="field"><label>Redaman / power sesudah (dBm)</label><input type="number" step="0.01" placeholder="Nilai dBm"></div>
+<div class="field"><label>Jarak event OTDR sesudah (m)</label><input type="number" step="0.1" placeholder="Jarak event"></div>
+<div class="field"><label>Status link <span class="req">*</span></label><select required><option value="">Pilih status</option><option>Normal</option><option>Degradasi</option><option>Belum normal</option></select></div>
+<div class="field"><label>Status layanan <span class="req">*</span></label><select required><option value="">Pilih status</option><option>Up</option><option>Down</option><option>Monitoring</option></select></div>
+<div class="field full"><label>Hasil pengujian / verifikasi <span class="req">*</span></label><textarea required placeholder="Jelaskan hasil OTDR, redaman, dan pengujian layanan."></textarea></div>
+</div></section>
+<section class="card"><h2>6. Dokumentasi pekerjaan</h2><p class="hint">Unggah beberapa foto pada setiap tahap. Setiap foto memiliki caption sendiri. JPG, PNG, atau WebP; maksimal 10 MB per foto pada rancangan ini.</p>
+<div class="grid">
+<div class="upload"><b>Foto sebelum pekerjaan</b><small>Kondisi kabel, lokasi gangguan, ODF / closure. Minimal 1 foto.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sebelum"><div class="photo-list"></div></div>
+<div class="upload"><b>Foto proses pekerjaan</b><small>Penelusuran, splicing, penggantian kabel, atau perbaikan. Minimal 1 foto.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="proses"><div class="photo-list"></div></div>
+<div class="upload"><b>Foto sesudah pekerjaan</b><small>Kondisi akhir kabel, closure, ODF, dan lokasi. Minimal 1 foto.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sesudah"><div class="photo-list"></div></div>
+<div class="upload"><b>Hasil OTDR</b><small>Foto / screenshot hasil OTDR sebelum atau sesudah, jika tersedia.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="otdr"><div class="photo-list"></div></div>
+<div class="upload"><b>Hasil pengukuran lainnya</b><small>Foto alat ukur atau bukti nilai pengukuran, jika tersedia.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="pengukuran"><div class="photo-list"></div></div>
+</div></section>
+<section class="card"><h2>7. Summary pekerjaan</h2><div class="grid">
+<div class="field"><label>Status pekerjaan <span class="req">*</span></label><select required><option value="">Pilih status</option><option>Done</option><option>Progress</option><option>Pending</option></select></div>
+<div class="field"><label>Status akhir layanan</label><select><option value="">Pilih status</option><option>Normal</option><option>Monitoring</option><option>Belum normal</option></select></div>
+<div class="field"><label>Jam mulai</label><input type="time"></div>
+<div class="field"><label>Jam selesai</label><input type="time"></div>
+<div class="field full"><label>Resume pekerjaan <span class="req">*</span></label><textarea required placeholder="Ringkasan pekerjaan dan hasil akhirnya."></textarea></div>
+<div class="field full"><label>Temuan yang belum selesai</label><textarea placeholder="Isi hanya jika masih ada temuan yang belum diselesaikan."></textarea></div>
+<div class="field full"><label>Action / tindak lanjut</label><textarea placeholder="Rencana tindak lanjut atau monitoring."></textarea></div>
+<div class="field full"><label>Catatan tambahan</label><textarea></textarea></div>
+</div></section>
+<div class="actions"><button class="btn" type="submit">Periksa kelengkapan form</button></div>
+</form>
+<div id="formStatus" class="status" hidden></div>
+</main>
+<script>
+document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',()=>{
+ const list=input.parentElement.querySelector('.photo-list');list.innerHTML='';
+ const files=[...input.files];const bad=files.find(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024);
+ if(bad){input.value='';list.textContent='File harus JPG, PNG, atau WebP dan maksimal 10 MB.';return}
+ files.forEach(file=>{
+  const row=document.createElement('div');row.className='photo';
+  const img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);
+  const caption=document.createElement('textarea');caption.placeholder='Caption untuk '+file.name;
+  row.append(img,caption);list.appendChild(row);
+ });
+}));
+document.querySelector('#focForm').addEventListener('submit',e=>{
+ e.preventDefault();const status=document.querySelector('#formStatus');status.hidden=false;
+ status.textContent='Field wajib sudah diperiksa oleh browser. Ini masih preview: data dan foto belum disimpan ke database.';
+ status.scrollIntoView({behavior:'smooth',block:'center'});
+});
+</script>
+</body></html>
