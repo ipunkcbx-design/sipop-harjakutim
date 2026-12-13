@@ -8,8 +8,10 @@ This module records active-device and service/configuration faults only: Link Do
 - Separate private Storage bucket: `gangguan-fot-dokumentasi`.
 - No writes to `trx_report_harian`, `trx_form_bb`, Google Sheets, Apps Script, AppSheet triggers, or existing Storage buckets.
 - Work is isolated on branch `feature/form-gangguan-fot-isolated`; production `main` is untouched.
-- The SQL migration in this branch is a proposal only. It has NOT been applied to Supabase production.
-- The HTML preview is not connected to Supabase. It validates locally and previews selected images only.
+- The migration was applied to Supabase project `engyuzaleykweuymexso`; post-apply checks confirmed both tables exist with RLS enabled and the private bucket exists.
+- `gangguan-fot.html` is the Supabase-connected form page. It uses the existing Supabase JS session and publishable key; no service-role key is present.
+- `gangguan-fot-preview.html` remains a local-only preview.
+- The SIPOP navigation entry is currently Admin-only because the current main-app Google OAuth acceptance flow only admits the registered Admin ISP email. Technician sign-in must be extended separately before technicians can use this integrated page.
 
 ## Data model
 ### trx_gangguan_fot
@@ -44,6 +46,8 @@ Bucket is private. Uploads are limited to JPEG, PNG, WebP, maximum 10 MiB per fi
 - [ ] Conditional checks change correctly for each fault category.
 - [ ] Before/process/after photos each have their own caption.
 - [ ] Unsupported file types are rejected.
+- [ ] An authenticated active Admin can open the integrated page.
+- [ ] An authenticated active Technician can sign in through SIPOP and open the page (not yet implemented).
 - [ ] A technician cannot read another technician's report or files.
 - [ ] An inactive account cannot create or access FOT records.
 - [ ] An admin can inspect reports for operational follow-up.
