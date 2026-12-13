@@ -10,7 +10,7 @@
 <body>
 <header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Form Gangguan FOC</h1><p>Gangguan fisik jaringan fiber optik.</p></div><a href="report-harian.html">← Kembali</a></div></header>
 <main class="content">
-<div class="notice"><b>Preview rancangan field.</b> Master POP dan daftar pelaksana dimuat dari Supabase untuk pemeriksaan tampilan. Simpan laporan dan upload foto belum diaktifkan.</div><div id="lookupStatus" class="status">Memuat Master POP dan akun SIPOP...</div>
+<div class="notice"><b>Autosave & PDF aktif.</b> Draft dan laporan disimpan lokal pada browser/perangkat ini. Setelah simpan, pilih “Save as PDF” pada dialog cetak. Penyimpanan pusat Supabase dan sinkronisasi lintas perangkat belum diaktifkan.</div><div id="lookupStatus" class="status">Memuat Master POP dan akun SIPOP...</div>
 <form id="focForm" hidden>
 <section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas tiket, layanan, lokasi, dan pelaksana.</p><div class="grid">
 <div class="field"><label>No. Insiden / Tiket <span class="req">*</span></label><input name="incident_no" required placeholder="Masukkan nomor insiden"></div>
@@ -33,13 +33,12 @@
 <div class="field"><label>Jarak indikasi gangguan</label><input type="number" min="0" step="0.01" placeholder="Nilai jarak"><small>Gunakan satuan meter atau km pada keterangan.</small></div>
 <div class="field full"><label>Deskripsi / kronologi gangguan <span class="req">*</span></label><textarea required placeholder="Jelaskan gejala, waktu diketahui, kondisi jalur, dan dampak layanan."></textarea></div>
 </div></section>
-<section class="card"><h2>3. Pengukuran sebelum perbaikan</h2><p class="hint">Isi jika pengukuran awal dapat dilakukan. Tidak semua kondisi gangguan memungkinkan pengukuran sebelum perbaikan.</p><div class="grid">
-<div class="field"><label>Alat ukur</label><select><option value="">Pilih alat</option><option>OTDR</option><option>Optical Power Meter</option><option>Light Source</option><option>Lainnya</option></select></div>
-<div class="field"><label>Panjang gelombang (nm)</label><input type="number" placeholder="1310 / 1550"></div>
-<div class="field"><label>Redaman / power sebelum (dBm)</label><input type="number" step="0.01" placeholder="Nilai dBm"></div>
-<div class="field"><label>Jarak indikasi OTDR (m)</label><input type="number" step="0.1" placeholder="Jarak event"></div>
-<div class="field full"><label>Catatan hasil pengukuran awal</label><textarea placeholder="Ringkasan hasil ukur, kondisi trace, atau parameter lain."></textarea></div>
-</div></section>
+<section class="card"><h2>3. Pengukuran sebelum perbaikan</h2><p class="hint">Isi nilai yang tersedia; kolom yang tidak dapat diukur boleh dikosongkan.</p><div class="grid">
+<div class="field"><label>OPM RX (dBm)</label><input name="before_opm_rx" type="number" step="0.01"></div><div class="field"><label>OPM TX (dBm)</label><input name="before_opm_tx" type="number" step="0.01"></div>
+<div class="field"><label>OTDR RX (dBm)</label><input name="before_otdr_rx" type="number" step="0.01"></div><div class="field"><label>OTDR TX (dBm)</label><input name="before_otdr_tx" type="number" step="0.01"></div>
+<div class="field"><label>Panjang gelombang (nm)</label><select name="before_wavelength"><option value="">Pilih</option><option>1310</option><option>1490</option><option>1550</option><option>1625</option></select></div>
+<div class="field"><label>Jarak indikasi OTDR (meter)</label><input name="before_otdr_distance" type="number" step="0.1"></div>
+<div class="field full"><label>Catatan hasil pengukuran awal</label><textarea name="before_measure_notes" placeholder="Ringkasan hasil ukur / kondisi trace"></textarea></div></div></section>
 <section class="card"><h2>4. Penanganan / action</h2><div class="grid">
 <div class="field full"><label>Tindakan perbaikan <span class="req">*</span></label><select required><option value="">Pilih tindakan</option><option>Penelusuran / lokalisir gangguan</option><option>Splicing / penyambungan</option><option>Penggantian kabel</option><option>Perbaikan Joint Closure</option><option>Perbaikan ODF / konektor</option><option>Rerouting / penataan jalur</option><option>Lainnya</option></select></div>
 <div class="field full"><label>Detail pekerjaan <span class="req">*</span></label><textarea required placeholder="Uraikan langkah penanganan yang dilakukan."></textarea></div>
@@ -49,13 +48,13 @@
 <div class="field"><label>Jumlah material</label><input placeholder="Jumlah dan satuan"></div>
 <div class="field full"><label>Lokasi / koordinat titik perbaikan</label><input placeholder="Alamat, patokan lokasi, atau koordinat"></div>
 </div></section>
-<section class="card"><h2>5. Pengujian setelah perbaikan</h2><p class="hint">Lengkapi parameter yang tersedia setelah pekerjaan selesai.</p><div class="grid">
-<div class="field"><label>Redaman / power sesudah (dBm)</label><input type="number" step="0.01" placeholder="Nilai dBm"></div>
-<div class="field"><label>Jarak event OTDR sesudah (m)</label><input type="number" step="0.1" placeholder="Jarak event"></div>
-<div class="field"><label>Status link <span class="req">*</span></label><select required><option value="">Pilih status</option><option>Normal</option><option>Degradasi</option><option>Belum normal</option></select></div>
-<div class="field"><label>Status layanan <span class="req">*</span></label><select required><option value="">Pilih status</option><option>Up</option><option>Down</option><option>Monitoring</option></select></div>
-<div class="field full"><label>Hasil pengujian / verifikasi <span class="req">*</span></label><textarea required placeholder="Jelaskan hasil OTDR, redaman, dan pengujian layanan."></textarea></div>
-</div></section>
+<section class="card"><h2>5. Pengujian setelah perbaikan</h2><p class="hint">Isi nilai pengukuran akhir yang tersedia.</p><div class="grid">
+<div class="field"><label>OPM RX (dBm)</label><input name="after_opm_rx" type="number" step="0.01"></div><div class="field"><label>OPM TX (dBm)</label><input name="after_opm_tx" type="number" step="0.01"></div>
+<div class="field"><label>OTDR RX (dBm)</label><input name="after_otdr_rx" type="number" step="0.01"></div><div class="field"><label>OTDR TX (dBm)</label><input name="after_otdr_tx" type="number" step="0.01"></div>
+<div class="field"><label>Panjang gelombang (nm)</label><select name="after_wavelength"><option value="">Pilih</option><option>1310</option><option>1490</option><option>1550</option><option>1625</option></select></div><div class="field"><label>Jarak event OTDR sesudah (meter)</label><input name="after_otdr_distance" type="number" step="0.1"></div>
+<div class="field"><label>Status link <span class="req">*</span></label><select name="link_status" required><option value="">Pilih status</option><option>Normal</option><option>Degradasi</option><option>Belum normal</option></select></div>
+<div class="field"><label>Status layanan <span class="req">*</span></label><select name="service_status" required><option value="">Pilih status</option><option>Up</option><option>Down</option><option>Monitoring</option></select></div>
+<div class="field full"><label>Hasil pengujian / verifikasi <span class="req">*</span></label><textarea name="verification_result" required placeholder="Jelaskan hasil OPM, OTDR, redaman, dan pengujian layanan."></textarea></div></div></section>
 <section class="card"><h2>6. Dokumentasi pekerjaan</h2><p class="hint">Unggah beberapa foto pada setiap tahap. Setiap foto memiliki caption sendiri. JPG, PNG, atau WebP; maksimal 10 MB per foto pada rancangan ini.</p>
 <div class="grid">
 <div class="upload"><b>Foto sebelum pekerjaan</b><small>Kondisi kabel, lokasi gangguan, ODF / closure. Minimal 1 foto.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sebelum"><div class="photo-list"></div></div>
@@ -74,7 +73,7 @@
 <div class="field full"><label>Action / tindak lanjut</label><textarea placeholder="Rencana tindak lanjut atau monitoring."></textarea></div>
 <div class="field full"><label>Catatan tambahan</label><textarea></textarea></div>
 </div></section>
-<div class="actions"><button class="btn" type="submit">Periksa kelengkapan form</button></div>
+<div class="actions"><button class="btn" type="submit">Simpan Laporan & Export PDF</button></div>
 </form>
 <div id="formStatus" class="status" hidden></div>
 </main>
@@ -84,6 +83,18 @@ const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const FOC_DB='sipop_foc_local_v1',FOC_STORE='reports';let focDb=null,focTimer=null,focRestoring=false,focPhotos=[];
+function openFocDb(){return new Promise((resolve,reject)=>{const q=indexedDB.open(FOC_DB,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(FOC_STORE))q.result.createObjectStore(FOC_STORE,{keyPath:'id'});};q.onsuccess=()=>{focDb=q.result;resolve(focDb)};q.onerror=()=>reject(q.error);});}
+function ensureNames(){[...$('#focForm').elements].forEach((e,i)=>{if(!e.name&&!['file','submit','button','reset'].includes(e.type))e.name='field_'+i;});}
+function valuesNow(){const v={};[...$('#focForm').elements].forEach(e=>{if(!e.name||['file','submit','button'].includes(e.type))return;if(e.type==='checkbox'){v[e.name]??=[];if(e.checked)v[e.name].push(e.value);}else if(e.type==='radio'){if(e.checked)v[e.name]=e.value;}else v[e.name]=e.value;});v._pop={code:selectedPopCode,name:selectedPopName,area:selectedPopArea};v._photos=focPhotos.map(p=>({stage:p.stage,file:p.file,caption:p.caption||''}));return v;}
+function draftMsg(t){let el=$('#focDraftStatus');if(!el){el=document.createElement('div');el.id='focDraftStatus';el.className='status';$('#lookupStatus').insertAdjacentElement('afterend',el);}el.textContent=t;}
+async function putRecord(r){await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readwrite');tx.objectStore(FOC_STORE).put(r);tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});}
+async function saveDraft(){if(!focDb||!activeUser||focRestoring)return;await putRecord({id:'draft:'+activeUser.email.toLowerCase(),kind:'draft',savedAt:new Date().toISOString(),values:valuesNow()});draftMsg('Draft otomatis tersimpan di perangkat · '+new Date().toLocaleTimeString('id-ID'));}
+function queueDraft(){if(focRestoring||!activeUser)return;draftMsg('Menyimpan draft...');clearTimeout(focTimer);focTimer=setTimeout(()=>saveDraft().catch(e=>draftMsg('Draft gagal disimpan: '+e.message)),500);}
+async function restoreDraft(){const rec=await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readonly'),q=tx.objectStore(FOC_STORE).get('draft:'+activeUser.email.toLowerCase());q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});if(!rec)return false;focRestoring=true;try{Object.entries(rec.values||{}).forEach(([n,val])=>{if(n.startsWith('_'))return;$('#focForm').querySelectorAll('[name="'+CSS.escape(n)+'"]').forEach(e=>{if(e.type==='checkbox')e.checked=Array.isArray(val)&&val.includes(e.value);else if(e.type==='radio')e.checked=e.value===val;else e.value=val??'';});});selectedPopCode=rec.values._pop?.code||null;selectedPopName=rec.values._pop?.name||null;selectedPopArea=rec.values._pop?.area||null;$('#popMaster').value=selectedPopCode||'';$('#popSearch').value=selectedPopName||'';$('#areaInput').value=selectedPopArea||'';focPhotos=(rec.values._photos||[]).map(p=>({...p}));renderPhotos();}finally{focRestoring=false;}draftMsg('Draft dipulihkan dari perangkat · '+new Date(rec.savedAt).toLocaleString('id-ID'));return true;}
+function renderPhotos(){document.querySelectorAll('input[type=file][data-stage]').forEach(input=>{const list=input.parentElement.querySelector('.photo-list');list.innerHTML='';focPhotos.filter(p=>p.stage===input.dataset.stage).forEach(p=>{const row=document.createElement('div');row.className='photo';const img=document.createElement('img');img.src=URL.createObjectURL(p.file);const cap=document.createElement('textarea');cap.value=p.caption||'';cap.placeholder='Caption foto';cap.addEventListener('input',()=>{p.caption=cap.value;queueDraft()});const del=document.createElement('button');del.type='button';del.className='btn';del.textContent='Hapus';del.style.padding='6px';del.addEventListener('click',()=>{focPhotos.splice(focPhotos.indexOf(p),1);renderPhotos();queueDraft()});row.append(img,cap,del);list.append(row);});});}
+function printPdf(record){const v=record.values,rows=Object.entries(v).filter(([k,x])=>!k.startsWith('_')&&x!==''&&x!=null).map(([k,x])=>'<tr><th>'+esc(k.replaceAll('_',' '))+'</th><td>'+esc(Array.isArray(x)?x.join(', '):x)+'</td></tr>').join('');const pics=(v._photos||[]).map((p,i)=>'<figure><img src="'+URL.createObjectURL(p.file)+'"><figcaption>'+esc(p.stage)+' · '+esc(p.caption||('Foto '+(i+1)))+'</figcaption></figure>').join('');const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk export PDF.');return;}w.document.write('<!doctype html><html><head><title>Laporan Gangguan FOC</title><style>body{font:12px Arial;color:#173b59;margin:28px}h1{color:#07436d}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd6e0;padding:7px;text-align:left}th{width:34%;background:#edf4fa;text-transform:capitalize}.photos{display:flex;flex-wrap:wrap;gap:12px}figure{width:30%;margin:0}img{max-width:100%;height:160px;object-fit:contain}figcaption{font-size:10px}@media print{button{display:none}}</style></head><body><h1>LAPORAN GANGGUAN FOC</h1><p>DANANTARA INDONESIA · PLN ICON PLUS · SIPOP HARJAKUTIM</p><table>'+rows+'</table><h2>Dokumentasi pekerjaan</h2><div class="photos">'+pics+'</div><script>window.onload=()=>setTimeout(()=>window.print(),700)<\\/script></body></html>');w.document.close();}
+
 let activeUser=null,masterPopRows=[],activeTechnicians=[],selectedPopCode=null,selectedPopName=null,selectedPopArea=null;
 async function loginWithGoogle(){
  const status=$('#lookupStatus');try{status.textContent='Mengarahkan ke login Google SIPOP...';const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href,queryParams:{prompt:'select_account'}}});if(error)throw error;}catch(err){status.textContent='Login Google gagal: '+err.message;status.style.color='#991b1b';}
@@ -117,28 +128,14 @@ async function loadLookups(){
   if(meErr)throw meErr;if(!me||!['admin','technician'].includes(String(me.role).toLowerCase())){await sb.auth.signOut();showLogin('Akun belum terdaftar aktif sebagai Admin / Technician di SIPOP.');return;}
   activeUser=me;await loadMasterPop();await loadTechnicians();
   status.textContent='Login terverifikasi: '+(me.display_name||email)+'. Master POP tersedia: '+masterPopRows.length+'. Pelaksana aktif: '+activeTechnicians.length+'.';
-  $('#focForm').hidden=false;
-  const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);$('#focForm').elements.reported_at.value=local;
+  $('#focForm').hidden=false;ensureNames();await openFocDb();const restored=await restoreDraft();if(!restored){const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);$('#focForm').elements.reported_at.value=local;}
+  $('#focForm').addEventListener('input',queueDraft);$('#focForm').addEventListener('change',queueDraft);
  }catch(err){showLogin('Gagal memeriksa akses: '+err.message+'. Periksa konfigurasi akses SIPOP.');}
 }
 
-document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',()=>{
- const list=input.parentElement.querySelector('.photo-list');list.innerHTML='';
- const files=[...input.files];const bad=files.find(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024);
- if(bad){input.value='';list.textContent='File harus JPG, PNG, atau WebP dan maksimal 10 MB.';return}
- files.forEach(file=>{
-  const row=document.createElement('div');row.className='photo';
-  const img=document.createElement('img');img.alt=file.name;img.src=URL.createObjectURL(file);
-  const caption=document.createElement('textarea');caption.placeholder='Caption untuk '+file.name;
-  row.append(img,caption);list.appendChild(row);
- });
-}));
+document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',()=>{const files=[...input.files],bad=files.find(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024);if(bad){input.value='';draftMsg('File harus JPG, PNG, atau WebP maksimal 10 MB.');return;}files.forEach(file=>focPhotos.push({file,stage:input.dataset.stage,caption:''}));input.value='';renderPhotos();queueDraft();}));
 loadLookups();
 
-document.querySelector('#focForm').addEventListener('submit',e=>{
- e.preventDefault();const status=document.querySelector('#formStatus');status.hidden=false;
- const team=[...document.querySelectorAll('input[name=technician_ids]:checked')];const popName=selectedPopName||'';if(!team.length){status.textContent='Pilih minimal satu pelaksana.';return;}if(!popName){status.textContent='Pilih POP dari hasil pencarian atau gunakan lokasi tambahan.';return;}status.textContent='Kelengkapan form diperiksa. POP: '+popName+' · Pelaksana: '+team.length+' orang. Ini masih preview: data dan foto belum disimpan ke database.';
- status.scrollIntoView({behavior:'smooth',block:'center'});
-});
+document.querySelector('#focForm').addEventListener('submit',async e=>{e.preventDefault();const status=$('#formStatus');status.hidden=false;const team=[...document.querySelectorAll('input[name=technician_ids]:checked')];if(!team.length){status.textContent='Pilih minimal satu pelaksana.';return;}if(!selectedPopName){status.textContent='Pilih POP dari hasil pencarian atau lokasi tambahan.';return;}if(!$('#focForm').reportValidity())return;try{await saveDraft();const record={id:'FOC-'+Date.now(),kind:'saved',savedAt:new Date().toISOString(),values:valuesNow()};await putRecord(record);await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readwrite');tx.objectStore(FOC_STORE).delete('draft:'+activeUser.email.toLowerCase());tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});status.textContent='Laporan tersimpan di perangkat. Pilih Save as PDF pada dialog cetak.';printPdf(record);}catch(err){status.textContent='Gagal menyimpan laporan: '+err.message;}status.scrollIntoView({behavior:'smooth',block:'center'});});
 </script>
 </body></html>
