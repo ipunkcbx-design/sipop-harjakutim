@@ -59,7 +59,7 @@ drop policy if exists fot_report_select_own_or_admin on public.trx_gangguan_fot;
 create policy fot_report_select_own_or_admin
 on public.trx_gangguan_fot for select to authenticated
 using (
-  created_by = lower(coalesce(auth.jwt() ->> 'email',''))
+  (created_by = lower(coalesce(auth.jwt() ->> 'email','')) and exists (select 1 from public.sipop_user_access ua where ua.email = lower(coalesce(auth.jwt() ->> 'email','')) and ua.is_active = true))
   or exists (
     select 1 from public.sipop_user_access ua
     where ua.email = lower(coalesce(auth.jwt() ->> 'email',''))
@@ -107,7 +107,7 @@ using (
     select 1 from public.trx_gangguan_fot r
     where r.id = report_id
       and (
-        r.created_by = lower(coalesce(auth.jwt() ->> 'email',''))
+        (r.created_by = lower(coalesce(auth.jwt() ->> 'email','')) and exists (select 1 from public.sipop_user_access ua where ua.email = lower(coalesce(auth.jwt() ->> 'email','')) and ua.is_active = true))
         or exists (
           select 1 from public.sipop_user_access ua
           where ua.email = lower(coalesce(auth.jwt() ->> 'email',''))
@@ -158,7 +158,7 @@ on storage.objects for select to authenticated
 using (
   bucket_id = 'gangguan-fot-dokumentasi'
   and (
-    (storage.foldername(name))[1] = lower(coalesce(auth.jwt() ->> 'email',''))
+    ((storage.foldername(name))[1] = lower(coalesce(auth.jwt() ->> 'email','')) and exists (select 1 from public.sipop_user_access ua where ua.email = lower(coalesce(auth.jwt() ->> 'email','')) and ua.is_active = true))
     or exists (
       select 1 from public.sipop_user_access ua
       where ua.email = lower(coalesce(auth.jwt() ->> 'email',''))
@@ -181,3 +181,7 @@ using (
     )
   )
 );
+
+-- Explicit table privileges for the SIPOP authenticated client.
+grant select, insert, update on public.trx_gangguan_fot to authenticated;
+grant select, insert on public.trx_gangguan_fot_dokumentasi to authenticated;
