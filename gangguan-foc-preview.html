@@ -133,9 +133,11 @@ document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.a
   row.append(img,caption);list.appendChild(row);
  });
 }));
+loadLookups();
+
 document.querySelector('#focForm').addEventListener('submit',e=>{
  e.preventDefault();const status=document.querySelector('#formStatus');status.hidden=false;
- const team=[...document.querySelectorAll('input[name=tech]:checked')];const pop=document.querySelector('#popMaster');const popName=pop.value==='__other__'?document.querySelector('#popExtra').value:pop.selectedOptions[0]?.textContent;if(!team.length){status.textContent='Pilih minimal satu pelaksana.';return;}if(!popName){status.textContent='Pilih POP atau isi lokasi tambahan.';return;}status.textContent='Kelengkapan form diperiksa. POP: '+popName+' · Pelaksana: '+team.length+' orang. Ini masih preview: data dan foto belum disimpan ke database.';
+ const team=[...document.querySelectorAll('input[name=technician_ids]:checked')];const popName=selectedPopName||'';if(!team.length){status.textContent='Pilih minimal satu pelaksana.';return;}if(!popName){status.textContent='Pilih POP dari hasil pencarian atau gunakan lokasi tambahan.';return;}status.textContent='Kelengkapan form diperiksa. POP: '+popName+' · Pelaksana: '+team.length+' orang. Ini masih preview: data dan foto belum disimpan ke database.';
  status.scrollIntoView({behavior:'smooth',block:'center'});
 });
 </script>
