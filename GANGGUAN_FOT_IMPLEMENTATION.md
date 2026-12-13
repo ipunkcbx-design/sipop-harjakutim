@@ -89,7 +89,7 @@ Bucket is private. Uploads are limited to JPEG, PNG, WebP, maximum 10 MiB per fi
 
 ## FOT PDF export
 - After a successful insert into `trx_gangguan_fot` and documentation metadata insert, the form displays an **Export PDF Laporan** button for the saved report ID.
-- `gangguan-fot-report.html?id=<report-uuid>` loads the saved report and documentation metadata using the signed-in Supabase user, creates short-lived signed URLs for private photos, and renders a 16:9 report.
+- `gangguan-fot-report.html?id=<report-uuid>` loads the saved report and documentation metadata using the signed-in Supabase user, creates short-lived signed URLs for private photos, and renders a 16:9 report aligned to `Contoh_Desain_Laporan_PM_ISP_SIPOP_Marunda.pptx`: SIPOP/PLN Icon Plus cover, executive-summary KPI cards, identity and technical detail pages, action/findings, grouped photo pages, and closing/sign-off page. Gangguan FOT-specific content replaces PM ISP electrical/rectifier sections.
 - Report sections: cover, highlight, report identity, investigation/findings, action/results, then photo pages grouped by Sebelum/Proses/Sesudah. All uploaded images are included, six per documentation page, with captions/filename.
 - PDF generation uses browser-side html2pdf.js; no service-role key, server PDF function, or legacy Report Harian/Form BB write is involved.
 - The export page is protected by the existing report SELECT RLS and private bucket SELECT policy. End-to-end browser export, image CORS, and mobile download acceptance tests remain pending.
