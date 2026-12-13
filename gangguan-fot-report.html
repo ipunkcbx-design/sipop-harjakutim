@@ -9,7 +9,7 @@
 :root{font-family:Arial,Helvetica,sans-serif;color:#172b45;background:#e9eef5}*{box-sizing:border-box}body{margin:0}.toolbar{position:sticky;top:0;z-index:5;background:#082f55;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}.toolbar button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;background:#f4c928;color:#12375b}.toolbar a{color:#fff;font-size:13px}.status{max-width:900px;margin:16px auto;padding:14px;background:#fff;border-radius:10px}.report{width:1280px;margin:18px auto}.page{width:1280px;height:720px;position:relative;overflow:hidden;background:#fff;margin:0 auto 18px;padding:58px 70px;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}.cover{background:linear-gradient(125deg,#062e57,#07518b 58%,#06294e);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:80px 100px}.cover:before{content:"";position:absolute;right:-100px;top:-140px;width:700px;height:700px;border:2px solid #4aa5d955;border-radius:50%;box-shadow:0 0 0 35px #4aa5d922,0 0 0 75px #4aa5d911}.brand{font-size:21px;font-weight:800;letter-spacing:2px;color:#f7d43b}.cover h1{font-size:52px;line-height:1.12;max-width:760px;margin:48px 0 20px;text-transform:uppercase}.cover .subtitle{font-size:22px;color:#dbeafe}.cover .covermeta{margin-top:55px;font-size:20px;color:#ffdf45;font-weight:700}.cover .small{font-size:15px;color:#cbdced;margin-top:12px}.cover .bottom{position:absolute;left:100px;right:100px;bottom:36px;border-top:1px solid #ffffff55;padding-top:15px;font-size:12px;color:#d5e5f4;display:flex;justify-content:space-between}.pagehead{position:absolute;left:0;right:0;top:0;height:18px;background:linear-gradient(90deg,#0877b8,#12a4ba)}.pagetitle{font-size:31px;font-weight:800;color:#123d68;text-transform:uppercase;margin:4px 0 24px}.brandmini{position:absolute;right:65px;top:45px;font-weight:800;color:#0c4775;font-size:16px}.summary{font-size:18px;color:#52677e;margin-top:-14px;margin-bottom:22px}.table{width:100%;border-collapse:collapse;font-size:16px}.table th{background:#123d68;color:#fff;text-align:left;padding:15px 16px;font-size:14px;text-transform:uppercase;letter-spacing:.4px}.table td{padding:15px 16px;border:1px solid #d5deea;background:#e8eef6;vertical-align:top;line-height:1.35}.table tr:nth-child(even) td{background:#f5f7fa}.table td:first-child{font-weight:700;width:25%;color:#234b70}.footer{position:absolute;bottom:22px;right:40px;color:#52708f;font-size:12px}.pill{display:inline-block;padding:7px 12px;border-radius:20px;background:#dff3e9;color:#17613c;font-weight:700;font-size:13px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{border:1px solid #d4dfeb;border-radius:10px;overflow:hidden}.panel h3{margin:0;background:#0d4b78;color:#fff;padding:12px 15px;font-size:16px}.panel .body{padding:14px 16px;font-size:15px;line-height:1.5;white-space:pre-wrap;min-height:100px;background:#f4f7fb}.docs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.doc{border:1px solid #d5deea;border-radius:9px;overflow:hidden;background:#f6f8fb;min-height:235px}.doc img{display:block;width:100%;height:210px;object-fit:contain;background:#e6ebf1}.doc .cap{padding:9px 11px;font-size:13px;line-height:1.35}.doc .cap b{display:block;color:#164b78;margin-bottom:4px}.empty{padding:35px;background:#f1f5f9;color:#64748b;text-align:center;border:1px dashed #9fb0c4;border-radius:10px}.docpage-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.docpage-title span{color:#60748b;font-size:14px}.muted{color:#62758b}.hidden{display:none!important}
 @media(max-width:800px){.report{transform-origin:top left;transform:scale(.5);margin:10px 0;height:auto}.toolbar{position:relative}.status{margin:12px}}
 @media print{@page{size:13.333in 7.5in;margin:0}body{background:#fff}.toolbar,.status{display:none!important}.report{margin:0;width:1280px}.page{margin:0;box-shadow:none;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto}}
-</style></head>
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 22px}.kpi{background:#123d68;color:#fff;border-radius:10px;padding:17px 16px;min-height:112px}.kpi b{display:block;color:#f6d33d;font-size:12px;letter-spacing:.6px;text-transform:uppercase}.kpi strong{display:block;font-size:24px;margin:11px 0 4px}.kpi span{font-size:12px;color:#dce9f5}.execgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.execbox{background:#edf2f8;border-left:6px solid #0a83b8;padding:15px 18px;min-height:160px}.execbox h3{margin:0 0 10px;color:#123d68;font-size:15px}.execbox p{font-size:14px;line-height:1.5;margin:5px 0}.endcover{background:linear-gradient(135deg,#062b50,#07518b);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.endcover h2{font-size:40px;margin:18px 0 8px}.endcover p{font-size:18px;color:#dbeafe}.endcover .signatures{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;width:100%;margin-top:65px}.endcover .signatures div{border-top:1px solid #ffffff77;padding-top:12px;font-size:13px;line-height:1.5}.endcover .signatures b{display:block;color:#f7d43b;margin-bottom:7px}</style></head>
 <body>
 <div class="toolbar"><div><b>SIPOP · LAPORAN GANGGUAN FOT</b><div style="font-size:11px;opacity:.8">Dokumen operasional</div></div><div><button id="pdfBtn" disabled>Unduh PDF</button></div></div>
 <div id="status" class="status">Memuat laporan dan dokumentasi...</div>
@@ -35,15 +35,17 @@ async function main(){
  for(const d of docs||[]){const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(d.file_path,3600);hydrated.push({...d,url:error?null:data?.signedUrl||null});}
  const status=report.work_status||'—',done=status==='Selesai';
  const cover='<section class="page cover"><div class="brand">DANANTARA INDONESIA&nbsp; | &nbsp;PLN ICON PLUS</div><h1>Laporan Gangguan<br>FOT</h1><div class="subtitle">Laporan penanganan gangguan perangkat aktif dan layanan jaringan</div><div class="covermeta">'+val(report.pop_name)+'</div><div class="small">No. Insiden: '+val(report.incident_no)+'<br>'+fmt(report.reported_at)+'</div><div class="bottom"><span>SIPOP · OPERASIONAL ISP</span><span>HAR JAKARTA TIMUR UTARA</span></div></section>';
- const highlight='<table class="table"><thead><tr><th>Informasi</th><th>Data laporan</th><th>Keterangan</th></tr></thead><tbody>'+
- row('Jenis laporan','Gangguan FOT','Penanganan perangkat / layanan')+
+ const highlight='<div class="kpis">'+
+ '<div class="kpi"><b>Kategori gangguan</b><strong style="font-size:19px">'+val(report.fault_category)+'</strong><span>'+val(report.device_type)+'</span></div>'+
+ '<div class="kpi"><b>Perangkat</b><strong style="font-size:19px">'+val(report.hostname)+'</strong><span>'+val(report.interface_port)+'</span></div>'+
+ '<div class="kpi"><b>Status pekerjaan</b><strong>'+val(status)+'</strong><span>'+(report.finished_at?'Selesai '+fmt(report.finished_at):'Status sesuai laporan')+'</span></div>'+
+ '<div class="kpi"><b>Dokumentasi</b><strong>'+hydrated.length+' foto</strong><span>Sebelum · Proses · Sesudah</span></div></div>'+
+ '<div class="execgrid"><div class="execbox"><h3>PEKERJAAN / PENANGANAN</h3><p>'+val(report.action_taken)+'</p><p><b>Pelaksana:</b> '+val(report.technician_name)+'</p></div><div class="execbox"><h3>TEMUAN UTAMA</h3><p>'+val(report.findings_cause)+'</p><p><b>Tindak lanjut:</b> '+val(report.follow_up)+'</p></div></div>'+
+ '<table class="table" style="margin-top:16px"><thead><tr><th>Informasi</th><th>Data laporan</th><th>Keterangan</th></tr></thead><tbody>'+
  row('No. Insiden / Tiket',val(report.incident_no),'Identitas tiket')+
  row('Lokasi POP',val(report.pop_name),val(report.area))+
- row('Kategori gangguan',val(report.fault_category),val(report.device_type))+
- row('Perangkat',val(report.hostname),val(report.interface_port))+
  row('Pelanggan / Layanan / SID',val(report.service_identity),'')+
- row('Pelaksana',val(report.technician_name),'Tim penanganan')+
- row('Status pekerjaan','<span class="pill">'+val(status)+'</span>',report.finished_at?'Selesai: '+fmt(report.finished_at):'')+
+ row('Tanggal laporan',fmt(report.reported_at),'')+
  '</tbody></table>';
  const identity='<table class="table"><thead><tr><th>Parameter</th><th>Data laporan</th><th>Keterangan</th></tr></thead><tbody>'+
  row('Tanggal & waktu laporan',fmt(report.reported_at),'')+
@@ -73,12 +75,13 @@ async function main(){
    docPages+=page('DOKUMENTASI · '+labels[stage],'<div class="docpage-title"><span>'+items.length+' foto · Halaman '+(Math.floor(offset/6)+1)+'</span><span>'+val(report.pop_name)+'</span></div><div class="docs-grid">'+cards+'</div>','');
   }
  }
+ const closing='<section class="page endcover"><div class="brand">SIPOP · HARJAKUTIM</div><h2>LAPORAN GANGGUAN FOT</h2><p>'+val(report.pop_name)+' · '+val(report.incident_no)+'</p><div class="signatures"><div><b>PELAKSANA</b>'+val(report.technician_name)+'</div><div><b>STATUS PEKERJAAN</b>'+val(status)+'</div><div><b>TANGGAL PELAKSANAAN</b>'+fmt(report.reported_at)+'</div></div><div class="bottom"><span>PLN ICON PLUS · SBU JAKARTA BANTEN</span><span>TERIMA KASIH</span></div></section>';
  const html=cover+
- page('HIGHLIGHT','<p class="summary">Ringkasan pekerjaan penanganan gangguan jaringan</p>'+highlight,'02')+
- page('IDENTITAS LAPORAN',identity,'03')+
- page('INVESTIGASI & TEMUAN',investigation,'04')+
- page('ACTION & HASIL PEKERJAAN',outcome,'05')+
- docPages;
+ page('RINGKASAN EKSEKUTIF','<p class="summary">SIPOP • HARJAKUTIM  |  '+val(report.incident_no)+'<br>'+val(report.pop_name)+'  |  '+val(report.area)+'</p>'+highlight,'02')+
+ page('IDENTITAS LOKASI & PELAKSANAAN',identity,'03')+
+ page('TROUBLESHOOTING & INVESTIGASI',investigation,'04')+
+ page('ACTION, VERIFIKASI & TINDAK LANJUT',outcome,'05')+
+ docPages+closing;
  $('#report').innerHTML=html;$('#report').classList.remove('hidden');$('#status').textContent='Laporan berhasil dimuat. '+hydrated.length+' foto dokumentasi ditemukan.';
  $('#pdfBtn').disabled=false;
 }
