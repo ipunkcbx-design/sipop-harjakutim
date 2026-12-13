@@ -2133,8 +2133,6 @@ WHERE tanggal_open IS NULL;</pre>
       const isAdmin = session.role === 'admin';
 
       const adminMenu = document.getElementById('adminConfigMenuGroup');
-      const fotMenu = document.getElementById('navGangguanFot');
-      if (fotMenu) fotMenu.classList.toggle('hidden', !isAdmin);
       const sidebarCta = document.getElementById('sidebarAdminCta');
       const badge = document.getElementById('headerRoleBadge');
       const label = document.getElementById('headerRoleLabel');
