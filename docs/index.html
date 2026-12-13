@@ -1487,7 +1487,7 @@
                 <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Setiap baris yang memiliki isi pada kolom <strong>Temuan</strong> (selain kosong/Nihil) otomatis masuk ke daftar <strong>Temuan &amp; TL</strong>.</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" onclick="openFormBbCreate()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">＋ Buat Laporan PM</button>
+                <button type="button" onclick="openFormBbNineStep()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">＋ Buat Laporan PM</button>
                 <span id="formBbCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">5 Laporan PM</span>
                 <a href="https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder PDF PM ISP ↗</a>
               </div>
@@ -3736,6 +3736,21 @@ WHERE tanggal_open IS NULL;</pre>
         </div>`).join('');
     }
 
+    function openFormBbNineStep() {
+      const modal=document.getElementById('formBbNineStepModal');
+      const frame=document.getElementById('formBbNineStepFrame');
+      if(!modal||!frame)return;
+      // Gunakan halaman Form BB 9 tahap yang telah disetujui, bukan modal input lama.
+      frame.src='form-bb-preview.html?source=pm-isp-online&build=9step-final';
+      modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+    function closeFormBbNineStep() {
+      const modal=document.getElementById('formBbNineStepModal');
+      if(modal)modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
     function openFormBbCreate() {
       const modal = document.getElementById('formBbCreateModal');
       const select = document.getElementById('bbDraftPop');
@@ -4736,6 +4751,15 @@ WHERE tanggal_open IS NULL;</pre>
         <button type="button" onclick="cancelPmCloseModal()" class="rounded-xl border bg-white px-4 py-2.5 text-sm font-semibold text-slate-600">Batal</button>
         <button id="pmCloseSaveBtn" type="button" onclick="submitPmCloseModal()" class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white">Simpan & Closed</button>
       </div>
+    </div>
+  </div>
+  <div id="formBbNineStepModal" class="hidden fixed inset-0 z-[110] bg-slate-950/70">
+    <div class="w-full h-full bg-slate-50 flex flex-col">
+      <div class="shrink-0 bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between gap-3">
+        <div class="min-w-0"><div class="text-[10px] uppercase tracking-widest text-blue-700 font-extrabold">SIPOP • HARJAKUTIM</div><div class="text-sm font-extrabold text-slate-900">Input PM ISP / Form BB — 9 Tahap</div></div>
+        <button type="button" onclick="closeFormBbNineStep()" class="shrink-0 rounded-xl bg-slate-100 px-3 py-2 text-sm font-bold text-slate-700">Tutup ✕</button>
+      </div>
+      <iframe id="formBbNineStepFrame" title="Input PM ISP Form BB 9 Tahap" src="about:blank" class="block w-full flex-1 min-h-0 border-0 bg-slate-50"></iframe>
     </div>
   </div>
   <div id="formBbCreateModal" class="hidden fixed inset-0 z-[96] bg-slate-950/60 backdrop-blur-sm p-2 sm:p-5 overflow-y-auto">
