@@ -10,8 +10,8 @@ This module records active-device and service/configuration faults only: Link Do
 - Work is isolated on branch `feature/form-gangguan-fot-isolated`; production `main` is untouched.
 - The migration was applied to Supabase project `engyuzaleykweuymexso`; post-apply checks confirmed both tables exist with RLS enabled and the private bucket exists.
 - `report-harian.html` is the unified Report Harian category selector with four choices: Gangguan FOT, FOC, Survey, and Migrasi.
-- `gangguan-fot.html` is the Supabase-connected Gangguan FOT form reached from the selector. It uses the existing Supabase JS session and publishable key; no service-role key is present.
-- FOC now has an agreed field specification and a mobile-responsive preview at `gangguan-foc-preview.html`, linked from the Report Harian category selector. It is preview-only: no database writes or photo uploads are enabled. Survey and Migrasi remain inactive pending field agreement.
+- `gangguan-fot.html` is the Supabase-connected Gangguan FOT form reached from the selector. It uses the existing Supabase JS session and publishable key; no service-role key is present. Its POP selector loads `master_pop`; it supports a report-only typed location when the POP is absent from the master. Pelaksana UI is multi-select from active `sipop_user_access` accounts, with the current user preselected.
+- FOC has an agreed field specification and a mobile-responsive preview at `gangguan-foc-preview.html`, linked from the Report Harian category selector. The preview loads `master_pop`, supports a report-only typed location, and shows pelaksana multi-select. It remains preview-only: no database writes or photo uploads are enabled. Survey and Migrasi remain inactive pending field agreement.
 - `gangguan-fot-preview.html` remains a local-only preview.
 - The standalone Gangguan FOT navigation entry has been removed. The existing Report Harian page now has a `Buat Report Harian` button that opens the unified selector.
 
@@ -70,3 +70,10 @@ Bucket is private. Uploads are limited to JPEG, PNG, WebP, maximum 10 MiB per fi
 - `report-harian.html` is the single category-selection entry point.
 - `REPORT_HARIAN_FORM_SPEC_DRAFT.md` contains the draft common fields and proposed FOC, Survey, and Migrasi fields. Sections C–E are proposals only and must be validated before implementation.
 - Important architecture gap: the current FOT form writes to dedicated FOT tables, while the legacy Report Harian list reads `trx_report_harian`. It is not yet one consolidated data store. A new-generation parent/detail model is proposed in the draft specification, but no such schema has been created or applied.
+
+
+## Master POP and team pelaksana decisions
+- POP/Lokasi is selected from searchable `public.master_pop` across all regions. An unlisted location can be typed for that report only; it does not create a master row.
+- Pelaksana is an EnumList/multi-select sourced from active Google accounts registered in `sipop_user_access`; current signed-in account is preselected.
+- **Known access blocker:** the current SELECT policy on `sipop_user_access` only permits each user to read their own row. The browser therefore cannot enumerate the full active team. No policy or database change has been applied. A safe read-only team directory mechanism must be approved before this behavior can be fully verified.
+- FOT persistence schema stores `technician_name` as text; current implementation stores selected display names joined by comma. If future reporting needs reliable per-person filtering, a normalized child table or JSON-compatible column should be considered in a separately approved migration.
