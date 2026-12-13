@@ -11,7 +11,7 @@ This module records active-device and service/configuration faults only: Link Do
 - The migration was applied to Supabase project `engyuzaleykweuymexso`; post-apply checks confirmed both tables exist with RLS enabled and the private bucket exists.
 - `report-harian.html` is the unified Report Harian category selector with four choices: Gangguan FOT, FOC, Survey, and Migrasi.
 - `gangguan-fot.html` is the Supabase-connected Gangguan FOT form reached from the selector. It uses the existing Supabase JS session and publishable key; no service-role key is present.
-- FOC, Survey, and Migrasi are visible as choices but intentionally remain inactive until their field definitions and workflows are agreed; no fields have been invented.
+- FOC now has an agreed field specification and a mobile-responsive preview at `gangguan-foc-preview.html`, linked from the Report Harian category selector. It is preview-only: no database writes or photo uploads are enabled. Survey and Migrasi remain inactive pending field agreement.
 - `gangguan-fot-preview.html` remains a local-only preview.
 - The standalone Gangguan FOT navigation entry has been removed. The existing Report Harian page now has a `Buat Report Harian` button that opens the unified selector.
 
@@ -45,7 +45,7 @@ Bucket is private. Uploads are limited to JPEG, PNG, WebP, maximum 10 MiB per fi
 
 ## Safe rollout sequence
 1. Review the unified Report Harian selector and confirm the four category labels and descriptions.
-2. Define the exact FOC, Survey, and Migrasi fields and workflows before activating those choices.
+2. Review the FOC field preview; design and approve its isolated persistence model before enabling save/upload. Define Survey and Migrasi fields before activating those choices.
 3. Test Admin access and one dummy Gangguan FOT report with dummy images in the feature-branch deployment.
 4. Verify persistence after reload and inspect the report/documentation rows.
 5. Extend sign-in for active technician accounts without changing the existing Admin login path.
