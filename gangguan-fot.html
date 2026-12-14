@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SIPOP — Gangguan FOT</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.top{position:relative;overflow:hidden;background:linear-gradient(118deg,#062d50 0%,#075985 58%,#087eb5 100%);color:white;padding:22px 16px 20px;isolation:isolate}.top:before,.top:after{content:"";position:absolute;z-index:-1;border:1px solid #ffffff20;border-radius:50%;pointer-events:none}.top:before{width:260px;height:260px;right:-76px;top:-132px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06}.top:after{width:145px;height:145px;right:42px;bottom:-112px;background:#38bdf812}.wrap{max-width:900px;margin:auto}.toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;position:relative}.brandline{display:flex;align-items:center;gap:9px;margin-bottom:13px}.brandmark{width:34px;height:34px;border-radius:10px;background:#ffffff18;border:1px solid #ffffff45;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 #ffffff30}.brandmark svg{width:21px;height:21px}.brandtext{font-size:10px;letter-spacing:.14em;font-weight:800;opacity:.9}.top h1{font-size:23px;line-height:1.18;margin:0 0 7px}.top p{font-size:13px;line-height:1.45;color:#dbeafe;margin:0;max-width:430px}.top a{color:white;text-decoration:none;font-size:12px;line-height:1.35;border:1px solid #ffffff66;background:#ffffff10;border-radius:10px;padding:10px 12px;max-width:145px;flex:none}.top a:active{background:#ffffff25}.content{max-width:900px;margin:auto;padding:15px}.notice{padding:11px 13px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:12px;line-height:1.5;margin-bottom:13px}.card{background:white;border:1px solid #e1e8f0;border-radius:15px;padding:16px;margin-bottom:12px}.card h2{font-size:15px;margin:0 0 4px}.hint{font-size:12px;color:#64748b;margin:0 0 14px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}input,select,textarea{width:100%;border:1px solid #d6dfeb;border-radius:9px;padding:11px 12px;font:inherit;font-size:13px;background:#fff;color:#172033}textarea{min-height:80px;resize:vertical}.sub{margin-top:12px;background:#f8fafc;border:1px solid #e5ebf2;border-radius:11px;padding:12px}.uploadgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.upload{padding:11px;border:1px dashed #b7c5d6;border-radius:10px;background:#fbfdff}.upload b{font-size:12px}.upload small{display:block;font-size:11px;color:#64748b;margin:5px 0 8px}.upload input[type=file]{font-size:11px;padding:8px}.upload input[type=text]{margin-top:8px}.btns{display:flex;gap:9px;justify-content:flex-end;padding:6px 0 25px}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:700;font-size:13px;cursor:pointer}.primary{background:#0877bd;color:white}.secondary{background:#e8eef5;color:#334155}.status{background:#f1f5f9;color:#334155;padding:11px;border-radius:10px;font-size:12px;margin:10px 0}.status.error{background:#fef2f2;color:#991b1b}.status.ok{background:#ecfdf5;color:#065f46}.hidden{display:none!important}.preview{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.preview img{width:76px;height:76px;object-fit:cover;border-radius:7px}.photo-item{width:112px;border:1px solid #d6dfeb;border-radius:9px;padding:5px;background:#fff}.photo-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#475569;margin:4px 0}.photo-actions{display:flex;gap:4px}.photo-actions button{flex:1;border:0;border-radius:6px;padding:6px 3px;font-size:11px;font-weight:700;background:#e7eff8;color:#174a78}.photo-actions .remove-photo{background:#fee2e2;color:#991b1b}.add-photo{margin-top:9px;border:1px dashed #8aa5c2;border-radius:9px;background:#f0f6ff;color:#174a78;padding:9px 13px;font-weight:700}.required{color:#dc2626}.multi-list{border:1px solid #d6dfeb;border-radius:9px;padding:9px;max-height:220px;overflow:auto;background:#fff}.multi-option{display:flex;align-items:center;gap:9px;padding:8px 4px;font-size:13px;border-bottom:1px solid #eef2f7}.multi-option:last-child{border:0}.multi-option input{width:auto;margin:0}.field-note{font-size:11px;color:#64748b;margin-top:5px}.location-extra{margin-top:8px}.search-results{border:1px solid #d6dfeb;border-radius:10px;background:#fff;max-height:240px;overflow:auto;margin-top:5px;box-shadow:0 6px 16px #0f172a12}.search-result{display:block;width:100%;border:0;border-bottom:1px solid #eef2f7;background:#fff;text-align:left;padding:11px 12px;font:inherit;font-size:13px;color:#172033}.search-result:last-child{border-bottom:0}.search-result:active{background:#eff6ff}.search-meta{display:block;font-size:11px;color:#64748b;margin-top:3px}
 @media(max-width:620px){.content{padding:11px}.card{padding:13px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.uploadgrid{grid-template-columns:1fr}.btns{position:sticky;bottom:0;background:#f3f6fb;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:3}.btn{flex:1}.top h1{font-size:20px}}
@@ -41,8 +42,8 @@
 <div class="field full"><label>Tindakan yang dilakukan <span class="required">*</span></label><textarea name="action_taken" required></textarea></div>
 <div class="field full"><label>Catatan konfigurasi / perubahan</label><textarea name="config_change_notes"></textarea></div>
 </div></section>
-<section class="card"><h2>6. Dokumentasi pekerjaan</h2><p class="hint">Bisa menambahkan beberapa foto pada setiap tahap (Sebelum, Proses, dan Sesudah). Pilih beberapa foto sekaligus atau tekan “+ Tambah foto” untuk menambahkan foto berikutnya. Maksimal 10 MB per foto; JPG, PNG, atau WebP.</p><div class="uploadgrid">
-<div class="upload" data-upload-stage="sebelum"><b>Sebelum</b><small>Kondisi awal / bukti gejala.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sebelum"><input type="text" name="caption_before" placeholder="Keterangan foto sebelum"><div class="preview"></div></div>
+<section class="card"><h2>6. Dokumentasi pekerjaan</h2><p class="hint">Bisa menambahkan beberapa foto pada setiap tahap (Sebelum, Proses, dan Sesudah). Pilih beberapa foto sekaligus atau tekan “+ Tambah foto” untuk menambahkan foto berikutnya. Maksimal 10 MB per foto; JPG, PNG, WebP, atau HEIC/HEIF.</p><div class="uploadgrid">
+<div class="upload" data-upload-stage="sebelum"><b>Sebelum</b><small>Kondisi awal / bukti gejala.</small><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple data-stage="sebelum"><input type="text" name="caption_before" placeholder="Keterangan foto sebelum"><div class="preview"></div></div>
 <div class="upload" data-upload-stage="proses"><b>Proses</b><small>Aktivitas pemeriksaan / penanganan.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="proses"><input type="text" name="caption_process" placeholder="Keterangan foto proses"><div class="preview"></div></div>
 <div class="upload" data-upload-stage="sesudah"><b>Sesudah</b><small>Kondisi akhir / hasil pengujian.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sesudah"><input type="text" name="caption_after" placeholder="Keterangan foto sesudah"><div class="preview"></div></div>
 </div><div class="field" style="margin-top:12px"><label>Keterangan dokumentasi tambahan</label><textarea name="documentation_notes"></textarea></div></section>
@@ -147,27 +148,27 @@ function renderPhotoStage(stage){
  const preview=upload.querySelector('.preview');preview.innerHTML='';
  selectedPhotoFiles.filter(item=>item.stage===stage).forEach(item=>{
   const card=document.createElement('div');card.className='photo-item';
-  const img=document.createElement('img');img.alt=item.file.name;img.src=URL.createObjectURL(item.file);
+  const img=document.createElement('img');img.alt=item.file.name;if(isHeicPhoto(item.file)){img.remove();const badge=document.createElement('div');badge.textContent='HEIC';badge.style.cssText='height:76px;display:grid;place-items:center;background:#e8f2fb;color:#174a78;font-weight:800;border-radius:7px';card.append(badge);}else{img.src=URL.createObjectURL(item.file);}
   const name=document.createElement('small');name.className='photo-name';name.textContent=item.file.name;
   const actions=document.createElement('div');actions.className='photo-actions';
   const replace=document.createElement('button');replace.type='button';replace.textContent='Ganti';
   replace.addEventListener('click',()=>{
-   const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';
+   const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif';
    picker.onchange=()=>{const file=picker.files?.[0];if(!file)return;
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024){setStatus('File pengganti harus JPG, PNG, atau WebP maksimal 10 MB.','error');return;}
+    if(!isSupportedPhoto(file)||file.size>20*1024*1024){setStatus('File pengganti harus JPG, PNG, WebP, HEIC/HEIF maksimal 20 MB.','error');return;}
     item.file=file;renderPhotoStage(stage);scheduleDraftSave();
    };picker.click();
   });
   const remove=document.createElement('button');remove.type='button';remove.className='remove-photo';remove.textContent='Hapus';
   remove.addEventListener('click',()=>{const index=selectedPhotoFiles.indexOf(item);if(index>=0)selectedPhotoFiles.splice(index,1);renderPhotoStage(stage);scheduleDraftSave()});
-  actions.append(replace,remove);card.append(img,name,actions);preview.appendChild(card);
+  actions.append(replace,remove);if(!isHeicPhoto(item.file))card.append(img);card.append(name,actions);preview.appendChild(card);
  });
 }
 function bindPhotoInput(input){
  input.addEventListener('change',()=>{
-  const stage=input.dataset.stage,files=[...input.files],allowed=['image/jpeg','image/png','image/webp'];
-  const invalid=files.find(file=>!allowed.includes(file.type)||file.size>10*1024*1024);
-  if(invalid){setStatus('File ditolak. Gunakan JPG, PNG, WebP maksimal 10 MB per foto.','error');input.value='';return;}
+  const stage=input.dataset.stage,files=[...input.files];
+  const invalid=files.find(file=>!isSupportedPhoto(file)||file.size>20*1024*1024);
+  if(invalid){setStatus('File ditolak. Gunakan JPG, PNG, WebP, HEIC/HEIF maksimal 20 MB per foto.','error');input.value='';return;}
   files.forEach(file=>selectedPhotoFiles.push({file,stage}));
   input.value='';
   renderPhotoStage(stage);scheduleDraftSave();
@@ -177,11 +178,25 @@ document.querySelectorAll('input[type=file][data-stage]').forEach(bindPhotoInput
 document.querySelectorAll('.upload[data-upload-stage]').forEach(upload=>{
  const stage=upload.dataset.uploadStage;
  const add=document.createElement('button');add.type='button';add.className='add-photo';add.textContent='+ Tambah foto';
- add.addEventListener('click',()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.multiple=true;picker.onchange=()=>{const files=[...picker.files],bad=files.find(file=>!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024);if(bad){setStatus('File ditolak. Gunakan JPG, PNG, WebP maksimal 10 MB per foto.','error');return;}files.forEach(file=>selectedPhotoFiles.push({file,stage}));renderPhotoStage(stage);scheduleDraftSave()};picker.click();});
+ add.addEventListener('click',()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.multiple=true;picker.onchange=()=>{const files=[...picker.files],bad=files.find(file=>!isSupportedPhoto(file)||file.size>20*1024*1024);if(bad){setStatus('File ditolak. Gunakan JPG, PNG, WebP, HEIC/HEIF maksimal 20 MB per foto.','error');return;}files.forEach(file=>selectedPhotoFiles.push({file,stage}));renderPhotoStage(stage);scheduleDraftSave()};picker.click();});
  upload.appendChild(add);
 });
 form.addEventListener('reset',()=>{selectedPhotoFiles.splice(0);document.querySelectorAll('.preview').forEach(preview=>preview.innerHTML='');});
 function setStatus(message,type=''){saveStatus.className='status '+type;saveStatus.textContent=message;saveStatus.classList.remove('hidden')}
+function isHeicPhoto(file){return /image\\/(heic|heif)/i.test(file.type||'')||/\\.(heic|heif)$/i.test(file.name||'');}
+function isSupportedPhoto(file){return ['image/jpeg','image/png','image/webp','image/heic','image/heif'].includes((file.type||'').toLowerCase())||isHeicPhoto(file);}
+async function normalizePhotoForBrowser(file){
+ if(!isSupportedPhoto(file))throw new Error('Format foto '+file.name+' tidak didukung. Gunakan JPG, PNG, WebP, atau HEIC/HEIF.');
+ if(!isHeicPhoto(file))return file;
+ if(typeof window.heic2any!=='function')throw new Error('Konverter HEIC belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+ try{
+  const converted=await window.heic2any({blob:file,toType:'image/jpeg',quality:0.82});
+  const blob=Array.isArray(converted)?converted[0]:converted;
+  if(!blob||!blob.size)throw new Error('Hasil konversi HEIC kosong.');
+  const name=(file.name||'dokumentasi').replace(/\\.(heic|heif)$/i,'')+'.jpg';
+  return new File([blob],name,{type:'image/jpeg',lastModified:Date.now()});
+ }catch(error){throw new Error('Foto HEIC/HEIF '+file.name+' gagal dikonversi: '+(error.message||'format tidak terbaca')+'. Coba simpan ulang sebagai JPG.');}
+}
 async function decodePhotoForCanvas(file){
  // Android browser tertentu gagal pada createImageBitmap meskipun foto valid.
  if(typeof createImageBitmap==='function'){
@@ -203,8 +218,8 @@ async function decodePhotoForCanvas(file){
  }catch(err){URL.revokeObjectURL(objectUrl);throw err;}
 }
 async function compressPhoto(file){
- if(!file.type.startsWith('image/'))throw new Error('Format foto tidak didukung. Gunakan JPG, PNG, atau WebP.');
- const decoded=await decodePhotoForCanvas(file);
+ const browserFile=await normalizePhotoForBrowser(file);
+ const decoded=await decodePhotoForCanvas(browserFile);
  try{
   const maxSide=1600,scale=Math.min(1,maxSide/Math.max(decoded.width,decoded.height));
   const canvas=document.createElement('canvas');
@@ -218,7 +233,7 @@ async function compressPhoto(file){
   if(!blob)throw new Error('Browser gagal mengompres foto.');
   if(blob.size>9*1024*1024)blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.55));
   if(!blob||blob.size>9*1024*1024)throw new Error('Ukuran foto masih terlalu besar setelah kompresi. Pilih foto lain atau perkecil ukurannya.');
-  const safeName=(file.name||'dokumentasi').replace(/\\.[^.]+$/,'');
+  const safeName=(browserFile.name||'dokumentasi').replace(/\\.[^.]+$/,'');
   return new File([blob],safeName+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
  }finally{decoded.cleanup();}
 }
