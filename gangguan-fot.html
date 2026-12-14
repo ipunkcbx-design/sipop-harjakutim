@@ -437,7 +437,7 @@ form.addEventListener('submit',async e=>{
   saveStatus.innerHTML='';
   const successText=document.createElement('div');successText.textContent=(editId?'Perubahan laporan berhasil disimpan. ':'Laporan berhasil disimpan. ')+'No. Insiden: '+report.incident_no;
   const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='btn primary';exportBtn.style.marginTop='10px';exportBtn.textContent='Export PDF Laporan';
-  exportBtn.addEventListener('click',()=>window.open('gangguan-fot-report.html?id='+encodeURIComponent(reportId),'_blank','noopener'));
+  exportBtn.addEventListener('click',()=>window.open('gangguan-fot-report.html?id='+encodeURIComponent(reportId)+'&v=20261214-fot-pdf-name-fix','_blank','noopener'));
   saveStatus.append(successText,exportBtn);saveStatus.classList.remove('hidden');
   if(!editId){try{await clearDraft();}catch(draftError){console.warn('Draft lokal tidak dapat dibersihkan setelah laporan tersimpan',draftError);}clearTimeout(draftTimer);form.reset();selectedPhotoFiles.splice(0);selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popSearchResults').classList.add('hidden');document.querySelectorAll('.preview').forEach(p=>p.innerHTML='');const now=new Date();form.elements.reported_at.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);saveStatus.className='status ok';const savedNote=document.createElement('div');savedNote.textContent='Laporan dan '+docs.length+' dokumentasi berhasil tersimpan. Form siap untuk laporan berikutnya.';saveStatus.prepend(savedNote);}else{saveBtn.textContent='Simpan Perubahan';}
  }catch(err){
