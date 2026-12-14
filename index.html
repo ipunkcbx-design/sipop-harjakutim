@@ -4054,16 +4054,20 @@ WHERE tanggal_open IS NULL;</pre>
       try {
         let data, error;
         if (isEditing) {
-          ({ data, error } = await sb.from('trx_report_harian').update(payload).eq('id', editingId).select().single());
+          ({ data, error } = await sb.from('trx_report_harian').update(payload).eq('id', editingId).select());
         } else {
           payload.row_key = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'harian-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
           ({ data, error } = await sb.from('trx_report_harian').insert([payload]).select().single());
         }
         if (error) throw error;
-        if (data) {
+        if (isEditing && (!Array.isArray(data) || data.length === 0)) {
+          throw new Error('Data tidak berubah. Baris laporan tidak ditemukan atau akun tidak memiliki izin UPDATE pada trx_report_harian. Periksa ID dan Supabase RLS.');
+        }
+        const savedRow = isEditing ? data[0] : data;
+        if (savedRow) {
           const list = appState.data.trx_report_harian || (appState.data.trx_report_harian = []);
-          const index = list.findIndex(r => String(r.id) === String(data.id));
-          if (index >= 0) list[index] = data; else list.unshift(data);
+          const index = list.findIndex(r => String(r.id) === String(savedRow.id));
+          if (index >= 0) list[index] = savedRow; else list.unshift(savedRow);
         }
         renderHarianTable();
         renderOverview();
