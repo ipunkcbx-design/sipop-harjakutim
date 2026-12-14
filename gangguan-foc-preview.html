@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIPOP — Gangguan FOC</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.top{background:#073b66;color:#fff;padding:18px 16px}.wrap{max-width:920px;margin:auto}.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px}.top h1{font-size:22px;margin:7px 0}.top p{font-size:12px;color:#dbeafe;margin:0}.top a{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:9px;padding:9px 11px;font-size:12px}.content{max-width:920px;margin:auto;padding:15px}.notice{padding:11px 13px;background:#fff7e6;border:1px solid #f1d69a;border-radius:12px;color:#80540b;font-size:12px;line-height:1.55;margin-bottom:13px}.card{background:#fff;border:1px solid #e1e8f0;border-radius:15px;padding:16px;margin-bottom:12px}.card h2{font-size:15px;margin:0 0 4px}.hint{font-size:12px;color:#64748b;margin:0 0 14px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}input,select,textarea{width:100%;border:1px solid #d6dfeb;border-radius:9px;padding:11px 12px;font:inherit;font-size:13px;background:#fff;color:#172033}textarea{min-height:78px;resize:vertical}.req{color:#dc2626}.upload{border:1px dashed #b7c5d6;border-radius:11px;padding:12px;background:#fbfdff}.upload b{font-size:12px}.upload small{display:block;color:#64748b;font-size:11px;margin:5px 0 9px}.upload input[type=file]{font-size:11px;padding:8px}.photo-list{display:grid;gap:9px;margin-top:10px}.photo{display:grid;grid-template-columns:76px 1fr;gap:9px;align-items:start;background:#f8fafc;border:1px solid #e5ebf2;border-radius:9px;padding:8px}.photo img{width:76px;height:76px;object-fit:cover;border-radius:7px}.photo textarea{min-height:60px}.status{font-size:12px;color:#475569;background:#f1f5f9;border-radius:9px;padding:10px;margin:10px 0}.actions{display:flex;justify-content:flex-end;padding:8px 0 24px}.btn{border:0;border-radius:10px;padding:12px 16px;background:#0877bd;color:#fff;font-weight:700;cursor:pointer}.multi-list{border:1px solid #d6dfeb;border-radius:9px;padding:9px;max-height:220px;overflow:auto;background:#fff}.multi-option{display:flex;align-items:center;gap:9px;padding:8px 4px;font-size:13px;border-bottom:1px solid #eef2f7}.multi-option:last-child{border:0}.multi-option input{width:auto;margin:0}.field-note{font-size:11px;color:#64748b;margin-top:5px}.location-extra{margin-top:8px}@media(max-width:620px){.content{padding:11px}.card{padding:13px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.toprow{align-items:flex-start}.top h1{font-size:20px}.actions{position:sticky;bottom:0;background:#f3f6fb;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}.btn{width:100%}}
+.search-results{border:1px solid #d6dfeb;border-radius:10px;background:#fff;max-height:240px;overflow:auto;margin-top:6px}.search-result{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef2f7;background:#fff;padding:10px 12px;color:#172033;cursor:pointer}.search-result:last-child{border-bottom:0}.search-result strong,.search-result span{display:block}.search-meta{font-size:11px;color:#64748b;margin-top:3px}</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body>
+<header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Form Gangguan FOC</h1><p>Gangguan fisik jaringan fiber optik.</p></div><a href="report-harian.html">← Kembali</a></div></header>
+<main class="content">
+<div class="notice"><b>Autosave & PDF aktif.</b> Draft dan laporan disimpan lokal pada browser/perangkat ini. Setelah simpan, pilih “Save as PDF” pada dialog cetak. Penyimpanan pusat Supabase dan sinkronisasi lintas perangkat belum diaktifkan.</div><div id="lookupStatus" class="status">Memuat Master POP dan akun SIPOP...</div>
+<form id="focForm" hidden>
+<section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas insiden, lokasi, dan tim pelaksana.</p><div class="grid">
+<div class="field"><label>No. Insiden / Tiket <span class="req">*</span></label><input name="incident_no" required placeholder="Masukkan nomor insiden"></div>
+<div class="field"><label>Tanggal & waktu laporan <span class="req">*</span></label><input name="reported_at" type="datetime-local" required></div>
+<div class="field full"><label>Nama POP / Lokasi <span class="req">*</span></label><input type="search" id="popSearch" placeholder="Cari nama POP atau lokasi..." autocomplete="off" required><div id="popSearchResults" class="search-results" hidden></div><div class="field-note">Cari di Master POP seluruh wilayah. Jika tidak tersedia, gunakan lokasi tambahan.</div><input type="hidden" name="pop_master" id="popMaster"></div>
+<div class="field"><label>Area</label><input id="areaInput" name="area" placeholder="Area kerja"></div>
+<div class="field full"><label>Nama teknisi / pelaksana <span class="req">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun teknisi...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat. Akun login otomatis dipilih.</div></div>
+</div></section>
+<section class="card"><h2>2. Informasi gangguan</h2><p class="hint">Cukup catat jenis gangguan, dampak, lokasi, dan gejala awal.</p><div class="grid">
+<div class="field"><label>Jenis gangguan <span class="req">*</span></label><select name="fault_type" required><option value="">Pilih jenis gangguan</option><option>FO Cut / kabel putus</option><option>Loss tinggi</option><option>Spanloss</option><option>Core bermasalah</option><option>Konektor / patchcord</option><option>ODF bermasalah</option><option>Joint Closure bermasalah</option><option>Lainnya</option></select></div>
+<div class="field"><label>Dampak gangguan <span class="req">*</span></label><select name="impact" required><option value="">Pilih dampak</option><option>Down total</option><option>Degradasi layanan</option><option>Intermittent</option><option>Tidak berdampak layanan</option></select></div>
+<div class="field full"><label>Lokasi / segmen gangguan</label><input name="fault_location" placeholder="Contoh: depan gedung, jalur POP A – POP B, patokan lokasi"></div>
+<div class="field full"><label>Troubleshooting awal / kronologi <span class="req">*</span></label><textarea name="initial_troubleshooting" required placeholder="Jelaskan gejala, waktu diketahui, kondisi jalur, dan dampak layanan."></textarea></div>
+</div></section>
+<section class="card"><h2>3. Pengukuran</h2><p class="hint">Isi data yang tersedia. Kolom yang tidak diukur boleh dikosongkan.</p><div class="grid">
+<div class="field"><label>Hostname perangkat</label><input name="measurement_hostname" type="text" placeholder="Hostname perangkat"></div>
+<div class="field"><label>Port perangkat</label><input name="measurement_port" type="text" placeholder="Contoh: ODF 12 / port 2"></div>
+<div class="field"><label>OPM RX sebelum (dBm)</label><input name="before_opm_rx" type="text"></div>
+<div class="field"><label>OPM TX sebelum (dBm)</label><input name="before_opm_tx" type="text"></div>
+<div class="field"><label>OTDR RX sebelum (meter)</label><input name="before_otdr_rx" type="text"></div>
+<div class="field"><label>OTDR TX sebelum (meter)</label><input name="before_otdr_tx" type="text"></div>
+<div class="field"><label>Panjang gelombang (nm)</label><select name="before_wavelength"><option value="">Pilih</option><option>1310</option><option>1490</option><option>1550</option><option>1625</option></select></div>
+<div class="field full"><label>Catatan pengukuran</label><textarea name="before_measure_notes" placeholder="Ringkasan hasil ukur / kondisi trace."></textarea></div>
+</div></section>
+<section class="card"><h2>4. Penanganan & hasil pengujian</h2><div class="grid">
+<div class="field full"><label>Tindakan perbaikan <span class="req">*</span></label><select name="repair_action" required><option value="">Pilih tindakan</option><option>Penelusuran / lokalisir gangguan</option><option>Splicing / penyambungan</option><option>Penggantian kabel</option><option>Perbaikan Joint Closure</option><option>Perbaikan ODF / konektor</option><option>Rerouting / penataan jalur</option><option>Lainnya</option></select></div>
+<div class="field full"><label>Detail pekerjaan / material</label><textarea name="repair_detail" placeholder="Ringkas tindakan yang dilakukan, jumlah core/joint, atau material yang digunakan."></textarea></div>
+<div class="field"><label>OPM RX sesudah (dBm)</label><input name="after_opm_rx" type="text"></div>
+<div class="field"><label>OPM TX sesudah (dBm)</label><input name="after_opm_tx" type="text"></div>
+<div class="field"><label>OTDR RX sesudah (meter)</label><input name="after_otdr_rx" type="text"></div>
+<div class="field"><label>OTDR TX sesudah (meter)</label><input name="after_otdr_tx" type="text"></div>
+<div class="field"><label>Status link <span class="req">*</span></label><select name="link_status" required><option value="">Pilih status</option><option>Normal</option><option>Degradasi</option><option>Belum normal</option></select></div>
+<div class="field"><label>Status layanan <span class="req">*</span></label><select name="service_status" required><option value="">Pilih status</option><option>Up</option><option>Down</option><option>Monitoring</option></select></div>
+<div class="field full"><label>Hasil pengujian / verifikasi</label><textarea name="verification_result" placeholder="Ringkasan hasil ukur akhir dan verifikasi layanan."></textarea></div>
+</div></section>
+<section class="card"><h2>5. Dokumentasi & summary pekerjaan</h2><p class="hint">Tambahkan beberapa foto pada setiap tahap. Setiap foto dapat diberi caption.</p><div class="grid">
+<div class="upload"><b>Foto sebelum</b><small>Kondisi awal / bukti gangguan.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sebelum"><div class="photo-list"></div></div>
+<div class="upload"><b>Foto proses</b><small>Aktivitas penanganan / perbaikan.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="proses"><div class="photo-list"></div></div>
+<div class="upload"><b>Foto sesudah</b><small>Kondisi akhir / hasil pekerjaan.</small><input type="file" accept="image/jpeg,image/png,image/webp" multiple data-stage="sesudah"><div class="photo-list"></div></div>
+<div class="field"><label>Status pekerjaan <span class="req">*</span></label><select name="work_status" required><option value="">Pilih status</option><option>Selesai</option><option>Progress</option><option>Pending</option></select></div>
+<div class="field"><label>Jam mulai</label><input name="start_time" type="time"></div>
+<div class="field"><label>Jam selesai</label><input name="end_time" type="time"></div>
+<div class="field full"><label>Resume pekerjaan <span class="req">*</span></label><textarea name="work_summary" required placeholder="Ringkasan pekerjaan dan hasil akhirnya."></textarea></div>
+<div class="field full"><label>Temuan belum selesai / tindak lanjut</label><textarea name="follow_up" placeholder="Isi jika masih ada pekerjaan lanjutan atau monitoring."></textarea></div>
+</div></section>
+<div class="actions"><button id="saveFocBtn" class="btn" type="submit">Simpan Laporan</button></div>
+</form>
+<div id="formStatus" class="status" hidden></div>
+</main>
+<script>
+const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const FOC_DB='sipop_foc_local_v1',FOC_STORE='reports';let focDb=null,focTimer=null,focRestoring=false,focPhotos=[];
+function openFocDb(){return new Promise((resolve,reject)=>{const q=indexedDB.open(FOC_DB,1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains(FOC_STORE))q.result.createObjectStore(FOC_STORE,{keyPath:'id'});};q.onsuccess=()=>{focDb=q.result;resolve(focDb)};q.onerror=()=>reject(q.error);});}
+function ensureNames(){[...$('#focForm').elements].forEach((e,i)=>{if(!e.name&&!['file','submit','button','reset'].includes(e.type))e.name='field_'+i;});}
+function valuesNow(){const v={};[...$('#focForm').elements].forEach(e=>{if(!e.name||['file','submit','button'].includes(e.type))return;if(e.type==='checkbox'){v[e.name]??=[];if(e.checked)v[e.name].push(e.value);}else if(e.type==='radio'){if(e.checked)v[e.name]=e.value;}else v[e.name]=e.value;});v._pop={code:selectedPopCode,name:selectedPopName,area:selectedPopArea};v._photos=focPhotos.map(p=>({stage:p.stage,file:p.file,caption:p.caption||''}));return v;}
+function draftMsg(t){let el=$('#focDraftStatus');if(!el){el=document.createElement('div');el.id='focDraftStatus';el.className='status';$('#lookupStatus').insertAdjacentElement('afterend',el);}el.textContent=t;}
+async function putRecord(r){await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readwrite');tx.objectStore(FOC_STORE).put(r);tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});}
+async function saveDraft(){if(!focDb||!activeUser||focRestoring)return;await putRecord({id:'draft:'+activeUser.email.toLowerCase(),kind:'draft',savedAt:new Date().toISOString(),values:valuesNow()});draftMsg('Draft otomatis tersimpan di perangkat · '+new Date().toLocaleTimeString('id-ID'));}
+function queueDraft(){if(focRestoring||!activeUser)return;draftMsg('Menyimpan draft...');clearTimeout(focTimer);focTimer=setTimeout(()=>saveDraft().catch(e=>draftMsg('Draft gagal disimpan: '+e.message)),500);}
+async function restoreDraft(){const rec=await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readonly'),q=tx.objectStore(FOC_STORE).get('draft:'+activeUser.email.toLowerCase());q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});if(!rec)return false;focRestoring=true;try{Object.entries(rec.values||{}).forEach(([n,val])=>{if(n.startsWith('_'))return;$('#focForm').querySelectorAll('[name="'+CSS.escape(n)+'"]').forEach(e=>{if(e.type==='checkbox')e.checked=Array.isArray(val)&&val.includes(e.value);else if(e.type==='radio')e.checked=e.value===val;else e.value=val??'';});});selectedPopCode=rec.values._pop?.code||null;selectedPopName=rec.values._pop?.name||null;selectedPopArea=rec.values._pop?.area||null;$('#popMaster').value=selectedPopCode||'';$('#popSearch').value=selectedPopName||'';$('#areaInput').value=selectedPopArea||'';focPhotos=(rec.values._photos||[]).map(p=>({...p}));renderPhotos();}finally{focRestoring=false;}draftMsg('Draft dipulihkan dari perangkat · '+new Date(rec.savedAt).toLocaleString('id-ID'));return true;}
+function renderPhotos(){document.querySelectorAll('input[type=file][data-stage]').forEach(input=>{const list=input.parentElement.querySelector('.photo-list');list.innerHTML='';focPhotos.filter(p=>p.stage===input.dataset.stage).forEach(p=>{const row=document.createElement('div');row.className='photo';const img=document.createElement('img');img.src=URL.createObjectURL(p.file);const cap=document.createElement('textarea');cap.value=p.caption||'';cap.placeholder='Caption foto';cap.addEventListener('input',()=>{p.caption=cap.value;queueDraft()});const del=document.createElement('button');del.type='button';del.className='btn';del.textContent='Hapus';del.style.padding='6px';del.addEventListener('click',()=>{focPhotos.splice(focPhotos.indexOf(p),1);renderPhotos();queueDraft()});row.append(img,cap,del);list.append(row);});});}
+function printPdf(record){
+ const v=record.values||{},form=$('#focForm');
+ const get=(name)=>v[name]??'';
+ const pop=v._pop?.name||get('pop_name')||'—',incident=get('incident_no')||'—';
+ const reported=get('reported_at')?new Date(get('reported_at')).toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'}):new Date(record.savedAt).toLocaleString('id-ID');
+ const escHtml=s=>esc(Array.isArray(s)?s.join(', '):s);
+ const labelOf=el=>{const wrap=el.closest('.field');const label=wrap?.querySelector('label');return (label?.innerText||el.name||'Data').replace(/\s*\*\s*$/,'').trim();};
+ const groups=[...form.querySelectorAll('section.card')].map((section,idx)=>{
+  const title=section.querySelector('h2')?.innerText||('Bagian '+(idx+1));
+  const fields=[...section.querySelectorAll('input:not([type=file]),select,textarea')].filter(el=>el.name&&v[el.name]!==undefined&&String(v[el.name]).trim()!=='').map(el=>({label:labelOf(el),value:v[el.name]}));
+  return {title,fields};
+ }).filter(g=>g.fields.length);
+ const tableRows=fields=>fields.map(x=>'<tr><th>'+esc(x.label)+'</th><td>'+escHtml(x.value)+'</td></tr>').join('');
+ const coverArt='<svg class="art" viewBox="0 0 1280 720" aria-hidden="true"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#68bce8"/><stop offset="1" stop-color="#f8d98a"/></linearGradient><linearGradient id="panel" x2="0" y2="1"><stop stop-color="#237fc2"/><stop offset="1" stop-color="#082f66"/></linearGradient></defs><rect x="420" width="860" height="720" fill="url(#sky)"/><circle cx="970" cy="270" r="72" fill="#fff4b5"/><path d="M420 475Q720 390 930 475T1280 450V720H420Z" fill="#317b45"/><path d="M420 540Q800 470 1280 535V720H420Z" fill="#185b3d"/><g fill="#f2f7fb" stroke="#dce8f2" stroke-width="5"><path d="M900 395V210l110-40 110 40v230Z"/></g><g stroke="#123d68" stroke-width="5" fill="none"><path d="M900 395h220M930 245h160M940 285h140"/></g><g stroke="#f5f8fc" stroke-width="5" fill="none"><path d="M1180 410V75m0 20-40-65m40 65 45-60m-45 60-8 60M735 410V180m0 0-60-50m60 50 55-65m-55 65-15 65"/></g><g fill="url(#panel)" stroke="#d6e9f8" stroke-width="3"><path d="M500 520l310-70 110 75-320 80z"/><path d="M600 605l320-80v20l-320 80z"/></g><g stroke="#8fc4e9" stroke-width="2"><path d="M570 505l105 81m-30-98 105 78m-30-96 105 78m-30-93 100 75m-365-25 320-75m-290 95 320-75m-290 95 320-75"/></g></svg>';
+ const logos='<div class="logos"><div class="logo"><i class="dan"></i><b>DANANTARA<br>INDONESIA</b></div><span></span><div class="logo"><i class="pln">ϟ</i><b>PLN<br>ICON PLUS</b></div></div>';
+ const page=(title,body,num)=>'<section class="page"><div class="stripe"></div><div class="mini">DANANTARA INDONESIA · PLN ICON PLUS</div><h2>'+title+'</h2>'+body+'<footer>SIPOP · GANGGUAN FOC <span>'+num+'</span></footer></section>';
+ const stages=[['sebelum','SEBELUM · KONDISI AWAL'],['proses','PROSES · PENANGANAN'],['sesudah','SESUDAH · HASIL AKHIR']];
+ const photoPages=stages.map(([stage,label])=>{
+  const items=(v._photos||[]).filter(p=>p.stage===stage);
+  if(!items.length)return '';
+  let html='';
+  for(let i=0;i<items.length;i+=6){
+   const cards=items.slice(i,i+6).map((p,j)=>'<article class="photo"><img src="'+URL.createObjectURL(p.file)+'"><div><b>'+label+' · '+(i+j+1)+'</b><p>'+esc(p.caption||p.file?.name||'Dokumentasi')+'</p></div></article>').join('');
+   html+=page('DOKUMENTASI · '+label,'<p class="sub">'+items.length+' foto · Halaman '+(Math.floor(i/6)+1)+'</p><div class="photos">'+cards+'</div>', '');
+  }
+  return html;
+ }).join('');
+ const overview='<div class="kpis"><div><b>KATEGORI GANGGUAN</b><strong>'+esc(get('fault_category')||'Gangguan FOC')+'</strong><small>Gangguan fisik fiber optik</small></div><div><b>LOKASI POP</b><strong>'+esc(pop)+'</strong><small>'+esc(v._pop?.area||get('area')||'')+'</small></div><div><b>STATUS PEKERJAAN</b><strong>'+esc(get('work_status')||'Dilaporkan')+'</strong><small>'+esc(get('service_status')||'')+'</small></div><div><b>DOKUMENTASI</b><strong>'+(v._photos||[]).length+' foto</strong><small>Sebelum · Proses · Sesudah</small></div></div>';
+ const summary='<p class="sub">SIPOP · HARJAKUTIM | '+esc(incident)+'<br>'+esc(pop)+'</p>'+overview+'<div class="two"><div><h3>PEKERJAAN / PENANGANAN</h3><p>'+esc(get('action_taken')||get('field_')||'Penanganan gangguan fisik jaringan fiber optik')+'</p><b>Pelaksana:</b> '+esc((get('technician_ids')||[]).join(', ')||'Tim lapangan')+'</div><div><h3>TEMUAN & TINDAK LANJUT</h3><p>'+esc(get('findings_cause')||get('before_measure_notes')||'—')+'</p><b>Rekomendasi:</b> '+esc(get('follow_up')||'—')+'</div></div>';
+ const details=groups.map(g=>page(g.title.toUpperCase(),'<table>'+tableRows(g.fields)+'</table>','')).join('');
+ const closing='<section class="page end">'+coverArt+logos+'<h1>Terima Kasih</h1><p>SIPOP · HARJAKUTIM</p><p>'+esc(pop)+' · '+esc(incident)+'</p><div class="sign"><div><b>PELAKSANA</b>'+esc((get('technician_ids')||[]).join(', ')||'Tim lapangan')+'</div><div><b>STATUS PEKERJAAN</b>'+esc(get('work_status')||'—')+'</div><div><b>TANGGAL PELAKSANAAN</b>'+esc(reported)+'</div></div><small>PLN ICON PLUS · SBU JAKARTA BANTEN</small></section>';
+ const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk membuat PDF.');return;}
+ const html='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Laporan Gangguan FOC</title><style>*{box-sizing:border-box}body{margin:0;background:#e9eef5;font:15px Arial;color:#17334f}.toolbar{position:sticky;top:0;background:#082f55;color:#fff;padding:12px 20px;z-index:5}.toolbar button{background:#f4cf28;border:0;border-radius:8px;padding:12px 20px;font-weight:bold}.report{width:1280px;margin:18px auto}.page{width:1280px;height:720px;background:#fff;position:relative;overflow:hidden;padding:58px 70px;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto}.cover,.end{color:white;background:linear-gradient(90deg,#06315f 0%,#06315fee 38%,#06315f44 75%,#06315f22 100%),linear-gradient(135deg,#075a9a,#0b83b5);isolation:isolate;display:flex;flex-direction:column;justify-content:center;padding:80px 100px}.art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.logos{display:flex;align-items:center;gap:24px;position:relative;z-index:2}.logos>span{height:38px;border-left:1px solid #ffffff88}.logo{display:flex;align-items:center;gap:9px;font-size:18px;line-height:1.05}.logo i{width:34px;height:34px;display:grid;place-items:center;font-style:normal}.dan{border-radius:50%;background:linear-gradient(145deg,#111 0 55%,#d71920 56% 72%,#fff 73%);border:2px solid #fff}.pln{background:#ffe500;color:#e21b2d;font-size:28px;font-weight:bold}.cover h1,.end h1{font-size:54px;line-height:1.1;margin:55px 0 18px;text-transform:uppercase;position:relative;z-index:2}.cover .subtitle{font-size:22px;color:#dbeafe;max-width:650px}.cover .meta{font-size:21px;color:#ffdf45;font-weight:bold;margin-top:50px}.cover .small{color:#dbeafe;line-height:1.6}.cover footer{left:100px;right:100px;bottom:35px;color:#dbeafe}.stripe{position:absolute;top:0;left:0;right:0;height:18px;background:linear-gradient(90deg,#0877b8,#12a4ba)}.mini{position:absolute;right:65px;top:45px;color:#164b78;font-weight:bold;font-size:15px}.page h2{font-size:31px;color:#123d68;margin:5px 0 24px;text-transform:uppercase}.page footer{position:absolute;bottom:22px;right:40px;color:#52708f;font-size:12px}.page footer span{margin-left:22px}.sub{font-size:18px;color:#52677e;line-height:1.45;margin:0 0 20px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:12px 0 22px}.kpis>div{background:#123d68;color:white;border-radius:10px;padding:17px;min-height:112px}.kpis b{display:block;color:#f6d33d;font-size:12px}.kpis strong{display:block;font-size:21px;margin:10px 0 5px}.kpis small{color:#dce9f5}.two{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.two>div{background:#edf2f8;border-left:6px solid #0a83b8;padding:16px;min-height:145px;line-height:1.45}.two h3{font-size:15px;color:#123d68;margin:0 0 12px}.two p{margin:6px 0}.page table{width:100%;border-collapse:collapse;font-size:15px}.page th{width:32%;text-align:left;background:#e8eef6;color:#234b70;padding:13px;border:1px solid #d5deea;text-transform:capitalize}.page td{padding:13px;border:1px solid #d5deea;background:#f5f7fa;white-space:pre-wrap;line-height:1.4}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.photo{border:1px solid #d5deea;border-radius:9px;overflow:hidden;background:#f6f8fb}.photo img{width:100%;height:205px;object-fit:contain;background:#e6ebf1;display:block}.photo div{padding:10px;font-size:13px}.photo b{color:#164b78}.photo p{margin:5px 0;white-space:pre-wrap}.end{align-items:center;text-align:center}.end h1{margin:20px 0 5px}.end>p{font-size:18px;color:#dbeafe}.sign{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;width:100%;margin-top:60px}.sign div{border-top:1px solid #ffffff88;padding-top:12px;font-size:13px}.sign b{display:block;color:#f7d43b;margin-bottom:7px}.end>small{position:absolute;bottom:35px;left:70px}@page{size:13.333in 7.5in;margin:0}@media print{body{background:#fff}.toolbar{display:none}.report{margin:0}.page{margin:0}}</style></head><body><div class="toolbar">SIPOP · LAPORAN GANGGUAN FOC <button onclick="window.print()" style="float:right">Unduh / Simpan PDF</button></div><main class="report"><section class="page cover">'+coverArt+logos+'<h1>Laporan Gangguan<br>FOC</h1><div class="subtitle">Laporan penanganan gangguan fisik jaringan fiber optik</div><div class="meta">'+esc(pop)+'</div><div class="small">No. Insiden: '+esc(incident)+'<br>'+esc(reported)+'</div><footer>SIPOP · OPERASIONAL ISP <span style="float:right">HAR JAKARTA TIMUR UTARA</span></footer></section>'+page('RINGKASAN EKSEKUTIF',summary,'02')+details+photoPages+closing+'</main></body></html>';
+ w.document.open();w.document.write(html);w.document.close();
+}
+
+let activeUser=null,masterPopRows=[],activeTechnicians=[],selectedPopCode=null,selectedPopName=null,selectedPopArea=null;
+async function loginWithGoogle(){
+ const status=$('#lookupStatus');try{status.textContent='Mengarahkan ke login Google SIPOP...';const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href,queryParams:{prompt:'select_account'}}});if(error)throw error;}catch(err){status.textContent='Login Google gagal: '+err.message;status.style.color='#991b1b';}
+}
+function showLogin(message){const status=$('#lookupStatus');status.textContent=message;const button=document.createElement('button');button.type='button';button.className='btn';button.style.marginTop='10px';button.textContent='Login dengan Google SIPOP';button.addEventListener('click',loginWithGoogle);status.append(document.createElement('br'),button);}
+function chooseMasterPop(p){selectedPopCode=p.kode_pop;selectedPopName=p.nama_pop_lengkap;selectedPopArea=p.area||'';$('#popMaster').value=p.kode_pop;$('#popSearch').value=p.nama_pop_lengkap;$('#areaInput').value=p.area||'';$('#popSearchResults').hidden=true;}
+function chooseExtraPop(name){selectedPopCode=null;selectedPopName=name;selectedPopArea='';$('#popMaster').value='';$('#popSearch').value=name;$('#areaInput').value='';$('#popSearchResults').hidden=true;}
+async function loadMasterPop(){
+ const {data,error}=await sb.from('master_pop').select('kode_pop,nama_pop_lengkap,area').order('nama_pop_lengkap');if(error)throw error;masterPopRows=data||[];
+ const search=$('#popSearch'),results=$('#popSearchResults');
+ search.addEventListener('input',()=>{
+  const q=search.value.trim().toLowerCase();selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popMaster').value='';
+  if(q.length<2){results.hidden=true;results.innerHTML='';return;}
+  const matches=masterPopRows.filter(p=>[p.nama_pop_lengkap,p.kode_pop,p.area].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,30);results.innerHTML='';
+  matches.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='search-result';b.innerHTML='<strong>'+esc(p.nama_pop_lengkap)+'</strong><span class="search-meta">'+esc(p.kode_pop)+' · '+esc(p.area||'Area tidak tersedia')+'</span>';b.addEventListener('click',()=>chooseMasterPop(p));results.appendChild(b);});
+  const extra=document.createElement('button');extra.type='button';extra.className='search-result';extra.innerHTML='<strong>Gunakan lokasi tambahan: '+esc(search.value.trim())+'</strong><span class="search-meta">Hanya dicatat pada laporan ini, tidak menambah Master POP.</span>';extra.addEventListener('click',()=>chooseExtraPop(search.value.trim()));results.appendChild(extra);results.hidden=false;
+ });
+ search.addEventListener('focus',()=>{if(search.value.trim().length>=2)search.dispatchEvent(new Event('input'));});
+}
+async function loadTechnicians(){
+ const box=$('#technicianOptions');const {data,error}=await sb.rpc('get_sipop_active_team_directory');if(error)throw new Error('Direktori pelaksana gagal dimuat: '+error.message);
+ activeTechnicians=(data||[]).filter(u=>['admin','technician'].includes(String(u.role).toLowerCase()));
+ box.innerHTML=activeTechnicians.map(u=>'<label class="multi-option"><input type="checkbox" name="technician_ids" value="'+esc(u.email)+'"><span>'+esc(u.display_name)+' <small>· '+esc(u.role)+'</small></span></label>').join('')||'Tidak ada akun aktif yang dapat dipilih.';
+ const own=box.querySelector('input[value="'+CSS.escape(activeUser.email)+'"]');if(own)own.checked=true;
+}
+async function loadLookups(){
+ const status=$('#lookupStatus');try{
+  const {data:{session},error:se}=await sb.auth.getSession();if(se)throw se;
+  if(!session?.user?.email){showLogin('Sesi login belum tersedia. Silakan login dengan akun Google yang terdaftar di SIPOP.');return;}
+  const email=session.user.email.toLowerCase();const {data:me,error:meErr}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('email',email).eq('is_active',true).maybeSingle();
+  if(meErr)throw meErr;if(!me||!['admin','technician'].includes(String(me.role).toLowerCase())){await sb.auth.signOut();showLogin('Akun belum terdaftar aktif sebagai Admin / Technician di SIPOP.');return;}
+  activeUser=me;await loadMasterPop();await loadTechnicians();
+  status.textContent='Login terverifikasi: '+(me.display_name||email)+'. Master POP tersedia: '+masterPopRows.length+'. Pelaksana aktif: '+activeTechnicians.length+'.';
+  $('#focForm').hidden=false;ensureNames();await openFocDb();const restored=await restoreDraft();if(!restored){const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);$('#focForm').elements.reported_at.value=local;}
+  $('#focForm').addEventListener('input',queueDraft);$('#focForm').addEventListener('change',queueDraft);
+ }catch(err){showLogin('Gagal memeriksa akses: '+err.message+'. Periksa konfigurasi akses SIPOP.');}
+}
+
+document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',()=>{const files=[...input.files],bad=files.find(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024);if(bad){input.value='';draftMsg('File harus JPG, PNG, atau WebP maksimal 10 MB.');return;}files.forEach(file=>focPhotos.push({file,stage:input.dataset.stage,caption:''}));input.value='';renderPhotos();queueDraft();}));
+loadLookups();
+
+document.querySelector('#focForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const status=$('#formStatus'),saveBtn=$('#saveFocBtn');
+ status.hidden=false;
+ const team=[...document.querySelectorAll('input[name=technician_ids]:checked')];
+ if(!team.length){status.textContent='Pilih minimal satu pelaksana.';return;}
+ if(!selectedPopName){status.textContent='Pilih POP dari hasil pencarian atau lokasi tambahan.';return;}
+ if(!$('#focForm').reportValidity())return;
+ saveBtn.disabled=true;saveBtn.textContent='Menyimpan laporan...';
+ try{
+  await saveDraft();
+  const record={id:'FOC-'+Date.now(),kind:'saved',savedAt:new Date().toISOString(),values:valuesNow()};
+  await putRecord(record);
+  await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readwrite');tx.objectStore(FOC_STORE).delete('draft:'+activeUser.email.toLowerCase());tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});
+  status.replaceChildren();
+  const message=document.createElement('p');
+  message.textContent='Laporan berhasil disimpan di perangkat. Data tersimpan dan PDF dapat diekspor kapan saja dari tombol di bawah.';
+  const exportBtn=document.createElement('button');
+  exportBtn.type='button';exportBtn.className='btn';exportBtn.textContent='Export PDF Laporan';
+  exportBtn.addEventListener('click',()=>printPdf(record));
+  status.append(message,exportBtn);
+  status.classList.add('saved');
+ }catch(err){status.textContent='Gagal menyimpan laporan: '+err.message;}
+ finally{saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';}
+ status.scrollIntoView({behavior:'smooth',block:'center'});
+});
+</script>
+</body></html>
