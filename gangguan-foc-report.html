@@ -30,6 +30,15 @@
 .table td{white-space:pre-wrap;font-size:14px;line-height:1.35}
 .twocol .panel:nth-child(3){grid-column:1/-1}
 .panel .body{overflow-wrap:anywhere;word-break:break-word;font-size:13px;line-height:1.3}
+/* FOC PDF refinement: readable long-form sections, predictable table wrapping and photo captions. */
+.narrative-page .narrative-panel{min-height:0}
+.narrative-page .narrative-panel .body{min-height:0;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;padding:22px 24px}
+.verification-page .verification-panel .body{min-height:0;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;padding:22px 24px}
+.measurement-note{font-size:13px;color:#60748b;margin:0 0 12px;line-height:1.45}
+.table .no-data td{text-align:center;color:#60748b;font-style:italic;padding:24px}
+.doc .cap{overflow-wrap:anywhere;word-break:normal;min-height:54px}
+.doc img{object-fit:contain}
+
 .endcover{display:block!important;text-align:center;padding:0!important}
 .endcover h2{position:absolute!important;top:225px;left:70px;right:70px;margin:0!important;font-size:38px}
 .endcover p:nth-of-type(1){position:absolute!important;top:282px;left:70px;right:70px;margin:0!important;font-size:17px}
@@ -116,46 +125,70 @@ async function main(){
  row('Teknisi / pelaksana',team,'')+
  row('Troubleshooting awal',val(report.initial_troubleshooting),'')+
  '</tbody></table>';
- const measurements='<table class="table"><thead><tr><th>Parameter pengukuran</th><th>Sebelum perbaikan</th><th>Sesudah perbaikan</th></tr></thead><tbody>'+
- row('Hostname / perangkat',val(report.measurement_hostname),'')+
- row('Port / interface',val(report.measurement_port),'')+
- row('OPM RX (dBm)',val(report.before_opm_rx),val(report.after_opm_rx))+
- row('OPM TX (dBm)',val(report.before_opm_tx),val(report.after_opm_tx))+
- row('OTDR RX (Meter)',val(report.before_otdr_rx),val(report.after_otdr_rx))+
- row('OTDR TX (Meter)',val(report.before_otdr_tx),val(report.after_otdr_tx))+
- row('Panjang gelombang',val(report.before_wavelength),'')+
- row('Catatan pengukuran awal',val(report.before_measure_notes),'')+
- '</tbody></table>';
- const outcome='<div class="twocol">'+
- '<div class="panel"><h3>TINDAKAN PERBAIKAN</h3><div class="body">'+val(report.repair_action)+'</div></div>'+
- '<div class="panel"><h3>DETAIL PENANGANAN</h3><div class="body">'+val(report.repair_detail)+'</div></div>'+
- '<div class="panel"><h3>RESUME PEKERJAAN</h3><div class="body">'+val(report.work_summary)+'</div></div>'+
- '<div class="panel"><h3>TINDAK LANJUT</h3><div class="body">'+val(report.follow_up)+'</div></div>'+
- '<div class="panel"><h3>WAKTU PENANGANAN</h3><div class="body">Mulai: '+val(report.start_time)+'<br>Selesai: '+val(report.end_time)+'<br>Status: '+val(status)+'</div></div></div>';
- const verificationText=[report.verification_result, 'Link: '+(report.link_status||'—'), 'Layanan: '+(report.service_status||'—')].filter(Boolean).join('\n\n');
- function wrapVerification(text,maxChars=112){
-  const lines=[];
-  String(text||'—').split(/\r?\n/).forEach(paragraph=>{
-   if(!paragraph){lines.push('');return;}
-   let line='';
-   paragraph.split(/\s+/).forEach(word=>{
-    if(!line)line=word;
-    else if((line+' '+word).length<=maxChars)line+=' '+word;
-    else{lines.push(line);line=word;}
+ const hasValue=v=>v!==null&&v!==undefined&&String(v).trim()!=='';
+  const measurementRows=[];
+  if(hasValue(report.measurement_hostname))measurementRows.push(row('Hostname / perangkat',val(report.measurement_hostname),''));
+  if(hasValue(report.measurement_port))measurementRows.push(row('Port / interface',val(report.measurement_port),''));
+  if(hasValue(report.before_opm_rx)||hasValue(report.after_opm_rx))measurementRows.push(row('OPM RX (dBm)',val(report.before_opm_rx),val(report.after_opm_rx)));
+  if(hasValue(report.before_opm_tx)||hasValue(report.after_opm_tx))measurementRows.push(row('OPM TX (dBm)',val(report.before_opm_tx),val(report.after_opm_tx)));
+  if(hasValue(report.before_otdr_rx)||hasValue(report.after_otdr_rx))measurementRows.push(row('OTDR RX (Meter)',val(report.before_otdr_rx),val(report.after_otdr_rx)));
+  if(hasValue(report.before_otdr_tx)||hasValue(report.after_otdr_tx))measurementRows.push(row('OTDR TX (Meter)',val(report.before_otdr_tx),val(report.after_otdr_tx)));
+  if(hasValue(report.before_wavelength))measurementRows.push(row('Panjang gelombang',val(report.before_wavelength),''));
+  if(hasValue(report.before_measure_notes))measurementRows.push(row('Catatan pengukuran awal',val(report.before_measure_notes),''));
+  const measurements='<p class="measurement-note">Satuan OPM menggunakan dBm. Jarak pembacaan OTDR menggunakan meter (m). Baris hanya ditampilkan jika terdapat nilai pengukuran.</p><table class="table"><thead><tr><th>Parameter pengukuran</th><th>Sebelum perbaikan</th><th>Sesudah perbaikan</th></tr></thead><tbody>'+
+   (measurementRows.length?measurementRows.join(''):'<tr class="no-data"><td colspan="3">Belum ada data pengukuran yang diisi.</td></tr>')+
+   '</tbody></table>';
+  function wrapLongText(text,maxChars=138){
+   const lines=[];
+   String(text||'Belum diisi').replace(/\\r/g,'').split('\\n').forEach(paragraph=>{
+    if(!paragraph.trim()){lines.push('');return;}
+    let line='';
+    paragraph.trim().split(/\\s+/).forEach(word=>{
+     while(word.length>maxChars){
+      if(line){lines.push(line);line='';}
+      lines.push(word.slice(0,maxChars));word=word.slice(maxChars);
+     }
+     if(!line)line=word;
+     else if((line+' '+word).length<=maxChars)line+=' '+word;
+     else{lines.push(line);line=word;}
+    });
+    if(line)lines.push(line);
    });
-   if(line)lines.push(line);
-  });
-  return lines;
- }
- const verificationLines=wrapVerification(verificationText);
- const verificationPages=[];
- for(let offset=0;offset<verificationLines.length;offset+=18){
-  const chunk=verificationLines.slice(offset,offset+18).join('\n');
-  const pageNo=String(6+verificationPages.length).padStart(2,'0');
-  const heading=offset===0?'HASIL VERIFIKASI':'HASIL VERIFIKASI · LANJUTAN';
-  verificationPages.push(page(heading,'<div class="panel verification-panel"><h3>HASIL VERIFIKASI'+(offset?' · LANJUTAN':'')+'</h3><div class="body">'+esc(chunk)+'</div></div>',''+pageNo).replace('<section class="page">','<section class="page verification-page">'));
- }
- let docPages='';
+   return lines.length?lines:['Belum diisi'];
+  }
+  const outcomeSections=[
+   ['TINDAKAN PERBAIKAN',report.repair_action],
+   ['DETAIL PENANGANAN',report.repair_detail],
+   ['RESUME PEKERJAAN',report.work_summary],
+   ['TINDAK LANJUT',report.follow_up],
+   ['WAKTU PENANGANAN','Mulai: '+(report.start_time||'—')+'\\nSelesai: '+(report.end_time||'—')+'\\nStatus: '+status]
+  ];
+  const outcomePages=[];
+  for(const [title,text] of outcomeSections){
+   const lines=wrapLongText(text);
+   for(let offset=0;offset<lines.length;offset+=20){
+    const chunk=lines.slice(offset,offset+20).join('\\n');
+    const continuation=offset>0?' · LANJUTAN':'';
+    const panel='<div class="panel narrative-panel"><h3>'+title+continuation+'</h3><div class="body">'+esc(chunk)+'</div></div>';
+    outcomePages.push(page('PENANGANAN & TINDAK LANJUT',panel,'').replace('<section class="page">','<section class="page narrative-page">'));
+   }
+  }
+  const verificationText=[
+   'HASIL VERIFIKASI',
+   hasValue(report.verification_result)?String(report.verification_result):'Belum diisi',
+   '',
+   'STATUS LINK: '+(hasValue(report.link_status)?report.link_status:'—'),
+   'STATUS LAYANAN: '+(hasValue(report.service_status)?report.service_status:'—')
+  ].join('\\n');
+  const verificationLines=wrapLongText(verificationText);
+  const verificationPages=[];
+  for(let offset=0;offset<verificationLines.length;offset+=20){
+   const chunk=verificationLines.slice(offset,offset+20).join('\\n');
+   const continuation=offset>0?' · LANJUTAN':'';
+   const panel='<div class="panel verification-panel"><h3>HASIL VERIFIKASI'+continuation+'</h3><div class="body">'+esc(chunk)+'</div></div>';
+   verificationPages.push(page('HASIL VERIFIKASI'+continuation,panel,'').replace('<section class="page">','<section class="page verification-page">'));
+  }
+  let docPages='';
  const labels={sebelum:'SEBELUM · KONDISI AWAL',proses:'PROSES · PENANGANAN',sesudah:'SESUDAH · HASIL AKHIR'};
  for(const stage of ['sebelum','proses','sesudah']){
   const items=hydrated.filter(d=>d.stage===stage);
@@ -171,10 +204,12 @@ async function main(){
  page('RINGKASAN EKSEKUTIF','<p class="summary">SIPOP • HARJAKUTIM | '+val(report.incident_no)+'<br>'+val(report.pop_name)+' | '+val(report.area)+'</p>'+highlight,'02')+
  page('IDENTITAS LOKASI & PELAKSANAAN',identity,'03')+
  page('PENGUKURAN SEBELUM & SESUDAH',measurements,'04')+
- page('PENANGANAN & TINDAK LANJUT',outcome,'05')+
+ outcomePages.join('')+
  verificationPages.join('')+
  docPages+closing;
- $('#report').innerHTML=html;$('#report').classList.remove('hidden');$('#status').textContent='Laporan berhasil dimuat. '+hydrated.length+' foto dokumentasi ditemukan.';
+ $('#report').innerHTML=html;$('#report').classList.remove('hidden');
+  [...$('#report').querySelectorAll('.page:not(.cover):not(.endcover)')].forEach((p,i)=>{const n=p.querySelector('.footer span');if(n)n.textContent=String(i+2).padStart(2,'0');});
+  $('#status').textContent='Laporan berhasil dimuat. '+hydrated.length+' foto dokumentasi ditemukan.';
  $('#pdfBtn').disabled=false;
 }
 $('#pdfBtn').addEventListener('click',async()=>{
