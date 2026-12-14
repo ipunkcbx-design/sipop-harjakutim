@@ -2041,12 +2041,14 @@ WHERE tanggal_open IS NULL;</pre>
       const hint = document.getElementById('roleHintText');
       const loginForm = document.querySelector('#loginScreen form');
       const googlePanel = document.getElementById('adminGoogleLoginPanel');
+      const technicianGooglePanel = document.getElementById('technicianGoogleLoginPanel');
       if (role === 'user') {
         tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
         tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
-        hint.innerHTML = 'Akses <strong>User / Viewer</strong>: login dengan username dan kata sandi untuk melihat dashboard serta laporan PDF.';
+        hint.innerHTML = 'Akses <strong>User / Viewer</strong> dengan username dan kata sandi, atau <strong>Teknisi</strong> dengan akun Google yang terdaftar.';
         if (loginForm) loginForm.classList.remove('hidden');
         if (googlePanel) googlePanel.classList.add('hidden');
+        if (technicianGooglePanel) technicianGooglePanel.classList.remove('hidden');
         const btn = document.getElementById('loginSubmitBtn');
         if (btn) btn.textContent = 'Masuk sebagai User / Viewer';
         document.getElementById('loginUsername').required = true;
@@ -2057,6 +2059,7 @@ WHERE tanggal_open IS NULL;</pre>
         hint.innerHTML = 'Akses <strong>Admin ISP</strong>: masuk menggunakan akun Google resmi Admin ISP.';
         if (loginForm) loginForm.classList.add('hidden');
         if (googlePanel) googlePanel.classList.remove('hidden');
+        if (technicianGooglePanel) technicianGooglePanel.classList.add('hidden');
         document.getElementById('loginUsername').required = false;
         document.getElementById('loginPassword').required = false;
       }
