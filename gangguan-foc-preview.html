@@ -17,7 +17,7 @@
 <div class="field"><label>Tanggal & waktu laporan <span class="req">*</span></label><input name="reported_at" type="datetime-local" required></div>
 <div class="field full"><label>Nama POP / Lokasi <span class="req">*</span></label><input type="search" id="popSearch" placeholder="Cari nama POP atau lokasi..." autocomplete="off" required><div id="popSearchResults" class="search-results" hidden></div><div class="field-note">Cari di Master POP seluruh wilayah. Jika tidak tersedia, gunakan lokasi tambahan.</div><input type="hidden" name="pop_master" id="popMaster"></div>
 <div class="field"><label>Area</label><input id="areaInput" name="area" placeholder="Area kerja"></div>
-<div class="field full"><label>Nama teknisi / pelaksana <span class="req">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun teknisi...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat. Akun login otomatis dipilih.</div></div>
+<div class="field full"><label>Nama teknisi / pelaksana <span class="req">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun teknisi...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat, termasuk personel support. Daftar ini tidak bergantung pada akun login SIPOP.</div></div>
 </div></section>
 <section class="card"><h2>2. Informasi gangguan</h2><p class="hint">Cukup catat jenis gangguan, dampak, lokasi, dan gejala awal.</p><div class="grid">
 <div class="field"><label>Jenis gangguan <span class="req">*</span></label><select name="fault_type" required><option value="">Pilih jenis gangguan</option><option>FO Cut / kabel putus</option><option>Loss tinggi</option><option>Spanloss</option><option>Core bermasalah</option><option>Konektor / patchcord</option><option>ODF bermasalah</option><option>Joint Closure bermasalah</option><option>Lainnya</option></select></div>
@@ -132,12 +132,16 @@ async function loadMasterPop(){
  });
  search.addEventListener('focus',()=>{if(search.value.trim().length>=2)search.dispatchEvent(new Event('input'));});
 }
+const FOC_IMPLEMENTER_NAMES=['Purnomosidi','Mohamad Rizki','Ahmad Faqih','Rusdiansyah','Hasan Syazali','Bambang Priyanto','Andreas Jati','Bayu Devanda'];
 async function loadTechnicians(){
- const box=$('#technicianOptions');const {data,error}=await sb.rpc('get_sipop_active_team_directory');if(error)throw new Error('Direktori pelaksana gagal dimuat: '+error.message);
- activeTechnicians=(data||[]).filter(u=>['admin','technician'].includes(String(u.role).toLowerCase()));
- box.innerHTML=activeTechnicians.map(u=>'<label class="multi-option"><input type="checkbox" name="technician_ids" value="'+esc(u.email)+'"><span>'+esc(u.display_name)+' <small>· '+esc(u.role)+'</small></span></label>').join('')||'Tidak ada akun aktif yang dapat dipilih.';
- const own=box.querySelector('input[value="'+CSS.escape(activeUser.email)+'"]');if(own)own.checked=true;
+ const box=$('#technicianOptions');
+ activeTechnicians=FOC_IMPLEMENTER_NAMES.map((display_name,index)=>({id:'foc-person-'+(index+1),display_name}));
+ box.innerHTML=activeTechnicians.map(u=>'<label class="multi-option"><input type="checkbox" name="technician_ids" value="'+esc(u.id)+'"><span>'+esc(u.display_name)+'</span></label>').join('');
 }
+function selectedTechnicians(){
+ return [...$('#technicianOptions').querySelectorAll('input[name="technician_ids"]:checked')].map(input=>activeTechnicians.find(u=>u.id===input.value)).filter(Boolean);
+}
+
 async function loadLookups(){
  const status=$('#lookupStatus');try{
   const {data:{session},error:se}=await sb.auth.getSession();if(se)throw se;
@@ -173,10 +177,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
  const values=valuesNow();
  const field=name=>String(values[name]??'').trim()||null;
  const toIso=name=>field(name)?new Date(field(name)).toISOString():null;
- const selectedTeam=team.map(el=>{
-  const person=activeTechnicians.find(u=>String(u.email).toLowerCase()===String(el.value).toLowerCase());
-  return {email:el.value,display_name:person?.display_name||el.value};
- });
+ const selectedTeam=selectedTechnicians().map(person=>({display_name:person.display_name}));
  const photos=values._photos||[];
  try{
   try{await saveDraft();}catch(draftError){console.warn('Draft lokal tidak tersedia; lanjut simpan ke Supabase:',draftError);}
