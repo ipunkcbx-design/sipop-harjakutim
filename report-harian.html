@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report Harian | SIPOP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font:14px Inter,system-ui,Arial,sans-serif}.top{background:linear-gradient(120deg,#073b66,#0877bd);color:#fff;padding:24px 18px}.wrap{max-width:980px;margin:auto}.toprow{display:flex;align-items:center;justify-content:space-between;gap:16px}.top h1{font-size:25px;margin:5px 0}.top p{font-size:13px;color:#dbeafe;margin:0}.top a{color:#fff;text-decoration:none;border:1px solid #ffffff66;border-radius:9px;padding:9px 12px;font-size:12px}.content{max-width:980px;margin:26px auto;padding:0 16px}.intro{margin-bottom:18px}.intro h2{font-size:19px;margin:0 0 5px}.intro p{margin:0;color:#64748b;line-height:1.55}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.choice{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:1px solid #dce5ef;border-radius:17px;padding:20px;min-height:190px;box-shadow:0 3px 14px #0f172a0a}.choice.ready{cursor:pointer;transition:.18s}.choice.ready:hover{border-color:#38a5df;transform:translateY(-2px);box-shadow:0 9px 22px #0f172a12}.icon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#eaf5fc;color:#0877bd;font-size:22px;margin-bottom:13px}.choice h3{font-size:16px;margin:0 0 7px}.choice p{font-size:12px;line-height:1.55;color:#64748b;margin:0 0 14px}.action{margin-top:auto;font-size:12px;font-weight:800;color:#0877bd}.soon{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;color:#8a5a12;background:#fff5df;border:1px solid #f5dfae;padding:5px 8px;border-radius:999px;margin-top:auto}.notice{margin-top:18px;background:#eef6fc;border:1px solid #cfe5f5;border-radius:12px;padding:13px;color:#28516d;font-size:12px;line-height:1.6}
+@media(max-width:620px){.top{padding:19px 14px}.toprow{align-items:flex-start}.top h1{font-size:21px}.top a{white-space:nowrap}.content{margin:18px auto;padding:0 12px}.grid{grid-template-columns:1fr;gap:10px}.choice{min-height:155px;padding:17px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Report Harian</h1><p>Pilih jenis pekerjaan untuk membuka form pelaporan yang sesuai.</p></div><a href="index.html">← Kembali ke SIPOP</a></div></header>
+<main class="content">
+<div class="intro"><h2>Pilih kategori pekerjaan</h2><p>Setiap kategori memiliki form, detail pemeriksaan, dan dokumentasi yang disesuaikan dengan jenis pekerjaan.</p></div>
+<div class="grid">
+<button class="choice ready" type="button" onclick="location.href='gangguan-fot.html'"><span class="icon">⚠</span><h3>Gangguan FOT</h3><p>Penanganan gangguan perangkat aktif, konektivitas layanan, dan konfigurasi jaringan. Tidak mencakup gangguan fisik jalur FO.</p><span class="action">Buka form Gangguan FOT →</span></button>
+<button class="choice ready" type="button" onclick="location.href='gangguan-foc-preview.html'"><span class="icon">⌁</span><h3>Gangguan FOC</h3><p>Gangguan fisik jaringan FO: FO cut, loss, spanloss, core, ODF, joint closure, pengukuran, dan perbaikan.</p><span class="action">Buka preview form FOC →</span></button>
+<div class="choice"><span class="icon">⌖</span><h3>Survey</h3><p>Form survey akan memiliki isian kondisi lokasi, kebutuhan teknis, hasil pengukuran/observasi, rekomendasi, dan dokumentasi survey.</p><span class="soon">FORM DALAM PENGEMBANGAN</span></div>
+<div class="choice"><span class="icon">⇄</span><h3>Migrasi</h3><p>Form migrasi akan memuat data sebelum dan sesudah migrasi, perubahan jalur/konfigurasi, hasil pengujian, serta dokumentasi.</p><span class="soon">FORM DALAM PENGEMBANGAN</span></div>
+<button class="choice ready" type="button" onclick="location.href='arsip-gangguan-fot.html'"><span class="icon">▤</span><h3>Arsip Gangguan FOT</h3><p>Daftar laporan FOT tersimpan beserta file PDF dan dokumentasi yang dapat dibuka kembali sesuai hak akses.</p><span class="action">Buka arsip Gangguan FOT →</span></button>
+</div>
+<div class="notice"><b>Catatan implementasi:</b> halaman ini menjadi pintu masuk tunggal Report Harian. Form Gangguan FOT tersedia pada branch pengembangan. Form FOC sudah memiliki rancangan field dan preview untuk ditinjau, tetapi belum terhubung ke database. Survey dan Migrasi masih dalam tahap penentuan field.</div>
+</main>
+</body></html>
