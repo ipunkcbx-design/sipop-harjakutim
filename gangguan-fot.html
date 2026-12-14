@@ -183,7 +183,7 @@ document.querySelectorAll('.upload[data-upload-stage]').forEach(upload=>{
 });
 form.addEventListener('reset',()=>{selectedPhotoFiles.splice(0);document.querySelectorAll('.preview').forEach(preview=>preview.innerHTML='');});
 function setStatus(message,type=''){saveStatus.className='status '+type;saveStatus.textContent=message;saveStatus.classList.remove('hidden')}
-function isHeicPhoto(file){return /image\\/(heic|heif)/i.test(file.type||'')||/\\.(heic|heif)$/i.test(file.name||'');}
+function isHeicPhoto(file){return /image\/(heic|heif)/i.test(file.type||'')||/\.(heic|heif)$/i.test(file.name||'');}
 function isSupportedPhoto(file){return ['image/jpeg','image/png','image/webp','image/heic','image/heif'].includes((file.type||'').toLowerCase())||isHeicPhoto(file);}
 async function normalizePhotoForBrowser(file){
  if(!isSupportedPhoto(file))throw new Error('Format foto '+file.name+' tidak didukung. Gunakan JPG, PNG, WebP, atau HEIC/HEIF.');
