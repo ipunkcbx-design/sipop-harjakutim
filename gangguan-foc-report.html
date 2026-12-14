@@ -7,9 +7,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#172b45;background:#e9eef5}*{box-sizing:border-box}body{margin:0}.toolbar{position:sticky;top:0;z-index:5;background:#082f55;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}.toolbar button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;background:#f4c928;color:#12375b}.toolbar a{color:#fff;font-size:13px}.status{max-width:900px;margin:16px auto;padding:14px;background:#fff;border-radius:10px}.report{width:1280px;margin:18px auto}.page{width:1280px;height:720px;position:relative;overflow:hidden;background:#fff;margin:0 auto 18px;padding:58px 70px;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}.cover{background:linear-gradient(125deg,#062e57,#07518b 58%,#06294e);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:80px 100px}
-.cover-foc{padding:0!important;display:block!important;overflow:hidden;background:linear-gradient(115deg,#f7fbff 0%,#dff1ff 52%,#b8ddf4 100%);color:#082b52}
+.cover-foc{position:relative;padding:0!important;display:block!important;overflow:hidden;background:linear-gradient(115deg,#f7fbff 0%,#dff1ff 52%,#b8ddf4 100%);color:#082b52}
 .cover-foc .foc-hero{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-.cover-foc .cover-copy{position:absolute;left:64px;top:30px;width:52%;z-index:2}
+.cover-foc .cover-copy{position:absolute;left:64px;top:30px;width:52%;z-index:2;background:rgba(255,255,255,.88);padding:18px 20px 20px;border-radius:8px;box-shadow:0 8px 24px rgba(0,25,55,.16)}
 .cover-foc .cover-brand{font-size:18px;font-weight:900;letter-spacing:1px;color:#0879b9;margin-bottom:44px;background:#ffffffd9;display:inline-block;padding:8px 12px;border-radius:5px}
 .cover-foc .cover-kicker{display:inline-block;background:#ffd629;color:#082b52;font-size:17px;font-weight:900;letter-spacing:1px;padding:9px 18px;transform:skew(-8deg);margin-bottom:16px}
 .cover-foc h1{font-size:62px;line-height:.98;letter-spacing:-1.5px;margin:0;color:#082b52;font-weight:900;text-transform:uppercase;text-shadow:0 1px 2px #ffffffaa}
@@ -74,7 +74,7 @@ async function main(){
  for(const d of docs||[]){const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(d.file_path,3600);hydrated.push({...d,url:error?null:data?.signedUrl||null});}
  const status=report.work_status||'—';
  const cover='<section class="page cover cover-foc">'+
- '<img class="foc-hero" src="assets/gangguan-foc-fot-cover.jpg" alt="Tower telekomunikasi, shelter POP, dan kabel fiber optik">'+
+ '<img class="foc-hero" src="https://ipunkcbx-design.github.io/sipop-harjakutim/assets/gangguan-foc-fot-cover.jpg" alt="Tower telekomunikasi, shelter POP, dan kabel fiber optik">'+
 
  '<div class="cover-copy"><div class="cover-brand">DANANTARA INDONESIA&nbsp;&nbsp; | &nbsp;&nbsp;PLN ICON PLUS</div><div class="cover-kicker">LAPORAN OPERASIONAL</div><h1>GANGGUAN<span>FOC</span></h1><div class="cover-subtitle">Penanganan Gangguan Jaringan Fiber Optik</div></div>'+
  '<div class="cover-meta"><div class="meta-item"><b>LOKASI POP</b>'+val(report.pop_name)+'<br>'+val(report.area)+'</div><div class="meta-item"><b>NO. INSIDEN</b>'+val(report.incident_no)+'</div><div class="meta-item"><b>TANGGAL LAPORAN</b>'+fmt(report.reported_at)+'</div></div>'+
