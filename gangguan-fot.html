@@ -63,6 +63,7 @@ const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const BUCKET='gangguan-fot-dokumentasi';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let activeUser=null, activeTechnicians=[], masterPopRows=[], selectedPopCode=null, selectedPopName=null, selectedPopArea=null;
+const editId=new URLSearchParams(location.search).get('id'); let editingReport=null;
 const $=s=>document.querySelector(s);
 const form=$('#fotForm'), authStatus=$('#authStatus'), saveStatus=$('#saveStatus'), saveBtn=$('#saveBtn');
 const selectedPhotoFiles=[];
@@ -285,9 +286,32 @@ async function init(){
   await loadMasterPop();
   await loadTechnicians();
   form.classList.remove('hidden');
-  try{await openDraftDb();const restored=await loadDraft();if(!restored){const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);form.elements.reported_at.value=local;setDraftIndicator('Draft otomatis aktif. Isian dan foto disimpan di perangkat ini.');}}
+  if(editId){await loadExistingReport(editId);}
+  else try{await openDraftDb();const restored=await loadDraft();if(!restored){const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);form.elements.reported_at.value=local;setDraftIndicator('Draft otomatis aktif. Isian dan foto disimpan di perangkat ini.');}}
   catch(draftError){console.warn('Draft lokal tidak tersedia',draftError);setDraftIndicator('Autosave lokal tidak tersedia pada browser ini: '+draftError.message);}
  }catch(err){showLogin('Akses belum tersedia: '+(err.message||'Gagal memeriksa akun')+'. Jika Google login belum kembali ke halaman ini, admin perlu menambahkan URL GitHub Pages ke Supabase Auth → URL Configuration → Redirect URLs.');}
+}
+async function loadExistingReport(id){
+ const {data:r,error}=await sb.from('trx_gangguan_fot').select('*').eq('id',id).single();if(error)throw error;
+ editingReport=r;
+ const fields=['incident_no','reported_at','area','device_type','hostname','interface_port','service_identity','fault_category','symptom_description','investigation_checks','findings_cause','action_taken','config_change_notes','documentation_notes','work_status','finished_at','verification_result','follow_up'];
+ fields.forEach(name=>{const el=form.elements[name];if(!el)return;const v=r[name];el.value=(v&&['reported_at','finished_at'].includes(name))?new Date(v).toISOString().slice(0,16):(v??'');});
+ selectedPopName=r.pop_name||'';selectedPopArea=r.area||null;
+ const match=masterPopRows.find(p=>p.nama_pop_lengkap===r.pop_name);
+ if(match)chooseMasterPop(match);else chooseExtraPop(r.pop_name||'');
+ const names=String(r.technician_name||'').split(',').map(x=>x.trim());
+ activeTechnicians.forEach(person=>{const cb=form.querySelector('input[name="technician_ids"][value="'+CSS.escape(person.id)+'"]');if(cb)cb.checked=names.includes(person.display_name);});
+ const {data:docs,error:docsErr}=await sb.from('trx_gangguan_fot_dokumentasi').select('*').eq('report_id',id).order('created_at');if(docsErr)throw docsErr;
+ const box=document.createElement('div');box.className='card';box.id='existingDocs';box.innerHTML='<h2>Dokumentasi yang sudah tersimpan</h2><p class="hint">Foto lama tetap dipertahankan. Tambahkan foto baru pada tahap yang sesuai atau hapus dokumentasi yang salah.</p><div class="existing-doc-list"></div>';
+ form.querySelector('.uploadgrid').insertAdjacentElement('afterend',box);
+ for(const d of docs||[]){
+  const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;align-items:center;padding:9px;border:1px solid #dbe4ee;border-radius:9px;margin:7px 0';
+  const {data:urlData,error:urlError}=await sb.storage.from(BUCKET).createSignedUrl(d.file_path,1800);
+  if(urlData?.signedUrl){const img=document.createElement('img');img.src=urlData.signedUrl;img.style.cssText='width:62px;height:62px;object-fit:cover;border-radius:7px';row.append(img);}
+  const info=document.createElement('div');info.style.flex='1';info.textContent=d.stage+' · '+(d.caption||d.file_name||'Foto dokumentasi')+(urlError?' · File tidak ditemukan':'');row.append(info);
+  const del=document.createElement('button');del.type='button';del.className='btn';del.textContent='Hapus';del.style.cssText='background:#fee2e2;color:#991b1b;padding:8px';del.addEventListener('click',async()=>{if(!confirm('Hapus dokumentasi ini?'))return;del.disabled=true;try{if(d.file_path){const rm=await sb.storage.from(BUCKET).remove([d.file_path]);if(rm.error)throw rm.error;}const rmRow=await sb.from('trx_gangguan_fot_dokumentasi').delete().eq('id',d.id);if(rmRow.error)throw rmRow.error;row.remove();}catch(e){alert('Gagal menghapus foto: '+e.message);del.disabled=false;}});row.append(del);box.querySelector('.existing-doc-list').append(row);
+ }
+ saveBtn.textContent='Simpan Perubahan';setDraftIndicator('Mode edit laporan · '+r.incident_no+' · perubahan akan memperbarui laporan yang sama.');
 }
 async function loadMasterPop(){
  const {data,error}=await sb.from('master_pop').select('kode_pop,nama_pop_lengkap,area').order('nama_pop_lengkap');
@@ -340,7 +364,7 @@ form.addEventListener('submit',async e=>{
  e.preventDefault();if(!activeUser)return;
  if(!form.reportValidity())return;
  saveBtn.disabled=true;saveBtn.textContent='Menyimpan...';setStatus('Menyimpan laporan dan mengunggah dokumentasi...');
- const reportId=crypto.randomUUID(), uploaded=[], docs=[];
+ const reportId=editId||crypto.randomUUID(), uploaded=[], docs=[];
  const value=name=>form.elements[name]?.value?.trim()||null;
  const team=selectedTechnicians();
  if(!team.length){setStatus('Pilih minimal satu pelaksana.','error');saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';return;}
@@ -391,24 +415,16 @@ form.addEventListener('submit',async e=>{
    verification_result:value('verification_result'),follow_up:value('follow_up'),
    documentation_notes:value('documentation_notes'),created_by:activeUser.email
   };
-  const {error:reportError}=await sb.from('trx_gangguan_fot').insert(report);
-  if(reportError)throw reportError;
+  const reportWrite=editId?await sb.from('trx_gangguan_fot').update({...report,created_by:editingReport.created_by}).eq('id',reportId):await sb.from('trx_gangguan_fot').insert(report);
+  if(reportWrite.error)throw reportWrite.error;
   if(docs.length){const {error:docError}=await sb.from('trx_gangguan_fot_dokumentasi').insert(docs);if(docError)throw new Error('Laporan tersimpan, tetapi metadata foto belum lengkap: '+docError.message)}
   saveStatus.className='status ok';
   saveStatus.innerHTML='';
-  const successText=document.createElement('div');successText.textContent='Laporan berhasil disimpan. No. Insiden: '+report.incident_no;
+  const successText=document.createElement('div');successText.textContent=(editId?'Perubahan laporan berhasil disimpan. ':'Laporan berhasil disimpan. ')+'No. Insiden: '+report.incident_no;
   const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='btn primary';exportBtn.style.marginTop='10px';exportBtn.textContent='Export PDF Laporan';
   exportBtn.addEventListener('click',()=>window.open('gangguan-fot-report.html?id='+encodeURIComponent(reportId),'_blank','noopener'));
   saveStatus.append(successText,exportBtn);saveStatus.classList.remove('hidden');
-  // Database report + photo metadata are confirmed saved. Clear the form only now.
-  try{await clearDraft();}catch(draftError){console.warn('Draft lokal tidak dapat dibersihkan setelah laporan tersimpan',draftError);}
-  clearTimeout(draftTimer);
-  form.reset();selectedPhotoFiles.splice(0);selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popSearchResults').classList.add('hidden');
-  document.querySelectorAll('.preview').forEach(p=>p.innerHTML='');
-  const now=new Date();form.elements.reported_at.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  saveStatus.className='status ok';
-  const savedNote=document.createElement('div');savedNote.textContent='Laporan dan '+docs.length+' dokumentasi berhasil tersimpan. Form siap untuk laporan berikutnya.';
-  saveStatus.prepend(savedNote);
+  if(!editId){try{await clearDraft();}catch(draftError){console.warn('Draft lokal tidak dapat dibersihkan setelah laporan tersimpan',draftError);}clearTimeout(draftTimer);form.reset();selectedPhotoFiles.splice(0);selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popSearchResults').classList.add('hidden');document.querySelectorAll('.preview').forEach(p=>p.innerHTML='');const now=new Date();form.elements.reported_at.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);saveStatus.className='status ok';const savedNote=document.createElement('div');savedNote.textContent='Laporan dan '+docs.length+' dokumentasi berhasil tersimpan. Form siap untuk laporan berikutnya.';saveStatus.prepend(savedNote);}else{saveBtn.textContent='Simpan Perubahan';}
  }catch(err){
   if(uploaded.length&&!(err.message||'').includes('metadata foto')){try{await sb.storage.from(BUCKET).remove(uploaded)}catch(cleanErr){console.warn('Cleanup upload gagal',cleanErr)}}
   setStatus('Gagal menyimpan. Isian form dan foto tetap dipertahankan. '+(err.message||'Periksa koneksi dan hak akses Supabase.'),'error');
