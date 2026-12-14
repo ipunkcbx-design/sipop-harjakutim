@@ -1545,6 +1545,7 @@
                       <th class="py-3.5 px-4">Pelaksana</th>
                       <th class="py-3.5 px-4">Status</th>
                       <th class="py-3.5 px-4">INSIDEN NO.</th>
+                      <th class="py-3.5 px-4 text-right">PDF</th>
                     </tr>
                   </thead>
                   <tbody id="harianTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -4027,33 +4028,43 @@ WHERE tanggal_open IS NULL;</pre>
       }
     }
 
-    function renderHarianTable() {
-      const rows = filterByGlobalAndCat(appState.data.trx_report_harian, ['lokasi_pop', 'deskripsi_pekerjaan', 'pelaksana', 'status_akhir', 'insiden_no', 'insiden_no.', 'insidenNo', 'INSIDEN NO.', 'no_sid', 'nomor_sid', 'sid', 'site_id']);
-      document.getElementById('harianCountPill').textContent = `${rows.length} Aktivitas`;
-      const tbody = document.getElementById('harianTableBody');
-
-      tbody.innerHTML = rows.map(r => {
-        const raw = r.raw_payload || {};
-        const noSid = r.insiden_no || r['INSIDEN NO.'] || r['insiden no.'] || r.insidenNo || r.no_insiden || r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id ||
-          raw.insiden_no || raw['INSIDEN NO.'] || raw['insiden no.'] || raw.insidenNo || raw.no_insiden || raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
-        return `
-          <tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="py-3.5 px-4 tabular-nums font-semibold text-slate-800 text-xs whitespace-nowrap">${formatDateID(r.tanggal_pelaksanaan)}</td>
-            <td class="py-3.5 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">${r.lokasi_pop || '-'}</td>
-            <td class="py-3.5 px-4 max-w-md">
-              <div class="text-xs font-semibold text-slate-800">${r.deskripsi_pekerjaan || '-'}</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${r.action_tindak_lanjut || ''}</div>
-            </td>
-            <td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">${r.pelaksana || '-'}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${r.status_akhir === 'Closed' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${r.status_akhir || 'Open'}</span>
-            </td>
-            <td class="py-3.5 px-4 text-xs font-semibold text-slate-700 whitespace-nowrap">${noSid}</td>
-          </tr>
-        `;
-      }).join('');
+    function escapeHarianCell(value) {
+      return String(value ?? '-').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     }
 
+    function renderHarianTable() {
+      const legacyRows = (appState.data.trx_report_harian || []).map(r => ({...r, __source:'legacy'}));
+      const fotRows = (appState.data.trx_gangguan_fot || []).map(r => ({
+        __source:'fot', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name,
+        deskripsi_pekerjaan:[r.fault_category,r.device_type,r.hostname].filter(Boolean).join(' • '),
+        action_tindak_lanjut:r.action_taken || '', pelaksana:r.technician_name,
+        status_akhir:r.work_status, insiden_no:r.incident_no, created_at:r.created_at
+      }));
+      const allRows = [...legacyRows,...fotRows].sort((a,b) => {
+        const da = new Date(a.created_at || a.tanggal_pelaksanaan || 0).getTime() || 0;
+        const db = new Date(b.created_at || b.tanggal_pelaksanaan || 0).getTime() || 0;
+        return db-da;
+      });
+      const rows = filterByGlobalAndCat(allRows,['lokasi_pop','deskripsi_pekerjaan','pelaksana','status_akhir','insiden_no','insiden_no.','insidenNo','INSIDEN NO.','no_sid','nomor_sid','sid','site_id']);
+      document.getElementById('harianCountPill').textContent = rows.length + ' Aktivitas';
+      const tbody = document.getElementById('harianTableBody');
+      tbody.innerHTML = rows.map(r => {
+        const raw = r.raw_payload || {};
+        const noSid = r.insiden_no || r['INSIDEN NO.'] || r['insiden no.'] || r.insidenNo || r.no_insiden || r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id || raw.insiden_no || raw['INSIDEN NO.'] || raw['insiden no.'] || raw.insidenNo || raw.no_insiden || raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
+        const pdfHref = r.__source === 'fot' ? 'gangguan-fot-report.html?id=' + encodeURIComponent(r.id) : (r.link_laporan_pdf || '');
+        const status = escapeHarianCell(r.status_akhir || 'Open');
+        const done = ['selesai','closed'].includes(String(r.status_akhir || '').toLowerCase());
+        return '<tr class="hover:bg-slate-50/80 transition-colors">' +
+          '<td class="py-3.5 px-4 tabular-nums font-semibold text-slate-800 text-xs whitespace-nowrap">' + formatDateID(r.tanggal_pelaksanaan) + '</td>' +
+          '<td class="py-3.5 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">' + escapeHarianCell(r.lokasi_pop) + '</td>' +
+          '<td class="py-3.5 px-4 max-w-md"><div class="text-xs font-semibold text-slate-800">' + escapeHarianCell(r.deskripsi_pekerjaan) + '</div><div class="text-[11px] text-slate-500 mt-0.5">' + escapeHarianCell(r.action_tindak_lanjut || '') + '</div></td>' +
+          '<td class="py-3.5 px-4 text-xs text-slate-600 whitespace-nowrap">' + escapeHarianCell(r.pelaksana) + '</td>' +
+          '<td class="py-3.5 px-4 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-semibold ' + (done ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700') + '">' + status + '</span></td>' +
+          '<td class="py-3.5 px-4 text-xs font-semibold text-slate-700 whitespace-nowrap">' + escapeHarianCell(noSid) + '</td>' +
+          '<td class="py-3.5 px-4 text-right whitespace-nowrap">' + (pdfHref ? '<a href="' + escapeHarianCell(pdfHref) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100">Buka PDF ↗</a>' : '<span class="text-[11px] text-slate-400">—</span>') + '</td>' +
+          '</tr>';
+      }).join('');
+    }
     function renderUjiKapasitasTable() {
       const rows = filterByGlobalAndCat(appState.data.trx_uji_kapasitas, ['nama_pop', 'kode_pop', 'merk_batre', 'status_kelayakan']);
       document.getElementById('ujiCountPill').textContent = `${rows.length} Bank Teruji`;
@@ -4368,10 +4379,11 @@ WHERE tanggal_open IS NULL;</pre>
         // Reuse OAuth client when Admin is signed in; do not replace it with an anonymous client.
         const sb = appState.supabaseClient || window.supabase.createClient(url, key);
 
-        const [resMaster, resBb, resHarian, resUji, resTemuan, resPmHistory, resPmSchedule] = await Promise.all([
+        const [resMaster, resBb, resHarian, resFot, resUji, resTemuan, resPmHistory, resPmSchedule] = await Promise.all([
           sb.from('master_pop').select('*').order('kode_pop', { ascending: true }).limit(2500),
           sb.from('trx_form_bb').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_report_harian').select('*').order('id', { ascending: false }).limit(1500),
+          sb.from('trx_gangguan_fot').select('id,incident_no,reported_at,pop_name,technician_name,device_type,hostname,fault_category,action_taken,work_status,created_at').order('reported_at', { ascending: false }).limit(1500),
           sb.from('trx_uji_kapasitas').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_temuan').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('pm_history_2026').select('*').order('plan_pm', { ascending: true }).limit(3000),
@@ -4381,6 +4393,7 @@ WHERE tanggal_open IS NULL;</pre>
         if (resMaster.error) throw resMaster.error;
         if (resBb.error) throw resBb.error;
         if (resHarian.error) throw resHarian.error;
+        if (resFot.error) throw resFot.error;
         if (resUji.error) throw resUji.error;
         if (resTemuan.error) throw resTemuan.error;
         if (resPmHistory.error) throw resPmHistory.error;
@@ -4397,6 +4410,7 @@ WHERE tanggal_open IS NULL;</pre>
           master_pop: resMaster.data || [],
           trx_form_bb: resBb.data || [],
           trx_report_harian: resHarian.data || [],
+          trx_gangguan_fot: resFot.data || [],
           trx_uji_kapasitas: resUji.data || [],
           trx_temuan: resTemuan.data || [],
           pm_history_2026: resPmHistory.data || [],
