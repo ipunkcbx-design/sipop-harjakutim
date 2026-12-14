@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arsip Gangguan FOT | SIPOP</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:#172033;font:14px Inter,system-ui,Arial,sans-serif}.top{background:linear-gradient(120deg,#062d50,#0877bd);color:white;padding:22px 16px}.wrap{max-width:1100px;margin:auto}.toprow{display:flex;justify-content:space-between;align-items:center;gap:14px}.top h1{font-size:23px;margin:5px 0}.top p{margin:0;color:#dbeafe;font-size:13px}.top a{color:white;text-decoration:none;border:1px solid #ffffff66;border-radius:9px;padding:10px 12px}.main{max-width:1100px;margin:20px auto;padding:0 15px}.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.tools input,.tools select{border:1px solid #d5dfeb;border-radius:10px;padding:11px;background:white;font:inherit}.tools input{flex:1;min-width:200px}.status{padding:12px;border-radius:10px;background:#eaf3fb;color:#28516d;margin:12px 0}.status.error{background:#fff1f2;color:#9f1239}.list{display:grid;gap:11px}.item{background:white;border:1px solid #dce5ef;border-radius:14px;padding:15px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.item h3{margin:0 0 6px;font-size:15px}.meta{color:#64748b;font-size:12px;line-height:1.7}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions a,.actions button{display:inline-block;text-decoration:none;border:0;border-radius:9px;padding:10px 13px;font-weight:700;font-size:12px;background:#0877bd;color:white;cursor:pointer}.actions a.secondary{background:#e8eef5;color:#334155}.actions button.delete{background:#fee2e2;color:#991b1b}.empty{padding:25px;text-align:center;background:white;border:1px dashed #b9c7d8;border-radius:12px;color:#64748b}
 @media(max-width:640px){.toprow{align-items:flex-start}.top h1{font-size:20px}.top a{font-size:11px;white-space:nowrap}.item{grid-template-columns:1fr}.actions a,.actions button{flex:1;text-align:center}.tools{display:grid;grid-template-columns:1fr}.tools input,.tools select{width:100%}}
@@ -9,7 +9,24 @@
 <main class="main"><div id="status" class="status">Memeriksa login dan memuat arsip...</div><div class="tools"><input id="search" type="search" placeholder="Cari No. Insiden, SID, POP, pelaksana..."><select id="period"><option value="">Semua periode</option></select></div><div id="list" class="list"></div></main>
 <script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co',SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e',BUCKET='gangguan-fot-dokumentasi';
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let sb=null;
+async function ensureSupabaseClient(){
+ if(window.supabase?.createClient){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return sb;}
+ const sources=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];
+ for(const src of sources){
+  try{
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');script.src=src;script.async=true;
+    script.onload=()=>window.supabase?.createClient?resolve():reject(new Error('Library loaded but Supabase client is unavailable'));
+    script.onerror=()=>reject(new Error('Gagal memuat '+src));
+    document.head.appendChild(script);
+    setTimeout(()=>reject(new Error('Waktu tunggu library Supabase habis')),12000);
+   });
+   if(window.supabase?.createClient){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return sb;}
+  }catch(err){console.warn('Supabase CDN fallback:',err.message);}
+ }
+ throw new Error('Library Supabase tidak berhasil dimuat. Periksa koneksi internet atau pemblokir CDN, lalu muat ulang halaman.');
+}
 const $=s=>document.querySelector(s);let rows=[],isAdmin=false;
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=v=>v?new Date(v).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—';
@@ -42,6 +59,9 @@ async function deleteReport(id){
 }
 async function init(){
  try{
+  $('#status').className='status';$('#status').textContent='Menyiapkan koneksi database...';
+  await ensureSupabaseClient();
+  $('#status').textContent='Memeriksa sesi login...';
   const {data:{session},error:authError}=await sb.auth.getSession();if(authError)throw authError;
   if(!session?.user?.email)throw new Error('Silakan login melalui SIPOP terlebih dahulu.');
   const {data:access,error:accessError}=await sb.from('sipop_user_access').select('role,is_active').eq('email',session.user.email.toLowerCase()).eq('is_active',true).maybeSingle();
