@@ -14,12 +14,15 @@ function setSelectedTechnicians(names){const selected=new Set((names||[]).map(x=
 async function boot(){const {data,error}=await sb.auth.getSession();if(error)login(error.message);else if(data.session)await verify(data.session);else login()}
 loadTechnicians();
 let popRecords=[];
-function normalizePopSearch(value){return String(value||'').toLowerCase().replace(/[\\s_-]+/g,'')}
+function normalizePopSearch(value){return String(value||'').normalize('NFKD').toLowerCase().replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'')}
 function renderPopResults(){
  const query=$('pop').value.trim(),panel=$('popResults');
  if(!query){panel.classList.add('hidden');panel.innerHTML='';return}
  const q=normalizePopSearch(query);
- const matches=popRecords.filter(p=>normalizePopSearch([p.name,p.code].join(' ')).includes(q)).slice(0,30);
+ const matches=popRecords.filter(p=>{
+  const searchable=[p.name,p.code,p.category,p.building,p.area].filter(Boolean).join(' ');
+  return normalizePopSearch(searchable).includes(q);
+ }).slice(0,30);
  panel.innerHTML='';
  if(!matches.length){panel.innerHTML='<div class="pop-empty">POP tidak ditemukan. Coba kode atau nama lain.</div>';panel.classList.remove('hidden');return}
  matches.forEach(p=>{
@@ -40,7 +43,7 @@ function selectPop(p){
  $('popResults').classList.add('hidden');
 }
 $('pop').addEventListener('input',renderPopResults);
-$('pop').addEventListener('focus',()=>{if($('pop').value.trim())renderPopResults()});
+$('pop').addEventListener('focus',()=>{renderPopResults()});
 $('pop').addEventListener('blur',()=>setTimeout(()=>$('popResults').classList.add('hidden'),180));
 async function loadPops(){
  $('pop').placeholder='Memuat data POP ALL...';
