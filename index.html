@@ -873,14 +873,18 @@
       <div class="p-6 space-y-5">
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pilih Jenis Akses Masuk</label>
-          <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
-            <button type="button" id="tabRoleUser" onclick="window.selectLoginRole('user')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-              <span>NOC / Viewer</span>
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
+            <button type="button" id="tabRoleUser" onclick="window.selectLoginRole('user')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-600 shadow-2xs cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <span>NOC</span>
             </button>
-            <button type="button" id="tabRoleAdmin" onclick="window.selectLoginRole('admin')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-              <span>Admin ISP / Teknisi</span>
+            <button type="button" id="tabRoleTechnician" onclick="window.selectLoginRole('technician')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 00-5.4 5.4l-5.6 5.6a2 2 0 102.8 2.8l5.6-5.6a4 4 0 005.4-5.4l-2.2 2.2-2.8-2.8 2.2-2.2z"/></svg>
+              <span>Teknisi</span>
+            </button>
+            <button type="button" id="tabRoleAdmin" onclick="window.selectLoginRole('admin')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span>Admin ISP</span>
             </button>
           </div>
           <p id="roleHintText" class="text-[11px] text-slate-500 mt-2">
@@ -2033,24 +2037,30 @@ WHERE tanggal_open IS NULL;</pre>
     function selectLoginRole(role) {
       appState.selectedLoginRole = role;
       const tabUser = document.getElementById('tabRoleUser');
+      const tabTechnician = document.getElementById('tabRoleTechnician');
       const tabAdmin = document.getElementById('tabRoleAdmin');
       const hint = document.getElementById('roleHintText');
       const loginForm = document.querySelector('#loginScreen form');
       const googlePanel = document.getElementById('adminGoogleLoginPanel');
+      const activeClass = 'py-2.5 px-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-600 shadow-2xs cursor-pointer';
+      const idleClass = 'py-2.5 px-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer';
+
+      tabUser.className = role === 'user' ? activeClass : idleClass;
+      tabTechnician.className = role === 'technician' ? activeClass : idleClass;
+      tabAdmin.className = role === 'admin' ? activeClass : idleClass;
+
       if (role === 'user') {
-        tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
-        tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
         hint.innerHTML = 'Akses <strong>NOC / Viewer</strong>: login menggunakan username dan kata sandi NOC.';
         if (loginForm) loginForm.classList.remove('hidden');
         if (googlePanel) googlePanel.classList.add('hidden');
         const btn = document.getElementById('loginSubmitBtn');
-        if (btn) btn.textContent = 'Masuk sebagai User / Viewer';
+        if (btn) btn.textContent = 'Masuk sebagai NOC / Viewer';
         document.getElementById('loginUsername').required = true;
         document.getElementById('loginPassword').required = true;
       } else {
-        tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
-        tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
-        hint.innerHTML = 'Akses <strong>Admin ISP / Teknisi</strong>: login dengan akun Google yang sudah terdaftar. Hak akses ditentukan otomatis oleh Supabase.';
+        hint.innerHTML = role === 'technician'
+          ? 'Akses <strong>Teknisi</strong>: masuk menggunakan akun Google Teknisi yang sudah terdaftar.'
+          : 'Akses <strong>Admin ISP</strong>: masuk menggunakan akun Google Admin yang sudah terdaftar.';
         if (loginForm) loginForm.classList.add('hidden');
         if (googlePanel) googlePanel.classList.remove('hidden');
         document.getElementById('loginUsername').required = false;
