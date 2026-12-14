@@ -2094,17 +2094,33 @@ WHERE tanggal_open IS NULL;</pre>
 
     async function acceptGoogleAdminSession(sb, session) {
       const email = String(session?.user?.email || '').toLowerCase();
-      if (!email || email !== SIPOP_ADMIN_EMAIL) {
+      if (!email) {
         await sb.auth.signOut();
         appState.authSession = null;
         localStorage.removeItem('sipop_auth_session_v5');
         const errBox = document.getElementById('loginErrorBox');
-        if (errBox) { errBox.textContent = 'Akses ditolak. Akun Google ini bukan Admin ISP yang terdaftar.'; errBox.classList.remove('hidden'); }
+        if (errBox) { errBox.textContent = 'Akun Google tidak memiliki alamat email yang dapat diverifikasi.'; errBox.classList.remove('hidden'); }
         return false;
       }
-      const adminSession = { username: email, displayName: 'Admin ISP • ' + email, role: 'admin', authProvider: 'google', userId: session.user.id };
+      const { data: access, error: accessError } = await sb
+        .from('sipop_user_access')
+        .select('email,display_name,role,is_active')
+        .eq('email', email)
+        .eq('is_active', true)
+        .maybeSingle();
+      const role = String(access?.role || '').toLowerCase();
+      if (accessError || !access || !['admin','technician'].includes(role)) {
+        await sb.auth.signOut();
+        appState.authSession = null;
+        localStorage.removeItem('sipop_auth_session_v5');
+        const errBox = document.getElementById('loginErrorBox');
+        if (errBox) { errBox.textContent = accessError ? 'Verifikasi akun gagal: ' + accessError.message : 'Akses ditolak. Email Google ini belum terdaftar sebagai Admin atau Teknisi aktif SIPOP.'; errBox.classList.remove('hidden'); }
+        return false;
+      }
+      const displayName = access.display_name || email;
+      const googleSession = { username: email, displayName: (role === 'admin' ? 'Admin ISP • ' : 'Teknisi • ') + displayName, role, authProvider: 'google', userId: session.user.id };
       appState.supabaseClient = sb;
-      completeLogin(adminSession);
+      completeLogin(googleSession);
       return true;
     }
 
@@ -2146,7 +2162,7 @@ WHERE tanggal_open IS NULL;</pre>
         adminMenu.classList.add('hidden');
         sidebarCta.classList.add('hidden');
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200/80';
-        label.textContent = `User / Viewer • ID: ${session.username}`;
+        label.textContent = session.role === 'technician' ? `Teknisi • ID: ${session.username}` : `User / Viewer • ID: ${session.username}`;
       }
     }
 
