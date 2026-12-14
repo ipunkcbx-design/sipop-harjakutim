@@ -178,7 +178,7 @@ document.querySelectorAll('input[type=file][data-stage]').forEach(bindPhotoInput
 document.querySelectorAll('.upload[data-upload-stage]').forEach(upload=>{
  const stage=upload.dataset.uploadStage;
  const add=document.createElement('button');add.type='button';add.className='add-photo';add.textContent='+ Tambah foto';
- add.addEventListener('click',()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.multiple=true;picker.onchange=()=>{const files=[...picker.files],bad=files.find(file=>!isSupportedPhoto(file)||file.size>20*1024*1024);if(bad){setStatus('File ditolak. Gunakan JPG, PNG, WebP, HEIC/HEIF maksimal 20 MB per foto.','error');return;}files.forEach(file=>selectedPhotoFiles.push({file,stage}));renderPhotoStage(stage);scheduleDraftSave()};picker.click();});
+ add.addEventListener('click',()=>{const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif';picker.multiple=true;picker.onchange=()=>{const files=[...picker.files],bad=files.find(file=>!isSupportedPhoto(file)||file.size>20*1024*1024);if(bad){setStatus('File ditolak. Gunakan JPG, PNG, WebP, HEIC/HEIF maksimal 20 MB per foto.','error');return;}files.forEach(file=>selectedPhotoFiles.push({file,stage}));renderPhotoStage(stage);scheduleDraftSave()};picker.click();});
  upload.appendChild(add);
 });
 form.addEventListener('reset',()=>{selectedPhotoFiles.splice(0);document.querySelectorAll('.preview').forEach(preview=>preview.innerHTML='');});
