@@ -27,7 +27,7 @@
 <div class="field"><label>Hostname / nama perangkat</label><input name="hostname"></div>
 
 <div class="field"><label>Interface / port</label><input name="interface_port" placeholder="GE0/1"></div>
-<div class="field full"><label>Nama pelanggan / layanan / SID</label><input name="service_identity"></div>
+<div class="field full"><label>Nama pelanggan / layanan / SID <span class="required">*</span></label><input name="service_identity" required></div>
 </div></section>
 <section class="card"><h2>3. Kategori gangguan</h2><p class="hint">Pilih kategori gangguan dan catat troubleshooting awal yang dilakukan.</p><div class="grid">
 <div class="field full"><label>Kategori gangguan <span class="required">*</span></label><select name="fault_category" id="category" required><option value="">Pilih kategori</option><option>Link Down</option><option>No ARP</option><option>No WiFi</option><option>Configuration Error</option><option>VLAN / Routing</option><option>Port Down</option><option>Device Unreachable</option><option>Intermittent</option><option>Bandwidth tidak sesuai</option><option>Lainnya</option></select></div>
