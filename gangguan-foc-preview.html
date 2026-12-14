@@ -151,7 +151,21 @@ async function loadExistingFocReport(id){
  fields.forEach(name=>{
   const el=$('#focForm').elements[name];if(!el)return;
   const value=r[name];
-  el.value=value&&['reported_at','start_time','end_time'].includes(name)?new Date(value).toISOString().slice(0,16):(value??'');
+  if(value==null){el.value='';return;}
+  if(name==='reported_at'){
+   const date=new Date(value);
+   if(Number.isNaN(date.getTime())){el.value='';console.warn('Tanggal laporan tidak valid saat edit FOC:',value);return;}
+   // datetime-local expects local wall time; convert from the stored timestamp.
+   el.value=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+   return;
+  }
+  if(name==='start_time'||name==='end_time'){
+   // PostgreSQL time columns return HH:mm:ss; input[type=time] accepts HH:mm.
+   const match=String(value).match(/^(\\d{2}:\\d{2})/);
+   el.value=match?match[1]:'';
+   return;
+  }
+  el.value=value;
  });
  selectedPopCode=r.pop_code||null;selectedPopName=r.pop_name||'';selectedPopArea=r.area||null;
  const match=masterPopRows.find(p=>String(p.kode_pop)===String(r.pop_code)||p.nama_pop_lengkap===r.pop_name);
