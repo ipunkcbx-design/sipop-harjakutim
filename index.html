@@ -4040,7 +4040,14 @@ WHERE tanggal_open IS NULL;</pre>
         action_tindak_lanjut:r.action_taken || '', pelaksana:r.technician_name,
         status_akhir:r.work_status, insiden_no:r.incident_no, created_at:r.created_at
       }));
-      const allRows = [...legacyRows,...fotRows].sort((a,b) => {
+      const focRows = (appState.data.trx_gangguan_foc || []).map(r => ({
+        __source:'foc', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name,
+        deskripsi_pekerjaan:[r.fault_type,r.impact,r.fault_location].filter(Boolean).join(' • '),
+        action_tindak_lanjut:[r.repair_action,r.repair_detail,r.work_summary,r.follow_up].filter(Boolean).join(' · '),
+        pelaksana:Array.isArray(r.technicians)?r.technicians.map(t=>typeof t==='string'?t:(t.display_name||t.name||t.email||'')).filter(Boolean).join(', '):'',
+        status_akhir:r.work_status, insiden_no:r.incident_no, created_at:r.created_at
+      }));
+      const allRows = [...legacyRows,...fotRows,...focRows].sort((a,b) => {
         const da = new Date(a.created_at || a.tanggal_pelaksanaan || 0).getTime() || 0;
         const db = new Date(b.created_at || b.tanggal_pelaksanaan || 0).getTime() || 0;
         return db-da;
@@ -4051,7 +4058,7 @@ WHERE tanggal_open IS NULL;</pre>
       tbody.innerHTML = rows.map(r => {
         const raw = r.raw_payload || {};
         const noSid = r.insiden_no || r['INSIDEN NO.'] || r['insiden no.'] || r.insidenNo || r.no_insiden || r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id || raw.insiden_no || raw['INSIDEN NO.'] || raw['insiden no.'] || raw.insidenNo || raw.no_insiden || raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
-        const pdfHref = r.__source === 'fot' ? 'gangguan-fot-report.html?id=' + encodeURIComponent(r.id) : (r.link_laporan_pdf || '');
+        const pdfHref = r.__source === 'fot' ? 'gangguan-fot-report.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-report.html?id=' + encodeURIComponent(r.id) : (r.link_laporan_pdf || '');
         const status = escapeHarianCell(r.status_akhir || 'Open');
         const done = ['selesai','closed'].includes(String(r.status_akhir || '').toLowerCase());
         return '<tr class="hover:bg-slate-50/80 transition-colors">' +
@@ -4379,11 +4386,12 @@ WHERE tanggal_open IS NULL;</pre>
         // Reuse OAuth client when Admin is signed in; do not replace it with an anonymous client.
         const sb = appState.supabaseClient || window.supabase.createClient(url, key);
 
-        const [resMaster, resBb, resHarian, resFot, resUji, resTemuan, resPmHistory, resPmSchedule] = await Promise.all([
+        const [resMaster, resBb, resHarian, resFot, resFoc, resUji, resTemuan, resPmHistory, resPmSchedule] = await Promise.all([
           sb.from('master_pop').select('*').order('kode_pop', { ascending: true }).limit(2500),
           sb.from('trx_form_bb').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_report_harian').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_gangguan_fot').select('id,incident_no,reported_at,pop_name,technician_name,device_type,hostname,fault_category,action_taken,work_status,created_at').order('reported_at', { ascending: false }).limit(1500),
+          sb.from('trx_gangguan_foc').select('id,incident_no,reported_at,pop_name,area,technicians,fault_type,impact,fault_location,repair_action,repair_detail,work_status,work_summary,follow_up,created_at').order('reported_at', { ascending: false }).limit(1500),
           sb.from('trx_uji_kapasitas').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_temuan').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('pm_history_2026').select('*').order('plan_pm', { ascending: true }).limit(3000),
@@ -4394,6 +4402,7 @@ WHERE tanggal_open IS NULL;</pre>
         if (resBb.error) throw resBb.error;
         if (resHarian.error) throw resHarian.error;
         if (resFot.error) throw resFot.error;
+        if (resFoc.error) throw new Error('Gagal memuat daftar Gangguan FOC: ' + resFoc.error.message);
         if (resUji.error) throw resUji.error;
         if (resTemuan.error) throw resTemuan.error;
         if (resPmHistory.error) throw resPmHistory.error;
@@ -4411,6 +4420,7 @@ WHERE tanggal_open IS NULL;</pre>
           trx_form_bb: resBb.data || [],
           trx_report_harian: resHarian.data || [],
           trx_gangguan_fot: resFot.data || [],
+          trx_gangguan_foc: resFoc.data || [],
           trx_uji_kapasitas: resUji.data || [],
           trx_temuan: resTemuan.data || [],
           pm_history_2026: resPmHistory.data || [],
