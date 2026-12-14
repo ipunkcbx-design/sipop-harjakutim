@@ -876,7 +876,7 @@
           <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
             <button type="button" id="tabRoleUser" onclick="window.selectLoginRole('user')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-              <span>User / Viewer</span>
+              <span>NOC / Viewer</span>
             </button>
             <button type="button" id="tabRoleAdmin" onclick="window.selectLoginRole('admin')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -884,14 +884,14 @@
             </button>
           </div>
           <p id="roleHintText" class="text-[11px] text-slate-500 mt-2">
-            Akses <strong>User / Viewer</strong> (<code>ispjakutim</code>): Pemantauan seluruh dashboard &amp; laporan PDF tanpa akses menu konfigurasi database/TL.
+            Akses <strong>NOC / Viewer</strong>: masuk menggunakan akun NOC untuk memantau dashboard dan laporan PDF.
           </p>
         </div>
 
         <form onsubmit="handleLoginSubmit(event)" autocomplete="off" class="space-y-4">
           <div>
             <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
-            <input id="loginUsername" name="sipop_login_id" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Contoh: ispjakutim, admin, atau purnomosidi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition-all" />
+            <input id="loginUsername" name="sipop_login_id" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Masukkan username NOC" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition-all" />
           </div>
 
           <div>
@@ -905,22 +905,15 @@
           <div id="loginErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700"></div>
 
           <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm shadow-indigo-600/25 transition-all cursor-pointer">
-            Masuk sebagai User / Viewer
+            Masuk sebagai NOC / Viewer
           </button>
         </form>
-        <div id="technicianGoogleLoginPanel" class="mt-4">
-          <button type="button" onclick="handleGoogleTechnicianLogin()" class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-700 shadow-sm">
-            <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.1 13.22l7.98 6.19C13 13.72 18.03 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.25 5.48-4.73 7.18l7.64 5.93c4.46-4.12 7.16-10.18 7.16-17.58z"/><path fill="#FBBC05" d="M10.08 28.59A14.4 14.4 0 0 1 9.3 24c0-1.59.27-3.13.76-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.5-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.64-5.93c-2.12 1.42-4.84 2.27-8.26 2.27-5.97 0-11-4.22-12.92-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-            Masuk Teknisi dengan Google
-          </button>
-          <p class="text-[11px] text-slate-500 text-center mt-2">Gunakan akun Google teknisi yang sudah terdaftar pada akses SIPOP.</p>
-        </div>
         <div id="adminGoogleLoginPanel" class="hidden mt-4">
           <button type="button" onclick="handleGoogleAdminLogin()" class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-700 shadow-sm">
             <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.1 13.22l7.98 6.19C13 13.72 18.03 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.25 5.48-4.73 7.18l7.64 5.93c4.46-4.12 7.16-10.18 7.16-17.58z"/><path fill="#FBBC05" d="M10.08 28.59A14.4 14.4 0 0 1 9.3 24c0-1.59.27-3.13.76-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.5-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.64-5.93c-2.12 1.42-4.84 2.27-8.26 2.27-5.97 0-11-4.22-12.92-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-            Masuk Admin dengan Google
+            Masuk dengan Google
           </button>
-          <p class="text-[11px] text-slate-500 text-center mt-2">Hanya akun Google Admin ISP yang terdaftar yang diizinkan.</p>
+          <p class="text-[11px] text-slate-500 text-center mt-2">Gunakan akun Google Admin ISP atau Teknisi yang sudah terdaftar pada akses SIPOP.</p>
         </div>
 
       </div>
@@ -1986,13 +1979,16 @@ WHERE tanggal_open IS NULL;</pre>
     };
 
     const DEFAULT_ACCOUNTS = [
-      { username: 'ispjakutim', password: 'multimedia', role: 'user', displayName: 'Tim Monitoring ISP Jakutim' },
+      { username: 'nocjakutim', password: 'multimedia', role: 'user', displayName: 'NOC Jakutim' },
       { username: 'admin', password: 'JakutimJuara!!', role: 'admin', displayName: 'Administrator ISP HARJAKUTIM' },
       { username: 'purnomosidi', password: 'JakutimJuara!!', role: 'admin', displayName: 'Purnomosidi (Admin ISP)' }
     ];
 
     let accountsStore = JSON.parse(localStorage.getItem('sipop_accounts_v5') || 'null') || JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+    accountsStore = accountsStore.filter(acc => acc.role !== 'user');
+    accountsStore.push({ username: 'nocjakutim', password: 'multimedia', role: 'user', displayName: 'NOC Jakutim' });
     accountsStore.forEach(acc => { if (acc.displayName) acc.displayName = acc.displayName.replace(/Admin OSP/g, 'Admin ISP').replace(/Administrator OSP/g, 'Administrator ISP'); });
+    localStorage.setItem('sipop_accounts_v5', JSON.stringify(accountsStore));
 
     // =========================================================================
     // 2. STATE APLIKASI & SUPABASE CLIENT
@@ -2041,14 +2037,12 @@ WHERE tanggal_open IS NULL;</pre>
       const hint = document.getElementById('roleHintText');
       const loginForm = document.querySelector('#loginScreen form');
       const googlePanel = document.getElementById('adminGoogleLoginPanel');
-      const technicianGooglePanel = document.getElementById('technicianGoogleLoginPanel');
       if (role === 'user') {
         tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
         tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
-        hint.innerHTML = 'Akses <strong>User / Viewer</strong> dengan username dan kata sandi, atau <strong>Teknisi</strong> dengan akun Google yang terdaftar.';
+        hint.innerHTML = 'Akses <strong>NOC / Viewer</strong>: login menggunakan username dan kata sandi NOC.';
         if (loginForm) loginForm.classList.remove('hidden');
         if (googlePanel) googlePanel.classList.add('hidden');
-        if (technicianGooglePanel) technicianGooglePanel.classList.remove('hidden');
         const btn = document.getElementById('loginSubmitBtn');
         if (btn) btn.textContent = 'Masuk sebagai User / Viewer';
         document.getElementById('loginUsername').required = true;
@@ -2056,10 +2050,9 @@ WHERE tanggal_open IS NULL;</pre>
       } else {
         tabAdmin.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 bg-white text-indigo-600 shadow-2xs cursor-pointer';
         tabUser.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer';
-        hint.innerHTML = 'Akses <strong>Admin ISP</strong>: masuk menggunakan akun Google resmi Admin ISP.';
+        hint.innerHTML = 'Akses <strong>Admin ISP / Teknisi</strong>: login dengan akun Google yang sudah terdaftar. Hak akses ditentukan otomatis oleh Supabase.';
         if (loginForm) loginForm.classList.add('hidden');
         if (googlePanel) googlePanel.classList.remove('hidden');
-        if (technicianGooglePanel) technicianGooglePanel.classList.add('hidden');
         document.getElementById('loginUsername').required = false;
         document.getElementById('loginPassword').required = false;
       }
@@ -2101,8 +2094,6 @@ WHERE tanggal_open IS NULL;</pre>
         errBox.classList.remove('hidden');
       }
     }
-
-    async function handleGoogleTechnicianLogin() { return handleGoogleAdminLogin(); }
 
     async function acceptGoogleAdminSession(sb, session) {
       const email = String(session?.user?.email || '').toLowerCase();
