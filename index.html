@@ -1569,7 +1569,7 @@
           <div id="harianCreateModal" class="hidden fixed inset-0 z-[110] bg-slate-950/60 backdrop-blur-sm p-2 sm:p-5 overflow-y-auto">
             <div class="max-w-3xl mx-auto my-2 sm:my-5 bg-white rounded-2xl shadow-2xl overflow-hidden">
               <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-start justify-between gap-3">
-                <div><div class="text-[10px] uppercase tracking-widest text-indigo-600 font-extrabold">SIPOP • INPUT TEKNISI</div><h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Buat Report Harian</h2><p class="text-xs text-slate-500 mt-1">Laporan tersimpan langsung ke Supabase dan tampil di daftar Report Harian.</p></div>
+                <div><div class="text-[10px] uppercase tracking-widest text-indigo-600 font-extrabold">SIPOP • INPUT TEKNISI</div><h2 id="harianModalTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Buat Report Harian</h2><p class="text-xs text-slate-500 mt-1">Laporan tersimpan langsung ke Supabase dan tampil di daftar Report Harian.</p></div>
                 <button type="button" onclick="closeHarianForm()" class="shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button>
               </div>
               <form id="harianCreateForm" onsubmit="saveHarianReport(event)" class="p-4 sm:p-6 space-y-4">
@@ -3934,10 +3934,12 @@ WHERE tanggal_open IS NULL;</pre>
       document.body.classList.remove('overflow-hidden');
     }
 
-    function openHarianForm() {
+    let harianEditingId = null;
+
+    function openHarianForm(editId = null) {
       const session = appState.authSession;
       if (!session || !['admin', 'technician'].includes(session.role)) {
-        showToast('Hanya akun Teknisi dan Admin ISP yang dapat membuat Report Harian.');
+        showToast('Hanya akun Teknisi dan Admin ISP yang dapat membuat atau mengubah Report Harian.');
         return;
       }
       if (!appState.supabaseClient) {
@@ -3946,9 +3948,33 @@ WHERE tanggal_open IS NULL;</pre>
       }
       const form = document.getElementById('harianCreateForm');
       form.reset();
-      const localDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      harianEditingId = editId;
+      const row = editId ? (appState.data.trx_report_harian || []).find(r => String(r.id) === String(editId)) : null;
+      if (editId && !row) {
+        showToast('Data laporan tidak ditemukan. Silakan sinkronkan data lalu coba lagi.');
+        harianEditingId = null;
+        return;
+      }
+      const raw = row?.raw_payload || {};
+      const value = (key, fallback = '') => row?.[key] ?? raw[key] ?? fallback;
+      const dateValue = value('tanggal_pelaksanaan', value('tanggal', ''));
+      const parsedDate = dateValue ? new Date(dateValue) : null;
+      const localDate = parsedDate && !Number.isNaN(parsedDate.getTime())
+        ? new Date(parsedDate.getTime() - parsedDate.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+        : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       document.getElementById('harianTanggal').value = localDate;
-      document.getElementById('harianPelaksana').value = String(session.displayName || session.username || '').replace(/^(Teknisi|Admin ISP)\s*[•·-]\s*/i, '');
+      document.getElementById('harianKategori').value = value('kategori');
+      document.getElementById('harianLokasi').value = value('lokasi_pop');
+      document.getElementById('harianDeskripsi').value = value('deskripsi_pekerjaan');
+      document.getElementById('harianInsiden').value = value('insiden_no');
+      document.getElementById('harianPelaksana').value = value('pelaksana', String(session.displayName || session.username || '').replace(/^(Teknisi|Admin ISP)\s*[•·-]\s*/i, ''));
+      document.getElementById('harianTroubleshooting').value = value('troubleshooting_awal');
+      document.getElementById('harianAction').value = value('action_tindak_lanjut');
+      document.getElementById('harianResume').value = value('resume_pekerjaan');
+      document.getElementById('harianJamMulai').value = String(value('jam_mulai') || '').slice(0,5);
+      document.getElementById('harianJamSelesai').value = String(value('jam_selesai') || '').slice(0,5);
+      document.getElementById('harianStatus').value = value('status_pekerjaan', value('status_akhir', 'On Progress'));
+      document.getElementById('harianFotoUrl').value = value('foto_url') || (Array.isArray(row?.dokumentasi_foto?.links) ? row.dokumentasi_foto.links[0] : '');
       const options = (appState.data.master_pop || []).map(pop => {
         const name = pop.nama_pop_lengkap || pop.nama_pop || '';
         const code = pop.kode_pop || '';
@@ -3956,6 +3982,8 @@ WHERE tanggal_open IS NULL;</pre>
       }).join('');
       document.getElementById('harianPopOptions').innerHTML = options;
       document.getElementById('harianCreateError').classList.add('hidden');
+      document.getElementById('harianModalTitle').textContent = row ? 'Edit Report Harian' : 'Buat Report Harian';
+      document.getElementById('harianSaveBtn').textContent = row ? 'Simpan Perubahan' : 'Simpan Report Harian';
       document.getElementById('harianCreateModal').classList.remove('hidden');
       document.body.classList.add('overflow-hidden');
     }
@@ -3963,6 +3991,9 @@ WHERE tanggal_open IS NULL;</pre>
     function closeHarianForm() {
       document.getElementById('harianCreateModal').classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
+      harianEditingId = null;
+      document.getElementById('harianModalTitle').textContent = 'Buat Report Harian';
+      document.getElementById('harianSaveBtn').textContent = 'Simpan Report Harian';
     }
 
     async function saveHarianReport(event) {
@@ -3981,9 +4012,9 @@ WHERE tanggal_open IS NULL;</pre>
       const jamMulai = document.getElementById('harianJamMulai').value;
       const jamSelesai = document.getElementById('harianJamSelesai').value;
       const tanggalIso = new Date(tanggal + 'T08:00:00+07:00').toISOString();
-      const rowKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'harian-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+      const existing = harianEditingId ? (appState.data.trx_report_harian || []).find(r => String(r.id) === String(harianEditingId)) : null;
+      const oldRaw = existing?.raw_payload || {};
       const payload = {
-        row_key: rowKey,
         tanggal_pelaksanaan: tanggalIso,
         kategori: document.getElementById('harianKategori').value,
         deskripsi_pekerjaan: document.getElementById('harianDeskripsi').value.trim(),
@@ -3998,10 +4029,9 @@ WHERE tanggal_open IS NULL;</pre>
         action_tindak_lanjut: document.getElementById('harianAction').value.trim() || null,
         resume_pekerjaan: document.getElementById('harianResume').value.trim() || null,
         status_akhir: document.getElementById('harianStatus').value,
-        dokumentasi_foto: fotoUrl ? { links: [fotoUrl] } : {},
+        dokumentasi_foto: fotoUrl ? { ...(existing?.dokumentasi_foto || {}), links: [fotoUrl] } : (existing?.dokumentasi_foto || {}),
         raw_payload: {
-          tanggal: tanggalIso,
-          kategori: document.getElementById('harianKategori').value,
+          ...oldRaw, tanggal: tanggalIso, kategori: document.getElementById('harianKategori').value,
           lokasi_pop: document.getElementById('harianLokasi').value.trim(),
           deskripsi_pekerjaan: document.getElementById('harianDeskripsi').value.trim(),
           insiden_no: document.getElementById('harianInsiden').value.trim(),
@@ -4009,25 +4039,34 @@ WHERE tanggal_open IS NULL;</pre>
           troubleshooting_awal: document.getElementById('harianTroubleshooting').value.trim(),
           action_tindak_lanjut: document.getElementById('harianAction').value.trim(),
           resume_pekerjaan: document.getElementById('harianResume').value.trim(),
-          jam_mulai: jamMulai,
-          jam_selesai: jamSelesai,
+          jam_mulai: jamMulai, jam_selesai: jamSelesai,
           status_akhir: document.getElementById('harianStatus').value,
-          foto_url: fotoUrl,
-          input_by: session.username,
-          input_role: session.role
+          foto_url: fotoUrl, input_by: oldRaw.input_by || session.username,
+          input_role: oldRaw.input_role || session.role, updated_by: session.username,
+          updated_at: new Date().toISOString()
         }
       };
       saveBtn.disabled = true;
       saveBtn.textContent = 'Menyimpan...';
       errorBox.classList.add('hidden');
       try {
-        const { data, error } = await sb.from('trx_report_harian').insert([payload]).select().single();
+        let data, error;
+        if (harianEditingId) {
+          ({ data, error } = await sb.from('trx_report_harian').update(payload).eq('id', harianEditingId).select().single());
+        } else {
+          payload.row_key = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'harian-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+          ({ data, error } = await sb.from('trx_report_harian').insert([payload]).select().single());
+        }
         if (error) throw error;
-        if (data) appState.data.trx_report_harian.unshift(data);
+        if (data) {
+          const list = appState.data.trx_report_harian || (appState.data.trx_report_harian = []);
+          const index = list.findIndex(r => String(r.id) === String(data.id));
+          if (index >= 0) list[index] = data; else list.unshift(data);
+        }
         renderHarianTable();
         renderOverview();
         closeHarianForm();
-        showToast('Report Harian berhasil disimpan ke Supabase.');
+        showToast(harianEditingId ? 'Perubahan Report Harian berhasil disimpan.' : 'Report Harian berhasil disimpan ke Supabase.');
       } catch (error) {
         console.error('Simpan Report Harian:', error);
         errorBox.textContent = error && error.code === '42501'
@@ -4036,7 +4075,7 @@ WHERE tanggal_open IS NULL;</pre>
         errorBox.classList.remove('hidden');
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'Simpan Report Harian';
+        saveBtn.textContent = harianEditingId ? 'Simpan Perubahan' : 'Simpan Report Harian';
       }
     }
 
@@ -4100,7 +4139,7 @@ WHERE tanggal_open IS NULL;</pre>
         const raw = r.raw_payload || {};
         const noSid = r.insiden_no || r['INSIDEN NO.'] || r['insiden no.'] || r.insidenNo || r.no_insiden || r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id || raw.insiden_no || raw['INSIDEN NO.'] || raw['insiden no.'] || raw.insidenNo || raw.no_insiden || raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
         const pdfHref = r.__source === 'fot' ? 'gangguan-fot-report.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-report.html?id=' + encodeURIComponent(r.id) : (r.link_laporan_pdf || '');
-        const editHref = r.__source === 'fot' ? 'gangguan-fot.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-preview.html?id=' + encodeURIComponent(r.id) : '';
+        const editHref = r.__source === 'fot' ? 'gangguan-fot.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-preview.html?id=' + encodeURIComponent(r.id) : 'javascript:void(0)';
         const statusText = r.status_akhir || 'Open';
         const status = escapeHarianCell(statusText);
         const done = ['selesai','closed'].includes(String(statusText).toLowerCase());
@@ -4112,7 +4151,7 @@ WHERE tanggal_open IS NULL;</pre>
         const action = escapeHarianCell(r.action_tindak_lanjut || '');
         const performer = escapeHarianCell(r.pelaksana || 'Belum tercatat');
         const incident = escapeHarianCell(noSid);
-        const actionLinks = (editHref ? '<a href="' + editHref + '" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</a>' : '') + (pdfHref ? '<a href="' + escapeHarianCell(pdfHref) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-2 text-xs font-bold text-indigo-700">Buka PDF ↗</a>' : '');
+        const actionLinks = (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</button>' : '<a href="' + editHref + '" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</a>') + (pdfHref ? '<a href="' + escapeHarianCell(pdfHref) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-2 text-xs font-bold text-indigo-700">Buka PDF ↗</a>' : '');
         tableRows.push('<tr class="hover:bg-slate-50/80 transition-colors">' +
           '<td class="py-3.5 px-4 tabular-nums font-semibold text-slate-800 text-xs whitespace-nowrap">' + dateText + '</td>' +
           '<td class="py-3.5 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">' + location + '</td>' +
