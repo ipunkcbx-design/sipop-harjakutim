@@ -1543,13 +1543,7 @@
                 </div>
                 <button type="button" onclick="applyHarianSearch()" class="self-end inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-indigo-700">Cari</button>
               </div>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <select id="harianMonthFilter" class="w-full sm:flex-1 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-700">
-                  <option value="">Semua Bulan</option>
-                </select>
-                <button type="button" onclick="resetHarianSearch()" class="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-100">Reset Pencarian</button>
-              </div>
-              <p class="text-[11px] text-slate-500">Pencarian mencakup nomor insiden/SID, nomor WO, tanggal, bulan, POP, pelaksana, kategori, kegiatan, dan status.</p>
+              <p class="text-[11px] text-slate-500">Pencarian mencakup nomor insiden/SID, nomor WO, tanggal, POP, pelaksana, kategori, kegiatan, dan status.</p>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
@@ -4051,36 +4045,18 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     let harianAppliedSearch = '';
-    let harianAppliedMonth = '';
 
     function applyHarianSearch() {
       const input = document.getElementById('harianSearchInput');
-      const month = document.getElementById('harianMonthFilter');
       harianAppliedSearch = (input?.value || '').trim().toLowerCase();
-      harianAppliedMonth = month?.value || '';
       renderHarianTable();
     }
 
     function resetHarianSearch() {
       const input = document.getElementById('harianSearchInput');
-      const month = document.getElementById('harianMonthFilter');
       if (input) input.value = '';
-      if (month) month.value = '';
       harianAppliedSearch = '';
-      harianAppliedMonth = '';
       renderHarianTable();
-    }
-
-    function harianMonthKey(value) {
-      if (!value) return '';
-      const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return '';
-      return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
-    }
-
-    function harianMonthLabel(key) {
-      const [year, month] = key.split('-').map(Number);
-      return new Date(year, month - 1, 1).toLocaleDateString('id-ID', {month:'long', year:'numeric'});
     }
 
     function renderHarianTable() {
@@ -4103,20 +4079,10 @@ WHERE tanggal_open IS NULL;</pre>
         const db = new Date(b.created_at || b.tanggal_pelaksanaan || 0).getTime() || 0;
         return db-da;
       });
-      const monthSelect = document.getElementById('harianMonthFilter');
-      if (monthSelect) {
-        const selectedMonth = harianAppliedMonth || monthSelect.value || '';
-        const months = [...new Set(allRows.map(r => harianMonthKey(r.tanggal_pelaksanaan || r.created_at)).filter(Boolean))].sort().reverse();
-        monthSelect.innerHTML = '<option value="">Semua Bulan</option>' + months.map(key => '<option value="' + key + '">' + escapeHarianCell(harianMonthLabel(key)) + '</option>').join('');
-        monthSelect.value = months.includes(selectedMonth) ? selectedMonth : '';
-        if (selectedMonth && !months.includes(selectedMonth)) harianAppliedMonth = '';
-      }
-      const globalRows = filterByGlobalAndCat(allRows,['lokasi_pop','deskripsi_pekerjaan','pelaksana','status_akhir','insiden_no','insiden_no.','insidenNo','INSIDEN NO.','no_sid','nomor_sid','sid','site_id']);
-      const rows = globalRows.filter(r => {
-        const dateValue = r.tanggal_pelaksanaan || r.created_at || '';
-        if (harianAppliedMonth && harianMonthKey(dateValue) !== harianAppliedMonth) return false;
+      const rows = filterByGlobalAndCat(allRows,['lokasi_pop','deskripsi_pekerjaan','pelaksana','status_akhir','insiden_no','insiden_no.','insidenNo','INSIDEN NO.','no_sid','nomor_sid','sid','site_id']).filter(r => {
         if (!harianAppliedSearch) return true;
         const raw = r.raw_payload || {};
+        const dateValue = r.tanggal_pelaksanaan || r.created_at || '';
         const searchable = [
           dateValue, formatDateID(dateValue), r.lokasi_pop, r.deskripsi_pekerjaan, r.action_tindak_lanjut,
           r.pelaksana, r.status_akhir, r.insiden_no, r['INSIDEN NO.'], r.insidenNo, r.no_insiden,
