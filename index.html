@@ -1017,12 +1017,6 @@
                   </button>
                 </li>
                 <li>
-                  <a href="improvement-isp.html" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v4m0 10v4m9-9h-4M7 12H3m15.36-6.36-2.83 2.83M8.47 15.53l-2.83 2.83m12.72 0-2.83-2.83M8.47 8.47 5.64 5.64"/></svg>
-                    <span>Improvement ISP</span>
-                  </a>
-                </li>
-                <li>
                   <button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     <span>Uji Kapasitas Batre</span>
@@ -1588,7 +1582,7 @@
               <form id="harianCreateForm" onsubmit="saveHarianReport(event)" class="p-4 sm:p-6 space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <label class="block text-xs font-bold text-slate-600">Tanggal Pelaksanaan <span class="text-rose-500">*</span><input id="harianTanggal" type="date" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
-                  <label class="block text-xs font-bold text-slate-600">Kategori Pekerjaan <span class="text-rose-500">*</span><select id="harianKategori" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal text-slate-800"><option value="">Pilih kategori</option><option>Gangguan FOT</option><option>Gangguan FOC</option><option>Preventive Maintenance</option><option>PM ISP</option><option>Instalasi / Relokasi</option><option>Lainnya</option></select></label>
+                  <label class="block text-xs font-bold text-slate-600">Kategori Pekerjaan <span class="text-rose-500">*</span><select id="harianKategori" required onchange="if(this.value===&quot;Improvement ISP&quot;){window.location.href=&quot;improvement-isp.html&quot;;}" class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal text-slate-800"><option value="">Pilih kategori</option><option>Gangguan FOT</option><option>Gangguan FOC</option><option value="Improvement ISP">Improvement ISP</option><option>Preventive Maintenance</option><option>PM ISP</option><option>Instalasi / Relokasi</option><option>Lainnya</option></select></label>
                   <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Site / Lokasi POP <span class="text-rose-500">*</span><input id="harianLokasi" list="harianPopOptions" required maxlength="240" placeholder="Pilih atau ketik nama POP / lokasi" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"><datalist id="harianPopOptions"></datalist></label>
                   <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Deskripsi Pekerjaan <span class="text-rose-500">*</span><textarea id="harianDeskripsi" required rows="2" maxlength="2000" placeholder="Jelaskan pekerjaan atau gangguan yang ditangani" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></textarea></label>
                   <label class="block text-xs font-bold text-slate-600">No. Insiden / WO<input id="harianInsiden" maxlength="100" placeholder="Nomor tiket / insiden (jika ada)" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
