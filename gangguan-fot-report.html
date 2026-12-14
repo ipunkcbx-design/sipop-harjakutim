@@ -40,7 +40,7 @@ async function main(){
  '<div class="kpi"><b>Perangkat</b><strong style="font-size:19px">'+val(report.hostname)+'</strong><span>'+val(report.interface_port)+'</span></div>'+
  '<div class="kpi"><b>Status pekerjaan</b><strong>'+val(status)+'</strong><span>'+(report.finished_at?'Selesai '+fmt(report.finished_at):'Status sesuai laporan')+'</span></div>'+
  '<div class="kpi"><b>Dokumentasi</b><strong>'+hydrated.length+' foto</strong><span>Sebelum · Proses · Sesudah</span></div></div>'+
- '<div class="execgrid"><div class="execbox"><h3>PEKERJAAN / PENANGANAN</h3><p>'+val(report.action_taken)+'</p><p><b>Pelaksana:</b> '+val(report.technician_name)+'</p></div><div class="execbox"><h3>TEMUAN UTAMA</h3><p>'+val(report.findings_cause)+'</p><p><b>Tindak lanjut:</b> '+val(report.follow_up)+'</p></div></div>'+
+ 
  '<table class="table" style="margin-top:16px"><thead><tr><th>Informasi</th><th>Data laporan</th><th>Keterangan</th></tr></thead><tbody>'+
  row('No. Insiden / Tiket',val(report.incident_no),'Identitas tiket')+
  row('Lokasi POP',val(report.pop_name),val(report.area))+
