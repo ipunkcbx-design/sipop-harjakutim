@@ -23,12 +23,11 @@ const $=s=>document.querySelector(s), esc=v=>String(v??'—').replace(/[&<>"']/g
 const val=(v)=>v===null||v===undefined||v===''?'—':esc(v);
 const fmt=v=>{if(!v)return'—';const d=new Date(v);return isNaN(d)?val(v):d.toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});};
 const params=new URLSearchParams(location.search),id=params.get('id');
-let session=null;
 function page(title,body,n){return '<section class="page"><div class="pagehead"></div><div class="brandmini">DANANTARA INDONESIA · PLN ICON PLUS</div><h2 class="pagetitle">'+title+'</h2>'+body+'<div class="footer">SIPOP · Gangguan FOT <span style="margin-left:22px">'+n+'</span></div></section>';}
 function row(label,value,notes=''){return '<tr><td>'+label+'</td><td>'+value+'</td><td>'+notes+'</td></tr>';}
 async function main(){
  if(!id)throw new Error('ID laporan tidak ditemukan pada URL.');
- const {data:{session:currentSession},error:authErr}=await sb.auth.getSession();if(authErr)throw authErr;session=currentSession;
+ const {data:{session},error:authErr}=await sb.auth.getSession();if(authErr)throw authErr;
  if(!session?.user?.email)throw new Error('Sesi login tidak ditemukan. Login kembali melalui SIPOP lalu buka Export PDF.');
  const {data:report,error}=await sb.from('trx_gangguan_fot').select('*').eq('id',id).single();if(error)throw error;
  const {data:docs,error:docsErr}=await sb.from('trx_gangguan_fot_dokumentasi').select('*').eq('report_id',id).order('created_at');if(docsErr)throw docsErr;
@@ -41,7 +40,7 @@ async function main(){
  '<div class="kpi"><b>Perangkat</b><strong style="font-size:19px">'+val(report.hostname)+'</strong><span>'+val(report.interface_port)+'</span></div>'+
  '<div class="kpi"><b>Status pekerjaan</b><strong>'+val(status)+'</strong><span>'+(report.finished_at?'Selesai '+fmt(report.finished_at):'Status sesuai laporan')+'</span></div>'+
  '<div class="kpi"><b>Dokumentasi</b><strong>'+hydrated.length+' foto</strong><span>Sebelum · Proses · Sesudah</span></div></div>'+
- '<div class="execgrid"><div class="execbox"><h3>PEKERJAAN / PENANGANAN</h3><p>'+val(report.action_taken)+'</p><p><b>Pelaksana:</b> '+val(report.technician_name)+'</p></div><div class="execbox"><h3>TEMUAN UTAMA</h3><p>'+val(report.findings_cause)+'</p><p><b>Tindak lanjut:</b> '+val(report.follow_up)+'</p></div></div>'+
+ 
  '<table class="table" style="margin-top:16px"><thead><tr><th>Informasi</th><th>Data laporan</th><th>Keterangan</th></tr></thead><tbody>'+
  row('No. Insiden / Tiket',val(report.incident_no),'Identitas tiket')+
  row('Lokasi POP',val(report.pop_name),val(report.area))+
@@ -114,17 +113,7 @@ $('#pdfBtn').addEventListener('click',async()=>{
   await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,8000)})));
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const opt={margin:0,filename:(()=>{const clean=v=>String(v??'').normalize('NFKC').replace(/[\\\\/:*?\"<>|]+/g,' ').replace(/\\s+/g,' ').trim().replace(/[. ]+$/,'');const identity=String(report.service_identity??'').trim();const parts=identity.split(/\\s+[-–—]\\s+/);const sid=clean(parts.shift())||'Tanpa-SID';const customer=clean(parts.join(' - '))||'Nama-pelanggan-tidak-dicantumkan';const raw=report.reported_at;const d=raw?new Date(raw):null;const date=d&&!Number.isNaN(d.getTime())?[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'):'Tanggal-tidak-tersedia';return 'Report Harian - '+sid+' - '+date+' - '+customer+'.pdf';})(),image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:['legacy']}};
-  const pdfBlob=await html2pdf().set(opt).from(clone).outputPdf('blob');
-  const pdfFileName=opt.filename;
-  const pdfPath=session.user.email.toLowerCase()+'/'+id+'/report.pdf';
-  const {error:uploadError}=await sb.storage.from(BUCKET).upload(pdfPath,pdfBlob,{contentType:'application/pdf',cacheControl:'3600',upsert:true});
-  if(uploadError)throw new Error('PDF berhasil dibuat tetapi gagal diarsipkan: '+uploadError.message);
-  const {error:updateError}=await sb.from('trx_gangguan_fot').update({pdf_file_path:pdfPath,pdf_file_name:pdfFileName,pdf_generated_at:new Date().toISOString()}).eq('id',id);
-  if(updateError)throw new Error('PDF sudah diunggah, tetapi metadata arsip gagal disimpan: '+updateError.message);
-  const downloadUrl=URL.createObjectURL(pdfBlob);
-  const downloadLink=document.createElement('a');downloadLink.href=downloadUrl;downloadLink.download=pdfFileName;downloadLink.click();
-  setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
-  $('#status').textContent='PDF berhasil dibuat, diarsipkan ke SIPOP, dan diunduh. File tersedia pada menu Arsip Gangguan FOT.';
+  await html2pdf().set(opt).from(clone).save();
  }catch(e){$('#status').textContent='Export PDF gagal: '+e.message;$('#status').classList.add('error');}
  finally{if(exportHost)exportHost.remove();btn.disabled=false;btn.textContent='Unduh PDF';}
 });
