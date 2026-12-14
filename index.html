@@ -880,7 +880,7 @@
             </button>
             <button type="button" id="tabRoleAdmin" onclick="window.selectLoginRole('admin')" class="py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900 cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-              <span>Admin ISP</span>
+              <span>Admin ISP / Teknisi</span>
             </button>
           </div>
           <p id="roleHintText" class="text-[11px] text-slate-500 mt-2">
@@ -4684,7 +4684,7 @@ WHERE tanggal_open IS NULL;</pre>
         document.getElementById('sbAnonInput').value = appState.sbKey;
       }
 
-      // Pulihkan sesi OAuth Google dan validasi email Admin setiap kali aplikasi dibuka.
+      // Pulihkan sesi OAuth Google dan validasi role Admin/Teknisi aktif setiap kali aplikasi dibuka.
       try {
         if (typeof window.supabase !== 'undefined') {
           const authClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
