@@ -146,7 +146,11 @@ async function loadLookups(){
   if(meErr)throw meErr;if(!me||!['admin','technician'].includes(String(me.role).toLowerCase())){await sb.auth.signOut();showLogin('Akun belum terdaftar aktif sebagai Admin / Technician di SIPOP.');return;}
   activeUser=me;await loadMasterPop();await loadTechnicians();
   status.textContent='Login terverifikasi: '+(me.display_name||email)+'. Master POP tersedia: '+masterPopRows.length+'. Pelaksana aktif: '+activeTechnicians.length+'.';
-  $('#focForm').hidden=false;ensureNames();await openFocDb();const restored=await restoreDraft();if(!restored){const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);$('#focForm').elements.reported_at.value=local;}
+  $('#focForm').hidden=false;ensureNames();
+  let restored=false;
+  try{await openFocDb();restored=await restoreDraft();}
+  catch(draftError){console.warn('Penyimpanan draft lokal tidak tersedia:',draftError);draftMsg('Autosave lokal tidak tersedia pada perangkat ini. Laporan tetap dapat disimpan ke Supabase.');}
+  if(!restored){const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);$('#focForm').elements.reported_at.value=local;}
   $('#focForm').addEventListener('input',queueDraft);$('#focForm').addEventListener('change',queueDraft);
  }catch(err){showLogin('Gagal memeriksa akses: '+err.message+'. Periksa konfigurasi akses SIPOP.');}
 }
@@ -175,7 +179,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
  });
  const photos=values._photos||[];
  try{
-  await saveDraft();
+  try{await saveDraft();}catch(draftError){console.warn('Draft lokal tidak tersedia; lanjut simpan ke Supabase:',draftError);}
   reportPayload={
    id:reportId,
    incident_no:field('incident_no'),
