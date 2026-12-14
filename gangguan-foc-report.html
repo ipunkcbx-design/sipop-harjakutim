@@ -8,14 +8,14 @@
 <style>
 :root{font-family:Arial,Helvetica,sans-serif;color:#172b45;background:#e9eef5}*{box-sizing:border-box}body{margin:0}.toolbar{position:sticky;top:0;z-index:5;background:#082f55;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}.toolbar button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;background:#f4c928;color:#12375b}.toolbar a{color:#fff;font-size:13px}.status{max-width:900px;margin:16px auto;padding:14px;background:#fff;border-radius:10px}.report{width:1280px;margin:18px auto}.page{width:1280px;height:720px;position:relative;overflow:hidden;background:#fff;margin:0 auto 18px;padding:58px 70px;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}.cover{background:linear-gradient(125deg,#062e57,#07518b 58%,#06294e);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:80px 100px}
 .cover-foc{padding:0!important;display:block!important;overflow:hidden;background:linear-gradient(115deg,#f7fbff 0%,#dff1ff 52%,#b8ddf4 100%);color:#082b52}
-.cover-foc .foc-hero{position:absolute;inset:0;width:100%;height:100%}
-.cover-foc .cover-copy{position:absolute;left:72px;top:48px;width:58%;z-index:2}
-.cover-foc .cover-brand{font-size:19px;font-weight:800;letter-spacing:1.4px;color:#0879b9;margin-bottom:44px}
+.cover-foc .foc-hero{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.cover-foc .cover-copy{position:absolute;left:64px;top:30px;width:52%;z-index:2}
+.cover-foc .cover-brand{font-size:18px;font-weight:900;letter-spacing:1px;color:#0879b9;margin-bottom:44px;background:#ffffffd9;display:inline-block;padding:8px 12px;border-radius:5px}
 .cover-foc .cover-kicker{display:inline-block;background:#ffd629;color:#082b52;font-size:17px;font-weight:900;letter-spacing:1px;padding:9px 18px;transform:skew(-8deg);margin-bottom:16px}
-.cover-foc h1{font-size:62px;line-height:.98;letter-spacing:-1.5px;margin:0;color:#082b52;font-weight:900;text-transform:uppercase}
+.cover-foc h1{font-size:62px;line-height:.98;letter-spacing:-1.5px;margin:0;color:#082b52;font-weight:900;text-transform:uppercase;text-shadow:0 1px 2px #ffffffaa}
 .cover-foc h1 span{display:block;color:#0798d0;font-size:94px;letter-spacing:-3px}
-.cover-foc .cover-subtitle{font-size:18px;line-height:1.3;font-weight:700;color:#16456d;border-left:7px solid #ffd629;padding-left:16px;margin-top:15px;max-width:600px}
-.cover-foc .cover-meta{position:absolute;z-index:3;left:0;right:0;bottom:0;height:142px;background:linear-gradient(105deg,#063765,#075c91 68%,#07345d);color:#fff;padding:26px 70px 18px;display:grid;grid-template-columns:1.4fr 1fr 1.15fr;gap:22px;align-items:center}
+.cover-foc .cover-subtitle{font-size:18px;line-height:1.3;font-weight:800;color:#082b52;border-left:7px solid #ffd629;padding:5px 10px 5px 16px;margin-top:15px;max-width:520px;background:#ffffffc9}
+.cover-foc .cover-meta{position:absolute;z-index:3;left:0;right:0;bottom:0;height:142px;background:linear-gradient(105deg,#063765ee,#075c91e8 68%,#07345de8);color:#fff;padding:26px 70px 18px;display:grid;grid-template-columns:1.4fr 1fr 1.15fr;gap:22px;align-items:center}
 .cover-foc .meta-item{font-size:14px;line-height:1.35;border-right:1px solid #ffffff55;padding-right:16px;min-height:52px}
 .cover-foc .meta-item:last-child{border:0}
 .cover-foc .meta-item b{display:block;color:#ffdf36;font-size:12px;letter-spacing:1px;margin-bottom:6px}
@@ -74,17 +74,8 @@ async function main(){
  for(const d of docs||[]){const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(d.file_path,3600);hydrated.push({...d,url:error?null:data?.signedUrl||null});}
  const status=report.work_status||'—';
  const cover='<section class="page cover cover-foc">'+
- '<svg class="foc-hero" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">'+
- '<defs><linearGradient id="focSky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".58" stop-color="#d8efff"/><stop offset="1" stop-color="#8bc7ec"/></linearGradient><linearGradient id="focCable" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#082b52"/><stop offset=".55" stop-color="#087fc0"/><stop offset="1" stop-color="#03264b"/></linearGradient><linearGradient id="focGlow"><stop stop-color="#fff"/><stop offset="1" stop-color="#00baff"/></linearGradient></defs>'+
- '<rect width="1280" height="720" fill="url(#focSky)"/>'+
- '<path d="M0 570 Q250 500 480 565 T900 535 T1280 500 V720 H0Z" fill="#80bce1" opacity=".28"/>'+
- '<g opacity=".22" stroke="#1684bd" stroke-width="2" fill="none"><path d="M0 510 L1280 390"/><path d="M0 548 L1280 428"/><path d="M0 586 L1280 466"/></g>'+
- '<g transform="translate(820 45)" stroke="#8b2634" stroke-width="7" fill="none"><path d="M160 0 L75 500 M160 0 L255 500 M75 500 H255 M92 400 H238 M108 310 H220 M125 220 H205 M143 130 H187 M75 500 L238 310 M255 500 L92 310 M92 400 L220 220 M238 400 L108 220 M108 310 L205 130 M220 310 L125 130 M125 220 L187 0 M205 220 L143 0"/><path d="M118 160 H202 M95 270 H225 M80 370 H240" stroke="#536b83" stroke-width="5"/><path d="M75 500 L255 500" stroke="#647b8c" stroke-width="12"/></g>'+
- '<g transform="translate(720 300)"><rect x="0" y="65" width="360" height="195" rx="8" fill="#d7e1e8" stroke="#6b8799" stroke-width="5"/><path d="M-15 65 L180 0 L375 65Z" fill="#6e8797"/><rect x="35" y="112" width="70" height="148" fill="#8da5b4"/><rect x="130" y="112" width="80" height="148" fill="#9fb3bf"/><rect x="240" y="112" width="80" height="148" fill="#8da5b4"/><path d="M0 260 H360" stroke="#455e71" stroke-width="9"/><text x="185" y="98" font-size="22" text-anchor="middle" fill="#0877b9" font-weight="800">POP / SHELTER</text></g>'+
- '<g transform="translate(520 570)" fill="none" stroke="#078bd0" stroke-width="5" opacity=".7"><path d="M0 0 Q170 -110 340 -20 T700 -50"/><path d="M0 20 Q170 -90 340 0 T700 -30"/><path d="M0 40 Q170 -70 340 20 T700 -10"/></g>'+
- '<path d="M0 610 Q300 545 550 625 T1280 560 V720 H0Z" fill="#06416f"/><path d="M0 608 Q300 543 550 623 T1280 558" fill="none" stroke="#ffd52b" stroke-width="9"/>'+
- '<g transform="translate(920 600) rotate(-13)"><path d="M0 70 Q130 0 280 25 L390 60" stroke="url(#focCable)" stroke-width="70" fill="none" stroke-linecap="round"/><path d="M265 25 L410 60" stroke="#ffd52b" stroke-width="60" fill="none" stroke-linecap="round"/><g stroke="#a9f0ff" stroke-width="5"><path d="M400 35 l70 -24 M400 48 l80 -7 M400 61 l82 8 M400 74 l70 23"/></g><g fill="#14caff"><circle cx="470" cy="11" r="6"/><circle cx="480" cy="41" r="6"/><circle cx="482" cy="69" r="6"/><circle cx="470" cy="97" r="6"/></g></g>'+
- '</svg>'+
+ '<img class="foc-hero" src="assets/gangguan-foc-fot-cover.jpg" alt="Tower telekomunikasi, shelter POP, dan kabel fiber optik">'+
+
  '<div class="cover-copy"><div class="cover-brand">DANANTARA INDONESIA&nbsp;&nbsp; | &nbsp;&nbsp;PLN ICON PLUS</div><div class="cover-kicker">LAPORAN OPERASIONAL</div><h1>GANGGUAN<span>FOC</span></h1><div class="cover-subtitle">Penanganan Gangguan Jaringan Fiber Optik</div></div>'+
  '<div class="cover-meta"><div class="meta-item"><b>LOKASI POP</b>'+val(report.pop_name)+'<br>'+val(report.area)+'</div><div class="meta-item"><b>NO. INSIDEN</b>'+val(report.incident_no)+'</div><div class="meta-item"><b>TANGGAL LAPORAN</b>'+fmt(report.reported_at)+'</div></div>'+
  '<div class="cover-foot">SIPOP · OPERASIONAL ISP &nbsp; | &nbsp; HAR JAKARTA TIMUR UTARA</div></section>';
