@@ -96,7 +96,7 @@ async function main(){
   for(let offset=0;offset<items.length;offset+=6){
    const batch=items.slice(offset,offset+6);
    const cards=batch.map((d,i)=>'<div class="doc">'+(d.url?'<img crossorigin="anonymous" src="'+esc(d.url)+'" alt="Dokumentasi '+labels[stage]+'">':'<div class="empty">Foto tidak dapat dimuat</div>')+'<div class="cap"><b>'+labels[stage]+' · '+(offset+i+1)+'</b>'+val(d.caption||d.file_name)+'</div></div>').join('');
-   docPages+=page('DOKUMENTASI · '+labels[stage],'<div class="docpage-title"><span>'+items.length+' foto · Halaman '+(Math.floor(offset/6)+1)+'</span><span>'+val(report.pop_name)+'</span></div><div class="docs-grid">'+cards+'</div>','');
+   docPages+=page('DOKUMENTASI · '+labels[stage],'<div class="docpage-title"><span>'+items.length+' foto · Halaman '+(Math.floor(offset/6)+1)+'</span><span>'+val(report.pop_name)+'</span></div><div class="docs-grid count-'+batch.length+'">'+cards+'</div>','');
   }
  }
  const closing='<section class="page endcover"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Background energi terbarukan dengan logo resmi Danantara Indonesia dan PLN Icon Plus"><div class="cover-shade"></div><h2>Terima Kasih</h2><p>SIPOP · HARJAKUTIM</p><p>'+val(report.pop_name)+' · '+val(report.incident_no)+'</p><div class="signatures"><div><b>PELAKSANA</b>'+val(report.technician_name)+'</div><div><b>STATUS PEKERJAAN</b>'+val(status)+'</div><div><b>TANGGAL PELAKSANAAN</b>'+fmt(report.reported_at)+'</div></div><div class="bottom"><span>PLN ICON PLUS · SBU JAKARTA BANTEN</span><span>TERIMA KASIH</span></div></section>';
