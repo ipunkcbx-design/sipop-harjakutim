@@ -400,8 +400,15 @@ form.addEventListener('submit',async e=>{
   const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='btn primary';exportBtn.style.marginTop='10px';exportBtn.textContent='Export PDF Laporan';
   exportBtn.addEventListener('click',()=>window.open('gangguan-fot-report.html?id='+encodeURIComponent(reportId),'_blank','noopener'));
   saveStatus.append(successText,exportBtn);saveStatus.classList.remove('hidden');
-  await clearDraft();form.reset();selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popSearchResults').classList.add('hidden');
-  const now=new Date();form.elements.reported_at.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);selectTechnician(activeUser.email);
+  // Database report + photo metadata are confirmed saved. Clear the form only now.
+  try{await clearDraft();}catch(draftError){console.warn('Draft lokal tidak dapat dibersihkan setelah laporan tersimpan',draftError);}
+  clearTimeout(draftTimer);
+  form.reset();selectedPhotoFiles.splice(0);selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popSearchResults').classList.add('hidden');
+  document.querySelectorAll('.preview').forEach(p=>p.innerHTML='');
+  const now=new Date();form.elements.reported_at.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  saveStatus.className='status ok';
+  const savedNote=document.createElement('div');savedNote.textContent='Laporan dan '+docs.length+' dokumentasi berhasil tersimpan. Form siap untuk laporan berikutnya.';
+  saveStatus.prepend(savedNote);
  }catch(err){
   if(uploaded.length&&!(err.message||'').includes('metadata foto')){try{await sb.storage.from(BUCKET).remove(uploaded)}catch(cleanErr){console.warn('Cleanup upload gagal',cleanErr)}}
   setStatus('Gagal menyimpan. Isian form dan foto tetap dipertahankan. '+(err.message||'Periksa koneksi dan hak akses Supabase.'),'error');
