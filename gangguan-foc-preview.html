@@ -10,7 +10,7 @@
 <body>
 <header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Form Gangguan FOC</h1><p>Gangguan fisik jaringan fiber optik.</p></div><a href="report-harian.html">← Kembali</a></div></header>
 <main class="content">
-<div class="notice"><b>Autosave & PDF aktif.</b> Draft dan laporan disimpan lokal pada browser/perangkat ini. Setelah simpan, pilih “Save as PDF” pada dialog cetak. Penyimpanan pusat Supabase dan sinkronisasi lintas perangkat belum diaktifkan.</div><div id="lookupStatus" class="status">Memuat Master POP dan akun SIPOP...</div>
+<div class="notice"><b>Form operasional Gangguan FOC.</b> Laporan dan dokumentasi tersimpan ke Supabase SIPOP. Draft tetap disimpan otomatis di perangkat selama pengisian.</div><div id="lookupStatus" class="status">Memuat Master POP dan akun SIPOP...</div>
 <form id="focForm" hidden>
 <section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas insiden, lokasi, dan tim pelaksana.</p><div class="grid">
 <div class="field"><label>No. Insiden / Tiket <span class="req">*</span></label><input name="incident_no" required placeholder="Masukkan nomor insiden"></div>
@@ -63,6 +63,7 @@
 <script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co';
 const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const FOC_BUCKET='gangguan-foc-dokumentasi';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -156,26 +157,103 @@ loadLookups();
 document.querySelector('#focForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const status=$('#formStatus'),saveBtn=$('#saveFocBtn');
- status.hidden=false;
+ status.hidden=false;status.className='status';
  const team=[...document.querySelectorAll('input[name=technician_ids]:checked')];
+ if(!activeUser){status.textContent='Sesi login SIPOP tidak tersedia. Silakan login kembali.';return;}
  if(!team.length){status.textContent='Pilih minimal satu pelaksana.';return;}
- if(!selectedPopName){status.textContent='Pilih POP dari hasil pencarian atau lokasi tambahan.';return;}
+ if(!selectedPopName){status.textContent='Pilih POP dari hasil pencarian atau gunakan lokasi tambahan.';return;}
  if(!$('#focForm').reportValidity())return;
  saveBtn.disabled=true;saveBtn.textContent='Menyimpan laporan...';
+ const uploadedPaths=[];
+ let reportSaved=false,reportId=crypto.randomUUID(),reportPayload=null;
+ const values=valuesNow();
+ const field=name=>String(values[name]??'').trim()||null;
+ const toIso=name=>field(name)?new Date(field(name)).toISOString():null;
+ const selectedTeam=team.map(el=>{
+  const person=activeTechnicians.find(u=>String(u.email).toLowerCase()===String(el.value).toLowerCase());
+  return {email:el.value,display_name:person?.display_name||el.value};
+ });
+ const photos=values._photos||[];
  try{
   await saveDraft();
-  const record={id:'FOC-'+Date.now(),kind:'saved',savedAt:new Date().toISOString(),values:valuesNow()};
-  await putRecord(record);
-  await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readwrite');tx.objectStore(FOC_STORE).delete('draft:'+activeUser.email.toLowerCase());tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});
+  reportPayload={
+   id:reportId,
+   incident_no:field('incident_no'),
+   reported_at:toIso('reported_at'),
+   pop_code:selectedPopCode||null,
+   pop_name:selectedPopName,
+   area:field('area'),
+   technicians:selectedTeam,
+   fault_type:field('fault_type'),
+   impact:field('impact'),
+   fault_location:field('fault_location'),
+   initial_troubleshooting:field('initial_troubleshooting'),
+   measurement_hostname:field('measurement_hostname'),
+   measurement_port:field('measurement_port'),
+   before_opm_rx:field('before_opm_rx'),
+   before_opm_tx:field('before_opm_tx'),
+   before_otdr_rx:field('before_otdr_rx'),
+   before_otdr_tx:field('before_otdr_tx'),
+   before_wavelength:field('before_wavelength'),
+   before_measure_notes:field('before_measure_notes'),
+   repair_action:field('repair_action'),
+   repair_detail:field('repair_detail'),
+   after_opm_rx:field('after_opm_rx'),
+   after_opm_tx:field('after_opm_tx'),
+   after_otdr_rx:field('after_otdr_rx'),
+   after_otdr_tx:field('after_otdr_tx'),
+   link_status:field('link_status'),
+   service_status:field('service_status'),
+   verification_result:field('verification_result'),
+   work_status:field('work_status'),
+   start_time:field('start_time'),
+   end_time:field('end_time'),
+   work_summary:field('work_summary'),
+   follow_up:field('follow_up'),
+   created_by:activeUser.email.toLowerCase()
+  };
+  const docs=[];
+  for(let i=0;i<photos.length;i++){
+   const item=photos[i];
+   if(!item.file)continue;
+   if(!['image/jpeg','image/png','image/webp'].includes(item.file.type))throw new Error('Format foto '+item.file.name+' tidak didukung. Gunakan JPG, PNG, atau WebP.');
+   if(item.file.size>10*1024*1024)throw new Error('Foto '+item.file.name+' melebihi batas 10 MB.');
+   const ext=item.file.type==='image/png'?'png':item.file.type==='image/webp'?'webp':'jpg';
+   const storagePath=activeUser.email.toLowerCase()+'/'+reportId+'/'+item.stage+'/'+crypto.randomUUID()+'.'+ext;
+   status.textContent='Mengunggah dokumentasi '+(i+1)+' dari '+photos.length+' ('+item.stage+')...';
+   const {error:uploadError}=await sb.storage.from(FOC_BUCKET).upload(storagePath,item.file,{contentType:item.file.type,cacheControl:'3600',upsert:false});
+   if(uploadError)throw new Error('Upload foto '+item.file.name+' gagal: '+uploadError.message);
+   uploadedPaths.push(storagePath);
+   docs.push({report_id:reportId,stage:item.stage,file_path:storagePath,file_name:item.file.name,caption:item.caption||null,uploaded_by:activeUser.email.toLowerCase()});
+  }
+  status.textContent='Menyimpan data laporan ke Supabase...';
+  const {data:inserted,error:insertError}=await sb.from('trx_gangguan_foc').insert(reportPayload).select().single();
+  if(insertError)throw insertError;
+  reportSaved=true;
+  if(docs.length){
+   status.textContent='Menyimpan metadata dokumentasi...';
+   const {error:docsError}=await sb.from('trx_gangguan_foc_dokumentasi').insert(docs);
+   if(docsError)throw new Error('Laporan utama sudah tersimpan, tetapi metadata dokumentasi belum lengkap: '+docsError.message);
+  }
+  const record={id:reportId,kind:'saved',savedAt:inserted.created_at||new Date().toISOString(),values};
+  try{
+   await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readwrite');tx.objectStore(FOC_STORE).delete('draft:'+activeUser.email.toLowerCase());tx.oncomplete=ok;tx.onerror=()=>no(tx.error);});
+  }catch(draftError){console.warn('Draft lokal tidak dapat dibersihkan:',draftError);}
   status.replaceChildren();
   const message=document.createElement('p');
-  message.textContent='Laporan berhasil disimpan di perangkat. Data tersimpan dan PDF dapat diekspor kapan saja dari tombol di bawah.';
+  message.textContent='Laporan Gangguan FOC berhasil tersimpan di Supabase. Nomor insiden: '+reportPayload.incident_no+'. '+docs.length+' foto berhasil diunggah.';
   const exportBtn=document.createElement('button');
   exportBtn.type='button';exportBtn.className='btn';exportBtn.textContent='Export PDF Laporan';
   exportBtn.addEventListener('click',()=>printPdf(record));
   status.append(message,exportBtn);
-  status.classList.add('saved');
- }catch(err){status.textContent='Gagal menyimpan laporan: '+err.message;}
+  status.className='status saved';
+ }catch(err){
+  if(!reportSaved&&uploadedPaths.length){
+   try{const {error:cleanupError}=await sb.storage.from(FOC_BUCKET).remove(uploadedPaths);if(cleanupError)console.warn('Pembersihan foto gagal:',cleanupError);}catch(cleanupError){console.warn('Pembersihan foto gagal:',cleanupError);}
+  }
+  status.className='status';
+  status.textContent=(reportSaved?'Laporan utama sudah tersimpan, tetapi proses dokumentasi belum tuntas. ':'Gagal menyimpan laporan ke Supabase. Isian dan draft tetap dipertahankan. ')+(err.message||'Periksa koneksi dan hak akses SIPOP.');
+ }
  finally{saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';}
  status.scrollIntoView({behavior:'smooth',block:'center'});
 });
