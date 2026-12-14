@@ -302,8 +302,12 @@ async function loadTechnicians(){
  const box=$('#technicianOptions');
  const {data,error}=await sb.rpc('get_sipop_active_team_directory');
  if(error)throw new Error('Direktori pelaksana gagal dimuat: '+error.message);
- activeTechnicians=(data||[]).filter(u=>['admin','technician'].includes(String(u.role).toLowerCase()));
- box.innerHTML=activeTechnicians.map(u=>'<label class="multi-option"><input type="checkbox" name="technician_ids" value="'+escapeHtml(u.email)+'"><span>'+escapeHtml(u.display_name)+' <small>· '+escapeHtml(u.role)+'</small></span></label>').join('')||'Tidak ada akun aktif yang dapat dipilih.';
+ const allowedNames=['Purnomosidi','Mohamad Rizki','Ahmad Faqih','Rusdiansyah','Hasan Syazali','Bambang Priyanto','Andreas Jati','Bayu Devanda'];
+ const rank=new Map(allowedNames.map((name,index)=>[name.toLocaleLowerCase('id-ID'),index]));
+ activeTechnicians=(data||[])
+  .filter(u=>['admin','technician'].includes(String(u.role).toLowerCase())&&rank.has(String(u.display_name||'').trim().toLocaleLowerCase('id-ID')))
+  .sort((a,b)=>rank.get(String(a.display_name||'').trim().toLocaleLowerCase('id-ID'))-rank.get(String(b.display_name||'').trim().toLocaleLowerCase('id-ID')));
+ box.innerHTML=activeTechnicians.map(u=>'<label class="multi-option"><input type="checkbox" name="technician_ids" value="'+escapeHtml(u.email)+'"><span>'+escapeHtml(u.display_name)+'</span></label>').join('')||'Daftar pelaksana belum tersedia. Periksa akun aktif di direktori SIPOP.';
  selectTechnician(activeUser.email);
 }
 function selectTechnician(email){
