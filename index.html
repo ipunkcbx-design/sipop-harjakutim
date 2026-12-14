@@ -1587,6 +1587,7 @@
                   <label class="block text-xs font-bold text-slate-600">Jam Selesai<input id="harianJamSelesai" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
                   <label class="block text-xs font-bold text-slate-600">Status Pekerjaan<select id="harianStatus" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal text-slate-800"><option>On Progress</option><option>Selesai</option><option>Pending</option></select></label>
                   <label class="block text-xs font-bold text-slate-600">Link Dokumentasi Foto (opsional)<input id="harianFotoUrl" type="text" inputmode="url" maxlength="1000" placeholder="Tempel link atau path dokumentasi foto (opsional)" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
+                  <label class="block text-xs font-bold text-slate-600 sm:col-span-2">URL PDF AppSheet (opsional)<input id="harianPdfUrl" type="url" maxlength="2000" placeholder="Tempel link PDF Google Drive" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
                 </div>
                 <p class="rounded-xl bg-sky-50 border border-sky-100 p-3 text-[11px] leading-relaxed text-sky-800">Catatan: untuk tahap ini dokumentasi dimasukkan melalui tautan foto Google Drive. Upload foto langsung dari HP belum diaktifkan pada formulir ini.</p>
                 <div id="harianCreateError" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700"></div>
@@ -3975,6 +3976,7 @@ WHERE tanggal_open IS NULL;</pre>
       document.getElementById('harianJamSelesai').value = String(value('jam_selesai') || '').slice(0,5);
       document.getElementById('harianStatus').value = value('status_pekerjaan', value('status_akhir', 'On Progress'));
       document.getElementById('harianFotoUrl').value = value('foto_url') || (Array.isArray(row?.dokumentasi_foto?.links) ? row.dokumentasi_foto.links[0] : '');
+      document.getElementById('harianPdfUrl').value = value('link_laporan_pdf') || value('pdf_url') || value('link_pdf') || '';
       const options = (appState.data.master_pop || []).map(pop => {
         const name = pop.nama_pop_lengkap || pop.nama_pop || '';
         const code = pop.kode_pop || '';
@@ -4025,6 +4027,7 @@ WHERE tanggal_open IS NULL;</pre>
         troubleshooting_awal: document.getElementById('harianTroubleshooting').value.trim() || null,
         status_pekerjaan: document.getElementById('harianStatus').value,
         foto_url: fotoUrl || null,
+        link_laporan_pdf: document.getElementById('harianPdfUrl').value.trim() || null,
         jam_mulai: jamMulai || null,
         jam_selesai: jamSelesai || null,
         insiden_no: document.getElementById('harianInsiden').value.trim() || null,
@@ -4043,7 +4046,7 @@ WHERE tanggal_open IS NULL;</pre>
           resume_pekerjaan: document.getElementById('harianResume').value.trim(),
           jam_mulai: jamMulai, jam_selesai: jamSelesai,
           status_akhir: document.getElementById('harianStatus').value,
-          foto_url: fotoUrl, input_by: oldRaw.input_by || session.username,
+          foto_url: fotoUrl, link_laporan_pdf: document.getElementById('harianPdfUrl').value.trim() || null, input_by: oldRaw.input_by || session.username,
           input_role: oldRaw.input_role || session.role, updated_by: session.username,
           updated_at: new Date().toISOString()
         }
@@ -4144,7 +4147,8 @@ WHERE tanggal_open IS NULL;</pre>
       rows.forEach(r => {
         const raw = r.raw_payload || {};
         const noSid = r.insiden_no || r['INSIDEN NO.'] || r['insiden no.'] || r.insidenNo || r.no_insiden || r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id || raw.insiden_no || raw['INSIDEN NO.'] || raw['insiden no.'] || raw.insidenNo || raw.no_insiden || raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
-        const pdfHref = r.__source === 'fot' ? 'gangguan-fot-report.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-report.html?id=' + encodeURIComponent(r.id) : 'report-harian-pdf.html?id=' + encodeURIComponent(r.id);
+        const legacyPdfUrl = r.link_laporan_pdf || r.raw_payload?.link_laporan_pdf || r.raw_payload?.pdf_url || r.raw_payload?.link_pdf || '';
+         const pdfHref = r.__source === 'fot' ? 'gangguan-fot-report.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-report.html?id=' + encodeURIComponent(r.id) : legacyPdfUrl;
         const editHref = r.__source === 'fot' ? 'gangguan-fot.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-preview.html?id=' + encodeURIComponent(r.id) : 'javascript:void(0)';
         const statusText = r.status_akhir || 'Open';
         const status = escapeHarianCell(statusText);
@@ -4157,7 +4161,7 @@ WHERE tanggal_open IS NULL;</pre>
         const action = escapeHarianCell(r.action_tindak_lanjut || '');
         const performer = escapeHarianCell(r.pelaksana || 'Belum tercatat');
         const incident = escapeHarianCell(noSid);
-        const actionLinks = (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</button>' : '<a href="' + editHref + '" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</a>') + (pdfHref ? '<a href="' + escapeHarianCell(pdfHref) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-2 text-xs font-bold text-indigo-700">Buka PDF ↗</a>' : '');
+        const actionLinks = (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</button>' : '<a href="' + editHref + '" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</a>') + (pdfHref ? '<a href="' + escapeHarianCell(pdfHref) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-2 text-xs font-bold text-indigo-700">Buka PDF ↗</a>' : (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Tambah URL PDF</button>' : ''));
         tableRows.push('<tr class="hover:bg-slate-50/80 transition-colors">' +
           '<td class="py-3.5 px-4 tabular-nums font-semibold text-slate-800 text-xs whitespace-nowrap">' + dateText + '</td>' +
           '<td class="py-3.5 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">' + location + '</td>' +
