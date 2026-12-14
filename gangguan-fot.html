@@ -20,7 +20,7 @@
 <div class="field"><label>Tanggal & waktu laporan <span class="required">*</span></label><input name="reported_at" type="datetime-local" required></div>
 <div class="field"><label>Nama POP / Lokasi <span class="required">*</span></label><input type="search" id="popSearch" placeholder="Cari nama POP atau lokasi..." autocomplete="off" required><div id="popSearchResults" class="search-results hidden"></div><div class="field-note">Ketik minimal 2 karakter untuk mencari Master POP. Jika tidak ditemukan, lokasi dapat dicatat khusus pada laporan ini.</div><input type="hidden" name="pop_master" id="popMaster"></div>
 <div class="field"><label>Area</label><input name="area"></div>
-<div class="field full"><label>Nama teknisi / pelaksana <span class="required">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun teknisi...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat. Akun login otomatis dipilih.</div></div>
+<div class="field full"><label>Nama teknisi / pelaksana <span class="required">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun teknisi...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat, termasuk personel support. Daftar ini tidak bergantung pada akun login SIPOP.</div></div>
 </div></section>
 <section class="card"><h2>2. Informasi perangkat / layanan</h2><p class="hint">Tidak mencakup gangguan fisik kabel atau jalur FO.</p><div class="grid">
 <div class="field"><label>Jenis perangkat <span class="required">*</span></label><select name="device_type" required><option value="">Pilih perangkat</option><option>CPE</option><option>UPE</option><option>OLT</option><option>Router</option><option>Switch</option><option>Access Point (AP)</option><option>SDH</option><option>PDH</option><option>Mikrotik</option><option>Perangkat lainnya</option></select></div>
@@ -298,27 +298,15 @@ function chooseExtraPop(name){
  $('#popSearchResults').classList.add('hidden');
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+const FOT_IMPLEMENTER_NAMES=['Purnomosidi','Mohamad Rizki','Ahmad Faqih','Rusdiansyah','Hasan Syazali','Bambang Priyanto','Andreas Jati','Bayu Devanda'];
 async function loadTechnicians(){
  const box=$('#technicianOptions');
- const {data,error}=await sb.rpc('get_sipop_active_team_directory');
- if(error)throw new Error('Direktori pelaksana gagal dimuat: '+error.message);
- const allowedNames=['Purnomosidi','Mohamad Rizki','Ahmad Faqih','Rusdiansyah','Hasan Syazali','Bambang Priyanto','Andreas Jati','Bayu Devanda'];
- const aliases=new Map([['ahmad fsqih','Ahmad Faqih'],['bayu devanda p','Bayu Devanda']]);
- const rank=new Map(allowedNames.map((name,index)=>[name.toLocaleLowerCase('id-ID'),index]));
- activeTechnicians=(data||[])
-  .filter(u=>['admin','technician'].includes(String(u.role).toLowerCase())&&rank.has((aliases.get(String(u.display_name||'').trim().toLocaleLowerCase('id-ID'))||String(u.display_name||'').trim()).toLocaleLowerCase('id-ID')))
-  .map(u=>({...u,display_name:aliases.get(String(u.display_name||'').trim().toLocaleLowerCase('id-ID'))||u.display_name}))
-  .sort((a,b)=>rank.get(String(a.display_name||'').trim().toLocaleLowerCase('id-ID'))-rank.get(String(b.display_name||'').trim().toLocaleLowerCase('id-ID')));
- box.innerHTML=activeTechnicians.map(u=>'<label class="multi-option"><input type="checkbox" name="technician_ids" value="'+escapeHtml(u.email)+'"><span>'+escapeHtml(u.display_name)+'</span></label>').join('')||'Daftar pelaksana belum tersedia. Periksa akun aktif di direktori SIPOP.';
- selectTechnician(activeUser.email);
-}
-function selectTechnician(email){
- const box=$('#technicianOptions');
- const own=box.querySelector('input[value="'+CSS.escape(email)+'"]');
- if(own)own.checked=true;
+ // Daftar pelaksana adalah daftar personel/tim kerja, bukan daftar akun Google atau hak akses SIPOP.
+ activeTechnicians=FOT_IMPLEMENTER_NAMES.map((display_name,index)=>({id:'fot-person-'+(index+1),display_name}));
+ box.innerHTML=activeTechnicians.map(u=>'<label class="multi-option"><input type="checkbox" name="technician_ids" value="'+escapeHtml(u.id)+'"><span>'+escapeHtml(u.display_name)+'</span></label>').join('');
 }
 function selectedTechnicians(){
- return [...$('#technicianOptions').querySelectorAll('input[name="technician_ids"]:checked')].map(input=>activeTechnicians.find(u=>u.email===input.value)).filter(Boolean);
+ return [...$('#technicianOptions').querySelectorAll('input[name="technician_ids"]:checked')].map(input=>activeTechnicians.find(u=>u.id===input.value)).filter(Boolean);
 }
 form.addEventListener('submit',async e=>{
  e.preventDefault();if(!activeUser)return;
