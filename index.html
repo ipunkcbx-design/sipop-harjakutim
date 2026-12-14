@@ -4144,7 +4144,7 @@ WHERE tanggal_open IS NULL;</pre>
       rows.forEach(r => {
         const raw = r.raw_payload || {};
         const noSid = r.insiden_no || r['INSIDEN NO.'] || r['insiden no.'] || r.insidenNo || r.no_insiden || r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id || raw.insiden_no || raw['INSIDEN NO.'] || raw['insiden no.'] || raw.insidenNo || raw.no_insiden || raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
-        const pdfHref = r.__source === 'fot' ? 'gangguan-fot-report.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-report.html?id=' + encodeURIComponent(r.id) : (r.link_laporan_pdf || '');
+        const pdfHref = r.__source === 'fot' ? 'gangguan-fot-report.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-report.html?id=' + encodeURIComponent(r.id) : 'report-harian-pdf.html?id=' + encodeURIComponent(r.id);
         const editHref = r.__source === 'fot' ? 'gangguan-fot.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-preview.html?id=' + encodeURIComponent(r.id) : 'javascript:void(0)';
         const statusText = r.status_akhir || 'Open';
         const status = escapeHarianCell(statusText);
