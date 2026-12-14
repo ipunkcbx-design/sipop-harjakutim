@@ -249,7 +249,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
   message.textContent='Laporan Gangguan FOC berhasil tersimpan di Supabase. Nomor insiden: '+reportPayload.incident_no+'. '+docs.length+' foto berhasil diunggah.';
   const exportBtn=document.createElement('button');
   exportBtn.type='button';exportBtn.className='btn';exportBtn.textContent='Export PDF Laporan';
-  exportBtn.addEventListener('click',()=>printPdf(record));
+  exportBtn.addEventListener('click',()=>window.open('gangguan-foc-report.html?id='+encodeURIComponent(reportId)+'&v=20261214-foc-pdf-fot-layout','_blank','noopener'));
   status.append(message,exportBtn);
   status.className='status saved';
  }catch(err){
