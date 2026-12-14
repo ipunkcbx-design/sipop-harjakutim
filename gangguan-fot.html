@@ -428,7 +428,7 @@ form.addEventListener('submit',async e=>{
  }catch(err){
   if(uploaded.length&&!(err.message||'').includes('metadata foto')){try{await sb.storage.from(BUCKET).remove(uploaded)}catch(cleanErr){console.warn('Cleanup upload gagal',cleanErr)}}
   setStatus('Gagal menyimpan. Isian form dan foto tetap dipertahankan. '+(err.message||'Periksa koneksi dan hak akses Supabase.'),'error');
- }finally{saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan'}
+ }finally{saveBtn.disabled=false;saveBtn.textContent=editId?'Simpan Perubahan':'Simpan Laporan'}
 });
 form.addEventListener('input',scheduleDraftSave);
 form.addEventListener('change',scheduleDraftSave);
