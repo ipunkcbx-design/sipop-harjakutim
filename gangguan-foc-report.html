@@ -119,10 +119,10 @@ async function main(){
  const measurements='<table class="table"><thead><tr><th>Parameter pengukuran</th><th>Sebelum perbaikan</th><th>Sesudah perbaikan</th></tr></thead><tbody>'+
  row('Hostname / perangkat',val(report.measurement_hostname),'')+
  row('Port / interface',val(report.measurement_port),'')+
- row('OPM RX',val(report.before_opm_rx),val(report.after_opm_rx))+
- row('OPM TX',val(report.before_opm_tx),val(report.after_opm_tx))+
- row('OTDR RX',val(report.before_otdr_rx),val(report.after_otdr_rx))+
- row('OTDR TX',val(report.before_otdr_tx),val(report.after_otdr_tx))+
+ row('OPM RX (dBm)',val(report.before_opm_rx),val(report.after_opm_rx))+
+ row('OPM TX (dBm)',val(report.before_opm_tx),val(report.after_opm_tx))+
+ row('OTDR RX (Meter)',val(report.before_otdr_rx),val(report.after_otdr_rx))+
+ row('OTDR TX (Meter)',val(report.before_otdr_tx),val(report.after_otdr_tx))+
  row('Panjang gelombang',val(report.before_wavelength),'')+
  row('Catatan pengukuran awal',val(report.before_measure_notes),'')+
  '</tbody></table>';
