@@ -1528,6 +1528,7 @@
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <span id="harianCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">5 Aktivitas</span>
+                <button id="harianCreateBtn" type="button" onclick="openHarianForm()" class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors">+ Input Report Harian</button>
                 <a href="https://drive.google.com/drive/folders/15Wy4sy9tm031qGrHjHXPN9dR_5NiTkgC?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder PDF Laporan Harian ↗</a>
                 <a href="arsip-gangguan-fot.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm transition-colors">Arsip Gangguan FOT ↗</a>
               </div>
@@ -1551,6 +1552,38 @@
               </div>
             </div>
           </section>
+
+          <div id="harianCreateModal" class="hidden fixed inset-0 z-[110] bg-slate-950/60 backdrop-blur-sm p-2 sm:p-5 overflow-y-auto">
+            <div class="max-w-3xl mx-auto my-2 sm:my-5 bg-white rounded-2xl shadow-2xl overflow-hidden">
+              <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-start justify-between gap-3">
+                <div><div class="text-[10px] uppercase tracking-widest text-indigo-600 font-extrabold">SIPOP • INPUT TEKNISI</div><h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Buat Report Harian</h2><p class="text-xs text-slate-500 mt-1">Laporan tersimpan langsung ke Supabase dan tampil di daftar Report Harian.</p></div>
+                <button type="button" onclick="closeHarianForm()" class="shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button>
+              </div>
+              <form id="harianCreateForm" onsubmit="saveHarianReport(event)" class="p-4 sm:p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label class="block text-xs font-bold text-slate-600">Tanggal Pelaksanaan <span class="text-rose-500">*</span><input id="harianTanggal" type="date" required class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
+                  <label class="block text-xs font-bold text-slate-600">Kategori Pekerjaan <span class="text-rose-500">*</span><select id="harianKategori" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal text-slate-800"><option value="">Pilih kategori</option><option>Gangguan FOT</option><option>Gangguan FOC</option><option>Preventive Maintenance</option><option>PM ISP</option><option>Instalasi / Relokasi</option><option>Lainnya</option></select></label>
+                  <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Site / Lokasi POP <span class="text-rose-500">*</span><input id="harianLokasi" list="harianPopOptions" required maxlength="240" placeholder="Pilih atau ketik nama POP / lokasi" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"><datalist id="harianPopOptions"></datalist></label>
+                  <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Deskripsi Pekerjaan <span class="text-rose-500">*</span><textarea id="harianDeskripsi" required rows="2" maxlength="2000" placeholder="Jelaskan pekerjaan atau gangguan yang ditangani" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></textarea></label>
+                  <label class="block text-xs font-bold text-slate-600">No. Insiden / WO<input id="harianInsiden" maxlength="100" placeholder="Nomor tiket / insiden (jika ada)" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
+                  <label class="block text-xs font-bold text-slate-600">Nama Pelaksana <span class="text-rose-500">*</span><input id="harianPelaksana" required maxlength="240" placeholder="Nama teknisi / tim" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
+                  <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Troubleshooting / Kondisi Awal<textarea id="harianTroubleshooting" rows="2" maxlength="3000" placeholder="Kondisi awal sebelum pekerjaan" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></textarea></label>
+                  <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Action / Tindak Lanjut<textarea id="harianAction" rows="3" maxlength="5000" placeholder="Langkah pekerjaan yang dilakukan" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></textarea></label>
+                  <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Resume Pekerjaan<textarea id="harianResume" rows="3" maxlength="6000" placeholder="Hasil akhir, kondisi layanan, dan catatan pekerjaan" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></textarea></label>
+                  <label class="block text-xs font-bold text-slate-600">Jam Mulai<input id="harianJamMulai" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
+                  <label class="block text-xs font-bold text-slate-600">Jam Selesai<input id="harianJamSelesai" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
+                  <label class="block text-xs font-bold text-slate-600">Status Pekerjaan<select id="harianStatus" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal text-slate-800"><option>On Progress</option><option>Selesai</option><option>Pending</option></select></label>
+                  <label class="block text-xs font-bold text-slate-600">Link Dokumentasi Foto (opsional)<input id="harianFotoUrl" type="url" maxlength="1000" placeholder="Tempel link foto Google Drive" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
+                </div>
+                <p class="rounded-xl bg-sky-50 border border-sky-100 p-3 text-[11px] leading-relaxed text-sky-800">Catatan: untuk tahap ini dokumentasi dimasukkan melalui tautan foto Google Drive. Upload foto langsung dari HP belum diaktifkan pada formulir ini.</p>
+                <div id="harianCreateError" class="hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700"></div>
+                <div class="flex flex-col-reverse sm:flex-row gap-2 justify-end border-t border-slate-100 pt-4">
+                  <button type="button" onclick="closeHarianForm()" class="rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-600">Batal</button>
+                  <button id="harianSaveBtn" type="submit" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-5 py-3 text-sm font-bold text-white">Simpan Report Harian</button>
+                </div>
+              </form>
+            </div>
+          </div>
 
           <!-- =============================================================== -->
           <!-- VIEW 6: UJI KAPASITAS                                           -->
@@ -2165,6 +2198,8 @@ WHERE tanggal_open IS NULL;</pre>
       const sidebarCta = document.getElementById('sidebarAdminCta');
       const badge = document.getElementById('headerRoleBadge');
       const label = document.getElementById('headerRoleLabel');
+      const harianCreateBtn = document.getElementById('harianCreateBtn');
+      if (harianCreateBtn) harianCreateBtn.classList.toggle('hidden', !['admin', 'technician'].includes(session.role));
 
       if (isAdmin) {
         adminMenu.classList.remove('hidden');
@@ -3884,6 +3919,112 @@ WHERE tanggal_open IS NULL;</pre>
       const modal = document.getElementById('formBbDetailModal');
       if (modal) modal.classList.add('hidden');
       document.body.classList.remove('overflow-hidden');
+    }
+
+    function openHarianForm() {
+      const session = appState.authSession;
+      if (!session || !['admin', 'technician'].includes(session.role)) {
+        showToast('Hanya akun Teknisi dan Admin ISP yang dapat membuat Report Harian.');
+        return;
+      }
+      if (!appState.supabaseClient) {
+        showToast('Koneksi Supabase belum aktif. Tekan tombol sinkronisasi lalu coba lagi.');
+        return;
+      }
+      const form = document.getElementById('harianCreateForm');
+      form.reset();
+      const localDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      document.getElementById('harianTanggal').value = localDate;
+      document.getElementById('harianPelaksana').value = String(session.displayName || session.username || '').replace(/^(Teknisi|Admin ISP)\s*[•·-]\s*/i, '');
+      const options = (appState.data.master_pop || []).map(pop => {
+        const name = pop.nama_pop_lengkap || pop.nama_pop || '';
+        const code = pop.kode_pop || '';
+        return name ? `<option value="${String(code ? code + ' — ' : '') + String(name).replace(/[&<>"]/g, '')}"></option>` : '';
+      }).join('');
+      document.getElementById('harianPopOptions').innerHTML = options;
+      document.getElementById('harianCreateError').classList.add('hidden');
+      document.getElementById('harianCreateModal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeHarianForm() {
+      document.getElementById('harianCreateModal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    async function saveHarianReport(event) {
+      event.preventDefault();
+      const session = appState.authSession;
+      const sb = appState.supabaseClient;
+      const errorBox = document.getElementById('harianCreateError');
+      const saveBtn = document.getElementById('harianSaveBtn');
+      if (!session || !['admin', 'technician'].includes(session.role) || !sb) {
+        errorBox.textContent = 'Sesi login atau koneksi Supabase tidak tersedia. Silakan login ulang dan sinkronkan data.';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+      const tanggal = document.getElementById('harianTanggal').value;
+      const fotoUrl = document.getElementById('harianFotoUrl').value.trim();
+      const jamMulai = document.getElementById('harianJamMulai').value;
+      const jamSelesai = document.getElementById('harianJamSelesai').value;
+      const tanggalIso = new Date(tanggal + 'T08:00:00+07:00').toISOString();
+      const rowKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'harian-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+      const payload = {
+        row_key: rowKey,
+        tanggal_pelaksanaan: tanggalIso,
+        kategori: document.getElementById('harianKategori').value,
+        deskripsi_pekerjaan: document.getElementById('harianDeskripsi').value.trim(),
+        lokasi_pop: document.getElementById('harianLokasi').value.trim(),
+        pelaksana: document.getElementById('harianPelaksana').value.trim(),
+        troubleshooting_awal: document.getElementById('harianTroubleshooting').value.trim() || null,
+        status_pekerjaan: document.getElementById('harianStatus').value,
+        foto_url: fotoUrl || null,
+        jam_mulai: jamMulai || null,
+        jam_selesai: jamSelesai || null,
+        insiden_no: document.getElementById('harianInsiden').value.trim() || null,
+        action_tindak_lanjut: document.getElementById('harianAction').value.trim() || null,
+        resume_pekerjaan: document.getElementById('harianResume').value.trim() || null,
+        status_akhir: document.getElementById('harianStatus').value,
+        dokumentasi_foto: fotoUrl ? { links: [fotoUrl] } : {},
+        raw_payload: {
+          tanggal: tanggalIso,
+          kategori: document.getElementById('harianKategori').value,
+          lokasi_pop: document.getElementById('harianLokasi').value.trim(),
+          deskripsi_pekerjaan: document.getElementById('harianDeskripsi').value.trim(),
+          insiden_no: document.getElementById('harianInsiden').value.trim(),
+          pelaksana: document.getElementById('harianPelaksana').value.trim(),
+          troubleshooting_awal: document.getElementById('harianTroubleshooting').value.trim(),
+          action_tindak_lanjut: document.getElementById('harianAction').value.trim(),
+          resume_pekerjaan: document.getElementById('harianResume').value.trim(),
+          jam_mulai: jamMulai,
+          jam_selesai: jamSelesai,
+          status_akhir: document.getElementById('harianStatus').value,
+          foto_url: fotoUrl,
+          input_by: session.username,
+          input_role: session.role
+        }
+      };
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Menyimpan...';
+      errorBox.classList.add('hidden');
+      try {
+        const { data, error } = await sb.from('trx_report_harian').insert([payload]).select().single();
+        if (error) throw error;
+        if (data) appState.data.trx_report_harian.unshift(data);
+        renderHarianTable();
+        renderOverview();
+        closeHarianForm();
+        showToast('Report Harian berhasil disimpan ke Supabase.');
+      } catch (error) {
+        console.error('Simpan Report Harian:', error);
+        errorBox.textContent = error && error.code === '42501'
+          ? 'Akses simpan ditolak oleh Supabase. Pastikan akun Google terdaftar aktif sebagai Teknisi atau Admin ISP.'
+          : 'Gagal menyimpan Report Harian: ' + (error.message || 'Periksa koneksi dan coba kembali.');
+        errorBox.classList.remove('hidden');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Simpan Report Harian';
+      }
     }
 
     function renderHarianTable() {
