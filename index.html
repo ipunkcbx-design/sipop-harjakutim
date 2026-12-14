@@ -4012,7 +4012,9 @@ WHERE tanggal_open IS NULL;</pre>
       const jamMulai = document.getElementById('harianJamMulai').value;
       const jamSelesai = document.getElementById('harianJamSelesai').value;
       const tanggalIso = new Date(tanggal + 'T08:00:00+07:00').toISOString();
-      const existing = harianEditingId ? (appState.data.trx_report_harian || []).find(r => String(r.id) === String(harianEditingId)) : null;
+      const isEditing = Boolean(harianEditingId);
+      const editingId = harianEditingId;
+      const existing = isEditing ? (appState.data.trx_report_harian || []).find(r => String(r.id) === String(editingId)) : null;
       const oldRaw = existing?.raw_payload || {};
       const payload = {
         tanggal_pelaksanaan: tanggalIso,
@@ -4051,8 +4053,8 @@ WHERE tanggal_open IS NULL;</pre>
       errorBox.classList.add('hidden');
       try {
         let data, error;
-        if (harianEditingId) {
-          ({ data, error } = await sb.from('trx_report_harian').update(payload).eq('id', harianEditingId).select().single());
+        if (isEditing) {
+          ({ data, error } = await sb.from('trx_report_harian').update(payload).eq('id', editingId).select().single());
         } else {
           payload.row_key = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'harian-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
           ({ data, error } = await sb.from('trx_report_harian').insert([payload]).select().single());
@@ -4066,7 +4068,7 @@ WHERE tanggal_open IS NULL;</pre>
         renderHarianTable();
         renderOverview();
         closeHarianForm();
-        showToast(harianEditingId ? 'Perubahan Report Harian berhasil disimpan.' : 'Report Harian berhasil disimpan ke Supabase.');
+        showToast(isEditing ? 'Perubahan Report Harian berhasil disimpan.' : 'Report Harian berhasil disimpan ke Supabase.');
       } catch (error) {
         console.error('Simpan Report Harian:', error);
         errorBox.textContent = error && error.code === '42501'
@@ -4075,7 +4077,7 @@ WHERE tanggal_open IS NULL;</pre>
         errorBox.classList.remove('hidden');
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = harianEditingId ? 'Simpan Perubahan' : 'Simpan Report Harian';
+        saveBtn.textContent = isEditing ? 'Simpan Perubahan' : 'Simpan Report Harian';
       }
     }
 
