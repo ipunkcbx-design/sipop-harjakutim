@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIPOP — Laporan Gangguan FOC</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#172b45;background:#e9eef5}*{box-sizing:border-box}body{margin:0}.toolbar{position:sticky;top:0;z-index:5;background:#082f55;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}.toolbar button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;background:#f4c928;color:#12375b}.toolbar a{color:#fff;font-size:13px}.status{max-width:900px;margin:16px auto;padding:14px;background:#fff;border-radius:10px}.report{width:1280px;margin:18px auto}.page{width:1280px;height:720px;position:relative;overflow:hidden;background:#fff;margin:0 auto 18px;padding:58px 70px;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}.cover{background:linear-gradient(125deg,#062e57,#07518b 58%,#06294e);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:80px 100px}.cover:before{content:"";position:absolute;right:-100px;top:-140px;width:700px;height:700px;border:2px solid #4aa5d955;border-radius:50%;box-shadow:0 0 0 35px #4aa5d922,0 0 0 75px #4aa5d911}.brand{font-size:21px;font-weight:800;letter-spacing:2px;color:#f7d43b}.cover h1{font-size:52px;line-height:1.12;max-width:760px;margin:48px 0 20px;text-transform:uppercase}.cover .subtitle{font-size:22px;color:#dbeafe}.cover .covermeta{margin-top:55px;font-size:20px;color:#ffdf45;font-weight:700}.cover .small{font-size:15px;color:#cbdced;margin-top:12px}.cover .bottom{position:absolute;left:100px;right:100px;bottom:36px;border-top:1px solid #ffffff55;padding-top:15px;font-size:12px;color:#d5e5f4;display:flex;justify-content:space-between}.pagehead{position:absolute;left:0;right:0;top:0;height:18px;background:linear-gradient(90deg,#0877b8,#12a4ba)}.pagetitle{font-size:31px;font-weight:800;color:#123d68;text-transform:uppercase;margin:4px 0 24px}.brandmini{position:absolute;right:65px;top:45px;font-weight:800;color:#0c4775;font-size:16px}.summary{font-size:18px;color:#52677e;margin-top:-14px;margin-bottom:22px}.table{width:100%;border-collapse:collapse;font-size:16px}.table th{background:#123d68;color:#fff;text-align:left;padding:15px 16px;font-size:14px;text-transform:uppercase;letter-spacing:.4px}.table td{padding:15px 16px;border:1px solid #d5deea;background:#e8eef6;vertical-align:top;line-height:1.35}.table tr:nth-child(even) td{background:#f5f7fa}.table td:first-child{font-weight:700;width:25%;color:#234b70}.footer{position:absolute;bottom:22px;right:40px;color:#52708f;font-size:12px}.pill{display:inline-block;padding:7px 12px;border-radius:20px;background:#dff3e9;color:#17613c;font-weight:700;font-size:13px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{border:1px solid #d4dfeb;border-radius:10px;overflow:hidden}.panel h3{margin:0;background:#0d4b78;color:#fff;padding:12px 15px;font-size:16px}.panel .body{padding:14px 16px;font-size:15px;line-height:1.5;white-space:pre-wrap;min-height:100px;background:#f4f7fb}.docs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.doc{border:1px solid #d5deea;border-radius:9px;overflow:hidden;background:#f6f8fb;min-height:235px}.doc img{display:block;width:100%;height:210px;object-fit:contain;background:#e6ebf1}.doc .cap{padding:9px 11px;font-size:13px;line-height:1.35}.doc .cap b{display:block;color:#164b78;margin-bottom:4px}.empty{padding:35px;background:#f1f5f9;color:#64748b;text-align:center;border:1px dashed #9fb0c4;border-radius:10px}.docpage-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.docpage-title span{color:#60748b;font-size:14px}.muted{color:#62758b}.hidden{display:none!important}
+@media(max-width:800px){.report{transform-origin:top left;transform:scale(.5);margin:10px 0;height:auto}.toolbar{position:relative}.status{margin:12px}}
+@media print{@page{size:13.333in 7.5in;margin:0}body{background:#fff}.toolbar,.status{display:none!important}.report{margin:0;width:1280px}.page{margin:0;box-shadow:none;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 22px}.kpi{background:#123d68;color:#fff;border-radius:10px;padding:17px 16px;min-height:112px}.kpi b{display:block;color:#f6d33d;font-size:12px;letter-spacing:.6px;text-transform:uppercase}.kpi strong{display:block;font-size:24px;margin:11px 0 4px}.kpi span{font-size:12px;color:#dce9f5}.execgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.execbox{background:#edf2f8;border-left:6px solid #0a83b8;padding:15px 18px;min-height:160px}.execbox h3{margin:0 0 10px;color:#123d68;font-size:15px}.execbox p{font-size:14px;line-height:1.5;margin:5px 0}.endcover{background:linear-gradient(135deg,#062b50,#07518b);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.endcover h2{font-size:40px;margin:18px 0 8px}.endcover p{font-size:18px;color:#dbeafe}.endcover .signatures{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;width:100%;margin-top:65px}.endcover .signatures div{border-top:1px solid #ffffff77;padding-top:12px;font-size:13px;line-height:1.5}.endcover .signatures b{display:block;color:#f7d43b;margin-bottom:7px}.cover,.endcover{background:linear-gradient(90deg,#06315f 0%,#06315feF 36%,#06315f55 72%,#06315f22 100%),linear-gradient(135deg,#075a9a,#0b83b5);isolation:isolate}.cover:before,.endcover:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle at 72% 22%,#fff8 0 1px,transparent 2px),linear-gradient(180deg,#7fc9ef55,#fff0 55%)}.renewable-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:1;pointer-events:none}.brand-logos{display:flex;align-items:center;gap:20px;position:relative;z-index:2}.official-brand-logo{display:block;width:360px;height:auto;max-width:100%}.brand-logo{display:flex;align-items:center;gap:9px;color:#0b3154;font-size:18px;font-weight:900;letter-spacing:.1px;line-height:1.02;text-shadow:0 1px 0 #ffffff55}.brand-logo.danantara .mark{width:38px;height:38px;border-radius:9px;background:radial-gradient(ellipse at 65% 48%,#fff 0 20%,transparent 21%),linear-gradient(155deg,#080b10 0 58%,#d71920 59% 76%,#fff 77%);border:1px solid #111}.brand-logo.pln .mark{width:38px;height:38px;background:#ffe500;display:grid;place-items:center;color:#e21b2d;font-size:30px;font-weight:900;text-shadow:1px 1px #0877bd}.brand-separator{height:40px;border-left:2px solid #0b315455}.cover .brand-logos{position:absolute;left:58px;top:32px;padding:9px 15px;background:#ffffffd9;border-radius:8px;gap:18px}.cover h1{position:relative;z-index:2;margin-top:95px;max-width:590px;text-shadow:0 2px 5px #062b50aa}.cover .subtitle,.cover .covermeta,.cover .small,.cover .bottom{position:relative;z-index:2}.cover .covermeta{max-width:620px}.endcover .brand-logos{justify-content:center;margin-bottom:25px;color:#0b3154}.endcover .brand-logo{color:#0b3154}.endcover h2,.endcover p,.endcover .signatures,.endcover .bottom{position:relative;z-index:2}.endcover h2{color:#fff}.endcover .bottom{left:70px;right:70px;bottom:30px;position:absolute}.cover .bottom{position:absolute}.renewable-note{position:absolute;right:60px;bottom:68px;color:#fff;font-size:12px;letter-spacing:1px;z-index:2;text-shadow:0 1px 4px #06315f}/* Approved combined artwork: one exact image for cover and closing; no simulated logos or legacy SVG. */\n.cover,.endcover{background:#06315f!important;isolation:isolate}.cover:before,.endcover:before{display:none!important}.cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.cover-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(4,38,73,.62),rgba(4,38,73,.15) 72%,transparent);pointer-events:none}.cover h1{margin-top:160px;max-width:650px}.cover .brand-logos,.endcover .brand-logos{display:none!important}.endcover .cover-shade{background:linear-gradient(180deg,rgba(4,38,73,.05),rgba(4,38,73,.72))}
+/* PDF layout safeguards: prevent long technical text clipping and improve photo balance. */
+.table{table-layout:fixed}
+.table td,.table th{overflow-wrap:anywhere;word-break:break-word}
+.table td{white-space:pre-wrap;font-size:14px;line-height:1.35}
+.twocol .panel:nth-child(3){grid-column:1/-1}
+.panel .body{overflow-wrap:anywhere;word-break:break-word;font-size:13px;line-height:1.3}
+.endcover{display:block!important;text-align:center;padding:0!important}
+.endcover h2{position:absolute!important;top:225px;left:70px;right:70px;margin:0!important;font-size:38px}
+.endcover p:nth-of-type(1){position:absolute!important;top:282px;left:70px;right:70px;margin:0!important;font-size:17px}
+.endcover p:nth-of-type(2){position:absolute!important;top:322px;left:70px;right:70px;margin:0!important;font-size:14px}
+.endcover .signatures{position:absolute!important;left:70px;right:70px;bottom:92px;margin:0!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.endcover .signatures div{min-width:0;overflow-wrap:anywhere}
+.endcover .bottom{position:absolute!important;left:70px!important;right:70px!important;bottom:22px!important;margin:0!important}
+.docs-grid.count-1{grid-template-columns:1fr}
+.docs-grid.count-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.docs-grid.count-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.docs-grid.count-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.docs-grid.count-5,.docs-grid.count-6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.docs-grid.count-1 .doc img,.docs-grid.count-2 .doc img{height:350px}
+.docs-grid.count-1 .doc,.docs-grid.count-2 .doc{min-height:390px}
+.docs-grid.count-4 .doc img{height:245px}
+\n</style></head
+<body>
+<div class="toolbar"><div><b>SIPOP · LAPORAN GANGGUAN FOC</b><div style="font-size:11px;opacity:.8">Dokumen operasional</div></div><div><button id="pdfBtn" disabled>Unduh PDF</button></div></div>
+<div id="status" class="status">Memuat laporan dan dokumentasi...</div>
+<div id="report" class="report hidden"></div>
+<script>
+const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const BUCKET='gangguan-foc-dokumentasi';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=s=>document.querySelector(s),esc=v=>String(v??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const val=v=>v===null||v===undefined||v===''?'—':esc(v);
+const fmt=v=>{if(!v)return'—';const d=new Date(v);return isNaN(d)?val(v):d.toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});};
+const params=new URLSearchParams(location.search),id=params.get('id');
+let activeReport=null;
+function page(title,body,n){return '<section class="page"><div class="pagehead"></div><div class="brandmini">DANANTARA INDONESIA · PLN ICON PLUS</div><h2 class="pagetitle">'+title+'</h2>'+body+'<div class="footer">SIPOP · Gangguan FOC <span style="margin-left:22px">'+n+'</span></div></section>';}
+function row(label,value,notes=''){return '<tr><td>'+label+'</td><td>'+value+'</td><td>'+notes+'</td></tr>';}
+function listNames(value){if(!Array.isArray(value))return val(value);return value.map(x=>typeof x==='string'?x:(x.display_name||x.name||x.email||'')).filter(Boolean).map(esc).join(', ')||'—';}
+async function main(){
+ if(!id)throw new Error('ID laporan tidak ditemukan pada URL.');
+ const {data:{session},error:authErr}=await sb.auth.getSession();if(authErr)throw authErr;
+ if(!session?.user?.email)throw new Error('Sesi login tidak ditemukan. Login kembali melalui SIPOP lalu buka Export PDF.');
+ const {data:report,error}=await sb.from('trx_gangguan_foc').select('*').eq('id',id).single();if(error)throw error;
+ activeReport=report;
+ const {data:docs,error:docsErr}=await sb.from('trx_gangguan_foc_dokumentasi').select('*').eq('report_id',id).order('created_at');if(docsErr)throw docsErr;
+ const hydrated=[];
+ for(const d of docs||[]){const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(d.file_path,3600);hydrated.push({...d,url:error?null:data?.signedUrl||null});}
+ const status=report.work_status||'—';
+ const cover='<section class="page cover"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Identitas visual PLN Icon Plus"><div class="cover-shade"></div><h1>Laporan Gangguan<br>FOC</h1><div class="subtitle">Laporan penanganan gangguan fisik jaringan fiber optik</div><div class="covermeta">'+val(report.pop_name)+'</div><div class="small">No. Insiden: '+val(report.incident_no)+'<br>'+fmt(report.reported_at)+'</div><div class="bottom"><span>SIPOP · OPERASIONAL ISP</span><span>HAR JAKARTA TIMUR UTARA</span></div></section>';
+ const team=listNames(report.technicians);
+ const highlight='<div class="kpis">'+
+ '<div class="kpi"><b>Jenis gangguan</b><strong style="font-size:19px">'+val(report.fault_type)+'</strong><span>'+val(report.impact)+'</span></div>'+
+ '<div class="kpi"><b>Lokasi gangguan</b><strong style="font-size:19px">'+val(report.fault_location)+'</strong><span>'+val(report.pop_name)+'</span></div>'+
+ '<div class="kpi"><b>Status pekerjaan</b><strong>'+val(status)+'</strong><span>'+val(report.service_status)+'</span></div>'+
+ '<div class="kpi"><b>Dokumentasi</b><strong>'+hydrated.length+' foto</strong><span>Sebelum · Proses · Sesudah</span></div></div>'+
+ '<table class="table" style="margin-top:16px"><thead><tr><th>Informasi</th><th>Data laporan</th><th>Keterangan</th></tr></thead><tbody>'+
+ row('No. Insiden / Tiket',val(report.incident_no),'Identitas tiket')+
+ row('Lokasi POP',val(report.pop_name),val(report.area))+
+ row('Tanggal & waktu laporan',fmt(report.reported_at),'')+
+ row('Teknisi / pelaksana',team,'')+
+ '</tbody></table>';
+ const identity='<table class="table"><thead><tr><th>Parameter</th><th>Data laporan</th><th>Keterangan</th></tr></thead><tbody>'+
+ row('Tanggal & waktu laporan',fmt(report.reported_at),'')+
+ row('Area / POP',val(report.area),val(report.pop_name))+
+ row('Lokasi gangguan',val(report.fault_location),'')+
+ row('Jenis gangguan',val(report.fault_type),val(report.impact))+
+ row('Teknisi / pelaksana',team,'')+
+ row('Troubleshooting awal',val(report.initial_troubleshooting),'')+
+ '</tbody></table>';
+ const measurements='<table class="table"><thead><tr><th>Parameter pengukuran</th><th>Sebelum perbaikan</th><th>Sesudah perbaikan</th></tr></thead><tbody>'+
+ row('Hostname / perangkat',val(report.measurement_hostname),'')+
+ row('Port / interface',val(report.measurement_port),'')+
+ row('OPM RX',val(report.before_opm_rx),val(report.after_opm_rx))+
+ row('OPM TX',val(report.before_opm_tx),val(report.after_opm_tx))+
+ row('OTDR RX',val(report.before_otdr_rx),val(report.after_otdr_rx))+
+ row('OTDR TX',val(report.before_otdr_tx),val(report.after_otdr_tx))+
+ row('Panjang gelombang',val(report.before_wavelength),'')+
+ row('Catatan pengukuran awal',val(report.before_measure_notes),'')+
+ '</tbody></table>';
+ const outcome='<div class="twocol">'+
+ '<div class="panel"><h3>TINDAKAN PERBAIKAN</h3><div class="body">'+val(report.repair_action)+'</div></div>'+
+ '<div class="panel"><h3>DETAIL PENANGANAN</h3><div class="body">'+val(report.repair_detail)+'</div></div>'+
+ '<div class="panel"><h3>HASIL VERIFIKASI</h3><div class="body">'+val(report.verification_result)+'<br><br>Link: '+val(report.link_status)+'<br>Layanan: '+val(report.service_status)+'</div></div>'+
+ '<div class="panel"><h3>RESUME PEKERJAAN</h3><div class="body">'+val(report.work_summary)+'</div></div>'+
+ '<div class="panel"><h3>TINDAK LANJUT</h3><div class="body">'+val(report.follow_up)+'</div></div>'+
+ '<div class="panel"><h3>WAKTU PENANGANAN</h3><div class="body">Mulai: '+val(report.start_time)+'<br>Selesai: '+val(report.end_time)+'<br>Status: '+val(status)+'</div></div></div>';
+ let docPages='';
+ const labels={sebelum:'SEBELUM · KONDISI AWAL',proses:'PROSES · PENANGANAN',sesudah:'SESUDAH · HASIL AKHIR'};
+ for(const stage of ['sebelum','proses','sesudah']){
+  const items=hydrated.filter(d=>d.stage===stage);
+  if(!items.length)continue;
+  for(let offset=0;offset<items.length;offset+=6){
+   const batch=items.slice(offset,offset+6);
+   const cards=batch.map((d,i)=>'<div class="doc">'+(d.url?'<img crossorigin="anonymous" src="'+esc(d.url)+'" alt="Dokumentasi '+labels[stage]+'">':'<div class="empty">Foto tidak dapat dimuat</div>')+'<div class="cap"><b>'+labels[stage]+' · '+(offset+i+1)+'</b>'+val(d.caption||d.file_name)+'</div></div>').join('');
+   docPages+=page('DOKUMENTASI · '+labels[stage],'<div class="docpage-title"><span>'+items.length+' foto · Halaman '+(Math.floor(offset/6)+1)+'</span><span>'+val(report.pop_name)+'</span></div><div class="docs-grid count-'+batch.length+'">'+cards+'</div>','');
+  }
+ }
+ const closing='<section class="page endcover"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Identitas visual PLN Icon Plus"><div class="cover-shade"></div><h2>Terima Kasih</h2><p>SIPOP · HARJAKUTIM</p><p>'+val(report.pop_name)+' · '+val(report.incident_no)+'</p><div class="signatures"><div><b>PELAKSANA</b>'+team+'</div><div><b>STATUS PEKERJAAN</b>'+val(status)+'</div><div><b>TANGGAL LAPORAN</b>'+fmt(report.reported_at)+'</div></div><div class="bottom"><span>PLN ICON PLUS · SBU JAKARTA BANTEN</span><span>TERIMA KASIH</span></div></section>';
+ const html=cover+
+ page('RINGKASAN EKSEKUTIF','<p class="summary">SIPOP • HARJAKUTIM | '+val(report.incident_no)+'<br>'+val(report.pop_name)+' | '+val(report.area)+'</p>'+highlight,'02')+
+ page('IDENTITAS LOKASI & PELAKSANAAN',identity,'03')+
+ page('PENGUKURAN SEBELUM & SESUDAH',measurements,'04')+
+ page('PENANGANAN, VERIFIKASI & TINDAK LANJUT',outcome,'05')+
+ docPages+closing;
+ $('#report').innerHTML=html;$('#report').classList.remove('hidden');$('#status').textContent='Laporan berhasil dimuat. '+hydrated.length+' foto dokumentasi ditemukan.';
+ $('#pdfBtn').disabled=false;
+}
+$('#pdfBtn').addEventListener('click',async()=>{
+ const btn=$('#pdfBtn');btn.disabled=true;btn.textContent='Membuat PDF...';
+ let exportHost=null;
+ try{
+  const source=$('#report');exportHost=document.createElement('div');exportHost.id='pdfExportHost';
+  Object.assign(exportHost.style,{position:'fixed',left:'0',top:'0',width:'1280px',margin:'0',padding:'0',opacity:'0.01',pointerEvents:'none',zIndex:'-1',background:'#fff',overflow:'visible'});
+  const clone=source.cloneNode(true);clone.classList.remove('hidden');
+  Object.assign(clone.style,{display:'block',position:'static',width:'1280px',maxWidth:'none',height:'auto',margin:'0',padding:'0',transform:'none',transformOrigin:'top left',overflow:'visible'});
+  const pages=[...clone.querySelectorAll('.page')];
+  const breakFix=document.createElement('style');breakFix.textContent='#pdfExportHost .page{break-after:auto!important;page-break-after:auto!important;margin:0!important}';clone.prepend(breakFix);
+  pages.forEach(el=>Object.assign(el.style,{display:'block',boxSizing:'border-box',width:'1280px',minWidth:'1280px',maxWidth:'1280px',height:'720px',minHeight:'720px',maxHeight:'720px',margin:'0',transform:'none',breakAfter:'auto',pageBreakAfter:'auto'}));
+  exportHost.appendChild(clone);document.body.appendChild(exportHost);
+  const imgs=[...clone.querySelectorAll('img')];
+  await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,8000)})));
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const clean=v=>String(v??'').normalize('NFKC').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'');
+  const slug=v=>clean(v).replace(/^CUST_[A-Z0-9]+\s*/i,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').toUpperCase();
+  const incident=slug(activeReport?.incident_no)||'TANPA-NOMOR-INSIDEN',pop=slug(activeReport?.pop_name)||'POP-TIDAK-DIKETAHUI';
+  const raw=activeReport?.reported_at,d=raw?new Date(raw):null;
+  const date=d&&!Number.isNaN(d.getTime())?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(d):'TANGGAL-TIDAK-TERSEDIA';
+  const opt={margin:0,filename:'FOC_'+incident+'_'+date+'_'+pop+'.pdf',image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:[]}};
+  await html2pdf().set(opt).from(clone).save();
+ }catch(e){$('#status').textContent='Export PDF gagal: '+(e.message||e);$('#status').classList.add('error');}
+ finally{if(exportHost)exportHost.remove();btn.disabled=false;btn.textContent='Unduh PDF';}
+});
+main().catch(e=>{$('#status').textContent='Tidak dapat membuat laporan: '+(e.message||e);$('#status').classList.add('error');});
+</script></body></html>
