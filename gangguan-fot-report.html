@@ -23,6 +23,7 @@ const $=s=>document.querySelector(s), esc=v=>String(v??'—').replace(/[&<>"']/g
 const val=(v)=>v===null||v===undefined||v===''?'—':esc(v);
 const fmt=v=>{if(!v)return'—';const d=new Date(v);return isNaN(d)?val(v):d.toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});};
 const params=new URLSearchParams(location.search),id=params.get('id');
+let activeReport=null;
 function page(title,body,n){return '<section class="page"><div class="pagehead"></div><div class="brandmini">DANANTARA INDONESIA · PLN ICON PLUS</div><h2 class="pagetitle">'+title+'</h2>'+body+'<div class="footer">SIPOP · Gangguan FOT <span style="margin-left:22px">'+n+'</span></div></section>';}
 function row(label,value,notes=''){return '<tr><td>'+label+'</td><td>'+value+'</td><td>'+notes+'</td></tr>';}
 async function main(){
@@ -30,6 +31,7 @@ async function main(){
  const {data:{session},error:authErr}=await sb.auth.getSession();if(authErr)throw authErr;
  if(!session?.user?.email)throw new Error('Sesi login tidak ditemukan. Login kembali melalui SIPOP lalu buka Export PDF.');
  const {data:report,error}=await sb.from('trx_gangguan_fot').select('*').eq('id',id).single();if(error)throw error;
+ activeReport=report;
  const {data:docs,error:docsErr}=await sb.from('trx_gangguan_fot_dokumentasi').select('*').eq('report_id',id).order('created_at');if(docsErr)throw docsErr;
  const hydrated=[];
  for(const d of docs||[]){const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(d.file_path,3600);hydrated.push({...d,url:error?null:data?.signedUrl||null});}
@@ -113,12 +115,14 @@ $('#pdfBtn').addEventListener('click',async()=>{
   await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,8000)})));
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const opt={margin:0,filename:(()=>{
+    if(!activeReport)throw new Error('Data laporan belum siap untuk penamaan PDF.');
     const clean=v=>String(v??'').normalize('NFKC').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'');
-    const incident=clean(report.incident_no)||'Tanpa-Nomor-Insiden';
-    const location=clean(report.pop_name)||'POP-Tidak-Diketahui';
-    const raw=report.reported_at,d=raw?new Date(raw):null;
-    const date=d&&!Number.isNaN(d.getTime())?[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'):'Tanggal-tidak-tersedia';
-    return 'Laporan Gangguan FOT - '+incident+' - '+date+' - '+location+'.pdf';
+    const slug=v=>clean(v).replace(/^CUST_[A-Z0-9]+\s*/i,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').toUpperCase();
+    const incident=slug(activeReport.incident_no)||'TANPA-NOMOR-INSIDEN';
+    const pop=slug(activeReport.pop_name)||'POP-TIDAK-DIKETAHUI';
+    const raw=activeReport.reported_at,d=raw?new Date(raw):null;
+    const date=d&&!Number.isNaN(d.getTime())?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(d):'TANGGAL-TIDAK-TERSEDIA';
+    return 'FOT_'+incident+'_'+date+'_'+pop+'.pdf';
   })(),image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:[]}};
   await html2pdf().set(opt).from(clone).save();
  }catch(e){$('#status').textContent='Export PDF gagal: '+e.message;$('#status').classList.add('error');}
