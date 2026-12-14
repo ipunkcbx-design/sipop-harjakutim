@@ -64,6 +64,7 @@
 const SB_URL='https://engyuzaleykweuymexso.supabase.co';
 const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const FOC_BUCKET='gangguan-foc-dokumentasi';
+const editId=new URLSearchParams(location.search).get('id');let editingReport=null;
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -142,6 +143,43 @@ function selectedTechnicians(){
  return [...$('#technicianOptions').querySelectorAll('input[name="technician_ids"]:checked')].map(input=>activeTechnicians.find(u=>u.id===input.value)).filter(Boolean);
 }
 
+async function loadExistingFocReport(id){
+ const {data:r,error}=await sb.from('trx_gangguan_foc').select('*').eq('id',id).single();
+ if(error)throw error;
+ editingReport=r;
+ const fields=['incident_no','reported_at','area','fault_type','impact','fault_location','initial_troubleshooting','measurement_hostname','measurement_port','before_opm_rx','before_opm_tx','before_otdr_rx','before_otdr_tx','before_wavelength','before_measure_notes','repair_action','repair_detail','after_opm_rx','after_opm_tx','after_otdr_rx','after_otdr_tx','link_status','service_status','verification_result','work_status','start_time','end_time','work_summary','follow_up'];
+ fields.forEach(name=>{
+  const el=$('#focForm').elements[name];if(!el)return;
+  const value=r[name];
+  el.value=value&&['reported_at','start_time','end_time'].includes(name)?new Date(value).toISOString().slice(0,16):(value??'');
+ });
+ selectedPopCode=r.pop_code||null;selectedPopName=r.pop_name||'';selectedPopArea=r.area||null;
+ const match=masterPopRows.find(p=>String(p.kode_pop)===String(r.pop_code)||p.nama_pop_lengkap===r.pop_name);
+ if(match)chooseMasterPop(match);else chooseExtraPop(r.pop_name||'');
+ const names=(Array.isArray(r.technicians)?r.technicians:[]).map(t=>typeof t==='string'?t:(t.display_name||t.name||''));
+ activeTechnicians.forEach(person=>{
+  const cb=$('#technicianOptions').querySelector('input[name="technician_ids"][value="'+CSS.escape(person.id)+'"]');
+  if(cb)cb.checked=names.includes(person.display_name);
+ });
+ const {data:docs,error:docsError}=await sb.from('trx_gangguan_foc_dokumentasi').select('*').eq('report_id',id).order('created_at');
+ if(docsError)throw docsError;
+ const box=document.createElement('section');box.className='card';box.id='existingFocDocs';
+ const heading=document.createElement('h2');heading.textContent='Dokumentasi yang sudah tersimpan';
+ const hint=document.createElement('p');hint.className='hint';hint.textContent='Foto lama tetap dipertahankan. Foto baru dapat ditambahkan pada tahap yang sesuai.';
+ const list=document.createElement('div');list.className='photo-list';
+ box.append(heading,hint,list);
+ $('#focForm').querySelector('.actions').insertAdjacentElement('beforebegin',box);
+ for(const doc of docs||[]){
+  const row=document.createElement('div');row.className='photo';
+  const {data:urlData,error:urlError}=await sb.storage.from(FOC_BUCKET).createSignedUrl(doc.file_path,1800);
+  if(urlData?.signedUrl){const img=document.createElement('img');img.src=urlData.signedUrl;row.append(img);}
+  const info=document.createElement('div');info.textContent=doc.stage+' · '+(doc.caption||doc.file_name||'Dokumentasi')+(urlError?' · Foto tidak dapat dibuka':'');row.append(info);
+  list.append(row);
+ }
+ $('#saveFocBtn').textContent='Simpan Perubahan';
+ $('#lookupStatus').textContent='Mode edit laporan · '+(r.incident_no||r.id)+'. Perubahan akan memperbarui laporan yang sama.';
+}
+
 async function loadLookups(){
  const status=$('#lookupStatus');try{
   const {data:{session},error:se}=await sb.auth.getSession();if(se)throw se;
@@ -151,10 +189,13 @@ async function loadLookups(){
   activeUser=me;await loadMasterPop();await loadTechnicians();
   status.textContent='Login terverifikasi: '+(me.display_name||email)+'. Master POP tersedia: '+masterPopRows.length+'. Pelaksana aktif: '+activeTechnicians.length+'.';
   $('#focForm').hidden=false;ensureNames();
-  let restored=false;
-  try{await openFocDb();restored=await restoreDraft();}
-  catch(draftError){console.warn('Penyimpanan draft lokal tidak tersedia:',draftError);draftMsg('Autosave lokal tidak tersedia pada perangkat ini. Laporan tetap dapat disimpan ke Supabase.');}
-  if(!restored){const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);$('#focForm').elements.reported_at.value=local;}
+  if(editId){await loadExistingFocReport(editId);}
+  else{
+   let restored=false;
+   try{await openFocDb();restored=await restoreDraft();}
+   catch(draftError){console.warn('Penyimpanan draft lokal tidak tersedia:',draftError);draftMsg('Autosave lokal tidak tersedia pada perangkat ini. Laporan tetap dapat disimpan ke Supabase.');}
+   if(!restored){const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);$('#focForm').elements.reported_at.value=local;}
+  }
   $('#focForm').addEventListener('input',queueDraft);$('#focForm').addEventListener('change',queueDraft);
  }catch(err){showLogin('Gagal memeriksa akses: '+err.message+'. Periksa konfigurasi akses SIPOP.');}
 }
@@ -173,7 +214,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
  if(!$('#focForm').reportValidity())return;
  saveBtn.disabled=true;saveBtn.textContent='Menyimpan laporan...';
  const uploadedPaths=[];
- let reportSaved=false,reportId=crypto.randomUUID(),reportPayload=null;
+ let reportSaved=false,reportId=editId||crypto.randomUUID(),reportPayload=null;
  const values=valuesNow();
  const field=name=>String(values[name]??'').trim()||null;
  const toIso=name=>field(name)?new Date(field(name)).toISOString():null;
@@ -215,7 +256,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
    end_time:field('end_time'),
    work_summary:field('work_summary'),
    follow_up:field('follow_up'),
-   created_by:activeUser.email.toLowerCase()
+   created_by:editingReport?.created_by||activeUser.email.toLowerCase()
   };
   const docs=[];
   for(let i=0;i<photos.length;i++){
@@ -232,7 +273,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
    docs.push({report_id:reportId,stage:item.stage,file_path:storagePath,file_name:item.file.name,caption:item.caption||null,uploaded_by:activeUser.email.toLowerCase()});
   }
   status.textContent='Menyimpan data laporan ke Supabase...';
-  const {data:inserted,error:insertError}=await sb.from('trx_gangguan_foc').insert(reportPayload).select().single();
+  const {data:inserted,error:insertError}=editId?await sb.from('trx_gangguan_foc').update(reportPayload).eq('id',reportId).select().single():await sb.from('trx_gangguan_foc').insert(reportPayload).select().single();
   if(insertError)throw insertError;
   reportSaved=true;
   if(docs.length){
@@ -246,7 +287,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
   }catch(draftError){console.warn('Draft lokal tidak dapat dibersihkan:',draftError);}
   status.replaceChildren();
   const message=document.createElement('p');
-  message.textContent='Laporan Gangguan FOC berhasil tersimpan di Supabase. Nomor insiden: '+reportPayload.incident_no+'. '+docs.length+' foto berhasil diunggah.';
+  message.textContent=(editId?'Perubahan laporan Gangguan FOC berhasil disimpan. ':'Laporan Gangguan FOC berhasil tersimpan di Supabase. ')+'Nomor insiden: '+reportPayload.incident_no+'. '+docs.length+' foto baru berhasil diunggah.';
   const exportBtn=document.createElement('button');
   exportBtn.type='button';exportBtn.className='btn';exportBtn.textContent='Export PDF Laporan';
   exportBtn.addEventListener('click',()=>window.open('gangguan-foc-report.html?id='+encodeURIComponent(reportId)+'&v=20261214-foc-pdf-fot-layout','_blank','noopener'));
@@ -259,7 +300,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
   status.className='status';
   status.textContent=(reportSaved?'Laporan utama sudah tersimpan, tetapi proses dokumentasi belum tuntas. ':'Gagal menyimpan laporan ke Supabase. Isian dan draft tetap dipertahankan. ')+(err.message||'Periksa koneksi dan hak akses SIPOP.');
  }
- finally{saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';}
+ finally{saveBtn.disabled=false;saveBtn.textContent=editId?'Simpan Perubahan':'Simpan Laporan';}
  status.scrollIntoView({behavior:'smooth',block:'center'});
 });
 </script>
