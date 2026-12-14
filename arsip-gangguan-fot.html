@@ -42,11 +42,22 @@ async function deleteReport(id){
 }
 async function init(){
  try{
-  const {data:{session},error:authError}=await sb.auth.getSession();if(authError)throw authError;
-  if(!session?.user?.email)throw new Error('Silakan login melalui SIPOP terlebih dahulu.');
-  const {data:access,error:accessError}=await sb.from('sipop_user_access').select('role,is_active').eq('email',session.user.email.toLowerCase()).eq('is_active',true).maybeSingle();
-  if(accessError)throw accessError;if(!access)throw new Error('Akun belum memiliki akses SIPOP aktif.');
-  isAdmin=access.role==='admin';await load();
+  const localSession=JSON.parse(localStorage.getItem('sipop_auth_session_v5')||'null');
+  if(!localSession)throw new Error('Sesi SIPOP tidak ditemukan. Silakan login kembali melalui halaman utama.');
+  if(localSession.role==='user'){
+   if(String(localSession.username||'').toLowerCase()!=='nocjakutim')throw new Error('Akun Viewer tidak dikenali. Silakan login ulang.');
+   isAdmin=false;
+  }else if(localSession.authProvider==='google'&&['admin','technician'].includes(localSession.role)){
+   const {data:{session},error:authError}=await sb.auth.getSession();if(authError)throw authError;
+   if(!session?.user?.email)throw new Error('Sesi Google tidak ditemukan. Silakan login Google kembali.');
+   const {data:access,error:accessError}=await sb.from('sipop_user_access').select('role,is_active').eq('email',session.user.email.toLowerCase()).eq('is_active',true).maybeSingle();
+   if(accessError)throw accessError;
+   if(!access||!['admin','technician'].includes(access.role))throw new Error('Akun Google tidak memiliki akses SIPOP aktif.');
+   isAdmin=access.role==='admin';
+  }else{
+   throw new Error('Jenis sesi SIPOP tidak didukung. Silakan login kembali.');
+  }
+  await load();
   $('#search').addEventListener('input',render);$('#period').addEventListener('change',render);
   $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(b)deleteReport(b.dataset.delete);});
  }catch(e){$('#status').className='status error';$('#status').textContent='Arsip tidak dapat dimuat: '+e.message;}
