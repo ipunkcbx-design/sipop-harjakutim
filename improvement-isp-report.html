@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIPOP — Laporan Improvement ISP</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#172b45;background:#e9eef5}*{box-sizing:border-box}body{margin:0}.toolbar{position:sticky;top:0;z-index:5;background:#082f55;color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}.toolbar button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;background:#f4c928;color:#12375b}.toolbar a{color:#fff;font-size:13px}.status{max-width:900px;margin:16px auto;padding:14px;background:#fff;border-radius:10px}.report{width:1280px;margin:18px auto}.page{width:1280px;height:720px;position:relative;overflow:hidden;background:#fff;margin:0 auto 18px;padding:58px 70px;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto;break-after:auto}.cover{background:linear-gradient(125deg,#062e57,#07518b 58%,#06294e);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:80px 100px}.cover:before{content:"";position:absolute;right:-100px;top:-140px;width:700px;height:700px;border:2px solid #4aa5d955;border-radius:50%;box-shadow:0 0 0 35px #4aa5d922,0 0 0 75px #4aa5d911}.brand{font-size:21px;font-weight:800;letter-spacing:2px;color:#f7d43b}.cover h1{font-size:52px;line-height:1.12;max-width:760px;margin:48px 0 20px;text-transform:uppercase}.cover .subtitle{font-size:22px;color:#dbeafe}.cover .covermeta{margin-top:55px;font-size:20px;color:#ffdf45;font-weight:700}.cover .small{font-size:15px;color:#cbdced;margin-top:12px}.cover .bottom{position:absolute;left:100px;right:100px;bottom:36px;border-top:1px solid #ffffff55;padding-top:15px;font-size:12px;color:#d5e5f4;display:flex;justify-content:space-between}.pagehead{position:absolute;left:0;right:0;top:0;height:18px;background:linear-gradient(90deg,#0877b8,#12a4ba)}.pagetitle{font-size:31px;font-weight:800;color:#123d68;text-transform:uppercase;margin:4px 0 24px}.brandmini{position:absolute;right:65px;top:45px;font-weight:800;color:#0c4775;font-size:16px}.summary{font-size:18px;color:#52677e;margin-top:-14px;margin-bottom:22px}.table{width:100%;border-collapse:collapse;font-size:16px}.table th{background:#123d68;color:#fff;text-align:left;padding:15px 16px;font-size:14px;text-transform:uppercase;letter-spacing:.4px}.table td{padding:15px 16px;border:1px solid #d5deea;background:#e8eef6;vertical-align:top;line-height:1.35}.table tr:nth-child(even) td{background:#f5f7fa}.table td:first-child{font-weight:700;width:25%;color:#234b70}.footer{position:absolute;bottom:22px;right:40px;color:#52708f;font-size:12px}.pill{display:inline-block;padding:7px 12px;border-radius:20px;background:#dff3e9;color:#17613c;font-weight:700;font-size:13px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{border:1px solid #d4dfeb;border-radius:10px;overflow:hidden}.panel h3{margin:0;background:#0d4b78;color:#fff;padding:12px 15px;font-size:16px}.panel .body{padding:14px 16px;font-size:15px;line-height:1.5;white-space:pre-wrap;min-height:100px;background:#f4f7fb}.docs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.doc{border:1px solid #d5deea;border-radius:9px;overflow:hidden;background:#f6f8fb;min-height:235px}.doc img{display:block;width:100%;height:210px;object-fit:contain;background:#e6ebf1}.doc .cap{padding:9px 11px;font-size:13px;line-height:1.35}.doc .cap b{display:block;color:#164b78;margin-bottom:4px}.empty{padding:35px;background:#f1f5f9;color:#64748b;text-align:center;border:1px dashed #9fb0c4;border-radius:10px}.docpage-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.docpage-title span{color:#60748b;font-size:14px}.muted{color:#62758b}.hidden{display:none!important}
+@media(max-width:800px){.report{transform-origin:top left;transform:scale(.5);margin:10px 0;height:auto}.toolbar{position:relative}.status{margin:12px}}
+@media print{@page{size:13.333in 7.5in;margin:0}body{background:#fff}.toolbar,.status{display:none!important}.report{margin:0;width:1280px}.page{margin:0;box-shadow:none;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 22px}.kpi{background:#123d68;color:#fff;border-radius:10px;padding:17px 16px;min-height:112px}.kpi b{display:block;color:#f6d33d;font-size:12px;letter-spacing:.6px;text-transform:uppercase}.kpi strong{display:block;font-size:24px;margin:11px 0 4px}.kpi span{font-size:12px;color:#dce9f5}.execgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.execbox{background:#edf2f8;border-left:6px solid #0a83b8;padding:15px 18px;min-height:160px}.execbox h3{margin:0 0 10px;color:#123d68;font-size:15px}.execbox p{font-size:14px;line-height:1.5;margin:5px 0}.endcover{background:linear-gradient(135deg,#062b50,#07518b);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.endcover h2{font-size:40px;margin:18px 0 8px}.endcover p{font-size:18px;color:#dbeafe}.endcover .signatures{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;width:100%;margin-top:65px}.endcover .signatures div{border-top:1px solid #ffffff77;padding-top:12px;font-size:13px;line-height:1.5}.endcover .signatures b{display:block;color:#f7d43b;margin-bottom:7px}.cover,.endcover{background:linear-gradient(90deg,#06315f 0%,#06315feF 36%,#06315f55 72%,#06315f22 100%),linear-gradient(135deg,#075a9a,#0b83b5);isolation:isolate}.cover:before,.endcover:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle at 72% 22%,#fff8 0 1px,transparent 2px),linear-gradient(180deg,#7fc9ef55,#fff0 55%)}.renewable-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:1;pointer-events:none}.brand-logos{display:flex;align-items:center;gap:20px;position:relative;z-index:2}.official-brand-logo{display:block;width:360px;height:auto;max-width:100%}.brand-logo{display:flex;align-items:center;gap:9px;color:#0b3154;font-size:18px;font-weight:900;letter-spacing:.1px;line-height:1.02;text-shadow:0 1px 0 #ffffff55}.brand-logo.danantara .mark{width:38px;height:38px;border-radius:9px;background:radial-gradient(ellipse at 65% 48%,#fff 0 20%,transparent 21%),linear-gradient(155deg,#080b10 0 58%,#d71920 59% 76%,#fff 77%);border:1px solid #111}.brand-logo.pln .mark{width:38px;height:38px;background:#ffe500;display:grid;place-items:center;color:#e21b2d;font-size:30px;font-weight:900;text-shadow:1px 1px #0877bd}.brand-separator{height:40px;border-left:2px solid #0b315455}.cover .brand-logos{position:absolute;left:58px;top:32px;padding:9px 15px;background:#ffffffd9;border-radius:8px;gap:18px}.cover h1{position:relative;z-index:2;margin-top:95px;max-width:590px;text-shadow:0 2px 5px #062b50aa}.cover .subtitle,.cover .covermeta,.cover .small,.cover .bottom{position:relative;z-index:2}.cover .covermeta{max-width:620px}.endcover .brand-logos{justify-content:center;margin-bottom:25px;color:#0b3154}.endcover .brand-logo{color:#0b3154}.endcover h2,.endcover p,.endcover .signatures,.endcover .bottom{position:relative;z-index:2}.endcover h2{color:#fff}.endcover .bottom{left:70px;right:70px;bottom:30px;position:absolute}.cover .bottom{position:absolute}.renewable-note{position:absolute;right:60px;bottom:68px;color:#fff;font-size:12px;letter-spacing:1px;z-index:2;text-shadow:0 1px 4px #06315f}/* Approved combined artwork: one exact image for cover and closing; no simulated logos or legacy SVG. */\n.cover,.endcover{background:#06315f!important;isolation:isolate}.cover:before,.endcover:before{display:none!important}.cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.cover-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(4,38,73,.62),rgba(4,38,73,.15) 72%,transparent);pointer-events:none}.cover h1{margin-top:160px;max-width:650px}.cover .brand-logos,.endcover .brand-logos{display:none!important}.endcover .cover-shade{background:linear-gradient(180deg,rgba(4,38,73,.05),rgba(4,38,73,.72))}
+/* PDF layout safeguards: prevent long technical text clipping and improve photo balance. */
+.table{table-layout:fixed}
+.table td,.table th{overflow-wrap:anywhere;word-break:break-word}
+.table td{white-space:pre-wrap;font-size:14px;line-height:1.35}
+.twocol .panel:nth-child(3){grid-column:1/-1}
+.panel .body{overflow-wrap:anywhere;word-break:break-word;font-size:13px;line-height:1.3}
+.endcover{display:block!important;text-align:center;padding:0!important}
+.endcover h2{position:absolute!important;top:225px;left:70px;right:70px;margin:0!important;font-size:38px}
+.endcover p:nth-of-type(1){position:absolute!important;top:282px;left:70px;right:70px;margin:0!important;font-size:17px}
+.endcover p:nth-of-type(2){position:absolute!important;top:322px;left:70px;right:70px;margin:0!important;font-size:14px}
+.endcover .signatures{position:absolute!important;left:70px;right:70px;bottom:92px;margin:0!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.endcover .signatures div{min-width:0;overflow-wrap:anywhere}
+.endcover .bottom{position:absolute!important;left:70px!important;right:70px!important;bottom:22px!important;margin:0!important}
+.docs-grid.count-1{grid-template-columns:1fr}
+.docs-grid.count-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.docs-grid.count-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.docs-grid.count-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.docs-grid.count-5,.docs-grid.count-6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.docs-grid.count-1 .doc img,.docs-grid.count-2 .doc img{height:350px}
+.docs-grid.count-1 .doc,.docs-grid.count-2 .doc{min-height:390px}
+.docs-grid.count-4 .doc img{height:245px}
+\n.cover-foc{padding:0!important;display:block!important;overflow:hidden;background:linear-gradient(115deg,#f7fbff 0%,#dff1ff 52%,#b8ddf4 100%);color:#082b52}
+.cover-foc .foc-hero{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.cover-foc .cover-copy{position:absolute;left:64px;top:30px;width:52%;z-index:2}
+.cover-foc .cover-brand{font-size:18px;font-weight:900;letter-spacing:1px;color:#0879b9;margin-bottom:44px;background:#ffffffd9;display:inline-block;padding:8px 12px;border-radius:5px}
+.cover-foc .cover-kicker{display:inline-block;background:#ffd629;color:#082b52;font-size:17px;font-weight:900;letter-spacing:1px;padding:9px 18px;transform:skew(-8deg);margin-bottom:16px}
+.cover-foc h1{font-size:62px;line-height:.98;letter-spacing:-1.5px;margin:0;color:#082b52;font-weight:900;text-transform:uppercase;text-shadow:0 1px 2px #ffffffaa}
+.cover-foc h1 span{display:block;color:#0798d0;font-size:94px;letter-spacing:-3px}
+.cover-foc .cover-subtitle{font-size:18px;line-height:1.3;font-weight:800;color:#082b52;border-left:7px solid #ffd629;padding:5px 10px 5px 16px;margin-top:15px;max-width:520px;background:#ffffffc9}
+.cover-foc .cover-meta{position:absolute;z-index:3;left:0;right:0;bottom:0;height:142px;background:linear-gradient(105deg,#063765ee,#075c91e8 68%,#07345de8);color:#fff;padding:26px 70px 18px;display:grid;grid-template-columns:1.4fr 1fr 1.15fr;gap:22px;align-items:center}
+.cover-foc .meta-item{font-size:14px;line-height:1.35;border-right:1px solid #ffffff55;padding-right:16px;min-height:52px}
+.cover-foc .meta-item:last-child{border:0}
+.cover-foc .meta-item b{display:block;color:#ffdf36;font-size:12px;letter-spacing:1px;margin-bottom:6px}
+.cover-foc .cover-foot{position:absolute;z-index:4;bottom:12px;left:70px;color:#d9efff;font-size:10px;letter-spacing:1px}
+.cover:before{content:"";position:absolute;right:-100px;top:-140px;width:700px;height:700px;border:2px solid #4aa5d955;border-radius:50%;box-shadow:0 0 0 35px #4aa5d922,0 0 0 75px #4aa5d911}.brand{font-size:21px;font-weight:800;letter-spacing:2px;color:#f7d43b}.cover h1{font-size:52px;line-height:1.12;max-width:760px;margin:48px 0 20px;text-transform:uppercase}.cover .subtitle{font-size:22px;color:#dbeafe}.cover .covermeta{margin-top:55px;font-size:20px;color:#ffdf45;font-weight:700}.cover .small{font-size:15px;color:#cbdced;margin-top:12px}.cover .bottom{position:absolute;left:100px;right:100px;bottom:36px;border-top:1px solid #ffffff55;padding-top:15px;font-size:12px;color:#d5e5f4;display:flex;justify-content:space-between}.pagehead{position:absolute;left:0;right:0;top:0;height:18px;background:linear-gradient(90deg,#0877b8,#12a4ba)}.pagetitle{font-size:31px;font-weight:800;color:#123d68;text-transform:uppercase;margin:4px 0 24px}.brandmini{position:absolute;right:65px;top:45px;font-weight:800;color:#0c4775;font-size:16px}.summary{font-size:18px;color:#52677e;margin-top:-14px;margin-bottom:22px}.table{width:100%;border-collapse:collapse;font-size:16px}.table th{background:#123d68;color:#fff;text-align:left;padding:15px 16px;font-size:14px;text-transform:uppercase;letter-spacing:.4px}.table td{padding:15px 16px;border:1px solid #d5deea;background:#e8eef6;vertical-align:top;line-height:1.35}.table tr:nth-child(even) td{background:#f5f7fa}.table td:first-child{font-weight:700;width:25%;color:#234b70}.footer{position:absolute;bottom:22px;right:40px;color:#52708f;font-size:12px}.pill{display:inline-block;padding:7px 12px;border-radius:20px;background:#dff3e9;color:#17613c;font-weight:700;font-size:13px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{border:1px solid #d4dfeb;border-radius:10px;overflow:hidden}.panel h3{margin:0;background:#0d4b78;color:#fff;padding:12px 15px;font-size:16px}.panel .body{padding:14px 16px;font-size:15px;line-height:1.5;white-space:pre-wrap;min-height:100px;background:#f4f7fb}.panel .body{overflow-wrap:anywhere;word-break:normal}.verification-page .panel .body{min-height:0;font-size:14px;line-height:1.42}.docs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.doc{border:1px solid #d5deea;border-radius:9px;overflow:hidden;background:#f6f8fb;min-height:235px}.doc img{display:block;width:100%;height:210px;object-fit:contain;background:#e6ebf1}.doc .cap{padding:9px 11px;font-size:13px;line-height:1.35}.doc .cap b{display:block;color:#164b78;margin-bottom:4px}.empty{padding:35px;background:#f1f5f9;color:#64748b;text-align:center;border:1px dashed #9fb0c4;border-radius:10px}.docpage-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.docpage-title span{color:#60748b;font-size:14px}.muted{color:#62758b}.hidden{display:none!important}
+@media(max-width:800px){.report{transform-origin:top left;transform:scale(.5);margin:10px 0;height:auto}.toolbar{position:relative}.status{margin:12px}}
+@media print{@page{size:13.333in 7.5in;margin:0}body{background:#fff}.toolbar,.status{display:none!important}.report{margin:0;width:1280px}.page{margin:0;box-shadow:none;page-break-after:always;break-after:page}.page:last-child{page-break-after:auto}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:8px 0 22px}.kpi{background:#123d68;color:#fff;border-radius:10px;padding:17px 16px;min-height:112px}.kpi b{display:block;color:#f6d33d;font-size:12px;letter-spacing:.6px;text-transform:uppercase}.kpi strong{display:block;font-size:24px;margin:11px 0 4px}.kpi span{font-size:12px;color:#dce9f5}.execgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.execbox{background:#edf2f8;border-left:6px solid #0a83b8;padding:15px 18px;min-height:160px}.execbox h3{margin:0 0 10px;color:#123d68;font-size:15px}.execbox p{font-size:14px;line-height:1.5;margin:5px 0}.endcover{background:linear-gradient(135deg,#062b50,#07518b);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.endcover h2{font-size:40px;margin:18px 0 8px}.endcover p{font-size:18px;color:#dbeafe}.endcover .signatures{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;width:100%;margin-top:65px}.endcover .signatures div{border-top:1px solid #ffffff77;padding-top:12px;font-size:13px;line-height:1.5}.endcover .signatures b{display:block;color:#f7d43b;margin-bottom:7px}.cover,.endcover{background:linear-gradient(90deg,#06315f 0%,#06315feF 36%,#06315f55 72%,#06315f22 100%),linear-gradient(135deg,#075a9a,#0b83b5);isolation:isolate}.cover:before,.endcover:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle at 72% 22%,#fff8 0 1px,transparent 2px),linear-gradient(180deg,#7fc9ef55,#fff0 55%)}.renewable-art{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:1;pointer-events:none}.brand-logos{display:flex;align-items:center;gap:20px;position:relative;z-index:2}.official-brand-logo{display:block;width:360px;height:auto;max-width:100%}.brand-logo{display:flex;align-items:center;gap:9px;color:#0b3154;font-size:18px;font-weight:900;letter-spacing:.1px;line-height:1.02;text-shadow:0 1px 0 #ffffff55}.brand-logo.danantara .mark{width:38px;height:38px;border-radius:9px;background:radial-gradient(ellipse at 65% 48%,#fff 0 20%,transparent 21%),linear-gradient(155deg,#080b10 0 58%,#d71920 59% 76%,#fff 77%);border:1px solid #111}.brand-logo.pln .mark{width:38px;height:38px;background:#ffe500;display:grid;place-items:center;color:#e21b2d;font-size:30px;font-weight:900;text-shadow:1px 1px #0877bd}.brand-separator{height:40px;border-left:2px solid #0b315455}.cover .brand-logos{position:absolute;left:58px;top:32px;padding:9px 15px;background:#ffffffd9;border-radius:8px;gap:18px}.cover h1{position:relative;z-index:2;margin-top:95px;max-width:590px;text-shadow:0 2px 5px #062b50aa}.cover .subtitle,.cover .covermeta,.cover .small,.cover .bottom{position:relative;z-index:2}.cover .covermeta{max-width:620px}.endcover .brand-logos{justify-content:center;margin-bottom:25px;color:#0b3154}.endcover .brand-logo{color:#0b3154}.endcover h2,.endcover p,.endcover .signatures,.endcover .bottom{position:relative;z-index:2}.endcover h2{color:#fff}.endcover .bottom{left:70px;right:70px;bottom:30px;position:absolute}.cover .bottom{position:absolute}.renewable-note{position:absolute;right:60px;bottom:68px;color:#fff;font-size:12px;letter-spacing:1px;z-index:2;text-shadow:0 1px 4px #06315f}/* Approved combined artwork: one exact image for cover and closing; no simulated logos or legacy SVG. */\n.cover,.endcover{background:#06315f!important;isolation:isolate}.cover:before,.endcover:before{display:none!important}.cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.cover-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(4,38,73,.62),rgba(4,38,73,.15) 72%,transparent);pointer-events:none}.cover h1{margin-top:160px;max-width:650px}.cover .brand-logos,.endcover .brand-logos{display:none!important}.endcover .cover-shade{background:linear-gradient(180deg,rgba(4,38,73,.05),rgba(4,38,73,.72))}
+
+
+/* ROLLBACK COVER: approved renewable-energy artwork from the earlier FOT PDF design. */
+.cover,.endcover{background:linear-gradient(90deg,#06315f 0%,#06315fef 36%,#06315f55 72%,#06315f22 100%),linear-gradient(135deg,#075a9a,#0b83b5);isolation:isolate}
+.cover:before,.endcover:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(circle at 72% 22%,#fff8 0 1px,transparent 2px),linear-gradient(180deg,#7fc9ef55,#fff0 55%)}
+.cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.cover-shade{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(4,38,73,.62),rgba(4,38,73,.15) 72%,transparent);pointer-events:none}
+.cover h1{position:relative;z-index:2;margin-top:160px;max-width:650px;text-shadow:0 2px 5px #062b50aa}
+.cover .subtitle,.cover .covermeta,.cover .small,.cover .bottom{position:relative;z-index:2}
+.cover .brand-logos,.endcover .brand-logos{display:none!important}
+.endcover .cover-shade{background:linear-gradient(180deg,rgba(4,38,73,.05),rgba(4,38,73,.72))}
+.endcover{display:block!important;text-align:center;padding:0!important}
+.endcover h2{position:absolute!important;top:225px;left:70px;right:70px;margin:0!important;font-size:38px}
+.endcover p:nth-of-type(1){position:absolute!important;top:282px;left:70px;right:70px;margin:0!important;font-size:17px}
+.endcover p:nth-of-type(2){position:absolute!important;top:322px;left:70px;right:70px;margin:0!important;font-size:14px}
+.endcover .signatures{position:absolute!important;left:70px;right:70px;bottom:92px;margin:0!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.endcover .signatures div{min-width:0;overflow-wrap:anywhere}
+.endcover .bottom{position:absolute!important;left:70px!important;right:70px!important;bottom:22px!important;margin:0!important}
+.toolbar-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}.toolbar .back-report{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border:1px solid #ffffff80;border-radius:8px;color:#fff;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}.toolbar .back-report:hover{background:#ffffff18}.toolbar button{white-space:nowrap}@media(max-width:520px){.toolbar{padding:10px 12px;gap:8px}.toolbar-actions{gap:7px}.toolbar .back-report{font-size:11px;padding:9px 10px;min-height:40px}.toolbar button{padding:10px 12px;font-size:12px}}
+.toolbar-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}.toolbar .back-report{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border:1px solid #ffffff80;border-radius:8px;color:#fff;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}.toolbar button{white-space:nowrap}@media(max-width:520px){.toolbar{padding:10px 12px;gap:8px}.toolbar-actions{gap:7px}.toolbar .back-report{font-size:11px;padding:9px 10px;min-height:40px}.toolbar button{padding:10px 12px;font-size:12px}}
+.table td:first-child{width:26%}.parameter-table th:nth-child(1){width:32%}.parameter-table th:nth-child(2){width:24%}.parameter-table th:nth-child(3){width:20%}.parameter-table th:nth-child(4){width:24%}
+</style></head><body>
+<div class="toolbar"><div><b>SIPOP · LAPORAN IMPROVEMENT ISP</b><div style="font-size:11px;opacity:.8">Dokumen operasional</div></div><div class="toolbar-actions"><a class="back-report" href="improvement-isp.html">← Riwayat Improvement</a><button id="pdfBtn" disabled>Unduh PDF</button></div></div>
+<div id="status" class="status">Memuat laporan dan dokumentasi...</div><div id="report" class="report hidden"></div>
+<script>
+const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const BUCKET='improvement-isp-dokumentasi';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=s=>document.querySelector(s),esc=v=>String(v??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const val=v=>v===null||v===undefined||v===''?'—':esc(Array.isArray(v)?v.map(x=>typeof x==='string'?x:(x.display_name||x.name||x.email||'')).filter(Boolean).join(', '):v);
+const fmt=v=>{if(!v)return'—';const d=new Date(v);return isNaN(d)?val(v):d.toLocaleString('id-ID',{dateStyle:'long',timeStyle:'short'});};
+const params=new URLSearchParams(location.search),id=params.get('id');let activeReport=null;
+function page(title,body,n){return '<section class="page"><div class="pagehead"></div><div class="brandmini">DANANTARA INDONESIA · PLN ICON PLUS</div><h2 class="pagetitle">'+title+'</h2>'+body+'<div class="footer">SIPOP · Improvement ISP <span style="margin-left:22px">'+n+'</span></div></section>';}
+function row(label,value,notes=''){return '<tr><td>'+label+'</td><td>'+value+'</td><td>'+notes+'</td></tr>';}
+function listValue(v){if(Array.isArray(v))return v.map(x=>typeof x==='string'?x:(x.display_name||x.name||x.email||'')).filter(Boolean).map(esc).join('<br>')||'—';return val(v);}
+function parameterRows(items){return (items||[]).map(p=>'<tr><td>'+val(p.name)+'</td><td>'+val(p.value)+'</td><td>'+val(p.unit)+'</td><td>'+val(p.note||p.keterangan)+'</td></tr>').join('');}
+async function signedPhotos(report){
+ const groups=report.dokumentasi_foto||{},out={awal:[],proses:[],akhir:[]};
+ for(const [stage,key] of [['awal','awal'],['proses','proses'],['akhir','akhir']]){
+  for(const item of groups[key]||[]){
+   let url=null;
+   if(item.path){const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(item.path,3600);if(!error)url=data?.signedUrl||null;}
+   out[stage].push({...item,url});
+  }
+ }
+ return out;
+}
+async function main(){
+ if(!id)throw new Error('ID laporan tidak ditemukan pada URL.');
+ const {data:{session},error:authErr}=await sb.auth.getSession();if(authErr)throw authErr;
+ if(!session?.user?.email)throw new Error('Sesi login tidak ditemukan. Login kembali melalui SIPOP lalu buka laporan PDF.');
+ const {data:report,error}=await sb.from('trx_improvement_isp').select('*').eq('id',id).single();if(error)throw error;
+ activeReport=report;
+ const photos=await signedPhotos(report),allPhotos=[...photos.awal,...photos.proses,...photos.akhir];
+ const summary=report.raw_payload?.ringkasan_pemeriksaan||{};
+ const lokasi=report.raw_payload?.lokasi_pekerjaan||[];
+ const status=report.status_akhir||'—';
+ const cover='<section class="page cover"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Latar resmi laporan SIPOP"><div class="cover-shade"></div><h1>Laporan<br>Improvement ISP</h1><div class="subtitle">Dokumentasi peningkatan kualitas dan keandalan perangkat serta layanan jaringan</div><div class="covermeta">'+val(report.nama_pop)+'</div><div class="small">Kode laporan: '+val(report.report_code)+'<br>No. WO: '+val(report.no_wo)+'<br>'+fmt(report.tanggal_pelaksanaan)+'</div><div class="bottom"><span>SIPOP · OPERASIONAL ISP</span><span>HAR JAKARTA TIMUR UTARA</span></div></section>';
+ const highlights='<div class="kpis"><div class="kpi"><b>Kategori improvement</b><strong style="font-size:18px">'+val(report.kategori_improvement)+'</strong><span>'+val(report.jenis_perangkat)+'</span></div><div class="kpi"><b>Perangkat</b><strong style="font-size:18px">'+val(report.nama_perangkat)+'</strong><span>'+val(report.nama_pop)+'</span></div><div class="kpi"><b>Status akhir</b><strong>'+val(status)+'</strong><span>Progress pekerjaan</span></div><div class="kpi"><b>Dokumentasi</b><strong>'+allPhotos.length+' foto</strong><span>Awal · Proses · Hasil akhir</span></div></div>';
+ const exec='<div class="execgrid"><div class="execbox"><h3>RINGKASAN IMPROVEMENT</h3><p><b>Lokasi:</b> '+val(report.nama_pop)+'</p><p><b>Perangkat:</b> '+val(report.nama_perangkat)+' · '+val(report.jenis_perangkat)+'</p><p><b>Kategori:</b> '+val(report.kategori_improvement)+'</p><p><b>No. WO:</b> '+val(report.no_wo)+'</p></div><div class="execbox"><h3>HASIL DAN STATUS</h3><p><b>Status layanan:</b> '+val(report.status_layanan)+'</p><p><b>Status akhir:</b> '+val(status)+'</p><p><b>Hasil pengujian:</b> '+val(report.hasil_pengujian)+'</p></div></div>';
+ const identity='<table class="table"><thead><tr><th>Parameter</th><th>Data laporan</th><th>Keterangan</th></tr></thead><tbody>'+
+ row('Tanggal pelaksanaan',fmt(report.tanggal_pelaksanaan),'')+
+ row('Nomor WO',val(report.no_wo),'')+
+ row('Lokasi pekerjaan',val(report.nama_pop),val(report.area))+
+ row('Kode POP',val(report.kode_pop),'')+
+ row('Area',val(report.area),'')+
+ row('Nama perangkat',val(report.nama_perangkat),val(report.jenis_perangkat))+
+ row('Kategori improvement',val(report.kategori_improvement),'')+
+ row('Pelaksana',listValue(report.pelaksana),'')+
+ '</tbody></table>';
+ const condition='<div class="twocol"><div class="panel"><h3>HASIL PEMERIKSAAN</h3><div class="body">'+val(report.hasil_pemeriksaan)+'</div></div><div class="panel"><h3>ANALISIS PENYEBAB</h3><div class="body">'+val(report.analisis_penyebab)+'</div></div><div class="panel"><h3>STATUS LAYANAN & UPTIME</h3><div class="body">Status layanan: '+val(report.status_layanan)+'\nUptime perangkat: '+val(report.uptime_perangkat)+'</div></div><div class="panel"><h3>RINGKASAN POWER & CONFIG</h3><div class="body">Sumber power: '+val(summary.power_source)+'\nTegangan Rectifier ICON: '+val(summary.icon_voltage)+' VDC\nTegangan Rectifier PLN: '+val(summary.pln_voltage)+' VDC\nBackup battery 48V: '+val(summary.backup_battery)+'\nFan / pendingin: '+val(summary.fan_condition)+'\nSuhu perangkat: '+val(summary.device_temp)+' °C\nStatus konfigurasi: '+val(summary.config_status)+'\nStatus SIM / link: '+val(summary.sim_link_status)+'\nRekomendasi power: '+val(summary.power_recommendation)+'\nCatatan: '+val(summary.power_config_note)+'</div></div></div>';
+ const params=report.parameter_pemeriksaan||[];
+ let paramPages='';
+ if(params.length){
+  for(let offset=0;offset<params.length;offset+=10){
+   const body='<table class="table parameter-table"><thead><tr><th>Parameter</th><th>Nilai</th><th>Satuan</th><th>Keterangan</th></tr></thead><tbody>'+parameterRows(params.slice(offset,offset+10))+'</tbody></table>';
+   paramPages+=page('PARAMETER PEMERIKSAAN',body,'');
+  }
+ }else paramPages=page('PARAMETER PEMERIKSAAN','<div class="empty">Tidak ada parameter pemeriksaan tambahan.</div>','');
+ const action='<table class="table"><thead><tr><th>Bagian</th><th>Uraian</th><th>Status / catatan</th></tr></thead><tbody>'+
+ row('Action improvement',val(report.action_improvement),'Tindakan yang telah dilaksanakan')+
+ row('Hasil pengujian',val(report.hasil_pengujian),'')+
+ row('Status akhir',val(status),'')+
+ row('Temuan / catatan',val(report.temuan),'')+
+ row('Tindak lanjut',val(report.tindak_lanjut),'')+
+ row('Rekomendasi sumber power',val(summary.power_recommendation),'')+
+ '</tbody></table>';
+ const labels={awal:'AWAL · KONDISI SEBELUM IMPROVEMENT',proses:'PROSES · PELAKSANAAN IMPROVEMENT',akhir:'HASIL AKHIR · KONDISI SETELAH IMPROVEMENT'};
+ let docPages='';
+ for(const stage of ['awal','proses','akhir']){
+  const items=photos[stage]||[];
+  if(!items.length){docPages+=page('DOKUMENTASI · '+labels[stage],'<div class="empty">Tidak ada foto dokumentasi pada tahap ini.</div>','');continue;}
+  for(let offset=0;offset<items.length;offset+=6){
+   const batch=items.slice(offset,offset+6);
+   const cards=batch.map((d,i)=>'<div class="doc">'+(d.url?'<img crossorigin="anonymous" src="'+esc(d.url)+'" alt="'+labels[stage]+'">':'<div class="empty">Foto tidak dapat dimuat</div>')+'<div class="cap"><b>'+labels[stage]+' · '+(offset+i+1)+'</b>'+val(d.caption||d.name)+'</div></div>').join('');
+   docPages+=page('DOKUMENTASI · '+labels[stage],'<div class="docpage-title"><span>'+items.length+' foto · Halaman '+(Math.floor(offset/6)+1)+'</span><span>'+val(report.nama_pop)+'</span></div><div class="docs-grid count-'+batch.length+'">'+cards+'</div>','');
+  }
+ }
+ const closing='<section class="page endcover"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Latar resmi laporan SIPOP"><div class="cover-shade"></div><h2>Terima Kasih</h2><p>SIPOP · HARJAKUTIM</p><p>'+val(report.report_code)+' · '+val(report.nama_pop)+'</p><div class="signatures"><div><b>PELAKSANA</b>'+listValue(report.pelaksana)+'</div><div><b>STATUS AKHIR</b>'+val(status)+'</div><div><b>TANGGAL PELAKSANAAN</b>'+fmt(report.tanggal_pelaksanaan)+'</div></div><div class="bottom"><span>PLN ICON PLUS · SBU JAKARTA BANTEN</span><span>TERIMA KASIH</span></div></section>';
+ const html=cover+page('RINGKASAN EKSEKUTIF','<p class="summary">SIPOP • HARJAKUTIM | '+val(report.report_code)+'<br>'+val(report.nama_pop)+' | '+val(report.kategori_improvement)+'</p>'+highlights+exec,'02')+page('IDENTITAS PEKERJAAN',identity,'03')+page('KONDISI & ANALISIS',condition,'04')+paramPages+page('ACTION, HASIL & TINDAK LANJUT',action,'')+docPages+closing;
+ $('#report').innerHTML=html;$('#report').classList.remove('hidden');
+ $('#status').textContent='Laporan berhasil dimuat. '+allPhotos.length+' foto dokumentasi ditemukan.';
+ $('#pdfBtn').disabled=false;
+}
+$('#pdfBtn').addEventListener('click',async()=>{
+ const btn=$('#pdfBtn');btn.disabled=true;btn.textContent='Membuat PDF...';let exportHost=null;
+ try{
+  const source=$('#report');exportHost=document.createElement('div');exportHost.id='pdfExportHost';
+  Object.assign(exportHost.style,{position:'fixed',left:'0',top:'0',width:'1280px',margin:'0',padding:'0',opacity:'0.01',pointerEvents:'none',zIndex:'-1',background:'#fff',overflow:'visible'});
+  const clone=source.cloneNode(true);clone.classList.remove('hidden');
+  Object.assign(clone.style,{display:'block',position:'static',width:'1280px',maxWidth:'none',height:'auto',margin:'0',padding:'0',transform:'none',transformOrigin:'top left',overflow:'visible'});
+  const breakFix=document.createElement('style');breakFix.textContent='#pdfExportHost .page{break-after:auto!important;page-break-after:auto!important;margin:0!important}';clone.prepend(breakFix);
+  [...clone.querySelectorAll('.page')].forEach(el=>Object.assign(el.style,{display:'block',boxSizing:'border-box',width:'1280px',minWidth:'1280px',maxWidth:'1280px',height:'720px',minHeight:'720px',maxHeight:'720px',margin:'0',transform:'none',breakAfter:'auto',pageBreakAfter:'auto'}));
+  exportHost.appendChild(clone);document.body.appendChild(exportHost);
+  const imgs=[...clone.querySelectorAll('img')];await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,8000)})));
+  for(const img of imgs)if(img.src&&!img.complete)throw new Error('Gambar dokumentasi belum selesai dimuat.');
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const clean=v=>String(v??'').normalize('NFKC').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'');
+  const slug=v=>clean(v).replace(/[^A-Za-z0-9]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').toUpperCase();
+  const d=activeReport.tanggal_pelaksanaan?new Date(activeReport.tanggal_pelaksanaan):null;
+  const date=d&&!Number.isNaN(d.getTime())?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(d):'TANGGAL-TIDAK-TERSEDIA';
+  const filename='IMPROVEMENT_'+(slug(activeReport.report_code)||'TANPA-KODE')+'_'+date+'_'+(slug(activeReport.nama_pop)||'POP-TIDAK-DIKETAHUI')+'.pdf';
+  const opt={margin:0,filename,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:[]}};
+  await html2pdf().set(opt).from(clone).save();
+ }catch(e){$('#status').textContent='Export PDF gagal: '+(e.message||e);$('#status').classList.add('error');}
+ finally{if(exportHost)exportHost.remove();btn.disabled=false;btn.textContent='Unduh PDF';}
+});
+main().catch(e=>{$('#status').textContent='Tidak dapat membuat laporan: '+(e.message||e);$('#status').classList.add('error');});
+</script></body></html>
