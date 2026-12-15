@@ -6,7 +6,7 @@
 <body><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
 <div class="flex items-center justify-between"><a href="index.html#pmugc" class="text-sm font-bold text-sky-800">← Kembali ke daftar pekerjaan</a><span class="text-[10px] font-bold text-slate-400">SIPOP • PM UGC</span></div>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Detail pekerjaan</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
-<div id="actions" class="flex flex-wrap gap-2"></div><div id="content" class="space-y-4"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
+<div id="actions" class="flex flex-wrap gap-2"></div><section id="stagePanel" class="card space-y-3"></section><div id="content" class="space-y-4"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
 </main>
 <script>
 const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
@@ -45,6 +45,19 @@ async function load(){
  const survey=document.createElement('a');survey.href='pm-ugc-survey.html?id='+encodeURIComponent(id);survey.className='rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800';survey.textContent='Survei Jalur';
  const pdf=document.createElement('a');pdf.href='index.html#pmugc';pdf.className='rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700';pdf.textContent='Kembali ke Dashboard';
  el('actions').append(edit,survey,pdf);
+ const stageNames=['Perencanaan','Proses Pekerjaan','Cut Over','Penyelesaian'];
+ const stageFields=['status_perencanaan','status_proses','status_cutover','status_penyelesaian'];
+ const stageAnchors=['stage-planning','stage-process','stage-cutover','stage-completion'];
+ const stageLabels=['Permintaan relokasi, survey jalur, titik MH/JB/FAT/FDT dan rencana kabel.','Seluruh pekerjaan lapangan dan update WhatsApp harian dalam project yang sama.','Pencatatan link/pelanggan terdampak, waktu gangguan, dan pemulihan layanan.','As-built jalur, inventaris akhir, mapping core before-after, dan dokumentasi akhir.'];
+ const panel=el('stagePanel');
+ const ph=document.createElement('div');ph.innerHTML='<h2 class="font-extrabold">Alur Project • 4 Tahap</h2><p class="text-xs text-slate-500 mt-1">Semua tahap berada dalam satu project induk dan satu histori pekerjaan.</p>';panel.appendChild(ph);
+ const cards=document.createElement('div');cards.className='grid grid-cols-1 sm:grid-cols-2 gap-2';
+ stageNames.forEach((name,i)=>{const c=document.createElement('a');c.href='#'+stageAnchors[i];c.className='rounded-xl border p-3 '+(r.tahap_aktif===name?'border-sky-400 bg-sky-50':'border-slate-200 bg-white');const status=r[stageFields[i]]||'Belum Dimulai';c.innerHTML='<div class="flex justify-between gap-2"><b class="text-sm">'+(i+1)+'. '+name+'</b><span class="text-[10px] font-bold text-sky-800">'+safe(status)+'</span></div><p class="text-xs text-slate-500 mt-1">'+stageLabels[i]+'</p>';cards.appendChild(c)});panel.appendChild(cards);
+ const controls=document.createElement('div');controls.className='grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-slate-100 pt-3';
+ const activeWrap=document.createElement('label');activeWrap.innerHTML='<span class="label text-xs font-bold">Tahap Aktif Project</span>';const active=document.createElement('select');active.className='field';stageNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;active.appendChild(o)});active.value=r.tahap_aktif||'Perencanaan';activeWrap.appendChild(active);controls.appendChild(activeWrap);
+ stageNames.forEach((n,i)=>{const w=document.createElement('label');w.innerHTML='<span class="label text-xs font-bold">Status '+n+'</span>';const sel=document.createElement('select');sel.className='field';['Belum Dimulai','Berjalan','Selesai','Pending'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});sel.value=r[stageFields[i]]||'Belum Dimulai';sel.dataset.field=stageFields[i];w.appendChild(sel);controls.appendChild(w)});
+ const saveStage=document.createElement('button');saveStage.className='btn bg-sky-800 text-white';saveStage.textContent='Simpan Tahapan Project';saveStage.onclick=async()=>{saveStage.disabled=true;try{const patch={tahap_aktif:active.value,updated_at:new Date().toISOString()};controls.querySelectorAll('select[data-field]').forEach(x=>patch[x.dataset.field]=x.value);const {error}=await sb.from('trx_pm_ugc_reports').update(patch).eq('id',id);if(error)throw error;el('status').textContent='Tahapan project berhasil diperbarui.';location.reload()}catch(e){el('status').textContent='Gagal menyimpan tahapan: '+e.message;saveStage.disabled=false}};panel.append(controls,saveStage);
+ const stage1=document.createElement('div');stage1.id='stage-planning';stage1.className='scroll-mt-4';const h1=document.createElement('h2');h1.className='text-base font-extrabold text-sky-950';h1.textContent='TAHAP 1 • PERENCANAAN';stage1.appendChild(h1);el('content').appendChild(stage1);
  const project=section('Identitas Project Relokasi');
  const meta=[
  ['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],
@@ -60,6 +73,7 @@ async function load(){
  (surveyItems||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.jenis_item)+' • '+safe(x.kode_item||'-')+'</b><div class="text-slate-500">'+safe(x.lokasi||'')+'</div><div class="text-xs text-slate-500 mt-1">Koordinat: '+safe(x.latitude??'-')+', '+safe(x.longitude??'-')+' • Kabel: '+safe(x.panjang_kabel_m??'-')+' m • Core: '+safe(x.kapasitas_core||'-')+' • '+safe(x.status)+'</div>';surveyRows.appendChild(d)});
  if(surveyRows.childElementCount)surveyBox.appendChild(surveyRows);else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Belum ada data titik survei.';surveyBox.appendChild(p)}
  el('content').appendChild(surveyBox);
+ const stage2=document.createElement('div');stage2.id='stage-process';stage2.className='scroll-mt-4';const h2=document.createElement('h2');h2.className='text-base font-extrabold text-sky-950';h2.textContent='TAHAP 2 • PROSES PEKERJAAN';stage2.appendChild(h2);el('content').appendChild(stage2);
  const base=section('Objek pada laporan utama');if(r.catatan_umum){const p=document.createElement('p');p.className='text-sm text-slate-600';p.textContent=r.catatan_umum;base.appendChild(p)}
  const rows=document.createElement('div');rows.className='space-y-2';objects.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-sm';x.innerHTML='<b>'+(i+1)+'. '+safe(o.jenis_objek)+' • '+safe(o.kode_objek)+'</b><div class="text-slate-500">'+safe(o.lokasi)+'</div><div class="text-xs text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+' • '+safe(o.status)+'</div>';rows.appendChild(x)});base.appendChild(rows);
  const f=document.createElement('div');f.className='mt-2';const fh=document.createElement('div');fh.className='text-xs font-extrabold text-sky-900';fh.textContent='Flow Jalur UGC • Laporan Utama';f.appendChild(fh);renderFlow(f,objects);base.appendChild(f);
@@ -75,6 +89,14 @@ async function load(){
   const detail=document.createElement('div');detail.className='space-y-2';list.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-xs';x.innerHTML='<b>'+(i+1)+'. '+safe(o.type)+' • '+safe(o.code)+'</b><div class="text-slate-500">'+safe(o.location)+'</div><div class="text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+'</div>'+(o.activities||[]).map(a=>'<div class="ml-3 text-slate-600">• '+safe(a)+'</div>').join('');detail.appendChild(x)});box.appendChild(detail);
   el('content').appendChild(box);
  });
+ const stage3=section('TAHAP 3 • CUT OVER');
+ stage3.id='stage-cutover';stage3.className+=' scroll-mt-4';
+ const c3=document.createElement('p');c3.className='text-sm text-slate-600';c3.textContent='Tahap ini akan mencatat link dan pelanggan terdampak, waktu mulai gangguan, waktu layanan normal, status pemulihan, serta catatan koordinasi cutover.';stage3.appendChild(c3);
+ const c3s=document.createElement('p');c3s.className='text-xs text-amber-700';c3s.textContent='Modul input Service Impact sedang disiapkan. Data update harian tetap tersimpan di Tahap 2.';stage3.appendChild(c3s);el('content').appendChild(stage3);
+ const stage4=section('TAHAP 4 • PENYELESAIAN');
+ stage4.id='stage-completion';stage4.className+=' scroll-mt-4';
+ const c4=document.createElement('p');c4.className='text-sm text-slate-600';c4.textContent='Tahap ini akan menampung as-built route, inventaris MH/JB/FAT/FDT akhir, mapping core sebelum dan sesudah relokasi, serta dokumentasi dan verifikasi akhir.';stage4.appendChild(c4);
+ const c4s=document.createElement('p');c4s.className='text-xs text-amber-700';c4s.textContent='Modul as-built dan mapping core akan dibuat sebagai bagian project induk ini.';stage4.appendChild(c4s);el('content').appendChild(stage4);
  el('status').textContent='Data pekerjaan berhasil dimuat.';
 }
 load().catch(e=>{el('title').textContent='Detail pekerjaan tidak dapat dibuka';el('status').textContent=e.message;});
