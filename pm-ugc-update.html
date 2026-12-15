@@ -26,7 +26,7 @@
   <p class="text-sm text-sky-100 mt-2">Pilih pekerjaan induk, tempel laporan WhatsApp, periksa hasil pembacaan, lalu simpan sebagai histori tanggal baru.</p>
  </section>
  <section class="card space-y-3">
-  <div><h2 class="font-extrabold">1. Pilih pekerjaan utama</h2><p class="text-xs muted mt-1">Update akan ditautkan ke pekerjaan ini. Laporan utama tidak akan ditimpa.</p></div>
+  <div><h2 class="font-extrabold">1. Pilih Project Berjalan</h2><p class="text-xs muted mt-1">Pilih project induk yang sudah dibuat. Update tanggal baru akan masuk ke histori project ini, bukan membuat laporan induk baru.</p></div>
   <select id="parentReport" class="field"><option value="">Memuat daftar pekerjaan...</option></select>
   <div id="parentDetail" class="rounded-xl bg-slate-50 p-3 text-xs muted">Pilih pekerjaan untuk melihat objek yang sudah terdaftar.</div>
   <div class="text-[11px] text-amber-800 bg-amber-50 rounded-xl p-3">Pastikan kode objek/lokasi cocok sebelum menyimpan. Sistem tidak menggabungkan laporan secara otomatis.</div>
@@ -150,7 +150,7 @@ async function connect(){
  await loadReports();
 }
 async function loadReports(){
- const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,status').order('tanggal_pelaksanaan',{ascending:false}).limit(100);if(error)throw error;
+ const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status').order('updated_at',{ascending:false}).limit(200);if(error)throw error;
  reports=data||[];
  const ids=reports.map(r=>r.id);
  objectsByReport={};
@@ -160,13 +160,15 @@ async function loadReports(){
   const codes=(objectsByReport[r.id]||[]).map(o=>o.kode_objek).filter(Boolean);
   const option=document.createElement('option');option.value=r.id;option.textContent=formatDate(r.tanggal_pelaksanaan)+' • '+(r.area||'Area?')+' • '+(r.catatan_umum||'Pekerjaan')+' • '+(codes.join(', ')||'Belum ada kode');select.appendChild(option);
  });
- const candidate=reports.find(r=>r.tanggal_pelaksanaan==='2026-12-10'&&(objectsByReport[r.id]||[]).some(o=>o.kode_objek==='CKGJ 21040'));
- if(candidate)select.value=candidate.id;
+ const requestedId=new URLSearchParams(location.search).get('id');
+ if(requestedId&&reports.some(r=>r.id===requestedId))select.value=requestedId;
+ else if(reports.length===1)select.value=reports[0].id;
+ if(select.value)renderParent();
  await loadHistory();
 }
 function renderParent(){
  const id=$('parentReport').value,r=reports.find(x=>x.id===id),items=objectsByReport[id]||[];
- $('parentDetail').textContent=r?(r.catatan_umum||'Pekerjaan')+' • '+formatDate(r.tanggal_pelaksanaan)+' • Objek: '+(items.map(o=>(o.kode_objek||o.jenis_objek)+' '+(o.lokasi||'')).join(' | ')||'belum ada objek'):'Pilih pekerjaan untuk melihat objek yang sudah terdaftar.';
+ $('parentDetail').textContent=r?(r.nama_project||r.catatan_umum||'Project UGC')+' • Status: '+(r.status_project||'Belum ditentukan')+' • Mulai: '+formatDate(r.tanggal_pelaksanaan)+' • Objek: '+(items.map(o=>(o.kode_objek||o.jenis_objek)+' '+(o.lokasi||'')).join(' | ')||'belum ada objek'):'Pilih pekerjaan untuk melihat objek yang sudah terdaftar.';
  loadHistory().catch(e=>$('historyList').textContent='Gagal memuat histori: '+e.message);
 }
 async function loadHistory(){
