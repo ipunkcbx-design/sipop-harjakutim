@@ -174,9 +174,9 @@ function setSyncStatus(label,detail='',tone='amber'){
 async function initUgcConnection(){
  try{
   if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
-  if(!ugcSb)ugcSb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  if(!ugcSb)ugcSb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'sb-engyuzaleykweuymexso-auth-token'}});
   const {data,error}=await ugcSb.auth.getSession();if(error)throw error;
-  if(!data.session){setSyncStatus('Belum login','Silakan login SIPOP menggunakan akun Google yang terdaftar, lalu buka kembali menu PM UGC.');return false}
+  if(!data.session){const hasSharedAuth=!!localStorage.getItem('sb-engyuzaleykweuymexso-auth-token');setSyncStatus('Sesi Google tidak terbaca',hasSharedAuth?'Token sesi Google ditemukan tetapi belum dapat dipulihkan. Muat ulang website utama dan buka PM UGC kembali.':'Sesi Supabase Google tidak ditemukan pada penyimpanan browser ini. Login ulang melalui tombol Google di website utama.','red');return false}
   ugcUser=data.session.user;const email=(ugcUser.email||'').toLowerCase();
   const {data:access,error:accessError}=await ugcSb.from('sipop_user_access').select('email,role,is_active').ilike('email',email).eq('is_active',true).maybeSingle();
   if(accessError)throw accessError;
