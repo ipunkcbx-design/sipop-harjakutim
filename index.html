@@ -1809,7 +1809,12 @@ async function loadUgcDashboard(){
    const updateDates=updates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
    const meta=document.createElement('div');meta.className='text-xs text-slate-500 mt-1';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(updates.length?' • '+updates.length+' update ('+updateDates+')':'');article.appendChild(meta);
    if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2 line-clamp-2';note.textContent=r.catatan_umum;article.appendChild(note);}
-   const open=document.createElement('a');open.href='pm-ugc-detail.html?id='+encodeURIComponent(r.id);open.target='_blank';open.rel='noopener';open.className='mt-3 inline-flex items-center gap-2 rounded-lg bg-sky-800 px-4 py-2.5 text-xs font-bold text-white';open.textContent='Buka Detail Pekerjaan ↗';article.appendChild(open);
+   const actions=document.createElement('div');actions.className='mt-3 flex flex-wrap gap-2';
+   const open=document.createElement('a');open.href='pm-ugc-detail.html?id='+encodeURIComponent(r.id);open.className='inline-flex items-center gap-2 rounded-lg bg-sky-800 px-4 py-2.5 text-xs font-bold text-white';open.textContent='Buka Detail Pekerjaan →';actions.appendChild(open);
+   if(typeof pmIsGoogleAdmin==='function'&&pmIsGoogleAdmin()){
+    const del=document.createElement('button');del.type='button';del.className='inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700';del.textContent='Hapus Project';del.onclick=()=>deleteUgcReport(r.id,del);actions.appendChild(del);
+   }
+   article.appendChild(actions);
    results.appendChild(article);
   }
   const searchInput=document.getElementById('ugcDashSearch');
@@ -1847,12 +1852,14 @@ async function loadUgcDashboard(){
  }catch(e){console.error('Dashboard PM UGC:',e);status.textContent='Gagal memuat data: '+(e.message||'Periksa login dan izin akses Supabase.');results.textContent='Data belum dapat dimuat dari Supabase.';}
 }
 async function deleteUgcReport(reportId,button){
- if(!confirm('Hapus laporan PM UGC ini beserta seluruh objek, progres, data kabel, dan dokumentasinya? Tindakan ini tidak dapat dibatalkan.'))return;
+ if(!confirm('Hapus project PM UGC ini beserta seluruh update harian, survei, cut over, as-built, mapping core, objek, kabel, dan dokumentasinya? Tindakan ini tidak dapat dibatalkan.'))return;
  const sb=appState.supabaseClient;if(!sb){showToast('Sesi Supabase belum tersedia. Login ulang.');return}
  if(button){button.disabled=true;button.textContent='Menghapus...'}
  try{
   const {data:auth,error:authErr}=await sb.auth.getSession();if(authErr)throw authErr;if(!auth?.session)throw new Error('Sesi Google tidak aktif.');
+  if(typeof pmIsGoogleAdmin!=='function'||!pmIsGoogleAdmin())throw new Error('Hanya Admin ISP yang dapat menghapus project.');
   const {data:objects,error:oErr}=await sb.from('trx_pm_ugc_objects').select('id').eq('report_id',reportId);if(oErr)throw oErr;
+  const objectIds=(objects||[]).map(x=>x.id);
   const paths=[];
   const folders=await sb.storage.from('pm-ugc-dokumentasi').list(reportId,{limit:1000});
   if(folders.error)throw folders.error;
@@ -1863,9 +1870,25 @@ async function deleteUgcReport(reportId,button){
    for(const file of (files.data||[]))if(file.name)paths.push(reportId+'/'+folder.name+'/'+file.name);
   }
   if(paths.length){const removed=await sb.storage.from('pm-ugc-dokumentasi').remove(paths);if(removed.error)throw removed.error;}
+  const removeBy=async(table,column,value)=>{if(value==null)return;const out=await sb.from(table).delete().in(column,Array.isArray(value)?value:[value]);if(out.error)throw new Error(table+': '+out.error.message)};
+  await removeBy('trx_pm_ugc_daily_updates','report_id',reportId);
+  await removeBy('trx_pm_ugc_survey_items','report_id',reportId);
+  await removeBy('trx_pm_ugc_service_impacts','report_id',reportId);
+  await removeBy('trx_pm_ugc_asbuilt_items','report_id',reportId);
+  await removeBy('trx_pm_ugc_core_mappings','report_id',reportId);
+  await removeBy('trx_pm_ugc_progress','report_id',reportId);
+  if(objectIds.length){
+   const ev=await sb.from('trx_pm_ugc_evidence').select('id,storage_path').in('object_id',objectIds);if(ev.error)throw ev.error;
+   const evidencePaths=(ev.data||[]).map(x=>x.storage_path).filter(Boolean);
+   if(evidencePaths.length){const rm=await sb.storage.from('pm-ugc-dokumentasi').remove(evidencePaths);if(rm.error)throw rm.error;}
+   await removeBy('trx_pm_ugc_evidence','object_id',objectIds);
+   await removeBy('trx_pm_ugc_actions','object_id',objectIds);
+   await removeBy('trx_pm_ugc_cables','object_id',objectIds);
+   await removeBy('trx_pm_ugc_objects','id',objectIds);
+  }
   const {error}=await sb.from('trx_pm_ugc_reports').delete().eq('id',reportId);if(error)throw error;
-  showToast('Laporan PM UGC berhasil dihapus.');await loadUgcDashboard();
- }catch(e){console.error('Hapus laporan PM UGC:',e);showToast('Gagal menghapus laporan: '+(e.message||'periksa izin akses.'));if(button){button.disabled=false;button.textContent='Hapus Laporan'}}
+  showToast('Project PM UGC dan seluruh data turunannya berhasil dihapus.');await loadUgcDashboard();
+ }catch(e){console.error('Hapus project PM UGC:',e);showToast('Gagal menghapus project: '+(e.message||'periksa izin akses.'));if(button){button.disabled=false;button.textContent='Hapus Project'}}
 }
 document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('ugcDashRefresh');if(b)b.addEventListener('click',loadUgcDashboard);});
 </script>
