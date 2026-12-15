@@ -6,6 +6,40 @@
 <div class="flex justify-between items-center"><a id="back" class="text-sm font-bold text-sky-800">← Kembali ke Detail Project</a><span id="status" class="text-xs text-slate-500">Memuat...</span></div>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Tahap 3 • UGC</div><h1 class="text-xl font-extrabold mt-1">Cut Over & Dampak Layanan</h1><p id="project" class="text-sm text-sky-100 mt-2">Pencatatan link/pelanggan terdampak dan pemulihan layanan.</p></header>
 <section class="card space-y-3">
+<h2 class="font-extrabold">Import Pelaksanaan Pekerjaan dari WhatsApp</h2>
+<p class="text-xs text-slate-500">Gunakan format laporan lapangan yang sama seperti menu Proses Pekerjaan. Setelah disimpan, Flow Diagram, titik lokasi, peta, dan jalur Google Maps tampil pada Detail Project.</p>
+<div class="grid2">
+<label><span class="label">Tanggal update</span><input id="workDate" type="date" class="field"></label>
+<label><span class="label">Tim pelaksana</span><input id="workTeam" class="field" placeholder="Nama tim pelaksana"></label>
+</div>
+<textarea id="workRaw" class="field" rows="12" placeholder="UGC
+
+Selasa, 15 Desember 2026
+
+Tim : ...
+Pekerjaan : ...
+
+1. JB ... -6.xxxxxx,106.xxxxxx :
+a. ...
+▪ ...
+
+Cut Over : 50%
+Start : 08.00 WIB
+End : 16.00 WIB"></textarea>
+<div class="flex flex-wrap gap-2">
+<button id="parseWork" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800">Proses & Periksa</button>
+</div>
+<div id="workPreview" class="hidden space-y-3 border-t border-slate-100 pt-3">
+<h3 class="font-extrabold">Periksa hasil pembacaan</h3>
+<div id="workSummary" class="grid2"></div>
+<div><b class="text-sm">Rincian titik dan aktivitas</b><div id="workObjects" class="space-y-2 mt-2"></div></div>
+<div><b class="text-sm">Ringkasan progres</b><div id="workMetrics" class="space-y-1 text-sm mt-2"></div></div>
+<button id="saveWork" type="button" class="btn bg-emerald-600 text-white w-full">Simpan Pelaksanaan Pekerjaan</button>
+<p id="workSaveStatus" class="text-xs text-slate-600"></p>
+</div>
+<p id="workParseStatus" class="text-xs text-slate-500"></p>
+</section>
+<section class="card space-y-3">
 <h2 class="font-extrabold">Import Incident Impact dari WhatsApp / ICRM</h2>
 <p class="text-xs text-slate-500">Tempel pesan ICRM. SIPOP membaca ID Incident dan deskripsi setiap tiket. Status awal otomatis Open; periksa hasil sebelum disimpan.</p>
 <textarea id="incidentRaw" class="field" rows="8" placeholder="Tempel pesan WhatsApp ICRM di sini..."></textarea>
@@ -28,6 +62,81 @@ const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRef
 const id=new URLSearchParams(location.search).get('id'), el=x=>document.getElementById(x);let rows=[],deletedIds=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let parsedIncidents=[],savedIncidents=[];
+
+const workMonths={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
+let parsedWork=null;
+function parseWorkClock(raw){const m=String(raw||'').match(/(\\d{1,2})[.:](\\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:null;}
+function parseWorkWhatsApp(raw){
+ const lines=String(raw||'').replace(/\\r/g,'').split('\\n').map(x=>x.trim()).filter(Boolean),all=lines.join('\\n');
+ const dm=all.match(/(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)?[, ]*([0-3]?\\d)\\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\\s+(20\\d{2})/i);
+ const team=(all.match(/^Tim\\s*:\\s*(.+)$/im)||[])[1]?.trim()||el('workTeam').value.trim();
+ const job=(all.match(/^Pekerjaan\\s*:\\s*(.+)$/im)||[])[1]?.trim()||'';
+ const date=dm?(dm[3]+'-'+workMonths[dm[2].toLowerCase()]+'-'+dm[1].padStart(2,'0')):el('workDate').value;
+ if(!date)throw new Error('Tanggal update belum diisi atau tidak ditemukan pada pesan.');
+ if(!team)throw new Error('Nama tim belum terbaca. Isi kolom Tim pelaksana.');
+ const start=parseWorkClock((all.match(/^Start\\s*:\\s*(.+)$/im)||[])[1]);
+ const end=parseWorkClock((all.match(/^End\\s*:\\s*(.+)$/im)||[])[1]);
+ const objects=[];let current=null;
+ const headerRe=/^\\d+\\.\\s*(.+?)\\s+(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)\\s*:?$/;
+ for(const line of lines){
+  const h=line.match(headerRe);
+  if(h){
+   const desc=h[1].trim(),code=(desc.match(/\\b(?:CKGJ|TNAJ|CKGS)\\s*\\d+\\b/i)||[])[0]?.replace(/\\s+/g,' ').toUpperCase()||'';
+   let type='Kabel UGC';if(/\\bJB\\b/i.test(desc))type='JB';else if(/\\bMH\\b/i.test(desc))type='MH';else if(/\\bFAT\\b/i.test(desc))type='FAT';else if(/\\bFDT\\b/i.test(desc))type='FDT';
+   let location=desc.replace(/^JB\\s*/i,'').replace(/^MH\\s*/i,'').replace(code,'').trim().replace(/\\s{2,}/g,' ');
+   current={type,code,location,latitude:h[2],longitude:h[3],activities:[]};objects.push(current);continue;
+  }
+  if(current){
+   if(/^•/.test(line)||/^Start\\s*:/i.test(line)||/^End\\s*:/i.test(line)||/^Balik\\s+kanan/i.test(line)){current=null;}
+   else if(/^[a-z]\\s*\\./i.test(line)||/^[▪◦●-]\\s*/.test(line)){current.activities.push(line.replace(/^[▪◦●-]\\s*/,'').trim());}
+  }
+ }
+ const getLine=prefix=>{const line=lines.find(x=>x.toLowerCase().startsWith(prefix.toLowerCase()));return line&&line.includes(':')?line.slice(line.indexOf(':')+1).trim():'';};
+ const summary={
+  pekerjaan:job,
+  aktivitas_harian:lines.filter(line=>/^[•▪◦●-]\\s*/.test(line)).map(line=>line.replace(/^[•▪◦●-]\\s*/,'' ).trim()),
+  sudah_di_lokasi:/Sudah\\s*di\\s*lokasi/i.test(all),
+  balik_kanan:/Balik\\s*kanan/i.test(all),
+  koordinasi_noc:getLine('Koordinasi dengan NOC'),
+  pendataan:getLine('Pendataan Kabel/JB/Core Connection/FAT/FDT'),
+  penarikan_kabel:getLine('Penarikan Kabel UGC Baru'),
+  setting_jb:getLine('Setting & Jointing Pelurusan JB'),
+  setting_fat:getLine('Setting & Jointing Pelurusan Box FAT'),
+  cut_over:getLine('Cut Over'),
+  kendala:getLine('Kendala'),
+  jumlah_jb:((all.match(/Setting & Jointing Pelurusan JB\\s*:\\s*([0-9]+)/i)||[])[1]||''),
+  jumlah_fat:((all.match(/Setting & Jointing Pelurusan Box FAT\\s*:\\s*([0-9]+)/i)||[])[1]||'')
+ };
+ return {date,team,job,start,end,objects,summary};
+}
+function renderWorkPreview(data){
+ el('workPreview').classList.remove('hidden');el('workSummary').innerHTML='';
+ [['Tanggal',new Date(data.date+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})],['Tim',data.team],['Mulai',data.start||'-'],['Selesai',data.end||'-']].forEach(([k,v])=>{const x=document.createElement('div');x.className='rounded-xl bg-slate-50 p-3';const a=document.createElement('div');a.className='text-[10px] uppercase font-bold text-slate-400';a.textContent=k;const b=document.createElement('div');b.className='text-sm font-bold text-slate-800 mt-1';b.textContent=v;x.append(a,b);el('workSummary').appendChild(x);});
+ el('workObjects').innerHTML='';
+ data.objects.forEach((o,i)=>{const card=document.createElement('div');card.className='rounded-xl border border-slate-200 p-3';const title=document.createElement('b');title.className='text-sm';title.textContent=(i+1)+'. '+o.type+' '+(o.code||'')+' • '+o.location;const coord=document.createElement('p');coord.className='text-xs text-slate-500 mt-1';coord.textContent=o.latitude+', '+o.longitude;const list=document.createElement('ul');list.className='list-disc pl-5 mt-2 text-xs text-slate-600';o.activities.forEach(a=>{const li=document.createElement('li');li.textContent=a;list.appendChild(li)});card.append(title,coord,list);el('workObjects').appendChild(card);});
+ el('workMetrics').innerHTML='';
+ Object.entries(data.summary).filter(([k,v])=>v&&k!=='pekerjaan').forEach(([k,v])=>{const line=document.createElement('div');line.className='flex justify-between gap-3 border-b border-slate-100 py-1';const a=document.createElement('span');a.className='text-slate-500';a.textContent=k.replaceAll('_',' ');const b=document.createElement('span');b.className='text-right font-semibold';b.textContent=v;line.append(a,b);el('workMetrics').appendChild(line);});
+}
+el('parseWork').addEventListener('click',()=>{
+ try{const raw=el('workRaw').value;if(!raw.trim())throw Error('Tempel laporan WhatsApp pekerjaan terlebih dahulu.');parsedWork=parseWorkWhatsApp(raw);renderWorkPreview(parsedWork);el('workParseStatus').textContent='Terbaca '+parsedWork.objects.length+' titik lokasi. Periksa sebelum disimpan.';}
+ catch(e){parsedWork=null;el('workPreview').classList.add('hidden');el('workParseStatus').textContent='Gagal membaca: '+e.message;}
+});
+el('saveWork').addEventListener('click',async()=>{
+ const btn=el('saveWork');btn.disabled=true;btn.textContent='Menyimpan...';
+ try{
+  if(!id)throw Error('ID project tidak ditemukan.');
+  if(!parsedWork)throw Error('Tekan Proses & Periksa terlebih dahulu.');
+  const {data:{session},error:se}=await sb.auth.getSession();if(se)throw se;if(!session)throw Error('Sesi SIPOP tidak aktif.');
+  const payload={date:parsedWork.date,team:parsedWork.team,job:parsedWork.job,objects:parsedWork.objects,summary:parsedWork.summary};
+  const {data:saved,error}=await sb.from('trx_pm_ugc_daily_updates').insert({report_id:id,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:payload,raw_whatsapp:el('workRaw').value,created_by_email:(session.user.email||'').toLowerCase()}).select('id').single();
+  if(error){if(error.code==='23505')throw Error('Laporan WhatsApp ini sudah pernah disimpan untuk tanggal tersebut. Buka Detail Project untuk melihat flow dan peta yang sudah tersimpan.');throw error;}
+  const detailUrl='pm-ugc-detail.html?id='+encodeURIComponent(id)+'#update-'+encodeURIComponent(saved.id);
+  el('workSaveStatus').innerHTML='Pelaksanaan pekerjaan berhasil disimpan. <a class="font-bold text-sky-800 underline" href="'+detailUrl+'">Lihat Flow Diagram & Jalur Google Maps ↗</a>';
+  el('workRaw').value='';parsedWork=null;el('workPreview').classList.add('hidden');el('workParseStatus').textContent='';
+ }catch(e){el('workSaveStatus').textContent='Gagal menyimpan pelaksanaan: '+(e.message||e);}
+ finally{btn.textContent='Simpan Pelaksanaan Pekerjaan';btn.disabled=!parsedWork;}
+});
+
 function parseIncidentMessage(raw){
  const text=String(raw||'').replace(/\r/g,'').trim();
  const re=/(?:✅\s*)?ID\s*Incident\s*:\s*([A-Za-z0-9_-]+)/gi;
