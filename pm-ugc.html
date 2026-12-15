@@ -25,6 +25,11 @@
   <div class="flex items-center justify-between gap-2"><div class="text-xs font-bold text-slate-600">Antrean sinkronisasi</div><span id="syncQueueStatus" class="text-[10px] rounded-full bg-amber-50 text-amber-700 px-2.5 py-1 font-bold">Belum terhubung</span></div>
   <p class="text-[10px] text-slate-500">Draft disimpan di perangkat. Gunakan tombol Sinkronkan ke Supabase untuk mengirim laporan dan dokumentasi ke server.</p>
  </section>
+ <section class="card space-y-3">
+  <div><h2 class="font-extrabold">Import Laporan dari WhatsApp</h2><p class="text-xs text-slate-500 mt-1">Tempel pesan laporan WhatsApp. Sistem akan membaca identitas, progres, objek, koordinat, dan data kabel.</p></div>
+  <textarea id="whatsappImport" class="field" rows="6" placeholder="Tempel seluruh pesan laporan UGC dari WhatsApp di sini..."></textarea>
+  <div class="flex flex-wrap items-center gap-2"><button id="processWhatsapp" type="button" class="btn bg-sky-800 text-white">Proses Import</button><span id="importStatus" class="text-xs text-slate-500"></span></div>
+ </section>
  <section class="card space-y-4">
   <div class="flex items-start justify-between gap-3"><div><h2 class="font-extrabold">Identitas Laporan</h2><p class="text-xs text-slate-500 mt-1">Informasi umum pelaksanaan pekerjaan.</p></div><span id="draftStatus" class="text-[10px] text-emerald-700 bg-emerald-50 rounded-full px-2.5 py-1 font-bold">Draft lokal</span></div>
   <div class="two">
@@ -100,6 +105,61 @@ const $=id=>document.getElementById(id), KEY='sipop_pm_ugc_drafts_v1';let active
 function addCableRow(list,data={}){const row=document.createElement('div');row.dataset.cableId=data.cableId||crypto.randomUUID();row.className='rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 cable-row';row.innerHTML='<div class="flex items-center justify-between"><span class="text-[11px] font-extrabold text-slate-600 cable-title">Kabel</span><button type="button" class="remove-cable text-[11px] font-bold text-rose-600">Hapus kabel</button></div><div class="grid grid-cols-2 gap-2"><label><span class="label">Merk</span><input class="field cable-brand" placeholder="Fiberhome / Voksel / YOFC"></label><label><span class="label">Tahun</span><input class="field cable-year" type="number" min="1900" max="2100" placeholder="2019"></label><label><span class="label">Kapasitas Core</span><input class="field cable-core" placeholder="144C"></label><label><span class="label">Konstruksi / Tipe</span><input class="field cable-type" placeholder="ADSS / Fig.8"></label><label class="col-span-2"><span class="label">Arah Kabel</span><input class="field cable-direction" placeholder="Pulogadung / Jatinegara / Pemuda / Bekasi / UGC"></label><label class="col-span-2"><span class="label">Kondisi Kabel</span><select class="field cable-condition"><option value="Normal">Normal</option><option value="Putus">Putus</option><option value="Rusak">Rusak</option><option value="Tidak diketahui">Tidak diketahui</option></select></label></div>';const m={brand:'.cable-brand',year:'.cable-year',core:'.cable-core',construction:'.cable-type',direction:'.cable-direction',condition:'.cable-condition'};for(const [k,sel] of Object.entries(m))if(data[k]!=null)row.querySelector(sel).value=data[k];row.querySelector('.remove-cable').onclick=()=>{row.remove();renumberCables(list);queueAutosave()};list.appendChild(row);renumberCables(list)}function renumberCables(list){[...list.children].forEach((r,i)=>r.querySelector('.cable-title').textContent='Kabel '+(i+1))}
 function addObject(data={}){const node=$('objectTemplate').content.firstElementChild.cloneNode(true);node.dataset.objectId=data.objectId||('obj-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));const n=$('objects').children.length+1;node.querySelector('.object-heading').textContent='Objek pekerjaan '+n;node.querySelector('.remove').onclick=async()=>{if(activeId){try{await deleteObjectPhotos(activeId,node.dataset.objectId)}catch(e){console.warn('Foto objek tidak terhapus:',e)}}node.remove();renumber();queueAutosave()};node.querySelector('.add-cable').onclick=()=>{addCableRow(node.querySelector('.cable-list'));queueAutosave()};(data.cables||[]).forEach(c=>addCableRow(node.querySelector('.cable-list'),c));const map={type:'.type',code:'.code',location:'.location',lat:'.lat',lng:'.lng',status:'.status',plan:'.plan',action:'.action',remark:'.remark',captionBefore:'.caption-before',captionProcess:'.caption-process',captionAfter:'.caption-after'};for(const [k,sel] of Object.entries(map))if(data[k]!=null)node.querySelector(sel).value=data[k];$('objects').appendChild(node);renumber()}
 function renumber(){[...$('objects').children].forEach((n,i)=>n.querySelector('.object-heading').textContent='Objek pekerjaan '+(i+1))}
+function parseWhatsappReport(raw){
+ const lines=raw.replace(/\\r/g,'').split('\\n').map(x=>x.trim()).filter(Boolean);
+ const all=lines.join('\\n');
+ const dateMatch=all.match(/(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)?[, ]*([0-3]?\\d)\\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\\s+(20\\d{2})/i);
+ const months={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
+ if(!dateMatch)throw new Error('Tanggal tidak ditemukan. Gunakan format 14 Desember 2026.');
+ const date=dateMatch[3]+'-'+months[dateMatch[2].toLowerCase()]+'-'+dateMatch[1].padStart(2,'0');
+ const teamLine=all.match(/Tim\\s*:\\s*(.+)/i);
+ const team=(teamLine?teamLine[1]:'').split(/,| dan /i).map(x=>x.trim()).filter(Boolean);
+ const getNum=(label)=>{const m=all.match(new RegExp(label+'\\s*:\\s*([\\d.,]+)','i'));return m?m[1].replace(',','.'):''};
+ const start=(all.match(/Start\\s*:\\s*(\\d{1,2})[.:](\\d{2})/i)||[]);
+ const end=(all.match(/End\\s*:\\s*(\\d{1,2})[.:](\\d{2})/i)||[]);
+ const objects=[];let current=null;
+ for(const line of lines){
+  const head=line.match(/^\\d+\\.\\s*(.+?)\\s*-\\s*(-?\\d+\\.\\d+)\\s*,\\s*(-?\\d+\\.\\d+)\\s*:?$/);
+  if(head){
+   const desc=head[1].trim();let type='Kabel UGC',code='',location=desc;
+   if(/\\bJB\\b/i.test(desc)){type='JB';}
+   else if(/\\bFAT\\b/i.test(desc)){type='FAT';}
+   else if(/\\bFDT\\b/i.test(desc)){type='FDT';}
+   const codeMatch=desc.match(/\\b(?:CKGJ|TNAJ)\\s*\\d+\\b/i);
+   if(codeMatch){code=codeMatch[0].replace(/\\s+/g,' ').toUpperCase();location=desc.replace(codeMatch[0],'').trim();}
+   location=location.replace(/^Pendataan\\s+(?:Kabel|Box)\\s*/i,'').replace(/^JB\\s*/i,'').replace(/\\s+no\\s+ID$/i,'').trim();
+   current={type,code,location,lat:head[2],lng:head[3],status:'On Progress',plan:'Pendataan Kabel/JB/Core Connection/FAT/FDT Relokasi UGC',action:'',remark:'',cables:[]};
+   objects.push(current);continue;
+  }
+  const cable=line.match(/^[a-f]\\.\\s*(.+)$/i);
+  if(cable&&current){
+   let text=cable[1].trim(),condition='Normal';
+   if(/putus/i.test(text)){condition='Putus';text=text.replace(/\\s*putus\\s*/ig,' ').trim();}
+   const directionMatch=text.match(/\\(\\s*arah\\s+([^)]*)\\)/i);
+   const direction=directionMatch?directionMatch[1].trim():'';
+   if(directionMatch)text=text.replace(directionMatch[0],'').trim();
+   const yearMatch=text.match(/\\b(19\\d{2}|20\\d{2})\\b/);
+   const coreMatch=text.match(/\\b\\d+\\s*C\\b/i);
+   const constructionMatch=text.match(/\\b(?:ADSS|fig\\.?\\s*8|figure\\s*8)\\b/i);
+   current.cables.push({brand:text.split(/\\s+/)[0]||'',year:yearMatch?yearMatch[1]:'',core:coreMatch?coreMatch[0].replace(/\\s+/g,'').toUpperCase():'',construction:constructionMatch?(constructionMatch[0].toLowerCase().includes('fig')?'Fig.8':'ADSS'):'',direction,condition});
+   current.action+=(current.action?'\\n':'')+cable[1].trim();
+  }
+ }
+ if(!objects.length)throw new Error('Objek pekerjaan tidak terbaca. Pastikan nomor objek dan koordinat ditulis seperti contoh.');
+ return {date,team,objects,startTime:start.length?start[1].padStart(2,'0')+':'+start[2]:'08:00',endTime:end.length?end[1].padStart(2,'0')+':'+end[2]:'16:00',progressData:getNum('Pendataan Kabel/JB/Core Connection/FAT/FDT'),progressPull:getNum('Penarikan kabel baru'),jbSet:getNum('Setting New JB'),cutover:getNum('Cut Over'),arrived:/Sudah\\s+di\\s+lokasi\\s*[^\\n]*/i.test(all),returned:/Balik\\s+kanan\\s*[^\\n]*/i.test(all),obstacles:(all.match(/Kendala\\s*:\\s*([^\\n]+)/i)||[])[1]||'-'};
+}
+function importWhatsapp(){
+ try{
+  const r=parseWhatsappReport($('whatsappImport').value);
+  $('date').value=r.date;$('area').value='Jakarta Timur';$('notes').value='Pendataan Kabel/JB/Core Connection/FAT/FDT Relokasi UGC Jl. Pemuda Jakarta Timur';
+  document.querySelectorAll('input[name="teamMember"]').forEach(x=>x.checked=r.team.includes(x.value));
+  $('startTime').value=r.startTime;$('endTime').value=r.endTime;$('progressData').value=r.progressData;$('progressPull').value=r.progressPull;$('jbSet').value=r.jbSet;$('cutover').value=r.cutover;$('arrived').checked=r.arrived;$('returned').checked=r.returned;$('obstacles').value=r.obstacles;
+  $('objects').innerHTML='';r.objects.forEach(o=>addObject(o));activeId=null;localStorage.removeItem(ACTIVE_KEY);
+  $('importStatus').textContent='Terbaca: '+r.objects.length+' objek, '+r.objects.reduce((n,o)=>n+o.cables.length,0)+' kabel. Periksa data lalu Simpan Draft.';
+  $('draftStatus').textContent='Hasil import belum disimpan';window.scrollTo({top:0,behavior:'smooth'});
+ }catch(e){$('importStatus').textContent=e.message;console.error('Import WhatsApp PM UGC:',e)}
+}
+$('processWhatsapp').onclick=importWhatsapp;
 function collect(){return {id:activeId||('ugc-'+Date.now()),date:$('date').value,area:$('area').value,team:[...document.querySelectorAll('input[name="teamMember"]:checked')].map(x=>x.value),notes:$('notes').value,startTime:$('startTime').value,endTime:$('endTime').value,progressData:$('progressData').value,progressPull:$('progressPull').value,jbSet:$('jbSet').value,cutover:$('cutover').value,arrived:$('arrived').checked,returned:$('returned').checked,obstacles:$('obstacles').value,updatedAt:new Date().toISOString(),objects:[...$('objects').children].map(n=>({objectId:n.dataset.objectId,type:n.querySelector('.type').value,code:n.querySelector('.code').value,location:n.querySelector('.location').value,lat:n.querySelector('.lat').value,lng:n.querySelector('.lng').value,status:n.querySelector('.status').value,plan:n.querySelector('.plan').value,action:n.querySelector('.action').value,remark:n.querySelector('.remark').value,cables:[...n.querySelectorAll('.cable-row')].map(r=>({cableId:r.dataset.cableId,brand:r.querySelector('.cable-brand').value,year:r.querySelector('.cable-year').value,core:r.querySelector('.cable-core').value,construction:r.querySelector('.cable-type').value,direction:r.querySelector('.cable-direction').value,condition:r.querySelector('.cable-condition').value})),captionBefore:n.querySelector('.caption-before').value,captionProcess:n.querySelector('.caption-process').value,captionAfter:n.querySelector('.caption-after').value}))}}
 const ACTIVE_KEY='sipop_pm_ugc_active_v1',DB_NAME='sipop_pm_ugc_media_v1',DB_STORE='photos';let autosaveTimer=null,dbPromise=null;
 function photoDB(){if(!('indexedDB' in window))return Promise.reject(new Error('IndexedDB tidak tersedia'));if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:'key'});if(!db.objectStoreNames.contains('outbox'))db.createObjectStore('outbox',{keyPath:'draftId'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return dbPromise}
