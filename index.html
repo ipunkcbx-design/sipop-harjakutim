@@ -1853,12 +1853,6 @@ async function loadUgcDashboard(){
    }
    article.appendChild(actions);article.appendChild(full);
    results.appendChild(article);
-   const open=document.createElement('a');open.href='pm-ugc-detail.html?id='+encodeURIComponent(r.id);open.target='_blank';open.rel='noopener noreferrer';open.style.cssText='display:inline-flex;align-items:center;gap:5px;border-radius:9px;background:#075985;color:white;padding:8px 11px;font-size:12px;line-height:1.25;font-weight:700;';open.textContent='Buka Detail Pekerjaan →';actions.appendChild(open);
-   if(typeof pmIsGoogleAdmin==='function'&&pmIsGoogleAdmin()){
-    const del=document.createElement('button');del.type='button';del.style.cssText='display:inline-flex;align-items:center;gap:5px;border-radius:9px;border:1px solid #fecdd3;background:#fff1f2;color:#be123c;padding:8px 11px;font-size:12px;line-height:1.25;font-weight:700;';del.textContent='Hapus Project';del.onclick=()=>deleteUgcReport(r.id,del);actions.appendChild(del);
-   }
-   results.appendChild(article);
-  }
   const searchInput=document.getElementById('ugcDashSearch');
   if(searchInput&&!searchInput.dataset.bound){
    searchInput.dataset.bound='1';
