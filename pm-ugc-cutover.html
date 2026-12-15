@@ -65,33 +65,31 @@ async function loadIncidents(){
   box.appendChild(card);
  });
 }
-el('parseIncidents').onclick=()=>{
- parsedIncidents=parseIncidentMessage(el('incidentRaw').value);
- const unique=new Map();parsedIncidents.forEach(x=>unique.set(x.incident_id,x));parsedIncidents=[...unique.values()];
- renderIncidentPreview();
-};
-el('saveIncidents').onclick=async()=>{
- const btn=el('saveIncidents');btn.disabled=true;
+el('parseIncidents').addEventListener('click',()=>{
  try{
-  const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi login tidak aktif.');
-  if(!parsedIncidents.length)throw Error('Belum ada incident yang terbaca.');
-  const payload=parsedIncidents.map(x=>({...x,report_id:id,created_by_email:session.user.email,updated_at:new Date().toISOString()}));
+  const raw=el('incidentRaw').value;
+  if(!raw.trim())throw new Error('Tempel pesan WhatsApp ICRM terlebih dahulu.');
+  parsedIncidents=parseIncidentMessage(raw);
+  const unique=new Map();parsedIncidents.forEach(x=>unique.set(x.incident_id,x));parsedIncidents=[...unique.values()];
+  renderIncidentPreview();
+  if(parsedIncidents.length){el('status').textContent=parsedIncidents.length+' tiket terbaca. Periksa preview lalu tekan Simpan Incident.';}
+  else{el('status').textContent='Tidak ditemukan ID Incident. Pastikan format: ID Incident: nomor tiket.';}
+ }catch(err){el('status').textContent='Gagal membaca pesan: '+(err.message||err);el('saveIncidents').disabled=true;}
+});
+el('saveIncidents').addEventListener('click',async()=>{
+ const btn=el('saveIncidents');btn.disabled=true;btn.textContent='Menyimpan...';
+ try{
+  if(!id)throw Error('ID project tidak ditemukan. Buka Tahap 3 dari Detail Project.');
+  const {data:{session},error:sessionError}=await sb.auth.getSession();if(sessionError)throw sessionError;if(!session)throw Error('Sesi login tidak aktif. Silakan login ulang.');
+  if(!parsedIncidents.length)throw Error('Tekan Baca Pesan dan periksa hasilnya terlebih dahulu.');
+  const payload=parsedIncidents.map(x=>({...x,report_id:id,created_by_email:(session.user.email||'').toLowerCase(),waktu_open:new Date().toISOString(),sumber:'ICRM',updated_at:new Date().toISOString()}));
   const {error}=await sb.from('trx_pm_ugc_incident_impacts').upsert(payload,{onConflict:'report_id,incident_id'});
   if(error)throw error;
-  el('status').textContent=payload.length+' incident berhasil diimpor.';
+  el('status').textContent=payload.length+' incident berhasil disimpan.';
   el('incidentRaw').value='';parsedIncidents=[];renderIncidentPreview();await loadIncidents();
- }catch(e){el('status').textContent='Gagal import incident: '+e.message;btn.disabled=false;}
-};
-el('incidentList').addEventListener('click',async e=>{
- const idRow=e.target.dataset.saveIncident;if(!idRow)return;
- const card=e.target.closest('.rounded-xl');const select=card?.querySelector('[data-incident-status]');
- const btn=e.target;btn.disabled=true;
- try{
-  const {error}=await sb.from('trx_pm_ugc_incident_impacts').update({status_tiket:select.value,waktu_normal:['Normal','Closed'].includes(select.value)?new Date().toISOString():null,waktu_closed:select.value==='Closed'?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq('id',idRow);
-  if(error)throw error;el('status').textContent='Status incident berhasil diperbarui.';await loadIncidents();
- }catch(err){el('status').textContent='Gagal memperbarui incident: '+err.message;btn.disabled=false;}
+ }catch(err){el('status').textContent='Gagal menyimpan incident: '+(err.message||err);}
+ finally{btn.textContent='Simpan Incident';btn.disabled=parsedIncidents.length===0;}
 });
-
 function addRow(v={}){const key=crypto.randomUUID();rows.push({key,...v});render()}
 function render(){el('rows').innerHTML='';rows.forEach((r,i)=>{const d=document.createElement('div');d.className='rounded-xl border border-slate-200 p-3 space-y-3';d.dataset.key=r.key;d.innerHTML=`
 <div class="flex justify-between items-center"><b class="text-sm">Layanan Terdampak #${i+1}</b><button type="button" data-remove="${r.key}" class="text-xs font-bold text-rose-600">Hapus</button></div>
@@ -112,5 +110,5 @@ el('rows').addEventListener('click',e=>{const k=e.target.dataset.remove;if(k){{c
 el('add').onclick=()=>addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});
 el('save').onclick=async()=>{const btn=el('save');btn.disabled=true;try{const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi login tidak aktif. Silakan login ulang.');const payload=rows.map((r,i)=>({...(r.id?{id:r.id}:{}),report_id:id,urutan:i+1,link_id:r.link_id||null,nama_pelanggan:r.nama_pelanggan||null,lokasi_layanan:r.lokasi_layanan||null,jenis_dampak:r.jenis_dampak||'Terputus',waktu_mulai:r.waktu_mulai?new Date(r.waktu_mulai).toISOString():null,waktu_selesai:r.waktu_selesai?new Date(r.waktu_selesai).toISOString():null,status_layanan:r.status_layanan||'Belum Normal',waktu_normal:r.waktu_normal?new Date(r.waktu_normal).toISOString():null,catatan:r.catatan||null,created_by_email:session.user.email,updated_at:new Date().toISOString()}));if(deletedIds.length){const {error:de}=await sb.from('trx_pm_ugc_service_impacts').delete().in('id',deletedIds);if(de)throw de;deletedIds=[];}if(payload.length){const {error}=await sb.from('trx_pm_ugc_service_impacts').upsert(payload);if(error)throw error;}el('status').textContent='Data Cut Over berhasil disimpan.';await load()}catch(e){el('status').textContent='Gagal menyimpan: '+e.message}finally{btn.disabled=false}};
 async function load(){if(!id)throw Error('ID project tidak ditemukan.');const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');const {data:p,error:pe}=await sb.from('trx_pm_ugc_reports').select('nama_project,area,tanggal_pelaksanaan').eq('id',id).single();if(pe)throw pe;el('project').textContent=(p.nama_project||p.area||'Project UGC')+' • '+(p.tanggal_pelaksanaan||'');el('back').href='pm-ugc-detail.html?id='+encodeURIComponent(id);const {data,error}=await sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan');if(error)throw error;rows=(data||[]).map(x=>({key:crypto.randomUUID(),...x,waktu_mulai:x.waktu_mulai||'',waktu_selesai:x.waktu_selesai||'',waktu_normal:x.waktu_normal||''}));if(!rows.length)addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});else render();el('status').textContent=rows.length+' catatan layanan';await loadIncidents();}
-load().catch(e=>el('status').textContent=e.message);
+load().catch(e=>{el('status').textContent='Gagal memuat Tahap 3: '+(e.message||e);el('status').className='text-xs text-rose-700';});
 </script></body></html>
