@@ -1793,8 +1793,8 @@ async function loadUgcDashboard(){
   const ids=(reports||[]).map(r=>r.id);let objects=[],progressRows=[],actions=[],cables=[],dailyUpdates=[],surveyItems=[];
   if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('*').in('report_id',ids).order('created_at',{ascending:true});if(q.error)throw q.error;objects=q.data||[];const objIds=objects.map(o=>o.id);const [p,a,c,u,v]=await Promise.all([sb.from('trx_pm_ugc_progress').select('*').in('report_id',ids),objIds.length?sb.from('trx_pm_ugc_actions').select('*').in('object_id',objIds):Promise.resolve({data:[],error:null}),objIds.length?sb.from('trx_pm_ugc_cables').select('*').in('object_id',objIds).eq('is_active',true):Promise.resolve({data:[],error:null}),sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan,created_at').in('report_id',ids).order('tanggal_update',{ascending:false}),sb.from('trx_pm_ugc_survey_items').select('*').in('report_id',ids).order('urutan',{ascending:true})]);if(p.error)throw p.error;if(a.error)throw a.error;if(c.error)throw c.error;if(u.error)throw u.error;progressRows=p.data||[];actions=a.data||[];cables=c.data||[];dailyUpdates=u.data||[];surveyItems=v.error?[]:(v.data||[]);}
   const normalizeProjectStatus=v=>String(v||'').trim().toLowerCase();
-  const isClosed=r=>['closed','close','selesai','ditutup','completed','complete'].includes(normalizeProjectStatus(r.status_project));
-  // Project yang belum Closed tetap dihitung aktif, termasuk tahap Perencanaan.
+  const isClosed=r=>normalizeProjectStatus(r.status_cutover)==='selesai';
+  // Project Closed hanya jika status Cutover bernilai Selesai; selain itu tetap aktif.
   const isActive=r=>!isClosed(r);
   document.getElementById('ugcDashReports').textContent=reports.length;
   document.getElementById('ugcDashActive').textContent=reports.filter(isActive).length;
