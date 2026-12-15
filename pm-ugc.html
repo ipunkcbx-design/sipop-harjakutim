@@ -167,9 +167,9 @@ const SUPABASE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const UGC_BUCKET='pm-ugc-dokumentasi';
 let ugcSb=null,ugcUser=null,ugcRole=null;
 function setSyncStatus(label,detail='',tone='amber'){
- const el=$('syncQueueStatus');el.textContent=label;
- el.className='text-[10px] rounded-full px-2.5 py-1 font-bold '+(tone==='green'?'bg-emerald-50 text-emerald-700':tone==='red'?'bg-rose-50 text-rose-700':'bg-amber-50 text-amber-700');
- if(detail)$('syncMessage').textContent=detail;
+ const el=$('syncQueueStatus');
+ if(el){el.textContent=label;el.className='text-[10px] rounded-full px-2.5 py-1 font-bold '+(tone==='green'?'bg-emerald-50 text-emerald-700':tone==='red'?'bg-rose-50 text-rose-700':'bg-amber-50 text-amber-700');}
+ const message=$('syncMessage');if(message&&detail)message.textContent=detail;
 }
 async function initUgcConnection(){
  try{
