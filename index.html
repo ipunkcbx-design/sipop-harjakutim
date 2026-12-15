@@ -1632,8 +1632,8 @@ async function showUgcPdfPreview(blob,filename,pageCount){
 }
 
 function buildUgcFlowJpeg(objects,cables,scale=1){
- const list=objects||[],inventory=cables||[],cols=3,rows=Math.max(1,Math.ceil(list.length/cols));
- const cw=560,ch=310,pad=54,gap=28,W=pad*2+cols*cw+(cols-1)*gap,H=pad*2+rows*ch+(rows-1)*gap+100;
+ const list=objects||[],inventory=cables||[],cols=list.length>6?5:3,rows=Math.max(1,Math.ceil(list.length/cols));
+ const cw=cols===5?330:560,ch=310,pad=54,gap=20,W=pad*2+cols*cw+(cols-1)*gap,H=pad*2+rows*ch+(rows-1)*gap+100;
  const canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
  const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  const navy='#073f5b',teal='#0787a5',ink='#263746',muted='#64748b',line='#8aa6b5',pale='#f2f8fb';
