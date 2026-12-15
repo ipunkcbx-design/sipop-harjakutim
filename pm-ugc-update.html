@@ -33,6 +33,10 @@
  </section>
  <section class="card space-y-3">
   <div><h2 class="font-extrabold">2. Tempel laporan WhatsApp</h2><p class="text-xs muted mt-1">Format bebas mengikuti laporan lapangan yang biasa dikirim tim.</p></div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+   <label class="text-xs font-bold text-slate-600">Tanggal update <input id="updateDate" type="date" class="field mt-1"></label>
+   <label class="text-xs font-bold text-slate-600">Tim pelaksana <input id="updateTeam" class="field mt-1" placeholder="Nama tim pelaksana"></label>
+  </div>
   <textarea id="whatsappText" class="field" rows="13" placeholder="UGC
 
 Selasa, 15 Desember 2026
@@ -82,9 +86,12 @@ function parseWhatsApp(raw){
  const lines=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean),all=lines.join('\n');
  const dm=all.match(/(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)?[, ]*([0-3]?\d)\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})/i);
  if(!dm)throw new Error('Tanggal update tidak terbaca. Contoh: Selasa, 15 Desember 2026.');
- const date=dm[3]+'-'+months[dm[2].toLowerCase()]+'-'+dm[1].padStart(2,'0');
- const team=(all.match(/^Tim\s*:\s*(.+)$/im)||[])[1]?.trim()||'';
+ const date=resolvedDate;
+ const parent=reports.find(r=>r.id===$('parentReport').value);
+ const team=(all.match(/^Tim\s*:\s*(.+)$/im)||[])[1]?.trim()||$('updateTeam').value.trim()||(parent?.nama_pelaksana||'');
  const job=(all.match(/^Pekerjaan\s*:\s*(.+)$/im)||[])[1]?.trim()||'';
+ const resolvedDate=dm?(dm[3]+'-'+months[dm[2].toLowerCase()]+'-'+dm[1].padStart(2,'0')):$('updateDate').value;
+ if(!resolvedDate)throw new Error('Tanggal update belum diisi. Isi tanggal pada kolom Tanggal update atau tulis tanggal di pesan WhatsApp.');
  const start=parseClock((all.match(/^Start\s*:\s*(.+)$/im)||[])[1]);
  const end=parseClock((all.match(/^End\s*:\s*(.+)$/im)||[])[1]);
  const objects=[];let current=null;
@@ -104,10 +111,11 @@ function parseWhatsApp(raw){
    }
   }
  }
- if(!objects.length)throw new Error('Tidak menemukan titik JB/MH/FAT/FDT. Pastikan tiap objek memakai nomor, nama lokasi, dan koordinat.');
+ // Update harian boleh berisi progres umum tanpa daftar objek/koordinat baru.
  const getLine=label=>(all.match(new RegExp('^\\s*[•▪-]?\\s*'+label+'\\s*:\\s*(.+)$','im'))||[])[1]?.trim()||'';
  const summary={
   pekerjaan:job,
+  aktivitas_harian:lines.filter(line=>/^[•▪◦●-]\s*/.test(line)).map(line=>line.replace(/^[•▪◦●-]\s*/,'').trim()),
   sudah_di_lokasi:/Sudah\s*di\s*lokasi/i.test(all),
   balik_kanan:/Balik\s*kanan/i.test(all),
   koordinasi_noc:getLine('Koordinasi dengan NOC[^\\n]*'),
@@ -135,7 +143,7 @@ function renderPreview(data){
  });
  $('previewMetrics').innerHTML='';
  Object.entries(data.summary).filter(([k,v])=>v&&k!=='pekerjaan').forEach(([k,v])=>{const line=document.createElement('div');line.className='flex justify-between gap-3 border-b border-slate-100 py-1';const a=document.createElement('span');a.className='text-slate-500';a.textContent=k.replaceAll('_',' ');const b=document.createElement('span');b.className='text-right font-semibold text-slate-800';b.textContent=v;$('previewMetrics').append(line,a,b);});
- $('saveStatus').textContent='Periksa tanggal, pekerjaan induk, kode objek, dan aktivitas sebelum menyimpan.';
+ $('saveStatus').textContent='Periksa tanggal, project induk, tim, dan aktivitas. Update tanpa titik koordinat baru tetap bisa disimpan sebagai riwayat pekerjaan.';
 }
 async function connect(){
  if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
@@ -184,6 +192,8 @@ async function loadHistory(){
   box.append(title,team,prog);$('historyList').appendChild(box);
  });
 }
+$('updateDate').value=new Date().toISOString().slice(0,10);
+$('parentReport').addEventListener('change',()=>{const r=reports.find(x=>x.id===$('parentReport').value);if(r&&!$('updateTeam').value)$('updateTeam').value=r.nama_pelaksana||'';});
 $('parseButton').onclick=()=>{
  try{
   const text=$('whatsappText').value;if(!text.trim())throw new Error('Tempel laporan WhatsApp terlebih dahulu.');
@@ -198,7 +208,7 @@ $('saveUpdate').onclick=async()=>{
  const reportId=$('parentReport').value;
  if(!reportId){$('saveStatus').textContent='Pilih pekerjaan induk terlebih dahulu.';return;}
  if(!parsed){$('saveStatus').textContent='Proses laporan WhatsApp terlebih dahulu.';return;}
- if(!parsed.team){$('saveStatus').textContent='Nama tim belum terbaca dari WhatsApp.';return;}
+ if(!parsed.team){$('saveStatus').textContent='Nama tim belum terbaca. Isi kolom Tim pelaksana terlebih dahulu.';return;}
  const btn=$('saveUpdate');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
   const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary};
