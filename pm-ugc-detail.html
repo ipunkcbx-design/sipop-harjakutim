@@ -37,12 +37,14 @@ async function load(){
  const [{data:objects,error:oe},{data:updates,error:ue},{data:surveyItems,error:se},{data:impacts,error:ie}]=await Promise.all([
  sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
  sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false}),
- sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan'),\n sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan')]);
+ sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan'),
+ sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan')]);
  if(oe)throw oe;if(ue)throw ue;if(se)throw se;if(ie)throw ie;
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
  const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
- const survey=document.createElement('a');survey.href='pm-ugc-survey.html?id='+encodeURIComponent(id);survey.className='rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800';survey.textContent='Survei Jalur';\n const cutover=document.createElement('a');cutover.href='pm-ugc-cutover.html?id='+encodeURIComponent(id);cutover.className='rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800';cutover.textContent='Input Cut Over';
+ const survey=document.createElement('a');survey.href='pm-ugc-survey.html?id='+encodeURIComponent(id);survey.className='rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800';survey.textContent='Survei Jalur';
+ const cutover=document.createElement('a');cutover.href='pm-ugc-cutover.html?id='+encodeURIComponent(id);cutover.className='rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800';cutover.textContent='Input Cut Over';
  const pdf=document.createElement('a');pdf.href='index.html#pmugc';pdf.className='rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700';pdf.textContent='Kembali ke Dashboard';
  el('actions').append(edit,survey,cutover,pdf);
  const stageNames=['Perencanaan','Proses Pekerjaan','Cut Over','Penyelesaian'];
