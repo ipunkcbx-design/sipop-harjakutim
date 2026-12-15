@@ -34,15 +34,15 @@ async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
  const {data:session}=await sb.auth.getSession();if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
  const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw error;
- const [{data:objects,error:oe},{data:updates,error:ue}]=await Promise.all([
+ const [{data:objects,error:oe},{data:updates,error:ue},{data:surveyItems,error:se}]=await Promise.all([
  sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
- sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false})]);
- if(oe)throw oe;if(ue)throw ue;
+ sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false}),\n sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan')]);
+ if(oe)throw oe;if(ue)throw ue;if(se)throw se;
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
  const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
  const pdf=document.createElement('a');pdf.href='index.html#pmugc';pdf.className='rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700';pdf.textContent='Kembali ke Dashboard';
- el('actions').append(edit,pdf);
+ el('actions').append(edit,survey,pdf);
  const project=section('Identitas Project Relokasi');
  const meta=[
  ['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],
@@ -50,7 +50,14 @@ async function load(){
  ['Status Project',r.status_project],['Alasan Relokasi',r.alasan_relocasi],['Jalur Lama',r.jalur_lama]
  ].filter(x=>x[1]);
  if(meta.length){const grid=document.createElement('div');grid.className='grid grid-cols-1 sm:grid-cols-2 gap-3';meta.forEach(([k,v])=>{const cell=document.createElement('div');cell.className='rounded-xl bg-slate-50 p-3';const label=document.createElement('div');label.className='text-[11px] font-bold text-slate-500';label.textContent=k;const value=document.createElement('div');value.className='mt-1 text-sm font-semibold text-slate-800 whitespace-pre-wrap';value.textContent=v;cell.append(label,value);grid.appendChild(cell)});project.appendChild(grid)}else{const empty=document.createElement('p');empty.className='text-sm text-slate-500';empty.textContent='Identitas project belum dilengkapi.';project.appendChild(empty)}
- el('content').appendChild(project);
+ el('content').appendChild(project); 
+ const surveyBox=section('Hasil Survei Jalur Relokasi');
+ const surveyMeta=[['Tanggal Survei',r.tanggal_survey?dateFmt(r.tanggal_survey):''],['Status Survei',r.status_survey],['Jalur Baru',r.jalur_baru],['Estimasi Panjang Kabel',r.estimasi_panjang_kabel_m!=null?Number(r.estimasi_panjang_kabel_m).toLocaleString('id-ID')+' m':''],['Catatan Survei',r.catatan_survey]].filter(x=>x[1]);
+ if(surveyMeta.length){const grid=document.createElement('div');grid.className='grid grid-cols-1 sm:grid-cols-2 gap-2';surveyMeta.forEach(([k,v])=>{const d=document.createElement('div');d.className='rounded-lg bg-slate-50 p-3';d.innerHTML='<div class="text-[11px] font-bold text-slate-500">'+safe(k)+'</div><div class="text-sm font-semibold whitespace-pre-wrap mt-1">'+safe(v)+'</div>';grid.appendChild(d)});surveyBox.appendChild(grid)}
+ const surveyRows=document.createElement('div');surveyRows.className='space-y-2';
+ (surveyItems||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.jenis_item)+' • '+safe(x.kode_item||'-')+'</b><div class="text-slate-500">'+safe(x.lokasi||'')+'</div><div class="text-xs text-slate-500 mt-1">Koordinat: '+safe(x.latitude??'-')+', '+safe(x.longitude??'-')+' • Kabel: '+safe(x.panjang_kabel_m??'-')+' m • Core: '+safe(x.kapasitas_core||'-')+' • '+safe(x.status)+'</div>';surveyRows.appendChild(d)});
+ if(surveyRows.childElementCount)surveyBox.appendChild(surveyRows);else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Belum ada data titik survei.';surveyBox.appendChild(p)}
+ el('content').appendChild(surveyBox);
  const base=section('Objek pada laporan utama');if(r.catatan_umum){const p=document.createElement('p');p.className='text-sm text-slate-600';p.textContent=r.catatan_umum;base.appendChild(p)}
  const rows=document.createElement('div');rows.className='space-y-2';objects.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-sm';x.innerHTML='<b>'+(i+1)+'. '+safe(o.jenis_objek)+' • '+safe(o.kode_objek)+'</b><div class="text-slate-500">'+safe(o.lokasi)+'</div><div class="text-xs text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+' • '+safe(o.status)+'</div>';rows.appendChild(x)});base.appendChild(rows);
  const f=document.createElement('div');f.className='mt-2';const fh=document.createElement('div');fh.className='text-xs font-extrabold text-sky-900';fh.textContent='Flow Jalur UGC • Laporan Utama';f.appendChild(fh);renderFlow(f,objects);base.appendChild(f);
