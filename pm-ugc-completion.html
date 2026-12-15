@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SIPOP • Penyelesaian UGC</title><script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:15px}.field{width:100%;min-height:44px;border:1px solid #d8e0eb;border-radius:11px;padding:10px 12px;background:white;font-size:14px}.label{display:block;font-size:11px;font-weight:700;color:#526176;margin-bottom:5px}.btn{border-radius:11px;padding:10px 14px;font-size:12px;font-weight:800}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.grid2{grid-template-columns:1fr}}</style></head>
+<body><main class="max-w-4xl mx-auto p-3 sm:p-5 space-y-4">
+<div class="flex justify-between items-center gap-3"><a id="back" class="text-sm font-bold text-sky-800">← Kembali ke Detail Project</a><span id="status" class="text-xs text-slate-500">Memuat...</span></div>
+<header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Tahap 4 • Penyelesaian</div><h1 class="text-xl font-extrabold mt-1">As-Built & Mapping Core</h1><p id="project" class="text-sm text-sky-100 mt-2">Inventaris akhir dan pemetaan core hasil relokasi.</p></header>
+<section class="card space-y-3"><h2 class="font-extrabold">Ringkasan Penyelesaian</h2><div class="grid2">
+<label><span class="label">Tanggal Penyelesaian</span><input id="finishDate" type="date" class="field"></label>
+<label><span class="label">Status Verifikasi</span><select id="verifyStatus" class="field"><option>Belum Diverifikasi</option><option>Dalam Verifikasi</option><option>Terverifikasi</option><option>Perlu Revisi</option></select></label>
+<label class="col-span-full"><span class="label">Deskripsi Jalur As-Built (Aktual)</span><textarea id="route" rows="3" class="field" placeholder="Uraikan jalur aktual setelah relokasi"></textarea></label>
+<label class="col-span-full"><span class="label">Catatan Verifikasi / Serah Terima</span><textarea id="notes" rows="2" class="field" placeholder="Hasil pemeriksaan akhir, pihak verifikator, catatan lapangan"></textarea></label>
+</div></section>
+<section class="card space-y-3"><div class="flex justify-between items-center gap-2"><div><h2 class="font-extrabold">Inventaris Infrastruktur As-Built</h2><p class="text-xs text-slate-500 mt-1">Isi kondisi akhir MH, JB, FAT, FDT, kabel, dan titik jalur.</p></div><button id="addItem" class="btn bg-sky-800 text-white">+ Tambah Item</button></div><div id="items" class="space-y-3"></div></section>
+<section class="card space-y-3"><div class="flex justify-between items-center gap-2"><div><h2 class="font-extrabold">Mapping Core Before–After</h2><p class="text-xs text-slate-500 mt-1">Mapping lama dan baru disimpan berdampingan; data mapping lama tidak ditimpa.</p></div><button id="addCore" class="btn bg-sky-800 text-white">+ Tambah Mapping</button></div><div id="cores" class="space-y-3"></div></section>
+<div class="flex flex-wrap gap-2"><button id="save" class="btn bg-emerald-700 text-white">Simpan Penyelesaian</button><a id="detail" class="btn border border-slate-200 bg-white text-slate-700">Lihat Detail Project</a></div>
+</main>
+<script>
+const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const id=new URLSearchParams(location.search).get('id'),$=x=>document.getElementById(x);
+let items=[],cores=[],deletedItems=[],deletedCores=[],sessionUser=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function addItem(v={}){items.push({key:crypto.randomUUID(),jenis_item:'MH',kondisi_akhir:'Baik',status_verifikasi:'Belum Diverifikasi',...v});renderItems()}
+function renderItems(){$('items').innerHTML='';items.forEach((r,i)=>{const d=document.createElement('div');d.className='rounded-xl border border-slate-200 p-3 space-y-2';d.dataset.key=r.key;d.innerHTML=`
+<div class="flex justify-between"><b class="text-sm">Inventaris #${i+1}</b><button type="button" data-del-item="${r.key}" class="text-xs font-bold text-rose-600">Hapus</button></div>
+<div class="grid2">
+<label><span class="label">Jenis Item</span><select class="field" data-f="jenis_item">${['MH','JB','FAT','FDT','Kabel UGC','Titik Jalur','Lainnya'].map(x=>'<option '+(r.jenis_item===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>
+<label><span class="label">Kode / ID</span><input class="field" data-f="kode_item" value="${esc(r.kode_item)}"></label>
+<label><span class="label">Lokasi</span><input class="field" data-f="lokasi" value="${esc(r.lokasi)}"></label>
+<label><span class="label">Panjang Kabel (m)</span><input class="field" type="number" min="0" step="0.1" data-f="panjang_kabel_m" value="${esc(r.panjang_kabel_m)}"></label>
+<label><span class="label">Latitude</span><input class="field" type="number" step="any" data-f="latitude" value="${esc(r.latitude)}"></label>
+<label><span class="label">Longitude</span><input class="field" type="number" step="any" data-f="longitude" value="${esc(r.longitude)}"></label>
+<label><span class="label">Kapasitas Core</span><input class="field" data-f="kapasitas_core" value="${esc(r.kapasitas_core)}" placeholder="Contoh: 24 Core"></label>
+<label><span class="label">Konstruksi Kabel</span><input class="field" data-f="konstruksi_kabel" value="${esc(r.konstruksi_kabel)}"></label>
+<label><span class="label">Kondisi Akhir</span><select class="field" data-f="kondisi_akhir">${['Baik','Perlu Perbaikan','Tidak Digunakan','Lainnya'].map(x=>'<option '+(r.kondisi_akhir===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>
+<label><span class="label">Verifikasi</span><select class="field" data-f="status_verifikasi">${['Belum Diverifikasi','Terverifikasi','Perlu Revisi'].map(x=>'<option '+(r.status_verifikasi===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>
+<label class="col-span-full"><span class="label">Keterangan</span><textarea class="field" rows="2" data-f="keterangan">${esc(r.keterangan)}</textarea></label>
+</div>`;$('items').appendChild(d)})}
+function addCore(v={}){cores.push({key:crypto.randomUUID(),status_core:'Aktif',...v});renderCores()}
+function renderCores(){$('cores').innerHTML='';cores.forEach((r,i)=>{const d=document.createElement('div');d.className='rounded-xl border border-slate-200 p-3 space-y-2';d.dataset.key=r.key;d.innerHTML=`
+<div class="flex justify-between"><b class="text-sm">Mapping Core #${i+1}</b><button type="button" data-del-core="${r.key}" class="text-xs font-bold text-rose-600">Hapus</button></div>
+<div class="grid2">
+<label><span class="label">Nama / ID Kabel</span><input class="field" data-f="nama_kabel" value="${esc(r.nama_kabel)}"></label>
+<label><span class="label">Kapasitas Kabel</span><input class="field" data-f="kapasitas_core" value="${esc(r.kapasitas_core)}" placeholder="Contoh: 24 Core"></label>
+<label><span class="label">Mapping Lama – Core</span><input required class="field" data-f="core_lama" value="${esc(r.core_lama)}" placeholder="Contoh: Core 01–02"></label>
+<label><span class="label">Mapping Lama – Tujuan</span><input class="field" data-f="tujuan_lama" value="${esc(r.tujuan_lama)}" placeholder="ODF/port/perangkat tujuan"></label>
+<label><span class="label">Mapping Baru – Core</span><input required class="field" data-f="core_baru" value="${esc(r.core_baru)}" placeholder="Core setelah relokasi"></label>
+<label><span class="label">Mapping Baru – Tujuan</span><input class="field" data-f="tujuan_baru" value="${esc(r.tujuan_baru)}" placeholder="ODF/port/perangkat tujuan baru"></label>
+<label><span class="label">Status Core</span><select class="field" data-f="status_core">${['Aktif','Cadangan','Tidak Digunakan','Putus/Rusak'].map(x=>'<option '+(r.status_core===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>
+<label class="col-span-full"><span class="label">Keterangan</span><textarea class="field" rows="2" data-f="keterangan">${esc(r.keterangan)}</textarea></label>
+</div>`;$('cores').appendChild(d)})}
+function bindRows(container,list,delList,attr){$(container).addEventListener('input',e=>{const card=e.target.closest('[data-key]');if(!card||!e.target.dataset.f)return;const row=list.find(x=>x.key===card.dataset.key);if(row)row[e.target.dataset.f]=e.target.value});$(container).addEventListener('change',e=>{const card=e.target.closest('[data-key]');if(!card||!e.target.dataset.f)return;const row=list.find(x=>x.key===card.dataset.key);if(row)row[e.target.dataset.f]=e.target.value});$(container).addEventListener('click',e=>{const key=e.target.getAttribute(attr);if(!key)return;const row=list.find(x=>x.key===key);if(row?.id)delList.push(row.id);const next=list.filter(x=>x.key!==key);list.splice(0,list.length,...next);container==='items'?renderItems():renderCores()})}
+bindRows('items',items,deletedItems,'data-del-item');bindRows('cores',cores,deletedCores,'data-del-core');
+$('addItem').onclick=()=>addItem();$('addCore').onclick=()=>addCore();
+function nullableNum(v){return v===''||v==null?null:Number(v)}
+async function load(){if(!id)throw Error('ID project tidak ditemukan.');const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');sessionUser=session.user;
+const {data:p,error:pe}=await sb.from('trx_pm_ugc_reports').select('nama_project,area,tanggal_pelaksanaan,tanggal_penyelesaian,jalur_asbuilt,catatan_verifikasi_asbuilt,status_verifikasi_asbuilt').eq('id',id).single();if(pe)throw pe;
+$('project').textContent=(p.nama_project||p.area||'Project UGC')+' • '+(p.tanggal_pelaksanaan||'');$('back').href='pm-ugc-detail.html?id='+encodeURIComponent(id);$('detail').href='pm-ugc-detail.html?id='+encodeURIComponent(id);
+$('finishDate').value=p.tanggal_penyelesaian||'';$('route').value=p.jalur_asbuilt||'';$('notes').value=p.catatan_verifikasi_asbuilt||'';$('verifyStatus').value=p.status_verifikasi_asbuilt||'Belum Diverifikasi';
+const [a,b]=await Promise.all([sb.from('trx_pm_ugc_asbuilt_items').select('*').eq('report_id',id).order('urutan'),sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan')]);if(a.error)throw a.error;if(b.error)throw b.error;
+items=(a.data||[]).map(x=>({key:crypto.randomUUID(),...x}));cores=(b.data||[]).map(x=>({key:crypto.randomUUID(),...x}));if(!items.length)addItem();else renderItems();if(!cores.length)addCore();else renderCores();$('status').textContent='Data project berhasil dimuat.'}
+$('save').onclick=async()=>{const btn=$('save');btn.disabled=true;try{
+const summary={tanggal_penyelesaian:$('finishDate').value||null,jalur_asbuilt:$('route').value||null,catatan_verifikasi_asbuilt:$('notes').value||null,status_verifikasi_asbuilt:$('verifyStatus').value,updated_at:new Date().toISOString()};
+const {error:pe}=await sb.from('trx_pm_ugc_reports').update(summary).eq('id',id);if(pe)throw pe;
+if(deletedItems.length){const {error}=await sb.from('trx_pm_ugc_asbuilt_items').delete().in('id',deletedItems);if(error)throw error;deletedItems=[]}
+if(deletedCores.length){const {error}=await sb.from('trx_pm_ugc_core_mappings').delete().in('id',deletedCores);if(error)throw error;deletedCores=[]}
+const inv=items.map((x,i)=>({...(x.id?{id:x.id}:{}),report_id:id,urutan:i+1,jenis_item:x.jenis_item,kode_item:x.kode_item||null,lokasi:x.lokasi||null,latitude:nullableNum(x.latitude),longitude:nullableNum(x.longitude),panjang_kabel_m:nullableNum(x.panjang_kabel_m),kapasitas_core:x.kapasitas_core||null,konstruksi_kabel:x.konstruksi_kabel||null,kondisi_akhir:x.kondisi_akhir||'Baik',status_verifikasi:x.status_verifikasi||'Belum Diverifikasi',keterangan:x.keterangan||null,created_by_email:sessionUser.email,updated_at:new Date().toISOString()}));
+const mp=cores.map((x,i)=>({...(x.id?{id:x.id}:{}),report_id:id,urutan:i+1,nama_kabel:x.nama_kabel||null,kapasitas_core:x.kapasitas_core||null,core_lama:x.core_lama||'Belum dicatat',tujuan_lama:x.tujuan_lama||null,core_baru:x.core_baru||'Belum dicatat',tujuan_baru:x.tujuan_baru||null,status_core:x.status_core||'Aktif',keterangan:x.keterangan||null,created_by_email:sessionUser.email,updated_at:new Date().toISOString()}));
+if(inv.length){const {error}=await sb.from('trx_pm_ugc_asbuilt_items').upsert(inv);if(error)throw error}
+if(mp.length){const {error}=await sb.from('trx_pm_ugc_core_mappings').upsert(mp);if(error)throw error}
+$('status').textContent='Data penyelesaian berhasil disimpan.';await load();
+}catch(e){$('status').textContent='Gagal menyimpan: '+e.message}finally{btn.disabled=false}};
+load().catch(e=>$('status').textContent=e.message);
+</script></body></html>
