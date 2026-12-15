@@ -845,6 +845,32 @@
       #appShell main > section > * { min-width:0; max-width:100%; }
     }
 
+
+    /* Mobile single-view guard: keep exactly one page section visible and prevent horizontal carry-over */
+    @media (max-width: 1023px) {
+      html, body { width:100% !important; max-width:100% !important; min-width:0 !important; overflow-x:hidden !important; }
+      #appShell { width:100% !important; max-width:100% !important; min-width:0 !important; overflow-x:hidden !important; }
+      #appShell > .min-h-screen {
+        display:block !important; width:100% !important; max-width:100% !important;
+        min-width:0 !important; overflow-x:hidden !important;
+      }
+      #appShell > .min-h-screen > #sidebar { position:fixed !important; }
+      #appShell > .min-h-screen > .flex-1 {
+        display:flex !important; flex-direction:column !important;
+        width:100% !important; max-width:100% !important; min-width:0 !important;
+        margin:0 !important; padding:0 !important;
+      }
+      #appShell main {
+        display:block !important; width:100% !important; max-width:100% !important;
+        min-width:0 !important; margin:0 !important; padding:14px 12px !important;
+        box-sizing:border-box !important; overflow-x:hidden !important;
+      }
+      #appShell main > section { width:100% !important; max-width:100% !important; min-width:0 !important; }
+      #appShell main > section.hidden { display:none !important; }
+      #appShell main > section:not(.hidden) { display:block !important; }
+      #sidebar.mobile-sheet-closed { transform:translate(-50%, 105%) !important; }
+    }
+
     /* Mobile layout recovery: full-width content and predictable bottom-sheet navigation */
     @media (max-width: 1023px) {
       html, body { width: 100%; min-width: 0; overflow-x: hidden; }
