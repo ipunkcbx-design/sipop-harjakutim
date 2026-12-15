@@ -34,17 +34,17 @@ async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
  const {data:session}=await sb.auth.getSession();if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
  const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw error;
- const [{data:objects,error:oe},{data:updates,error:ue},{data:surveyItems,error:se}]=await Promise.all([
+ const [{data:objects,error:oe},{data:updates,error:ue},{data:surveyItems,error:se},{data:impacts,error:ie}]=await Promise.all([
  sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
  sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false}),
- sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan')]);
- if(oe)throw oe;if(ue)throw ue;if(se)throw se;
+ sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan'),\n sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan')]);
+ if(oe)throw oe;if(ue)throw ue;if(se)throw se;if(ie)throw ie;
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
  const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
- const survey=document.createElement('a');survey.href='pm-ugc-survey.html?id='+encodeURIComponent(id);survey.className='rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800';survey.textContent='Survei Jalur';
+ const survey=document.createElement('a');survey.href='pm-ugc-survey.html?id='+encodeURIComponent(id);survey.className='rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800';survey.textContent='Survei Jalur';\n const cutover=document.createElement('a');cutover.href='pm-ugc-cutover.html?id='+encodeURIComponent(id);cutover.className='rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800';cutover.textContent='Input Cut Over';
  const pdf=document.createElement('a');pdf.href='index.html#pmugc';pdf.className='rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700';pdf.textContent='Kembali ke Dashboard';
- el('actions').append(edit,survey,pdf);
+ el('actions').append(edit,survey,cutover,pdf);
  const stageNames=['Perencanaan','Proses Pekerjaan','Cut Over','Penyelesaian'];
  const stageFields=['status_perencanaan','status_proses','status_cutover','status_penyelesaian'];
  const stageAnchors=['stage-planning','stage-process','stage-cutover','stage-completion'];
@@ -91,8 +91,11 @@ async function load(){
  });
  const stage3=section('TAHAP 3 • CUT OVER');
  stage3.id='stage-cutover';stage3.className+=' scroll-mt-4';
- const c3=document.createElement('p');c3.className='text-sm text-slate-600';c3.textContent='Tahap ini akan mencatat link dan pelanggan terdampak, waktu mulai gangguan, waktu layanan normal, status pemulihan, serta catatan koordinasi cutover.';stage3.appendChild(c3);
- const c3s=document.createElement('p');c3s.className='text-xs text-amber-700';c3s.textContent='Modul input Service Impact sedang disiapkan. Data update harian tetap tersimpan di Tahap 2.';stage3.appendChild(c3s);el('content').appendChild(stage3);
+ const c3=document.createElement('p');c3.className='text-sm text-slate-600';c3.textContent='Catatan dampak layanan dan pemulihan saat cut over. Data ini terhubung ke project induk.';stage3.appendChild(c3);
+ const cutList=document.createElement('div');cutList.className='space-y-2';
+ (impacts||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.link_id||'Link tanpa ID')+' • '+safe(x.nama_pelanggan||x.lokasi_layanan||'')+'</b><div class="text-xs text-slate-500 mt-1">Dampak: '+safe(x.jenis_dampak)+' • Status: '+safe(x.status_layanan)+'</div><div class="text-xs text-slate-500">Mulai: '+safe(x.waktu_mulai?new Date(x.waktu_mulai).toLocaleString('id-ID'):'-')+' • Selesai: '+safe(x.waktu_selesai?new Date(x.waktu_selesai).toLocaleString('id-ID'):'-')+'</div><div class="text-xs text-slate-500">Normal: '+safe(x.waktu_normal?new Date(x.waktu_normal).toLocaleString('id-ID'):'-')+'</div><div class="text-xs text-slate-600 mt-1">'+safe(x.catatan||'')+'</div>';cutList.appendChild(d)});
+ if(cutList.childElementCount)stage3.appendChild(cutList);else{const empty=document.createElement('p');empty.className='text-sm text-slate-500';empty.textContent='Belum ada catatan link/layanan terdampak.';stage3.appendChild(empty)}
+ const editCut=document.createElement('a');editCut.href='pm-ugc-cutover.html?id='+encodeURIComponent(id);editCut.className='inline-block rounded-lg bg-violet-700 px-3 py-2 text-xs font-bold text-white';editCut.textContent='Input / Edit Data Cut Over';stage3.appendChild(editCut);el('content').appendChild(stage3);
  const stage4=section('TAHAP 4 • PENYELESAIAN');
  stage4.id='stage-completion';stage4.className+=' scroll-mt-4';
  const c4=document.createElement('p');c4.className='text-sm text-slate-600';c4.textContent='Tahap ini akan menampung as-built route, inventaris MH/JB/FAT/FDT akhir, mapping core sebelum dan sesudah relokasi, serta dokumentasi dan verifikasi akhir.';stage4.appendChild(c4);
