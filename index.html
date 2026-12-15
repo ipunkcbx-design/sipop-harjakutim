@@ -1860,7 +1860,8 @@ async function deleteUgcReport(reportId,button){
   if(typeof pmIsGoogleAdmin!=='function'||!pmIsGoogleAdmin())throw new Error('Hanya Admin ISP yang dapat menghapus project.');
   const {data:objects,error:oErr}=await sb.from('trx_pm_ugc_objects').select('id').eq('report_id',reportId);if(oErr)throw oErr;
   const objectIds=(objects||[]).map(x=>x.id);
-  const paths=[];
+  const {data:completionEvidence,error:ceErr}=await sb.from('trx_pm_ugc_completion_evidence').select('id,storage_path').eq('report_id',reportId);if(ceErr)throw ceErr;
+  const paths=(completionEvidence||[]).map(x=>x.storage_path).filter(Boolean);
   const folders=await sb.storage.from('pm-ugc-dokumentasi').list(reportId,{limit:1000});
   if(folders.error)throw folders.error;
   for(const folder of (folders.data||[])){
@@ -1874,6 +1875,7 @@ async function deleteUgcReport(reportId,button){
   await removeBy('trx_pm_ugc_daily_updates','report_id',reportId);
   await removeBy('trx_pm_ugc_survey_items','report_id',reportId);
   await removeBy('trx_pm_ugc_service_impacts','report_id',reportId);
+  await removeBy('trx_pm_ugc_completion_evidence','report_id',reportId);
   await removeBy('trx_pm_ugc_asbuilt_items','report_id',reportId);
   await removeBy('trx_pm_ugc_core_mappings','report_id',reportId);
   await removeBy('trx_pm_ugc_progress','report_id',reportId);
