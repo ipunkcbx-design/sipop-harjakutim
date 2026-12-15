@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Input Update Harian UGC • SIPOP</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+ body{background:#f3f6fb;color:#172033;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+ .card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px}
+ .field{width:100%;border:1px solid #cbd5e1;border-radius:12px;padding:12px;background:#fff;font-size:14px;outline:none}
+ .field:focus{border-color:#0284c7;box-shadow:0 0 0 3px #e0f2fe}
+ .btn{border-radius:12px;padding:12px 16px;font-size:14px;font-weight:750}
+ .muted{color:#64748b}
+</style>
+</head>
+<body>
+<main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
+ <div class="flex items-center justify-between gap-3">
+  <a href="index.html#pmugc" class="text-sm font-bold text-sky-800">← Kembali ke PM UGC</a>
+  <span class="text-[10px] font-bold tracking-wider text-slate-400">SIPOP • UGC</span>
+ </div>
+ <section class="rounded-2xl bg-sky-950 text-white p-5">
+  <div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Input cepat dari WhatsApp</div>
+  <h1 class="text-2xl font-extrabold mt-1">Update Progres Harian UGC</h1>
+  <p class="text-sm text-sky-100 mt-2">Pilih pekerjaan induk, tempel laporan WhatsApp, periksa hasil pembacaan, lalu simpan sebagai histori tanggal baru.</p>
+ </section>
+ <section class="card space-y-3">
+  <div><h2 class="font-extrabold">1. Pilih pekerjaan utama</h2><p class="text-xs muted mt-1">Update akan ditautkan ke pekerjaan ini. Laporan utama tidak akan ditimpa.</p></div>
+  <select id="parentReport" class="field"><option value="">Memuat daftar pekerjaan...</option></select>
+  <div id="parentDetail" class="rounded-xl bg-slate-50 p-3 text-xs muted">Pilih pekerjaan untuk melihat objek yang sudah terdaftar.</div>
+  <div class="text-[11px] text-amber-800 bg-amber-50 rounded-xl p-3">Pastikan kode objek/lokasi cocok sebelum menyimpan. Sistem tidak menggabungkan laporan secara otomatis.</div>
+ </section>
+ <section class="card space-y-3">
+  <div><h2 class="font-extrabold">2. Tempel laporan WhatsApp</h2><p class="text-xs muted mt-1">Format bebas mengikuti laporan lapangan yang biasa dikirim tim.</p></div>
+  <textarea id="whatsappText" class="field" rows="13" placeholder="UGC
+
+Selasa, 15 Desember 2026
+
+Tim : ...
+Pekerjaan : ...
+
+1. JB ... -6.xxxxxx,106.xxxxxx :
+a. ...
+ ...
+
+Cut Over : 50%
+Start : 08.00 WIB
+End : 16.00 WIB"></textarea>
+  <div class="flex flex-wrap items-center gap-2">
+   <button id="parseButton" class="btn bg-sky-800 text-white">Proses & Periksa</button>
+   <span id="parseStatus" class="text-xs muted"></span>
+  </div>
+ </section>
+ <section id="previewCard" class="card space-y-3 hidden">
+  <div class="flex items-center justify-between gap-2"><h2 class="font-extrabold">3. Periksa hasil pembacaan</h2><span class="text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">Preview</span></div>
+  <div id="previewSummary" class="grid grid-cols-2 gap-2"></div>
+  <div><div class="text-sm font-bold mb-2">Rincian objek dan aktivitas</div><div id="previewObjects" class="space-y-2"></div></div>
+  <div><div class="text-sm font-bold mb-2">Ringkasan progres</div><div id="previewMetrics" class="space-y-1 text-sm"></div></div>
+  <div class="border-t border-slate-100 pt-3 flex flex-col sm:flex-row gap-2">
+   <button id="saveUpdate" class="btn bg-emerald-600 text-white flex-1">Simpan Update Harian</button>
+   <button id="reparseButton" class="btn border border-slate-300 text-slate-700">Proses Ulang</button>
+  </div>
+  <p id="saveStatus" class="text-xs muted"></p>
+ </section>
+ <section class="card space-y-3">
+  <div class="flex items-center justify-between"><h2 class="font-extrabold">Riwayat update pekerjaan</h2><button id="refreshHistory" class="text-xs font-bold text-sky-800">Muat ulang</button></div>
+  <div id="historyList" class="space-y-2 text-sm muted">Pilih pekerjaan utama untuk melihat riwayat update.</div>
+ </section>
+ <p id="connectionStatus" class="text-xs muted text-center">Memeriksa sesi SIPOP...</p>
+</main>
+<script>
+const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co';
+const SUPABASE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const $=id=>document.getElementById(id);
+let sb=null,user=null,role=null,reports=[],objectsByReport={},parsed=null;
+const months={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function formatDate(v){if(!v)return '-';const d=new Date(v+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});}
+function parseClock(raw){const m=String(raw||'').match(/(\d{1,2})[.:](\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:null;}
+function parseWhatsApp(raw){
+ const lines=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean),all=lines.join('\n');
+ const dm=all.match(/(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)?[, ]*([0-3]?\d)\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})/i);
+ if(!dm)throw new Error('Tanggal update tidak terbaca. Contoh: Selasa, 15 Desember 2026.');
+ const date=dm[3]+'-'+months[dm[2].toLowerCase()]+'-'+dm[1].padStart(2,'0');
+ const team=(all.match(/^Tim\s*:\s*(.+)$/im)||[])[1]?.trim()||'';
+ const job=(all.match(/^Pekerjaan\s*:\s*(.+)$/im)||[])[1]?.trim()||'';
+ const start=parseClock((all.match(/^Start\s*:\s*(.+)$/im)||[])[1]);
+ const end=parseClock((all.match(/^End\s*:\s*(.+)$/im)||[])[1]);
+ const objects=[];let current=null;
+ const headerRe=/^\d+\.\s*(.+?)\s+(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*:?$/;
+ for(const line of lines){
+  const h=line.match(headerRe);
+  if(h){
+   const desc=h[1].trim(),code=(desc.match(/\b(?:CKGJ|TNAJ|CKGS)\s*\d+\b/i)||[])[0]?.replace(/\s+/g,' ').toUpperCase()||'';
+   let type='Kabel UGC';if(/\bJB\b/i.test(desc))type='JB';else if(/\bMH\b/i.test(desc))type='MH';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';
+   let location=desc.replace(/^JB\s*/i,'').replace(/^MH\s*/i,'').trim();
+   current={type,code,location,latitude:h[2],longitude:h[3],activities:[]};objects.push(current);continue;
+  }
+  if(current){
+   if(/^•/.test(line)||/^Start\s*:/i.test(line)||/^End\s*:/i.test(line)||/^Balik\s+kanan/i.test(line)){current=null;}
+   else if(/^[a-z]\s*\./i.test(line)||/^[▪◦●-]\s*/.test(line)){
+    current.activities.push(line.replace(/^[▪◦●-]\s*/,'').trim());
+   }
+  }
+ }
+ if(!objects.length)throw new Error('Tidak menemukan titik JB/MH/FAT/FDT. Pastikan tiap objek memakai nomor, nama lokasi, dan koordinat.');
+ const getLine=label=>(all.match(new RegExp('^'+label+'\\s*:\\s*(.+)$','im'))||[])[1]?.trim()||'';
+ const summary={
+  pekerjaan:job,
+  sudah_di_lokasi:/Sudah\s*di\s*lokasi/i.test(all),
+  balik_kanan:/Balik\s*kanan/i.test(all),
+  koordinasi_noc:getLine('Koordinasi dengan NOC[^\\n]*'),
+  pendataan:getLine('Pendataan Kabel/JB/Core Connection/FAT/FDT'),
+  penarikan_kabel:getLine('Penarikan Kabel UGC Baru'),
+  setting_jb:getLine('Setting & Jointing Pelurusan JB[^\\n]*'),
+  setting_fat:getLine('Setting & Jointing Pelurusan Box FAT[^\\n]*'),
+  cut_over:getLine('Cut Over'),
+  kendala:getLine('Kendala')
+ };
+ return {date,team,job,start,end,objects,summary};
+}
+function renderPreview(data){
+ $('previewCard').classList.remove('hidden');
+ $('previewSummary').innerHTML='';
+ const summaryItems=[['Tanggal',formatDate(data.date)],['Tim',data.team||'Belum terbaca'],['Mulai',data.start||'-'],['Selesai',data.end||'-']];
+ summaryItems.forEach(([k,v])=>{const d=document.createElement('div');d.className='rounded-xl bg-slate-50 p-3';const a=document.createElement('div');a.className='text-[10px] uppercase font-bold text-slate-400';a.textContent=k;const b=document.createElement('div');b.className='text-sm font-bold text-slate-800 mt-1';b.textContent=v;$('previewSummary').appendChild(d);d.append(a,b);});
+ $('previewObjects').innerHTML='';
+ data.objects.forEach((o,i)=>{
+  const card=document.createElement('div');card.className='rounded-xl border border-slate-200 p-3';
+  const title=document.createElement('div');title.className='font-bold text-slate-800 text-sm';title.textContent=(i+1)+'. '+o.type+' '+(o.code||'')+' • '+o.location;
+  const coord=document.createElement('div');coord.className='text-[11px] text-slate-500 mt-1';coord.textContent=o.latitude+', '+o.longitude;
+  const acts=document.createElement('ul');acts.className='list-disc pl-5 mt-2 space-y-1 text-xs text-slate-600';o.activities.forEach(a=>{const li=document.createElement('li');li.textContent=a;acts.appendChild(li);});
+  card.append(title,coord,acts);$('previewObjects').appendChild(card);
+ });
+ $('previewMetrics').innerHTML='';
+ Object.entries(data.summary).filter(([k,v])=>v&&k!=='pekerjaan').forEach(([k,v])=>{const line=document.createElement('div');line.className='flex justify-between gap-3 border-b border-slate-100 py-1';const a=document.createElement('span');a.className='text-slate-500';a.textContent=k.replaceAll('_',' ');const b=document.createElement('span');b.className='text-right font-semibold text-slate-800';b.textContent=v;$('previewMetrics').append(line,a,b);});
+ $('saveStatus').textContent='Periksa tanggal, pekerjaan induk, kode objek, dan aktivitas sebelum menyimpan.';
+}
+async function connect(){
+ if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const {data,error}=await sb.auth.getSession();if(error)throw error;
+ if(!data.session)throw new Error('Sesi SIPOP tidak ditemukan. Login melalui website utama terlebih dahulu.');
+ user=data.session.user;
+ const {data:access,error:ae}=await sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(user.email||'').toLowerCase()).eq('is_active',true).maybeSingle();if(ae)throw ae;
+ if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak aktif atau bukan Admin/Teknisi SIPOP.');
+ role=String(access.role).toLowerCase();
+ $('connectionStatus').textContent='Terhubung sebagai '+role+' • '+user.email;
+ await loadReports();
+}
+async function loadReports(){
+ const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,status').order('tanggal_pelaksanaan',{ascending:false}).limit(100);if(error)throw error;
+ reports=data||[];
+ const ids=reports.map(r=>r.id);
+ objectsByReport={};
+ if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('report_id,jenis_objek,kode_objek,lokasi').in('report_id',ids);if(q.error)throw q.error;(q.data||[]).forEach(o=>(objectsByReport[o.report_id]??=[]).push(o));}
+ const select=$('parentReport');select.innerHTML='<option value="">Pilih pekerjaan induk...</option>';
+ reports.forEach(r=>{
+  const codes=(objectsByReport[r.id]||[]).map(o=>o.kode_objek).filter(Boolean);
+  const option=document.createElement('option');option.value=r.id;option.textContent=formatDate(r.tanggal_pelaksanaan)+' • '+(r.area||'Area?')+' • '+(r.catatan_umum||'Pekerjaan')+' • '+(codes.join(', ')||'Belum ada kode');select.appendChild(option);
+ });
+ const candidate=reports.find(r=>r.tanggal_pelaksanaan==='2026-12-10'&&(objectsByReport[r.id]||[]).some(o=>o.kode_objek==='CKGJ 21040'));
+ if(candidate)select.value=candidate.id;
+ await loadHistory();
+}
+function renderParent(){
+ const id=$('parentReport').value,r=reports.find(x=>x.id===id),items=objectsByReport[id]||[];
+ $('parentDetail').textContent=r?(r.catatan_umum||'Pekerjaan')+' • '+formatDate(r.tanggal_pelaksanaan)+' • Objek: '+(items.map(o=>(o.kode_objek||o.jenis_objek)+' '+(o.lokasi||'')).join(' | ')||'belum ada objek'):'Pilih pekerjaan untuk melihat objek yang sudah terdaftar.';
+ loadHistory().catch(e=>$('historyList').textContent='Gagal memuat histori: '+e.message);
+}
+async function loadHistory(){
+ const id=$('parentReport').value;if(!id){$('historyList').textContent='Pilih pekerjaan utama untuk melihat riwayat update.';return;}
+ const {data,error}=await sb.from('trx_pm_ugc_daily_updates').select('id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan,created_at').eq('report_id',id).order('tanggal_update',{ascending:false});if(error)throw error;
+ $('historyList').innerHTML='';
+ if(!data?.length){$('historyList').textContent='Belum ada update harian untuk pekerjaan ini.';return;}
+ data.forEach(u=>{
+  const box=document.createElement('div');box.className='rounded-xl border border-slate-200 p-3';
+  const title=document.createElement('div');title.className='font-bold text-slate-800';title.textContent=formatDate(u.tanggal_update);
+  const team=document.createElement('div');team.className='text-xs muted mt-1';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');
+  const sums=u.ringkasan?.summary||{};const prog=document.createElement('div');prog.className='text-xs text-sky-800 mt-2';prog.textContent='Cut Over: '+(sums.cut_over||'Belum dicatat')+' • '+(u.ringkasan?.objects?.length||0)+' titik';
+  box.append(title,team,prog);$('historyList').appendChild(box);
+ });
+}
+$('parseButton').onclick=()=>{
+ try{
+  const text=$('whatsappText').value;if(!text.trim())throw new Error('Tempel laporan WhatsApp terlebih dahulu.');
+  parsed=parseWhatsApp(text);renderPreview(parsed);
+  $('parseStatus').textContent='Terbaca: '+parsed.objects.length+' titik JB/MH/FAT/FDT.';
+ }catch(e){parsed=null;$('previewCard').classList.add('hidden');$('parseStatus').textContent=e.message;}
+};
+$('reparseButton').onclick=()=>$('parseButton').click();
+$('parentReport').onchange=renderParent;
+$('refreshHistory').onclick=()=>loadHistory().catch(e=>$('historyList').textContent='Gagal memuat histori: '+e.message);
+$('saveUpdate').onclick=async()=>{
+ const reportId=$('parentReport').value;
+ if(!reportId){$('saveStatus').textContent='Pilih pekerjaan induk terlebih dahulu.';return;}
+ if(!parsed){$('saveStatus').textContent='Proses laporan WhatsApp terlebih dahulu.';return;}
+ if(!parsed.team){$('saveStatus').textContent='Nama tim belum terbaca dari WhatsApp.';return;}
+ const btn=$('saveUpdate');btn.disabled=true;btn.textContent='Menyimpan...';
+ try{
+  const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary};
+  const {error}=await sb.from('trx_pm_ugc_daily_updates').insert({report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:$('whatsappText').value,created_by_email:(user.email||'').toLowerCase()});
+  if(error){if(error.code==='23505')throw new Error('Laporan WhatsApp ini sudah pernah disimpan untuk tanggal tersebut.');throw error;}
+  $('saveStatus').textContent='Update harian berhasil disimpan. Laporan utama dan histori sebelumnya tidak diubah.';
+  $('whatsappText').value='';parsed=null;$('previewCard').classList.add('hidden');$('parseStatus').textContent='';
+  await loadHistory();
+ }catch(e){$('saveStatus').textContent='Gagal menyimpan: '+(e.message||'Periksa koneksi dan akses SIPOP.');}
+ finally{btn.disabled=false;btn.textContent='Simpan Update Harian';}
+};
+connect().catch(e=>{$('connectionStatus').textContent='Koneksi gagal: '+e.message;$('connectionStatus').className='text-xs text-rose-700 text-center';});
+</script>
+</body></html>
