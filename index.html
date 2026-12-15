@@ -1837,7 +1837,6 @@ async function loadUgcDashboard(){
     renderUgcLeafletMap(globalMap);
    }else{const noMap=document.createElement('p');noMap.textContent='Peta global belum dapat ditampilkan karena koordinat objek belum tersedia.';noMap.style.cssText='font-size:11px;color:#b45309;';globalSection.appendChild(noMap);}
    article.appendChild(globalSection);
-   }
    const full=document.createElement('div');full.hidden=true;full.style.cssText='margin-top:10px;border-top:1px solid #e2e8f0;padding-top:10px;display:none;';
    const addHeading=(parent,label)=>{const h=document.createElement('h3');h.textContent=label;h.style.cssText='font-size:13px;font-weight:800;color:#0c4a6e;margin:12px 0 6px;';parent.appendChild(h);return h;};
    const addText=(parent,label,value)=>{if(value===null||value===undefined||value==='')return;const p=document.createElement('p');p.style.cssText='font-size:12px;color:#475569;line-height:1.5;margin:3px 0;';p.textContent=label+': '+value;parent.appendChild(p);};
