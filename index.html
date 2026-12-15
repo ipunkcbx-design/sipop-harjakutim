@@ -1533,11 +1533,13 @@
               <div><h1 class="text-xl sm:text-2xl font-bold text-slate-900">Preventive Maintenance UGC</h1><p class="text-sm text-slate-500 mt-1">Dashboard hasil pekerjaan dan pemantauan laporan UGC.</p></div>
               <a href="pm-ugc.html?v=5" class="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white px-5 py-3 text-sm font-bold shadow-sm">＋ Input Laporan PM UGC</a>
             </div>
-            <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="grid grid-cols-2 xl:grid-cols-3 gap-3">
               <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs text-slate-500 font-semibold">Total Laporan</div><div id="ugcDashReports" class="mt-2 text-2xl font-extrabold text-slate-900">—</div><div class="text-[10px] text-slate-400 mt-1">Laporan tersimpan di Supabase</div></div>
               <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs text-slate-500 font-semibold">Objek Dikerjakan</div><div id="ugcDashObjects" class="mt-2 text-2xl font-extrabold text-slate-900">—</div><div class="text-[10px] text-slate-400 mt-1">Objek dalam laporan</div></div>
               <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4"><div class="text-xs text-emerald-700 font-semibold">Selesai</div><div id="ugcDashDone" class="mt-2 text-2xl font-extrabold text-emerald-700">—</div><div class="text-[10px] text-emerald-600 mt-1">Status objek selesai</div></div>
               <div class="rounded-2xl border border-amber-100 bg-amber-50/60 p-4"><div class="text-xs text-amber-700 font-semibold">Belum Selesai</div><div id="ugcDashOpen" class="mt-2 text-2xl font-extrabold text-amber-700">—</div><div class="text-[10px] text-amber-600 mt-1">Status objek belum selesai</div></div>
+              <div class="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4"><div class="text-xs text-indigo-700 font-semibold">Draft Lokal</div><div id="ugcDashLocalReports" class="mt-2 text-2xl font-extrabold text-indigo-700">0</div><div class="text-[10px] text-indigo-600 mt-1">Belum disinkronkan</div></div>
+              <div class="rounded-2xl border border-sky-100 bg-sky-50/60 p-4"><div class="text-xs text-sky-700 font-semibold">Objek dalam Draft</div><div id="ugcDashLocalObjects" class="mt-2 text-2xl font-extrabold text-sky-700">0</div><div class="text-[10px] text-sky-600 mt-1">Objek dari draft lokal</div></div>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3"><div><div class="font-bold text-slate-800">Status Data PM UGC</div><p id="ugcDashStatus" class="text-xs text-slate-500 mt-1">Menunggu koneksi Supabase.</p></div><button id="ugcDashRefresh" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-sky-800">Muat Ulang</button></div>
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -1556,9 +1558,13 @@ function renderUgcLocalDrafts(){
  const box=document.getElementById('ugcDashDrafts'),count=document.getElementById('ugcDraftCount');if(!box)return;
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let rows=[];try{const v=JSON.parse(localStorage.getItem('sipop_pm_ugc_drafts_v1')||'[]');rows=Array.isArray(v)?v:[];}catch(e){console.warn('Draft PM UGC tidak dapat dibaca:',e);}
+ const localObjects=rows.reduce((n,r)=>n+((r.objects||[]).length),0);
+ const localReports=document.getElementById('ugcDashLocalReports'),localObjectEl=document.getElementById('ugcDashLocalObjects');
+ if(localReports)localReports.textContent=rows.length;
+ if(localObjectEl)localObjectEl.textContent=localObjects;
  if(count)count.textContent=rows.length+' draft lokal';
  if(!rows.length){box.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada draft laporan di perangkat ini.</div>';return;}
- box.innerHTML=rows.map(r=>'<article class="rounded-xl border border-slate-200 p-3"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">'+safe(r.date||'Tanggal belum diisi')+' • '+safe(r.area||'Area belum diisi')+'</div><div class="text-xs text-slate-500 mt-1">'+((r.objects||[]).length)+' objek • '+safe(Array.isArray(r.team)?r.team.join(', '):(r.team||'Pelaksana belum diisi'))+'</div><div class="text-xs text-slate-700 mt-1"><b>Pekerjaan:</b> '+safe(r.notes||'Belum diisi')+'</div></div><a class="shrink-0 text-sm font-bold text-sky-700" href="pm-ugc.html?v=7&amp;draft='+encodeURIComponent(r.id)+'">Buka</a></div></article>').join('');
+ box.innerHTML=rows.map(r=>'<article class="rounded-xl border border-slate-200 p-3"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">'+safe(r.date||'Tanggal belum diisi')+' • '+safe(r.area||'Area belum diisi')+'</div><div class="text-xs text-slate-500 mt-1">'+((r.objects||[]).length)+' objek • '+safe(Array.isArray(r.team)?r.team.join(', '):(r.team||'Pelaksana belum diisi'))+'</div><div class="text-xs text-slate-700 mt-1"><b>Pekerjaan:</b> '+safe(r.notes||'Belum diisi')+'</div></div><a class="shrink-0 text-sm font-bold text-sky-700" href="pm-ugc.html?v=8&amp;draft='+encodeURIComponent(r.id)+'">Buka</a></div></article>').join('');
 }
 async function loadUgcDashboard(){
  const status=document.getElementById('ugcDashStatus'),results=document.getElementById('ugcDashResults');
