@@ -117,10 +117,24 @@ function renderWorkPreview(data){
  el('workMetrics').innerHTML='';
  Object.entries(data.summary).filter(([k,v])=>v&&k!=='pekerjaan').forEach(([k,v])=>{const line=document.createElement('div');line.className='flex justify-between gap-3 border-b border-slate-100 py-1';const a=document.createElement('span');a.className='text-slate-500';a.textContent=k.replaceAll('_',' ');const b=document.createElement('span');b.className='text-right font-semibold';b.textContent=v;line.append(a,b);el('workMetrics').appendChild(line);});
 }
-el('parseWork').addEventListener('click',()=>{
- try{const raw=el('workRaw').value;if(!raw.trim())throw Error('Tempel laporan WhatsApp pekerjaan terlebih dahulu.');parsedWork=parseWorkWhatsApp(raw);renderWorkPreview(parsedWork);el('workParseStatus').textContent='Terbaca '+parsedWork.objects.length+' titik lokasi. Periksa sebelum disimpan.';}
- catch(e){parsedWork=null;el('workPreview').classList.add('hidden');el('workParseStatus').textContent='Gagal membaca: '+e.message;}
-});
+el('parseWork').onclick=()=>{
+ const btn=el('parseWork');btn.disabled=true;btn.textContent='Membaca pesan...';
+ try{
+  const raw=el('workRaw').value;
+  if(!raw.trim())throw Error('Tempel seluruh laporan WhatsApp pekerjaan terlebih dahulu.');
+  parsedWork=parseWorkWhatsApp(raw);
+  el('workDate').value=parsedWork.date;
+  if(parsedWork.team)el('workTeam').value=parsedWork.team;
+  renderWorkPreview(parsedWork);
+  el('workParseStatus').textContent='Berhasil membaca '+parsedWork.objects.length+' titik lokasi. Periksa hasilnya, lalu tekan Simpan Pelaksanaan Pekerjaan.';
+  el('workParseStatus').className='text-xs font-semibold text-emerald-700';
+  el('workPreview').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }catch(e){
+  parsedWork=null;el('workPreview').classList.add('hidden');
+  el('workParseStatus').textContent='Belum dapat diproses: '+(e.message||e);
+  el('workParseStatus').className='text-xs font-semibold text-rose-700';
+ }finally{btn.disabled=false;btn.textContent='Proses & Periksa';}
+};
 el('saveWork').addEventListener('click',async()=>{
  const btn=el('saveWork');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
