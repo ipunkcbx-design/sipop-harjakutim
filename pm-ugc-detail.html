@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Detail Pekerjaan PM UGC • SIPOP</title>
+<script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>body{background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:14px}.map{height:260px;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden}.node{min-width:125px;max-width:180px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;padding:10px;text-align:center;font-size:12px}.arrow{font-size:20px;color:#0284c7;font-weight:bold;align-self:center}</style></head>
+<body><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
+<div class="flex items-center justify-between"><a href="index.html#pmugc" class="text-sm font-bold text-sky-800">← Kembali ke daftar pekerjaan</a><span class="text-[10px] font-bold text-slate-400">SIPOP • PM UGC</span></div>
+<header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Detail pekerjaan</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
+<div id="actions" class="flex flex-wrap gap-2"></div><div id="content" class="space-y-4"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
+</main>
+<script>
+const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const id=new URLSearchParams(location.search).get('id');
+const el=x=>document.getElementById(x);
+const dateFmt=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderFlow(container,objects){
+ const wrap=document.createElement('div');wrap.className='mt-3 flex flex-wrap items-center justify-center gap-2';
+ objects.forEach((o,i)=>{if(i){const a=document.createElement('span');a.className='arrow';a.textContent='→';wrap.appendChild(a)}
+ const n=document.createElement('div');n.className='node';n.innerHTML='<div class="font-extrabold text-sky-900">'+(i+1)+'. '+safe(o.jenis_objek||o.type||'Objek')+'</div><div class="font-bold mt-1">'+safe(o.kode_objek||o.code||'')+'</div><div class="text-slate-600 mt-1">'+safe(o.lokasi||o.location||'')+'</div>';wrap.appendChild(n);});
+ container.appendChild(wrap);
+}
+function renderMap(container,objects){
+ const pts=objects.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
+ if(!pts.length){container.textContent='Koordinat belum tersedia untuk update ini.';container.className+=' flex items-center justify-center text-sm text-slate-500';return;}
+ const map=L.map(container,{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ const ll=pts.map(o=>[Number(o.latitude),Number(o.longitude)]);
+ pts.forEach((o,i)=>L.marker(ll[i]).addTo(map).bindPopup('<b>'+(i+1)+'. '+safe(o.kode_objek||o.code||o.jenis_objek||o.type)+'</b><br>'+safe(o.lokasi||o.location||'')+'<br>'+ll[i].join(', ')));
+ if(ll.length>1)L.polyline(ll,{color:'#087ca5',weight:4}).addTo(map);map.fitBounds(ll,{padding:[24,24]});
+}
+function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
+async function load(){
+ if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
+ const {data:session}=await sb.auth.getSession();if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
+ const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw error;
+ const [{data:objects,error:oe},{data:updates,error:ue}]=await Promise.all([
+ sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
+ sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false})]);
+ if(oe)throw oe;if(ue)throw ue;
+ el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
+ el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
+ const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
+ const pdf=document.createElement('a');pdf.href='index.html#pmugc';pdf.className='rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700';pdf.textContent='Kembali ke Dashboard';
+ el('actions').append(edit,pdf);
+ const base=section('Objek pada laporan utama');if(r.catatan_umum){const p=document.createElement('p');p.className='text-sm text-slate-600';p.textContent=r.catatan_umum;base.appendChild(p)}
+ const rows=document.createElement('div');rows.className='space-y-2';objects.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-sm';x.innerHTML='<b>'+(i+1)+'. '+safe(o.jenis_objek)+' • '+safe(o.kode_objek)+'</b><div class="text-slate-500">'+safe(o.lokasi)+'</div><div class="text-xs text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+' • '+safe(o.status)+'</div>';rows.appendChild(x)});base.appendChild(rows);
+ const f=document.createElement('div');f.className='mt-2';const fh=document.createElement('div');fh.className='text-xs font-extrabold text-sky-900';fh.textContent='Flow Jalur UGC • Laporan Utama';f.appendChild(fh);renderFlow(f,objects);base.appendChild(f);
+ const map=document.createElement('div');map.className='map mt-3';base.appendChild(map);el('content').appendChild(base);renderMap(map,objects);
+ updates.forEach(u=>{
+  const payload=u.ringkasan||{},sum=payload.summary||{},list=payload.objects||[];
+  const box=section('Update '+dateFmt(u.tanggal_update));const team=document.createElement('p');team.className='text-xs text-slate-600';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');box.appendChild(team);
+  const stats=document.createElement('p');stats.className='text-xs text-emerald-800';stats.textContent='Cut Over: '+(sum.cut_over||'—')+' • Pendataan: '+(sum.pendataan||'—')+' • '+list.length+' titik objek';box.appendChild(stats);
+  if(sum.pekerjaan){const job=document.createElement('p');job.className='text-sm text-slate-600';job.textContent=sum.pekerjaan;box.appendChild(job)}
+  const ft=document.createElement('div');ft.className='text-xs font-extrabold text-sky-900 mt-2';ft.textContent='Flow Jalur UGC • Update '+dateFmt(u.tanggal_update);box.appendChild(ft);renderFlow(box,list);
+  const mh=document.createElement('div');mh.className='text-xs font-extrabold text-slate-700 mt-3';mh.textContent='Peta lokasi update • '+list.filter(o=>o.latitude!=null&&o.longitude!=null).length+' titik';box.appendChild(mh);
+  const mp=document.createElement('div');mp.className='map';box.appendChild(mp);renderMap(mp,list);
+  const detail=document.createElement('div');detail.className='space-y-2';list.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-xs';x.innerHTML='<b>'+(i+1)+'. '+safe(o.type)+' • '+safe(o.code)+'</b><div class="text-slate-500">'+safe(o.location)+'</div><div class="text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+'</div>'+(o.activities||[]).map(a=>'<div class="ml-3 text-slate-600">• '+safe(a)+'</div>').join('');detail.appendChild(x)});box.appendChild(detail);
+  el('content').appendChild(box);
+ });
+ el('status').textContent='Data pekerjaan berhasil dimuat.';
+}
+load().catch(e=>{el('title').textContent='Detail pekerjaan tidak dapat dibuka';el('status').textContent=e.message;});
+</script></body></html>
