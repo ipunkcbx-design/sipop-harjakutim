@@ -1539,7 +1539,6 @@
               <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4"><div class="text-xs text-emerald-700 font-semibold">Selesai</div><div id="ugcDashDone" class="mt-2 text-2xl font-extrabold text-emerald-700">—</div><div class="text-[10px] text-emerald-600 mt-1">Status objek selesai</div></div>
               <div class="rounded-2xl border border-amber-100 bg-amber-50/60 p-4"><div class="text-xs text-amber-700 font-semibold">Belum Selesai</div><div id="ugcDashOpen" class="mt-2 text-2xl font-extrabold text-amber-700">—</div><div class="text-[10px] text-amber-600 mt-1">Status objek belum selesai</div></div>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3"><div><div class="font-bold text-slate-800">Status Data PM UGC</div><p id="ugcDashStatus" class="text-xs text-slate-500 mt-1">Menunggu koneksi Supabase.</p></div><button id="ugcDashRefresh" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-sky-800">Muat Ulang</button></div>
             <div class="rounded-2xl border border-slate-200 bg-white p-4">
               <label for="ugcDashSearch" class="block text-sm font-bold text-slate-800">Cari Objek / Jalur UGC</label>
               <div class="relative mt-2">
@@ -1548,11 +1547,7 @@
               </div>
               <p id="ugcDashSearchInfo" class="mt-2 text-xs text-slate-500">Cari berdasarkan ID JB, MH, jenis objek, kode objek, atau lokasi.</p>
             </div>
-            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"><div class="flex items-center justify-between gap-2"><h2 class="font-bold text-slate-900">Hasil Pekerjaan PM UGC</h2><span class="text-[10px] rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1 font-bold">Laporan Masuk</span></div><div id="ugcDashResults" class="mt-4 space-y-3"><div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Memuat hasil pekerjaan...</div></div></section>
-              
-              <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"><div class="flex items-center justify-between gap-2"><h2 class="font-bold text-slate-900">Pekerjaan Belum Diinput</h2><span class="text-[10px] rounded-full bg-amber-50 text-amber-700 px-2.5 py-1 font-bold">Menunggu Laporan</span></div><p class="text-xs text-slate-500 mt-2">Daftar ini akan diisi dari jadwal/rencana PM UGC setelah master jadwal tersedia.</p><div id="ugcDashPending" class="mt-4 rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada sumber jadwal pekerjaan UGC yang terhubung.</div></section>
-            </div>
+            <div id="ugcDashResults" class="hidden" aria-hidden="true"></div>
           </section>
 
           <script id="ugcDashboardLogic">
@@ -1785,8 +1780,8 @@ function ugcPdfEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 async function loadUgcDashboard(){
  const status=document.getElementById('ugcDashStatus'),results=document.getElementById('ugcDashResults');
- if(!status||!results)return;
- status.textContent='Mengambil laporan PM UGC dari Supabase...';
+ if(!results)return;
+ if(status)status.textContent='Mengambil laporan PM UGC dari Supabase...';
  try{
   const sb=appState.supabaseClient||window.supabase.createClient(DEFAULT_SB_URL,DEFAULT_SB_KEY);
   const {data:reports,error:rErr}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum').order('tanggal_pelaksanaan',{ascending:false}).limit(100);
@@ -1848,7 +1843,7 @@ async function loadUgcDashboard(){
    searchInput.addEventListener('input',applySearch);
   }
   if(searchInput)searchInput.dispatchEvent(new Event('input'));
-  status.textContent='Data berhasil dimuat • '+new Date().toLocaleString('id-ID');
+  if(status)status.textContent='Data berhasil dimuat • '+new Date().toLocaleString('id-ID');
  }catch(e){console.error('Dashboard PM UGC:',e);status.textContent='Gagal memuat data: '+(e.message||'Periksa login dan izin akses Supabase.');results.textContent='Data belum dapat dimuat dari Supabase.';}
 }
 async function deleteUgcReport(reportId,button){
