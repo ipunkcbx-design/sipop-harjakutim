@@ -118,5 +118,26 @@ async function load(){
  const editCompletion=document.createElement('a');editCompletion.href='pm-ugc-completion.html?id='+encodeURIComponent(id);editCompletion.className='inline-block rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white mt-2';editCompletion.textContent='Input / Edit As-Built & Mapping Core';stage4.appendChild(editCompletion);el('content').appendChild(stage4);
  el('status').textContent='Data pekerjaan berhasil dimuat.';
 }
-load().catch(e=>{el('title').textContent='Detail pekerjaan tidak dapat dibuka';el('status').textContent=e.message;});
+async function runDetailLoad(){
+ el('title').textContent='Memuat...';
+ el('status').textContent='Memuat data pekerjaan dari Supabase...';
+ const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu tunggu habis saat mengambil data. Periksa koneksi internet dan sesi login SIPOP, lalu tekan Coba Lagi.')),20000));
+ try{
+  await Promise.race([load(),timeout]);
+ }catch(e){
+  console.error('PM UGC detail load:',e);
+  el('title').textContent='Detail pekerjaan belum dapat dibuka';
+  el('subtitle').textContent='Data belum berhasil dimuat.';
+  el('status').textContent=e.message||'Terjadi kesalahan saat memuat data.';
+  let retry=document.getElementById('retryDetailLoad');
+  if(!retry){
+   retry=document.createElement('button');retry.id='retryDetailLoad';retry.type='button';
+   retry.className='rounded-lg bg-sky-800 px-4 py-3 text-sm font-bold text-white';
+   retry.textContent='Coba Muat Ulang';
+   retry.onclick=()=>{retry.remove();runDetailLoad()};
+   el('actions').appendChild(retry);
+  }
+ }
+}
+runDetailLoad();
 </script></body></html>
