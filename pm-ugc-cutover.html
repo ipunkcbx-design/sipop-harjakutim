@@ -260,37 +260,41 @@ async function loadProject(reportId){
  el('status').textContent='Project terhubung • '+rows.length+' catatan layanan';
  await loadIncidents();
 }
-async function withTimeout(promise,label,ms=12000){
- let timer;
- try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' tidak merespons dalam '+(ms/1000)+' detik. Periksa koneksi internet, lalu muat ulang halaman.')),ms);})]);}
- finally{clearTimeout(timer);}
-}
-async function load(){
- el('status').textContent='Memeriksa sesi SIPOP...';
- el('connectionStatus').textContent='Mengambil sesi login dari SIPOP...';
- const sessionResult=await withTimeout(sb.auth.getSession(),'Pemeriksaan sesi login');
- const session=sessionResult?.data?.session,sessionError=sessionResult?.error;
- if(sessionError)throw sessionError;
- if(!session)throw Error('Sesi SIPOP tidak ditemukan. Kembali ke website utama, login ulang, lalu buka Tahap 3 dari Detail Project.');
- user=session.user;
- el('connectionStatus').textContent='Memeriksa hak akses akun...';
- const accessResult=await withTimeout(sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(user.email||'').toLowerCase()).eq('is_active',true).maybeSingle(),'Pemeriksaan hak akses');
- const access=accessResult.data,accessError=accessResult.error;
- if(accessError)throw accessError;
- if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw Error('Akun '+(user.email||'')+' tidak aktif atau bukan Admin/Teknisi SIPOP. Periksa data sipop_user_access.');
+async function connect(){
+ if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const {data,error}=await sb.auth.getSession();if(error)throw error;
+ if(!data.session)throw new Error('Sesi SIPOP tidak ditemukan. Login melalui website utama terlebih dahulu.');
+ user=data.session.user;
+ const {data:access,error:ae}=await sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(user.email||'').toLowerCase()).eq('is_active',true).maybeSingle();if(ae)throw ae;
+ if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak aktif atau bukan Admin/Teknisi SIPOP.');
  role=String(access.role).toLowerCase();
- el('connectionStatus').textContent='Hak akses valid • '+role+' • '+user.email;
+ el('connectionStatus').textContent='Terhubung sebagai '+role+' • '+user.email;
+ await loadReports();
+}
+async function loadReports(){
  el('status').textContent='Memuat daftar project UGC...';
- const projectResult=await withTimeout(sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status').order('updated_at',{ascending:false}).limit(200),'Pembacaan daftar project UGC');
- if(projectResult.error)throw projectResult.error;
- reports=projectResult.data||[];
- const select=el('parentReport');select.innerHTML='<option value="">Pilih project induk...</option>';
- reports.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=(p.nama_project||p.catatan_umum||p.area||'Project UGC')+' • '+(p.area||'Area?')+' • '+(p.tanggal_pelaksanaan||'Tanggal?')+' • '+(p.status_project||p.status||'Status belum diatur');select.appendChild(o)});
- if(requestedId&&reports.some(p=>p.id===requestedId))select.value=requestedId;
+ const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status').order('updated_at',{ascending:false}).limit(200);if(error)throw error;
+ reports=data||[];
+ const ids=reports.map(r=>r.id);
+ const objectsByReport={};
+ if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('report_id,jenis_objek,kode_objek,lokasi').in('report_id',ids);if(q.error)throw q.error;(q.data||[]).forEach(o=>(objectsByReport[o.report_id]??=[]).push(o));}
+ const select=el('parentReport');select.innerHTML='<option value="">Pilih pekerjaan induk...</option>';
+ reports.forEach(r=>{
+  const codes=(objectsByReport[r.id]||[]).map(o=>o.kode_objek).filter(Boolean);
+  const option=document.createElement('option');option.value=r.id;option.textContent=(r.nama_project||r.catatan_umum||'Project UGC')+' • '+(r.area||'Area?')+' • '+formatDate(r.tanggal_pelaksanaan)+' • '+(r.status_project||'Status belum diatur')+' • '+(codes.join(', ')||'Belum ada kode');select.appendChild(option);
+ });
+ if(requestedId&&reports.some(r=>r.id===requestedId))select.value=requestedId;
  else if(reports.length===1)select.value=reports[0].id;
  if(select.value)await loadProject(select.value);
- else{el('project').textContent='Pilih project UGC yang akan diperbarui.';el('parentDetail').textContent='Belum ada project yang dipilih.';el('status').textContent='Menunggu pemilihan project';}
+ else{el('project').textContent='Pilih project UGC yang akan diperbarui.';el('parentDetail').textContent='Pilih pekerjaan untuk melihat objek yang sudah terdaftar.';el('status').textContent='Menunggu pemilihan project';}
 }
-el('parentReport').addEventListener('change',async()=>{try{if(!el('parentReport').value){id=null;workParent=null;el('project').textContent='Pilih project UGC yang akan diperbarui.';el('parentDetail').textContent='Belum ada project yang dipilih.';return;}el('status').textContent='Menghubungkan project...';await loadProject(el('parentReport').value);}catch(e){el('status').textContent='Gagal memuat project: '+(e.message||e);el('status').className='text-xs text-rose-700';}});
-load().catch(e=>{el('status').textContent='Gagal memuat Tahap 3: '+(e.message||e);el('status').className='text-xs text-rose-700';el('connectionStatus').textContent='Koneksi gagal: '+(e.message||e);el('connectionStatus').className='text-xs text-rose-700';});
+el('parentReport').addEventListener('change',async()=>{
+ try{
+  if(!el('parentReport').value){id=null;workParent=null;el('project').textContent='Pilih project UGC yang akan diperbarui.';el('parentDetail').textContent='Pilih pekerjaan untuk melihat objek yang sudah terdaftar.';return;}
+  el('status').textContent='Menghubungkan project...';
+  await loadProject(el('parentReport').value);
+ }catch(e){el('status').textContent='Gagal memuat project: '+(e.message||e);el('status').className='text-xs text-rose-700';}
+});
+connect().catch(e=>{el('status').textContent='Gagal memuat Tahap 3: '+(e.message||e);el('status').className='text-xs text-rose-700';el('connectionStatus').textContent='Koneksi gagal: '+(e.message||e);el('connectionStatus').className='text-xs text-rose-700';});
 </script></body></html>
