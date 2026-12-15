@@ -798,6 +798,53 @@
     #view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3 > div > div:last-child{font-size:clamp(18px,5vw,26px) !important;line-height:1.15 !important;margin-top:6px !important;white-space:nowrap !important}
     @media(max-width:380px){#view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3{gap:6px !important}#view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3 > div{padding:9px 7px !important}#view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3 > div > div:first-child{font-size:8px !important}#view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3 > div > div:last-child{font-size:18px !important}}
 
+
+    /* Mobile viewport containment: isolate header, content and navigation from desktop sizing */
+    @media (max-width: 1023px) {
+      #appShell { display:block; width:100%; max-width:100%; overflow-x:clip; }
+      #appShell > .min-h-screen {
+        display:flex !important; flex-direction:row !important;
+        align-items:stretch !important; width:100% !important;
+        min-width:0 !important; max-width:100% !important;
+        margin:0 !important; overflow-x:clip;
+      }
+      #appShell > .min-h-screen > .flex-1 {
+        display:flex !important; flex:1 1 0% !important;
+        flex-direction:column !important; width:100% !important;
+        min-width:0 !important; max-width:100% !important;
+        margin:0 !important; padding-left:0 !important;
+      }
+      #appShell header { position:sticky; top:0; width:100%; min-width:0; max-width:100%; box-sizing:border-box; }
+      #headerMobileGrid {
+        display:flex !important; flex-direction:column !important;
+        width:100% !important; max-width:100% !important;
+        min-width:0 !important; margin:0 !important;
+        box-sizing:border-box; gap:10px !important;
+      }
+      #headerTopRow {
+        display:flex !important; flex-direction:row !important;
+        align-items:center !important; justify-content:space-between !important;
+        width:100% !important; min-width:0 !important; gap:12px !important;
+      }
+      #headerTopRow > button { flex:0 0 42px; width:42px; }
+      #headerPlnLogo { flex:0 1 auto !important; min-width:0 !important; margin-left:auto !important; }
+      #headerPlnLogo img { display:block; width:clamp(118px, 38vw, 150px) !important; max-width:100% !important; height:auto !important; max-height:42px !important; object-fit:contain; }
+      #headerBottomRow {
+        display:flex !important; flex-direction:row !important;
+        align-items:center !important; justify-content:space-between !important;
+        width:100% !important; min-width:0 !important; gap:8px !important;
+      }
+      #headerAccountControls { display:flex !important; flex:0 1 auto !important; min-width:0 !important; }
+      #appShell main {
+        display:flex; flex:1 1 auto; flex-direction:column;
+        width:100% !important; min-width:0 !important; max-width:100% !important;
+        margin:0 auto !important; box-sizing:border-box;
+        padding:14px 12px !important; overflow-x:clip;
+      }
+      #appShell main > section { width:100%; min-width:0; max-width:100%; box-sizing:border-box; }
+      #appShell main > section > * { min-width:0; max-width:100%; }
+    }
+
     /* Mobile layout recovery: full-width content and predictable bottom-sheet navigation */
     @media (max-width: 1023px) {
       html, body { width: 100%; min-width: 0; overflow-x: hidden; }
