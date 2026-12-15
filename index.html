@@ -1540,6 +1540,14 @@
               <div class="rounded-2xl border border-amber-100 bg-amber-50/60 p-4"><div class="text-xs text-amber-700 font-semibold">Belum Selesai</div><div id="ugcDashOpen" class="mt-2 text-2xl font-extrabold text-amber-700">—</div><div class="text-[10px] text-amber-600 mt-1">Status objek belum selesai</div></div>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3"><div><div class="font-bold text-slate-800">Status Data PM UGC</div><p id="ugcDashStatus" class="text-xs text-slate-500 mt-1">Menunggu koneksi Supabase.</p></div><button id="ugcDashRefresh" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-sky-800">Muat Ulang</button></div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4">
+              <label for="ugcDashSearch" class="block text-sm font-bold text-slate-800">Cari Objek / Jalur UGC</label>
+              <div class="relative mt-2">
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">⌕</span>
+                <input id="ugcDashSearch" type="search" autocomplete="off" placeholder="Cari ID JB, MH, kode objek, nama lokasi..." class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100">
+              </div>
+              <p id="ugcDashSearchInfo" class="mt-2 text-xs text-slate-500">Cari berdasarkan ID JB, MH, jenis objek, kode objek, atau lokasi.</p>
+            </div>
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
               <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"><div class="flex items-center justify-between gap-2"><h2 class="font-bold text-slate-900">Hasil Pekerjaan PM UGC</h2><span class="text-[10px] rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1 font-bold">Laporan Masuk</span></div><div id="ugcDashResults" class="mt-4 space-y-3"><div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Memuat hasil pekerjaan...</div></div></section>
               
@@ -1782,6 +1790,7 @@ async function loadUgcDashboard(){
   for(const r of reports){
    const list=objects.filter(o=>o.report_id===r.id);
    const article=document.createElement('article');article.className='rounded-xl border border-slate-200 p-3';
+   article.dataset.reportSearch=[r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
    const title=document.createElement('div');title.className='font-bold text-slate-800';title.textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');article.appendChild(title);
    const team=document.createElement('div');team.className='text-xs text-slate-500 mt-1';team.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek';article.appendChild(team);
    if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2';note.textContent=r.catatan_umum;article.appendChild(note);}
@@ -1794,6 +1803,7 @@ async function loadUgcDashboard(){
    if(!list.length){detail.textContent='Belum ada rincian objek.';}
    for(const o of list){
     const row=document.createElement('div');row.className='flex items-start justify-between gap-2 border-t border-slate-100 pt-2';
+    row.dataset.objectSearch=[o.jenis_objek,o.kode_objek,o.lokasi,o.status,o.latitude,o.longitude,o.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
     const left=document.createElement('div');left.className='min-w-0';
     const name=document.createElement('div');name.className='text-xs font-semibold text-slate-800';name.textContent=(o.jenis_objek||'Objek')+(o.kode_objek?' • '+o.kode_objek:'');left.appendChild(name);
     const loc=document.createElement('div');loc.className='text-xs text-slate-500';loc.textContent=o.lokasi||'Lokasi belum diisi';left.appendChild(loc);
@@ -1814,6 +1824,37 @@ async function loadUgcDashboard(){
    flow.appendChild(mapBox);article.appendChild(flow);results.appendChild(article);
    if(routeObjects.length)renderUgcLeafletMap(mapCanvas);
   }
+  const searchInput=document.getElementById('ugcDashSearch');
+  if(searchInput&&!searchInput.dataset.bound){
+   searchInput.dataset.bound='1';
+   const applySearch=()=>{
+    const q=searchInput.value.trim().toLocaleLowerCase('id-ID');
+    const cards=[...results.querySelectorAll('article[data-report-search]')];
+    let visibleCards=0,visibleObjects=0;
+    cards.forEach(card=>{
+     const reportMatch=!q||card.dataset.reportSearch.includes(q);
+     const rows=[...card.querySelectorAll('[data-object-search]')];
+     let cardObjects=0;
+     rows.forEach(row=>{
+      const match=reportMatch||!q||row.dataset.objectSearch.includes(q);
+      row.hidden=!match;
+      if(match)cardObjects++;
+     });
+     const visible=reportMatch||cardObjects>0;
+     card.hidden=!visible;
+     if(visible){visibleCards++;visibleObjects+=cardObjects;}
+    });
+    const info=document.getElementById('ugcDashSearchInfo');
+    if(info)info.textContent=q?'Ditemukan '+visibleObjects+' objek pada '+visibleCards+' laporan.':'Cari berdasarkan ID JB, MH, jenis objek, kode objek, atau lokasi.';
+    let empty=document.getElementById('ugcDashSearchEmpty');
+    if(q&&visibleCards===0){
+     if(!empty){empty=document.createElement('div');empty.id='ugcDashSearchEmpty';empty.className='rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-500';empty.textContent='Data tidak ditemukan. Coba kata kunci ID JB, MH, atau nama lokasi lain.';results.appendChild(empty);}
+     empty.hidden=false;
+    }else if(empty){empty.hidden=true;}
+   };
+   searchInput.addEventListener('input',applySearch);
+  }
+  if(searchInput)searchInput.dispatchEvent(new Event('input'));
   status.textContent='Data berhasil dimuat • '+new Date().toLocaleString('id-ID');
  }catch(e){console.error('Dashboard PM UGC:',e);status.textContent='Gagal memuat data: '+(e.message||'Periksa login dan izin akses Supabase.');results.textContent='Data belum dapat dimuat dari Supabase.';}
 }
