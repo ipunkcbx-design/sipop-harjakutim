@@ -94,7 +94,7 @@ function parseWhatsApp(raw){
   if(h){
    const desc=h[1].trim(),code=(desc.match(/\b(?:CKGJ|TNAJ|CKGS)\s*\d+\b/i)||[])[0]?.replace(/\s+/g,' ').toUpperCase()||'';
    let type='Kabel UGC';if(/\bJB\b/i.test(desc))type='JB';else if(/\bMH\b/i.test(desc))type='MH';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';
-   let location=desc.replace(/^JB\s*/i,'').replace(/^MH\s*/i,'').trim();
+   let location=desc.replace(/^JB\s*/i,'').replace(/^MH\s*/i,'').replace(code,'').trim().replace(/\s{2,}/g,' ');
    current={type,code,location,latitude:h[2],longitude:h[3],activities:[]};objects.push(current);continue;
   }
   if(current){
