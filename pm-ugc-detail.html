@@ -139,7 +139,12 @@ async function load(){
  const incidentTitle=document.createElement('h3');incidentTitle.className='font-extrabold text-sm';incidentTitle.textContent='Incident Impact • WhatsApp / ICRM ('+(incidentImpacts||[]).length+' tiket)';incidentBox.appendChild(incidentTitle);
  if((incidentImpacts||[]).length){(incidentImpacts||[]).forEach((x,i)=>{const card=document.createElement('div');card.className='rounded-lg border border-rose-100 bg-rose-50/40 p-3';const title=document.createElement('b');title.className='text-sm';title.textContent=(i+1)+'. '+x.incident_id+' • '+(x.status_tiket||'Open');const desc=document.createElement('p');desc.className='text-xs text-slate-600 whitespace-pre-wrap mt-1';desc.textContent=x.deskripsi||'';card.append(title,desc);incidentBox.appendChild(card)});}else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Belum ada tiket ICRM yang diimpor.';incidentBox.appendChild(p);}
  stage3.appendChild(incidentBox);
- const cutoverUpdates=(updates||[]).filter(u=>u.ringkasan?.tahap==='cutover');
+ const cutoverUpdates=(updates||[]).filter(u=>{
+  const p=u.ringkasan||{},s=p.summary||{};
+  const stage=String(p.tahap||p.stage||'').toLowerCase().replaceAll(' ','').replaceAll('_','').replaceAll('-','');
+  const job=String(p.job||s.pekerjaan||'').toLowerCase();
+  return stage==='cutover'||job.includes('cut over')||job.includes('cutover');
+ });
  const workTitle=document.createElement('h3');workTitle.className='font-extrabold text-sm mt-4';workTitle.textContent='Pelaksanaan Cut Over dari WhatsApp ('+cutoverUpdates.length+' update)';stage3.appendChild(workTitle);
  if(cutoverUpdates.length){cutoverUpdates.forEach(u=>{
   const payload=u.ringkasan||{},sum=payload.summary||{},list=payload.objects||[];
