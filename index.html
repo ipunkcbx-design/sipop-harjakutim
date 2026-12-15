@@ -1547,31 +1547,47 @@
           </section>
 
           <script id="ugcDashboardLogic">
-          async function loadUgcDashboard(){
-            const status=document.getElementById('ugcDashStatus'),results=document.getElementById('ugcDashResults');
-            if(!status||!results)return;
-            status.textContent='Mengambil laporan PM UGC dari Supabase...';
-            try{
-              const sb=appState.supabaseClient||window.supabase.createClient(DEFAULT_SB_URL,DEFAULT_SB_KEY);
-              const {data:reports,error:rErr}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,created_at').order('tanggal_pelaksanaan',{ascending:false}).limit(100);
-              if(rErr)throw rErr;
-              const ids=(reports||[]).map(r=>r.id);
-              let objects=[];
-              if(ids.length){const {data,error}=await sb.from('trx_pm_ugc_objects').select('id,report_id,jenis_objek,kode_objek,lokasi,latitude,longitude,status').in('report_id',ids);if(error)throw error;objects=data||[];}
-              const done=objects.filter(o=>String(o.status||'').toLowerCase()==='done'||String(o.status||'').toLowerCase()==='selesai').length;
-              document.getElementById('ugcDashReports').textContent=reports.length;
-              document.getElementById('ugcDashObjects').textContent=objects.length;
-              document.getElementById('ugcDashDone').textContent=done;
-              document.getElementById('ugcDashOpen').textContent=objects.length-done;
-              results.innerHTML=reports.length?reports.map(r=>{
-                const list=objects.filter(o=>o.report_id===r.id);
-                return '<article class="rounded-xl border border-slate-200 p-3"><div class="font-bold text-slate-800">'+esc(r.tanggal_pelaksanaan)+' • '+esc(r.area)+'</div><div class="text-xs text-slate-500 mt-1">'+esc(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek</div>'+(r.catatan_umum?'<p class="text-xs text-slate-600 mt-2">'+esc(r.catatan_umum)+'</p>':'')+'<div class="mt-3 space-y-2">'+(list.length?list.map(o=>'<div class="flex items-start justify-between gap-2 border-t border-slate-100 pt-2"><div class="min-w-0"><div class="text-xs font-semibold text-slate-800">'+esc(o.jenis_objek||'Objek')+(o.kode_objek?' • '+esc(o.kode_objek):'')+'</div><div class="text-xs text-slate-500">'+esc(o.lokasi||'Lokasi belum diisi')+'</div>'+(o.latitude!=null&&o.longitude!=null?'<a class="text-xs text-sky-700 underline" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+encodeURIComponent(o.latitude+','+o.longitude)+'">Buka Maps</a>':'')+'</div><span class="shrink-0 text-[10px] rounded-full px-2 py-1 bg-slate-100 text-slate-600">'+esc(o.status||'Plan')+'</span></div>').join(''):'<p class="text-xs text-slate-400">Belum ada rincian objek.</p>')+'</div></article>';
-              }).join(''):'<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada laporan PM UGC yang tersinkronisasi.</div>';
-              status.textContent='Data berhasil dimuat • '+new Date().toLocaleString('id-ID');
-            }catch(e){console.error('Dashboard PM UGC:',e);status.textContent='Gagal memuat data: '+(e.message||'Periksa login dan izin akses Supabase.');results.innerHTML='<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">Data belum dapat dimuat dari Supabase. '+esc(e.message||'')</div>';}
-          }
-          document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('ugcDashRefresh');if(b)b.addEventListener('click',loadUgcDashboard);});
-          </script>
+async function loadUgcDashboard(){
+ const status=document.getElementById('ugcDashStatus'),results=document.getElementById('ugcDashResults');
+ if(!status||!results)return;
+ status.textContent='Mengambil laporan PM UGC dari Supabase...';
+ try{
+  const sb=appState.supabaseClient||window.supabase.createClient(DEFAULT_SB_URL,DEFAULT_SB_KEY);
+  const {data:reports,error:rErr}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum').order('tanggal_pelaksanaan',{ascending:false}).limit(100);
+  if(rErr)throw rErr;
+  const ids=(reports||[]).map(r=>r.id);let objects=[];
+  if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('id,report_id,jenis_objek,kode_objek,lokasi,latitude,longitude,status').in('report_id',ids);if(q.error)throw q.error;objects=q.data||[];}
+  const done=objects.filter(o=>['done','selesai'].includes(String(o.status||'').toLowerCase())).length;
+  document.getElementById('ugcDashReports').textContent=reports.length;
+  document.getElementById('ugcDashObjects').textContent=objects.length;
+  document.getElementById('ugcDashDone').textContent=done;
+  document.getElementById('ugcDashOpen').textContent=objects.length-done;
+  results.innerHTML='';
+  if(!reports.length){results.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada laporan PM UGC yang tersinkronisasi.</div>';}
+  for(const r of reports){
+   const list=objects.filter(o=>o.report_id===r.id);
+   const article=document.createElement('article');article.className='rounded-xl border border-slate-200 p-3';
+   const title=document.createElement('div');title.className='font-bold text-slate-800';title.textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');article.appendChild(title);
+   const team=document.createElement('div');team.className='text-xs text-slate-500 mt-1';team.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek';article.appendChild(team);
+   if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2';note.textContent=r.catatan_umum;article.appendChild(note);}
+   const detail=document.createElement('div');detail.className='mt-3 space-y-2';
+   if(!list.length){detail.textContent='Belum ada rincian objek.';}
+   for(const o of list){
+    const row=document.createElement('div');row.className='flex items-start justify-between gap-2 border-t border-slate-100 pt-2';
+    const left=document.createElement('div');left.className='min-w-0';
+    const name=document.createElement('div');name.className='text-xs font-semibold text-slate-800';name.textContent=(o.jenis_objek||'Objek')+(o.kode_objek?' • '+o.kode_objek:'');left.appendChild(name);
+    const loc=document.createElement('div');loc.className='text-xs text-slate-500';loc.textContent=o.lokasi||'Lokasi belum diisi';left.appendChild(loc);
+    if(o.latitude!=null&&o.longitude!=null){const map=document.createElement('a');map.className='text-xs text-sky-700 underline';map.target='_blank';map.rel='noopener';map.href='https://www.google.com/maps?q='+encodeURIComponent(o.latitude+','+o.longitude);map.textContent='Buka Maps';left.appendChild(map);}
+    const badge=document.createElement('span');badge.className='shrink-0 text-[10px] rounded-full px-2 py-1 bg-slate-100 text-slate-600';badge.textContent=o.status||'Plan';
+    row.append(left,badge);detail.appendChild(row);
+   }
+   article.appendChild(detail);results.appendChild(article);
+  }
+  status.textContent='Data berhasil dimuat • '+new Date().toLocaleString('id-ID');
+ }catch(e){console.error('Dashboard PM UGC:',e);status.textContent='Gagal memuat data: '+(e.message||'Periksa login dan izin akses Supabase.');results.textContent='Data belum dapat dimuat dari Supabase.';}
+}
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('ugcDashRefresh');if(b)b.addEventListener('click',loadUgcDashboard);});
+</script>
           <!-- VIEW 5: REPORT HARIAN                                           -->
           <!-- =============================================================== -->
           <section id="view-harian" class="hidden space-y-5">
