@@ -158,7 +158,7 @@ async function loadReports(){
  const select=$('parentReport');select.innerHTML='<option value="">Pilih pekerjaan induk...</option>';
  reports.forEach(r=>{
   const codes=(objectsByReport[r.id]||[]).map(o=>o.kode_objek).filter(Boolean);
-  const option=document.createElement('option');option.value=r.id;option.textContent=formatDate(r.tanggal_pelaksanaan)+' • '+(r.area||'Area?')+' • '+(r.catatan_umum||'Pekerjaan')+' • '+(codes.join(', ')||'Belum ada kode');select.appendChild(option);
+  const option=document.createElement('option');option.value=r.id;option.textContent=(r.nama_project||r.catatan_umum||'Project UGC')+' • '+(r.area||'Area?')+' • '+formatDate(r.tanggal_pelaksanaan)+' • '+(r.status_project||'Status belum diatur')+' • '+(codes.join(', ')||'Belum ada kode');select.appendChild(option);
  });
  const requestedId=new URLSearchParams(location.search).get('id');
  if(requestedId&&reports.some(r=>r.id===requestedId))select.value=requestedId;
