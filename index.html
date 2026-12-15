@@ -1812,7 +1812,6 @@ async function loadUgcDashboard(){
      if(!exists)updatePoints.push({id:'daily-'+u.id+'-'+i,report_id:r.id,jenis_objek:p.type||p.jenis_objek||'Objek Update',kode_objek:code,lokasi:location,latitude:lat,longitude:lng,status:'Update Harian',update_date:u.tanggal_update,update_team:u.tim_pelaksana,update_activities:Array.isArray(p.activities)?p.activities:[]});
     });
    });
-   list=[...list,...updatePoints];
    const article=document.createElement('article');article.className='rounded-xl border border-slate-200';article.style.cssText='padding:8px 10px;margin-bottom:8px;border-radius:12px;';
    article.dataset.reportSearch=[r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
    const updateDates=updates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
@@ -1852,6 +1851,29 @@ async function loadUgcDashboard(){
    }else{const noMap=document.createElement('p');noMap.textContent='Peta global belum dapat ditampilkan karena koordinat objek belum tersedia.';noMap.style.cssText='font-size:11px;color:#b45309;';globalSection.appendChild(noMap);}
    const objectDetailsForFlow=article.querySelector('details');
    if(objectDetailsForFlow)objectDetailsForFlow.appendChild(globalSection);else article.appendChild(globalSection);
+   if(updatePoints.length){
+    const progressSection=document.createElement('section');progressSection.style.cssText='margin-top:12px;padding:10px;border:1px solid #fcd9a5;border-radius:12px;background:#fffbeb;';
+    const progressTitle=document.createElement('div');progressTitle.textContent='PROGRESS / JALUR BARU ('+updatePoints.length+' titik)';progressTitle.style.cssText='font-size:12px;font-weight:800;color:#92400e;margin-bottom:8px;';progressSection.appendChild(progressTitle);
+    const groupedUpdates=updates.slice().sort((a,b)=>String(a.tanggal_update||'').localeCompare(String(b.tanggal_update||'')));
+    groupedUpdates.forEach(u=>{
+     let payload=u.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload);}catch(e){payload={};}}
+     const pts=Array.isArray(payload.objects)?payload.objects:[];
+     if(!pts.length)return;
+     const dateLabel=document.createElement('div');dateLabel.textContent='Update '+(u.tanggal_update||'')+' • '+(u.tim_pelaksana||'Tim tidak dicatat');dateLabel.style.cssText='font-size:11px;font-weight:700;color:#92400e;margin:8px 0 5px;';progressSection.appendChild(dateLabel);
+     const flow=document.createElement('div');flow.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:8px;';
+     pts.forEach((p,i)=>{if(i){const ar=document.createElement('span');ar.textContent='→';ar.style.cssText='font-weight:800;color:#b45309;';flow.appendChild(ar);}const node=document.createElement('span');node.textContent=(i+1)+'. '+[p.type||p.jenis_objek||'Titik',p.code||p.kode_objek||'',p.location||p.lokasi||''].filter(Boolean).join(' • ');node.style.cssText='font-size:10px;line-height:1.35;padding:7px 8px;border:1px solid #fcd9a5;border-radius:8px;background:#fff7ed;color:#7c2d12;';flow.appendChild(node);});
+     progressSection.appendChild(flow);
+     const activities=pts.flatMap(p=>Array.isArray(p.activities)?p.activities:[]);
+     if(activities.length){const activity=document.createElement('ul');activity.style.cssText='font-size:10px;color:#78350f;padding-left:18px;margin:4px 0 8px;';activities.forEach(a=>{const li=document.createElement('li');li.textContent=a;activity.appendChild(li);});progressSection.appendChild(activity);}
+    });
+    const progressMapPoints=updatePoints.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude))).map(p=>({lat:Number(p.latitude),lng:Number(p.longitude),label:[p.kode_objek,p.lokasi,p.update_date].filter(Boolean).join(' • ')}));
+    if(progressMapPoints.length){
+     const progressMap=document.createElement('div');progressMap.style.cssText='height:260px;width:100%;border:1px solid #fcd9a5;border-radius:9px;overflow:hidden;background:#e2e8f0;';progressMap.dataset.points=JSON.stringify(progressMapPoints);progressSection.appendChild(progressMap);renderUgcLeafletMap(progressMap);
+     const routeCoords=progressMapPoints.map(p=>p.lat+','+p.lng),params=new URLSearchParams({api:'1',origin:routeCoords[0],destination:routeCoords[routeCoords.length-1],travelmode:'driving'});if(routeCoords.length>2)params.set('waypoints',routeCoords.slice(1,-1).join('|'));
+     const routeLink=document.createElement('a');routeLink.href='https://www.google.com/maps/dir/?'+params.toString();routeLink.target='_blank';routeLink.rel='noopener noreferrer';routeLink.textContent='Buka Jalur Baru di Google Maps ↗';routeLink.style.cssText='display:inline-flex;margin-top:7px;border-radius:8px;background:#92400e;color:white;padding:8px 10px;font-size:11px;font-weight:700;text-decoration:none;';progressSection.appendChild(routeLink);
+    }else{const noCoords=document.createElement('p');noCoords.textContent='Titik jalur baru belum memiliki koordinat yang bisa dipetakan.';noCoords.style.cssText='font-size:10px;color:#92400e;';progressSection.appendChild(noCoords);}
+    if(objectDetailsForFlow)objectDetailsForFlow.appendChild(progressSection);else article.appendChild(progressSection);
+   }
    const full=document.createElement('div');full.hidden=true;full.style.cssText='margin-top:10px;border-top:1px solid #e2e8f0;padding-top:10px;display:none;';
    const addHeading=(parent,label)=>{const h=document.createElement('h3');h.textContent=label;h.style.cssText='font-size:13px;font-weight:800;color:#0c4a6e;margin:12px 0 6px;';parent.appendChild(h);return h;};
    const addText=(parent,label,value)=>{if(value===null||value===undefined||value==='')return;const p=document.createElement('p');p.style.cssText='font-size:12px;color:#475569;line-height:1.5;margin:3px 0;';p.textContent=label+': '+value;parent.appendChild(p);};
