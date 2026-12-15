@@ -67,6 +67,38 @@
 .toolbar-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}.toolbar .back-report{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border:1px solid #ffffff80;border-radius:8px;color:#fff;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}.toolbar .back-report:hover{background:#ffffff18}.toolbar button{white-space:nowrap}@media(max-width:520px){.toolbar{padding:10px 12px;gap:8px}.toolbar-actions{gap:7px}.toolbar .back-report{font-size:11px;padding:9px 10px;min-height:40px}.toolbar button{padding:10px 12px;font-size:12px}}
 .toolbar-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}.toolbar .back-report{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 13px;border:1px solid #ffffff80;border-radius:8px;color:#fff;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}.toolbar button{white-space:nowrap}@media(max-width:520px){.toolbar{padding:10px 12px;gap:8px}.toolbar-actions{gap:7px}.toolbar .back-report{font-size:11px;padding:9px 10px;min-height:40px}.toolbar button{padding:10px 12px;font-size:12px}}
 .table td:first-child{width:26%}.parameter-table th:nth-child(1){width:32%}.parameter-table th:nth-child(2){width:24%}.parameter-table th:nth-child(3){width:20%}.parameter-table th:nth-child(4){width:24%}
+
+/* Improvement ISP PDF layout refinement */
+.page{padding:58px 70px 48px;overflow:hidden}
+.pagetitle{margin:4px 0 18px;font-size:29px}
+.brandmini{font-size:14px;top:40px}
+.cover{display:block!important;padding:0!important}
+.cover h1{position:absolute!important;left:78px;top:220px;margin:0!important;width:650px;font-size:48px;line-height:1.08}
+.cover .subtitle{position:absolute!important;left:80px;top:345px;width:720px;font-size:19px;line-height:1.3}
+.cover .covermeta{position:absolute!important;left:80px;top:465px;margin:0!important;font-size:19px}
+.cover .small{position:absolute!important;left:80px;top:505px;margin:0!important;font-size:13px;line-height:1.45}
+.cover .bottom{left:70px!important;right:70px!important;bottom:22px!important;margin:0!important;padding-top:10px!important;font-size:10px}
+.panel .body{min-height:0!important;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;padding:12px 14px;font-size:13px;line-height:1.38}
+.twocol{gap:14px}
+.twocol .panel:nth-child(3){grid-column:auto}
+.docs-grid{gap:12px}
+.doc{min-height:0}
+.doc img{height:180px}
+.doc .cap{font-size:12px;padding:8px 10px;overflow-wrap:anywhere}
+.docs-grid.count-1{grid-template-columns:1fr}
+.docs-grid.count-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.docs-grid.count-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.docs-grid.count-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.docs-grid.count-5,.docs-grid.count-6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.docs-grid.count-1 .doc img{height:390px}
+.docs-grid.count-2 .doc img{height:300px}
+.docs-grid.count-3 .doc img{height:205px}
+.docs-grid.count-4 .doc img{height:185px}
+.docs-grid.count-5 .doc img,.docs-grid.count-6 .doc img{height:155px}
+.docs-grid.count-1 .doc,.docs-grid.count-2 .doc{min-height:0}
+.docpage-title{margin-bottom:12px}
+.endcover .signatures{bottom:82px!important}
+@media print{.page{margin:0!important}}
 </style></head><body>
 <div class="toolbar"><div><b>SIPOP · LAPORAN IMPROVEMENT ISP</b><div style="font-size:11px;opacity:.8">Dokumen operasional</div></div><div class="toolbar-actions"><a class="back-report" href="improvement-isp.html">← Riwayat Improvement</a><button id="pdfBtn" disabled>Unduh PDF</button></div></div>
 <div id="status" class="status">Memuat laporan dan dokumentasi...</div><div id="report" class="report hidden"></div>
@@ -117,7 +149,8 @@ async function main(){
  row('Kategori improvement',val(report.kategori_improvement),'')+
  row('Pelaksana',listValue(report.pelaksana),'')+
  '</tbody></table>';
- const condition='<div class="twocol"><div class="panel"><h3>HASIL PEMERIKSAAN</h3><div class="body">'+val(report.hasil_pemeriksaan)+'</div></div><div class="panel"><h3>ANALISIS PENYEBAB</h3><div class="body">'+val(report.analisis_penyebab)+'</div></div><div class="panel"><h3>STATUS LAYANAN & UPTIME</h3><div class="body">Status layanan: '+val(report.status_layanan)+'\nUptime perangkat: '+val(report.uptime_perangkat)+'</div></div><div class="panel"><h3>RINGKASAN POWER & CONFIG</h3><div class="body">Sumber power: '+val(summary.power_source)+'\nTegangan Rectifier ICON: '+val(summary.icon_voltage)+' VDC\nTegangan Rectifier PLN: '+val(summary.pln_voltage)+' VDC\nBackup battery 48V: '+val(summary.backup_battery)+'\nFan / pendingin: '+val(summary.fan_condition)+'\nSuhu perangkat: '+val(summary.device_temp)+' °C\nStatus konfigurasi: '+val(summary.config_status)+'\nStatus SIM / link: '+val(summary.sim_link_status)+'\nRekomendasi power: '+val(summary.power_recommendation)+'\nCatatan: '+val(summary.power_config_note)+'</div></div></div>';
+ const condition='<div class="twocol"><div class="panel"><h3>HASIL PEMERIKSAAN</h3><div class="body">'+val(report.hasil_pemeriksaan)+'</div></div><div class="panel"><h3>ANALISIS PENYEBAB</h3><div class="body">'+val(report.analisis_penyebab)+'</div></div></div>';
+ const powerCondition='<div class="twocol"><div class="panel"><h3>STATUS LAYANAN & UPTIME</h3><div class="body">Status layanan: '+val(report.status_layanan)+'\\nUptime perangkat: '+val(report.uptime_perangkat)+'</div></div><div class="panel"><h3>RINGKASAN POWER & CONFIG</h3><div class="body">Sumber power: '+val(summary.power_source)+'\\nTegangan Rectifier ICON: '+val(summary.icon_voltage)+' VDC\\nTegangan Rectifier PLN: '+val(summary.pln_voltage)+' VDC\\nBackup battery 48V: '+val(summary.backup_battery)+'\\nFan / pendingin: '+val(summary.fan_condition)+'\\nSuhu perangkat: '+val(summary.device_temp)+' °C\\nStatus konfigurasi: '+val(summary.config_status)+'\\nStatus SIM / link: '+val(summary.sim_link_status)+'\\nRekomendasi power: '+val(summary.power_recommendation)+'\\nCatatan: '+val(summary.power_config_note)+'</div></div></div>';
  const params=report.parameter_pemeriksaan||[];
  let paramPages='';
  if(params.length){
@@ -125,7 +158,7 @@ async function main(){
    const body='<table class="table parameter-table"><thead><tr><th>Parameter</th><th>Nilai</th><th>Satuan</th><th>Keterangan</th></tr></thead><tbody>'+parameterRows(params.slice(offset,offset+10))+'</tbody></table>';
    paramPages+=page('PARAMETER PEMERIKSAAN',body,'');
   }
- }else paramPages=page('PARAMETER PEMERIKSAAN','<div class="empty">Tidak ada parameter pemeriksaan tambahan.</div>','');
+ }
  const action='<table class="table"><thead><tr><th>Bagian</th><th>Uraian</th><th>Status / catatan</th></tr></thead><tbody>'+
  row('Action improvement',val(report.action_improvement),'Tindakan yang telah dilaksanakan')+
  row('Hasil pengujian',val(report.hasil_pengujian),'')+
@@ -138,7 +171,7 @@ async function main(){
  let docPages='';
  for(const stage of ['awal','proses','akhir']){
   const items=photos[stage]||[];
-  if(!items.length){docPages+=page('DOKUMENTASI · '+labels[stage],'<div class="empty">Tidak ada foto dokumentasi pada tahap ini.</div>','');continue;}
+  if(!items.length)continue;
   for(let offset=0;offset<items.length;offset+=6){
    const batch=items.slice(offset,offset+6);
    const cards=batch.map((d,i)=>'<div class="doc">'+(d.url?'<img crossorigin="anonymous" src="'+esc(d.url)+'" alt="'+labels[stage]+'">':'<div class="empty">Foto tidak dapat dimuat</div>')+'<div class="cap"><b>'+labels[stage]+' · '+(offset+i+1)+'</b>'+val(d.caption||d.name)+'</div></div>').join('');
@@ -146,8 +179,10 @@ async function main(){
   }
  }
  const closing='<section class="page endcover"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Latar resmi laporan SIPOP"><div class="cover-shade"></div><h2>Terima Kasih</h2><p>SIPOP · HARJAKUTIM</p><p>'+val(report.report_code)+' · '+val(report.nama_pop)+'</p><div class="signatures"><div><b>PELAKSANA</b>'+listValue(report.pelaksana)+'</div><div><b>STATUS AKHIR</b>'+val(status)+'</div><div><b>TANGGAL PELAKSANAAN</b>'+fmt(report.tanggal_pelaksanaan)+'</div></div><div class="bottom"><span>PLN ICON PLUS · SBU JAKARTA BANTEN</span><span>TERIMA KASIH</span></div></section>';
- const html=cover+page('RINGKASAN EKSEKUTIF','<p class="summary">SIPOP • HARJAKUTIM | '+val(report.report_code)+'<br>'+val(report.nama_pop)+' | '+val(report.kategori_improvement)+'</p>'+highlights+exec,'02')+page('IDENTITAS PEKERJAAN',identity,'03')+page('KONDISI & ANALISIS',condition,'04')+paramPages+page('ACTION, HASIL & TINDAK LANJUT',action,'')+docPages+closing;
- $('#report').innerHTML=html;$('#report').classList.remove('hidden');
+ const html=cover+page('RINGKASAN EKSEKUTIF','<p class="summary">SIPOP • HARJAKUTIM | '+val(report.report_code)+'<br>'+val(report.nama_pop)+' | '+val(report.kategori_improvement)+'</p>'+highlights+exec,'02')+page('IDENTITAS PEKERJAAN',identity,'03')+page('KONDISI & ANALISIS',condition,'04')+page('STATUS LAYANAN & POWER',powerCondition,'')+paramPages+page('ACTION, HASIL & TINDAK LANJUT',action,'')+docPages+closing;
+ $('#report').innerHTML=html;
+ [...$('#report').querySelectorAll('.page')].forEach((p,i)=>{const n=p.querySelector('.footer span');if(n)n.textContent=String(i+1).padStart(2,'0');});
+ $('#report').classList.remove('hidden');
  $('#status').textContent='Laporan berhasil dimuat. '+allPhotos.length+' foto dokumentasi ditemukan.';
  $('#pdfBtn').disabled=false;
 }
