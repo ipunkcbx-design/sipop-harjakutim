@@ -33,15 +33,24 @@ function section(title){const x=document.createElement('section');x.className='c
 async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
  const {data:session}=await sb.auth.getSession();if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
- const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw error;
- const [{data:objects,error:oe},{data:updates,error:ue},{data:surveyItems,error:se},{data:impacts,error:ie},{data:asbuiltItems,error:ae},{data:coreMappings,error:ce}]=await Promise.all([
- sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
- sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false}),
- sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan'),
- sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan'),
- sb.from('trx_pm_ugc_asbuilt_items').select('*').eq('report_id',id).order('urutan'),
- sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan')]);
- if(oe)throw oe;if(ue)throw ue;if(se)throw se;if(ie)throw ie;if(ae)throw ae;if(ce)throw ce;
+ const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw new Error('Gagal membaca project: '+error.message);
+ el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
+ el('subtitle').textContent='Project ditemukan. Memuat objek dan riwayat pekerjaan...';
+ const [objectsResult,updatesResult]=await Promise.all([
+  sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
+  sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false})
+ ]);
+ if(objectsResult.error)throw new Error('Gagal membaca objek pekerjaan: '+objectsResult.error.message);
+ if(updatesResult.error)throw new Error('Gagal membaca update harian: '+updatesResult.error.message);
+ const objects=objectsResult.data||[],updates=updatesResult.data||[];
+ const optionalResults=await Promise.allSettled([
+  sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_asbuilt_items').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan')
+ ]);
+ const optionalData=optionalResults.map((x,i)=>{if(x.status==='fulfilled'&&!x.value.error)return x.value.data||[];console.warn('PM UGC detail: bagian tambahan '+(i+1)+' belum tersedia',x.reason||x.value?.error);return []});
+ const [surveyItems,impacts,asbuiltItems,coreMappings]=optionalData;
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
  const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
@@ -121,7 +130,7 @@ async function load(){
 async function runDetailLoad(){
  el('title').textContent='Memuat...';
  el('status').textContent='Memuat data pekerjaan dari Supabase...';
- const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu tunggu habis saat mengambil data. Periksa koneksi internet dan sesi login SIPOP, lalu tekan Coba Lagi.')),20000));
+ const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Halaman detail terlalu lama memuat data. Periksa koneksi dan sesi SIPOP, lalu tekan Coba Lagi.')),12000));
  try{
   await Promise.race([load(),timeout]);
  }catch(e){
