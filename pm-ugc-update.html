@@ -77,7 +77,7 @@ End : 16.00 WIB"></textarea>
 const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co';
 const SUPABASE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const $=id=>document.getElementById(id);
-let sb=null,user=null,role=null,reports=[],objectsByReport={},parsed=null;
+let sb=null,user=null,role=null,reports=[],objectsByReport={},parsed=null;const editUpdateId=new URLSearchParams(location.search).get('edit_update');
 const months={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function formatDate(v){if(!v)return '-';const d=new Date(v+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});}
@@ -191,7 +191,7 @@ async function loadHistory(){
   const title=document.createElement('div');title.className='font-bold text-slate-800';title.textContent=formatDate(u.tanggal_update);
   const team=document.createElement('div');team.className='text-xs muted mt-1';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');
   const sums=u.ringkasan?.summary||{};const prog=document.createElement('div');prog.className='text-xs text-sky-800 mt-2';prog.textContent='Cut Over: '+(sums.cut_over||'Belum dicatat')+' • '+(u.ringkasan?.objects?.length||0)+' titik';
-  box.append(title,team,prog);$('historyList').appendChild(box);
+  const edit=document.createElement('a');edit.href='pm-ugc-update.html?id='+encodeURIComponent(id)+'&edit_update='+encodeURIComponent(u.id);edit.className='inline-block mt-2 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit laporan / titik koordinat';box.append(title,team,prog,edit);$('historyList').appendChild(box);
  });
 }
 $('updateDate').value=new Date().toISOString().slice(0,10);
@@ -214,9 +214,10 @@ $('saveUpdate').onclick=async()=>{
  const btn=$('saveUpdate');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
   const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary};
-  const {error}=await sb.from('trx_pm_ugc_daily_updates').insert({report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:$('whatsappText').value,created_by_email:(user.email||'').toLowerCase()});
-  if(error){if(error.code==='23505')throw new Error('Laporan WhatsApp ini sudah pernah disimpan untuk tanggal tersebut.');throw error;}
-  $('saveStatus').innerHTML='Update harian berhasil disimpan. Laporan utama dan histori sebelumnya tidak diubah. <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?id='+encodeURIComponent(reportId)+'#stage-process">Lihat Flow Diagram & Jalur Google Maps ↗</a>';
+  const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:$('whatsappText').value,created_by_email:(user.email||'').toLowerCase(),updated_at:new Date().toISOString()};
+  const result=editUpdateId?await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId):await sb.from('trx_pm_ugc_daily_updates').insert(row);
+  if(result.error)throw result.error;
+  $('saveStatus').innerHTML=(editUpdateId?'Perubahan laporan berhasil disimpan.':'Update harian berhasil disimpan.')+' <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?id='+encodeURIComponent(reportId)+'#stage-process">Lihat Detail Project ↗</a>';
   $('whatsappText').value='';parsed=null;$('previewCard').classList.add('hidden');$('parseStatus').textContent='';
   await loadHistory();
  }catch(e){$('saveStatus').textContent='Gagal menyimpan: '+(e.message||'Periksa koneksi dan akses SIPOP.');}
