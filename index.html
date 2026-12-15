@@ -1572,6 +1572,24 @@ async function loadUgcPdfLibrary(){
  if(!window.jspdf?.jsPDF)await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
  if(!window.jspdf.jsPDF.API.autoTable)await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js');
 }
+
+function showUgcPdfPreview(blob,filename,pageCount){
+ let overlay=document.getElementById('ugcPdfPreview');
+ if(!overlay){
+  overlay=document.createElement('div');overlay.id='ugcPdfPreview';overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(5,20,36,.86);display:flex;align-items:center;justify-content:center;padding:12px';
+  overlay.innerHTML='<section style="width:min(1100px,100%);height:min(94dvh,950px);background:#eef2f7;border-radius:16px;overflow:hidden;display:flex;flex-direction:column"><header style="background:#073f5b;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Preview Laporan PM UGC</b><button id="ugcPdfPreviewClose" type="button" style="background:white;color:#073f5b;border:0;border-radius:8px;padding:9px 14px;font-weight:700">Tutup</button></header><iframe id="ugcPdfPreviewFrame" title="Preview PDF PM UGC" style="border:0;flex:1;width:100%;min-height:0;background:#687786"></iframe><footer style="background:#073f5b;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span id="ugcPdfPreviewInfo" style="font-size:13px">Periksa seluruh halaman sebelum download.</span><button id="ugcPdfPreviewDownload" type="button" style="background:#f4d13d;color:#073f5b;border:0;border-radius:9px;padding:12px 18px;font-weight:800">Download PDF</button></footer></section>';
+  document.body.appendChild(overlay);
+ }
+ const frame=overlay.querySelector('#ugcPdfPreviewFrame');
+ const oldUrl=overlay.dataset.objectUrl;if(oldUrl)URL.revokeObjectURL(oldUrl);
+ const url=URL.createObjectURL(blob);overlay.dataset.objectUrl=url;frame.src=url;
+ overlay.querySelector('#ugcPdfPreviewInfo').textContent=pageCount+' halaman • Landscape A4 • '+filename;
+ overlay.style.display='flex';
+ overlay.querySelector('#ugcPdfPreviewClose').onclick=()=>{overlay.style.display='none';frame.removeAttribute('src');URL.revokeObjectURL(url);delete overlay.dataset.objectUrl;};
+ overlay.querySelector('#ugcPdfPreviewDownload').onclick=()=>{const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();};
+ overlay.onclick=e=>{if(e.target===overlay)overlay.querySelector('#ugcPdfPreviewClose').click();};
+}
+
 async function exportUgcDailyPdf(report,reportObjects,progress,allObjects,actions,cables){
  const button=document.activeElement?.tagName==='BUTTON'?document.activeElement:null; if(button){button.disabled=true;button.textContent='Membuat PDF...';}
  try{
@@ -1624,8 +1642,9 @@ async function exportUgcDailyPdf(report,reportObjects,progress,allObjects,action
   });
   doc.autoTable({startY:y+2,head:[['No','Jenis / Kode','Lokasi','Koordinat','Status','Plan','Action / Realisasi','Keterangan','Inventaris Kabel']],body:rows,theme:'grid',margin:{left:14,right:14,top:38,bottom:14},styles:{font:'helvetica',fontSize:6.5,cellPadding:2.1,overflow:'linebreak',textColor:ink,lineColor:line,lineWidth:.15,valign:'top'},headStyles:{fillColor:navy,textColor:255,fontStyle:'bold',fontSize:6.5},alternateRowStyles:{fillColor:[248,251,253]},columnStyles:{0:{cellWidth:8},1:{cellWidth:24},2:{cellWidth:34},3:{cellWidth:25},4:{cellWidth:17},5:{cellWidth:36},6:{cellWidth:47},7:{cellWidth:36},8:{cellWidth:43}},didDrawPage:()=>drawHeader(doc.internal.getNumberOfPages())});
   const pages=doc.internal.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(7);doc.setTextColor(...muted);doc.text('Status laporan: '+safe(report.status||'Draft')+' • Dibuat dari SIPOP',14,H-6);}
-  doc.save(filename);
-  if(button){button.textContent='PDF berhasil dibuat';setTimeout(()=>{button.disabled=false;button.textContent='Export PDF Harian'},1800);}
+  const pdfBlob=doc.output('blob');
+  showUgcPdfPreview(pdfBlob,filename,doc.internal.getNumberOfPages());
+  if(button){button.disabled=false;button.textContent='Export PDF Harian';}
  }catch(e){console.error('Export PDF PM UGC:',e);alert('PDF belum berhasil dibuat: '+(e.message||'Periksa koneksi internet.'));if(button){button.disabled=false;button.textContent='Export PDF Harian';}}
 }
 function ugcPdfEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
