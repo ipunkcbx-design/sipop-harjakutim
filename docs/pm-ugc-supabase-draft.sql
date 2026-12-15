@@ -69,12 +69,33 @@ alter table public.trx_pm_ugc_objects enable row level security;
 alter table public.trx_pm_ugc_actions enable row level security;
 alter table public.trx_pm_ugc_evidence enable row level security;
 
--- Read: any active SIPOP account (including NOC/viewer).
-create policy "pm_ugc_read_active_accounts" on public.trx_pm_ugc_reports
+-- Read: active accounts registered in sipop_user_access (currently Admin/Technician).
+create policy "pm_ugc_reports_read_active_accounts" on public.trx_pm_ugc_reports
 for select to authenticated
 using (exists (
   select 1 from public.sipop_user_access a
   where a.email = lower(coalesce(auth.jwt() ->> 'email','')) and a.is_active = true
+));
+
+create policy "pm_ugc_reports_insert_admin_technician" on public.trx_pm_ugc_reports
+for insert to authenticated
+with check (exists (
+  select 1 from public.sipop_user_access a
+  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
+    and a.is_active = true and a.role in ('admin','technician')
+));
+
+create policy "pm_ugc_reports_update_admin_technician" on public.trx_pm_ugc_reports
+for update to authenticated
+using (exists (
+  select 1 from public.sipop_user_access a
+  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
+    and a.is_active = true and a.role in ('admin','technician')
+))
+with check (exists (
+  select 1 from public.sipop_user_access a
+  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
+    and a.is_active = true and a.role in ('admin','technician')
 ));
 
 create policy "pm_ugc_objects_read_active_accounts" on public.trx_pm_ugc_objects
@@ -84,11 +105,53 @@ using (exists (
   where a.email = lower(coalesce(auth.jwt() ->> 'email','')) and a.is_active = true
 ));
 
+create policy "pm_ugc_objects_insert_admin_technician" on public.trx_pm_ugc_objects
+for insert to authenticated
+with check (exists (
+  select 1 from public.sipop_user_access a
+  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
+    and a.is_active = true and a.role in ('admin','technician')
+));
+
+create policy "pm_ugc_objects_update_admin_technician" on public.trx_pm_ugc_objects
+for update to authenticated
+using (exists (
+  select 1 from public.sipop_user_access a
+  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
+    and a.is_active = true and a.role in ('admin','technician')
+))
+with check (exists (
+  select 1 from public.sipop_user_access a
+  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
+    and a.is_active = true and a.role in ('admin','technician')
+));
+
 create policy "pm_ugc_actions_read_active_accounts" on public.trx_pm_ugc_actions
 for select to authenticated
 using (exists (
   select 1 from public.sipop_user_access a
   where a.email = lower(coalesce(auth.jwt() ->> 'email','')) and a.is_active = true
+));
+
+create policy "pm_ugc_actions_insert_admin_technician" on public.trx_pm_ugc_actions
+for insert to authenticated
+with check (exists (
+  select 1 from public.sipop_user_access a
+  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
+    and a.is_active = true and a.role in ('admin','technician')
+));
+
+create policy "pm_ugc_actions_update_admin_technician" on public.trx_pm_ugc_actions
+for update to authenticated
+using (exists (
+  select 1 from public.sipop_user_access a
+  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
+    and a.is_active = true and a.role in ('admin','technician')
+))
+with check (exists (
+  select 1 from public.sipop_user_access a
+  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
+    and a.is_active = true and a.role in ('admin','technician')
 ));
 
 create policy "pm_ugc_evidence_read_active_accounts" on public.trx_pm_ugc_evidence
@@ -98,48 +161,16 @@ using (exists (
   where a.email = lower(coalesce(auth.jwt() ->> 'email','')) and a.is_active = true
 ));
 
--- Write: only active Admin / Technician accounts.
-create policy "pm_ugc_write_admin_technician" on public.trx_pm_ugc_reports
-for all to authenticated
-using (exists (
-  select 1 from public.sipop_user_access a
-  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
-    and a.is_active = true and a.role in ('admin','technician')
-))
+create policy "pm_ugc_evidence_insert_admin_technician" on public.trx_pm_ugc_evidence
+for insert to authenticated
 with check (exists (
   select 1 from public.sipop_user_access a
   where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
     and a.is_active = true and a.role in ('admin','technician')
 ));
 
-create policy "pm_ugc_objects_write_admin_technician" on public.trx_pm_ugc_objects
-for all to authenticated
-using (exists (
-  select 1 from public.sipop_user_access a
-  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
-    and a.is_active = true and a.role in ('admin','technician')
-))
-with check (exists (
-  select 1 from public.sipop_user_access a
-  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
-    and a.is_active = true and a.role in ('admin','technician')
-));
-
-create policy "pm_ugc_actions_write_admin_technician" on public.trx_pm_ugc_actions
-for all to authenticated
-using (exists (
-  select 1 from public.sipop_user_access a
-  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
-    and a.is_active = true and a.role in ('admin','technician')
-))
-with check (exists (
-  select 1 from public.sipop_user_access a
-  where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
-    and a.is_active = true and a.role in ('admin','technician')
-));
-
-create policy "pm_ugc_evidence_write_admin_technician" on public.trx_pm_ugc_evidence
-for all to authenticated
+create policy "pm_ugc_evidence_update_admin_technician" on public.trx_pm_ugc_evidence
+for update to authenticated
 using (exists (
   select 1 from public.sipop_user_access a
   where a.email = lower(coalesce(auth.jwt() ->> 'email',''))
