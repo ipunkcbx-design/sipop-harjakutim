@@ -1011,6 +1011,12 @@
                   </button>
                 </li>
                 <li>
+                  <button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M5 7l1 13h12l1-13M9 7V4h6v3m-5 5v4m4-4v4"/></svg>
+                    <span>PM UGC</span>
+                  </button>
+                </li>
+                <li>
                   <button onclick="navigate('harian')" data-nav="harian" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <span>Report Harian</span>
@@ -1516,6 +1522,19 @@
                   <tbody id="formBbTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
                 </table>
               </div>
+            </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW: PM UGC                                                   -->
+          <!-- =============================================================== -->
+          <section id="view-pmugc" class="hidden space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div><h1 class="text-xl sm:text-2xl font-bold text-slate-900">Preventive Maintenance UGC</h1><p class="text-xs sm:text-sm text-slate-500 mt-1">Pencatatan pekerjaan UGC per objek jaringan.</p></div>
+              <span class="self-start rounded-full bg-sky-50 border border-sky-200 px-3 py-1.5 text-[10px] font-bold text-sky-700">Modul PM UGC • Supabase</span>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+              <iframe src="pm-ugc.html?v=1" title="Modul PM UGC" loading="lazy" class="w-full border-0 bg-slate-50" style="height: min(88vh, 1100px); min-height: 820px;" referrerpolicy="same-origin"></iframe>
             </div>
           </section>
 

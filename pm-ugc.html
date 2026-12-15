@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SIPOP • PM UGC</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.field{width:100%;min-height:46px;border:1px solid #d8e0eb;border-radius:12px;padding:11px 12px;background:white;font-size:14px}.field:focus{outline:2px solid #bfdbfe;border-color:#3b82f6}.label{display:block;font-size:12px;font-weight:700;color:#526176;margin-bottom:6px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:17px;padding:15px}.btn{border-radius:12px;padding:11px 15px;font-size:13px;font-weight:700}.object-card{border:1px solid #dbe4ef;border-radius:16px;background:#fff;padding:14px}.safe{padding-bottom:calc(30px + env(safe-area-inset-bottom))}@media(min-width:800px){.app{max-width:1100px;margin:auto}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+</style>
+</head>
+<body>
+<div class="app min-h-screen">
+<header class="sticky top-0 z-20 bg-white border-b border-slate-200">
+ <div class="px-4 py-3 flex items-center gap-3"><div class="w-10 h-10 rounded-xl bg-sky-800 text-white grid place-items-center font-black">S</div><div class="min-w-0"><div class="text-[10px] uppercase tracking-[.18em] font-extrabold text-sky-800">SIPOP • HARJAKUTIM</div><h1 class="font-extrabold text-lg">Preventive Maintenance UGC</h1></div><span class="ml-auto text-[10px] rounded-full px-3 py-1.5 bg-sky-50 border border-sky-200 text-sky-700 font-bold">MODUL OPERASIONAL</span></div>
+</header>
+<main class="safe p-3 sm:p-5 space-y-4">
+ <section class="rounded-2xl bg-sky-900 text-white p-4 sm:p-5">
+  <div class="text-xs text-sky-200 font-bold uppercase tracking-wider">Modul Operasional • UGC</div><div class="text-xl font-extrabold mt-1">Laporan PM UGC</div><p class="text-xs text-sky-100 mt-2 leading-relaxed">Catat pekerjaan per objek jaringan. Satu laporan harian dapat memuat beberapa objek MH, JB, FAT, atau FDT.</p>
+ </section>
+ <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+  <div class="card"><div class="text-[11px] text-slate-500">Total Laporan</div><div id="kpiTotal" class="text-2xl font-extrabold mt-1">0</div></div>
+  <div class="card"><div class="text-[11px] text-slate-500">Objek Pekerjaan</div><div id="kpiObjects" class="text-2xl font-extrabold mt-1">0</div></div>
+  <div class="card"><div class="text-[11px] text-slate-500">Selesai</div><div id="kpiDone" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div></div>
+  <div class="card"><div class="text-[11px] text-slate-500">Belum Selesai</div><div id="kpiOpen" class="text-2xl font-extrabold text-amber-600 mt-1">0</div></div>
+ </section>
+ <section class="card space-y-2">
+  <div class="flex items-center justify-between gap-2"><div class="text-xs font-bold text-slate-600">Antrean sinkronisasi</div><span id="syncQueueStatus" class="text-[10px] rounded-full bg-amber-50 text-amber-700 px-2.5 py-1 font-bold">Belum terhubung</span></div>
+  <p class="text-[10px] text-slate-500">Draft disimpan di perangkat. Gunakan tombol Sinkronkan ke Supabase untuk mengirim laporan dan dokumentasi ke server.</p>
+ </section>
+ <section class="card space-y-4">
+  <div class="flex items-start justify-between gap-3"><div><h2 class="font-extrabold">Identitas Laporan</h2><p class="text-xs text-slate-500 mt-1">Informasi umum pelaksanaan pekerjaan.</p></div><span id="draftStatus" class="text-[10px] text-emerald-700 bg-emerald-50 rounded-full px-2.5 py-1 font-bold">Draft lokal</span></div>
+  <div class="two">
+   <label><span class="label">Tanggal Pelaksanaan *</span><input id="date" class="field" type="date" required></label>
+   <label><span class="label">Area *</span><input id="area" class="field" placeholder="Contoh: Jakarta Timur" required></label>
+   <label class="block"><span class="label">Nama Pelaksana / Tim *</span><input id="team" class="field" placeholder="Nama teknisi atau tim" required></label>
+   <label class="block"><span class="label">Catatan Umum</span><input id="notes" class="field" placeholder="Keterangan tambahan laporan"></label>
+  </div>
+ </section>
+ <section class="card space-y-3">
+  <div><h2 class="font-extrabold">Rekap Progres Harian</h2><p class="text-xs text-slate-500 mt-1">Ringkasan pencapaian seluruh tim pada hari pelaksanaan.</p></div>
+  <div class="two">
+   <label><span class="label">Mulai Pekerjaan</span><input id="startTime" class="field" type="time" value="08:00"></label>
+   <label><span class="label">Selesai Pekerjaan</span><input id="endTime" class="field" type="time" value="16:00"></label>
+   <label><span class="label">Pendataan Kabel/JB/Core Connection/FAT/FDT (%)</span><input id="progressData" class="field" type="number" min="0" max="100" step="1" placeholder="85"></label>
+   <label><span class="label">Penarikan Kabel Baru (%)</span><input id="progressPull" class="field" type="number" min="0" max="100" step="1" placeholder="40"></label>
+   <label><span class="label">Setting New JB (unit)</span><input id="jbSet" class="field" type="number" min="0" step="1" placeholder="0"></label>
+   <label><span class="label">Cut Over (%)</span><input id="cutover" class="field" type="number" min="0" max="100" step="1" placeholder="0"></label>
+  </div>
+  <div class="flex flex-wrap gap-4 text-sm"><label class="flex items-center gap-2"><input id="arrived" type="checkbox" class="w-4 h-4"> Sudah di lokasi</label><label class="flex items-center gap-2"><input id="returned" type="checkbox" class="w-4 h-4"> Balik kanan</label></div>
+  <label class="block"><span class="label">Kendala / Hambatan Umum</span><textarea id="obstacles" class="field" rows="2" placeholder="Isi kendala, atau tanda - jika tidak ada"></textarea></label>
+ </section>
+ <section class="space-y-3">
+  <div class="flex items-center justify-between gap-3"><div><h2 class="font-extrabold">Objek Pekerjaan UGC</h2><p class="text-xs text-slate-500 mt-1">Tambahkan objek satu per satu.</p></div><button id="addObject" class="btn bg-sky-800 text-white">＋ Tambah Objek</button></div>
+  <div id="objects" class="space-y-3"></div>
+ </section>
+ <section class="flex flex-col sm:flex-row gap-2">
+  <button id="saveDraft" class="btn bg-emerald-600 text-white flex-1">Simpan Draft di Perangkat</button>
+  <button id="resetForm" class="btn border border-slate-300 bg-white text-slate-700">Bersihkan Form</button>
+ </section>
+ <section class="card space-y-3">
+  <div><h2 class="font-extrabold">Riwayat Draft PM UGC</h2><p class="text-xs text-slate-500 mt-1">Draft pada tahap rancangan tersimpan di browser/perangkat ini, belum dikirim ke Supabase.</p></div>
+  <div id="draftList" class="space-y-2 text-sm text-slate-500">Belum ada draft tersimpan.</div>
+ </section>
+ <p class="text-[10px] text-slate-400 leading-relaxed">Draft lokal menjadi cadangan saat pengisian. Sinkronisasi laporan dan unggah foto dilakukan melalui tombol Sinkronkan ke Supabase setelah login SIPOP tervalidasi.</p>
+</main>
+</div>
+<template id="objectTemplate">
+ <article class="object-card space-y-3">
+  <div class="flex items-center justify-between"><h3 class="font-extrabold text-sm object-heading">Objek pekerjaan</h3><button type="button" class="remove text-xs text-rose-600 font-bold">Hapus</button></div>
+  <div class="two">
+   <label><span class="label">Jenis Objek *</span><select class="field type"><option value="">Pilih jenis</option><option>MH</option><option>JB</option><option>FAT</option><option>FDT</option><option>Kabel UGC</option><option>Lainnya</option></select></label>
+   <label><span class="label">ID / Kode Objek</span><input class="field code" placeholder="Contoh: CKGJ21038"></label>
+   <label class="block"><span class="label">Lokasi / Alamat</span><input class="field location" placeholder="Nama jalan / patokan lokasi"></label>
+   <label><span class="label">Latitude</span><input class="field lat" inputmode="decimal" placeholder="-6.285220"></label>
+   <label><span class="label">Longitude</span><input class="field lng" inputmode="decimal" placeholder="106.901541"></label>
+   <label><span class="label">Status *</span><select class="field status"><option value="Plan">Plan</option><option value="On Progress">On Progress</option><option value="Done">Done</option><option value="Pending">Pending</option></select></label>
+  </div>
+  <label class="block"><span class="label">Plan / Rencana Pekerjaan</span><textarea class="field plan" rows="2" placeholder="Rencana pekerjaan pada objek ini"></textarea></label>
+  <label class="block"><span class="label">Action / Realisasi Pekerjaan</span><textarea class="field action" rows="3" placeholder="Uraikan pekerjaan yang benar-benar dilakukan"></textarea></label>
+  <label class="block"><span class="label">Keterangan / Kendala / Tindak Lanjut</span><textarea class="field remark" rows="2" placeholder="Keterangan hasil pekerjaan atau tindak lanjut"></textarea></label>
+  <div class="border-t border-slate-100 pt-3 space-y-3">
+   <div class="flex items-center justify-between gap-2"><div><div class="text-xs font-extrabold text-slate-700">Pendataan Kabel / Core Connection</div><p class="text-[10px] text-slate-500 mt-1">Satu objek dapat memiliki beberapa kabel.</p></div><button type="button" class="add-cable btn border border-sky-200 bg-sky-50 text-sky-800">＋ Tambah Kabel</button></div>
+   <div class="cable-list space-y-2"></div>
+  </div>
+  <div class="border-t border-slate-100 pt-3 space-y-2"><div class="text-xs font-extrabold text-slate-700">Dokumentasi Objek</div><div class="two">
+   <label><span class="label">Foto Sebelum</span><input class="field photo-before" type="file" accept="image/*" capture="environment"></label>
+   <label><span class="label">Caption Foto Sebelum</span><input class="field caption-before" placeholder="Kondisi awal"></label>
+   <label><span class="label">Foto Proses</span><input class="field photo-process" type="file" accept="image/*" capture="environment"></label>
+   <label><span class="label">Caption Foto Proses</span><input class="field caption-process" placeholder="Aktivitas pekerjaan"></label>
+   <label><span class="label">Foto Sesudah</span><input class="field photo-after" type="file" accept="image/*" capture="environment"></label>
+   <label><span class="label">Caption Foto Sesudah</span><input class="field caption-after" placeholder="Hasil akhir"></label>
+  </div><div class="photo-previews grid grid-cols-3 gap-2" aria-live="polite"></div><p class="text-[10px] text-slate-400">Foto disimpan sementara di perangkat ini. Belum diunggah ke server.</p></div>
+ </article>
+</template>
+<script>
+const $=id=>document.getElementById(id), KEY='sipop_pm_ugc_drafts_v1';let activeId=null,activeServerId=null;
+function addCableRow(list,data={}){const row=document.createElement('div');row.dataset.cableId=data.cableId||crypto.randomUUID();row.className='rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2 cable-row';row.innerHTML='<div class="flex items-center justify-between"><span class="text-[11px] font-extrabold text-slate-600 cable-title">Kabel</span><button type="button" class="remove-cable text-[11px] font-bold text-rose-600">Hapus kabel</button></div><div class="grid grid-cols-2 gap-2"><label><span class="label">Merk</span><input class="field cable-brand" placeholder="Fiberhome / Voksel / YOFC"></label><label><span class="label">Tahun</span><input class="field cable-year" type="number" min="1900" max="2100" placeholder="2019"></label><label><span class="label">Kapasitas Core</span><input class="field cable-core" placeholder="144C"></label><label><span class="label">Konstruksi / Tipe</span><input class="field cable-type" placeholder="ADSS / Fig.8"></label><label class="col-span-2"><span class="label">Arah Kabel</span><input class="field cable-direction" placeholder="Pulogadung / Jatinegara / Pemuda / Bekasi / UGC"></label><label class="col-span-2"><span class="label">Kondisi Kabel</span><select class="field cable-condition"><option value="Normal">Normal</option><option value="Putus">Putus</option><option value="Rusak">Rusak</option><option value="Tidak diketahui">Tidak diketahui</option></select></label></div>';const m={brand:'.cable-brand',year:'.cable-year',core:'.cable-core',construction:'.cable-type',direction:'.cable-direction',condition:'.cable-condition'};for(const [k,sel] of Object.entries(m))if(data[k]!=null)row.querySelector(sel).value=data[k];row.querySelector('.remove-cable').onclick=()=>{row.remove();renumberCables(list);queueAutosave()};list.appendChild(row);renumberCables(list)}function renumberCables(list){[...list.children].forEach((r,i)=>r.querySelector('.cable-title').textContent='Kabel '+(i+1))}
+function addObject(data={}){const node=$('objectTemplate').content.firstElementChild.cloneNode(true);node.dataset.objectId=data.objectId||('obj-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));const n=$('objects').children.length+1;node.querySelector('.object-heading').textContent='Objek pekerjaan '+n;node.querySelector('.remove').onclick=async()=>{if(activeId){try{await deleteObjectPhotos(activeId,node.dataset.objectId)}catch(e){console.warn('Foto objek tidak terhapus:',e)}}node.remove();renumber();queueAutosave()};node.querySelector('.add-cable').onclick=()=>{addCableRow(node.querySelector('.cable-list'));queueAutosave()};(data.cables||[]).forEach(c=>addCableRow(node.querySelector('.cable-list'),c));const map={type:'.type',code:'.code',location:'.location',lat:'.lat',lng:'.lng',status:'.status',plan:'.plan',action:'.action',remark:'.remark',captionBefore:'.caption-before',captionProcess:'.caption-process',captionAfter:'.caption-after'};for(const [k,sel] of Object.entries(map))if(data[k]!=null)node.querySelector(sel).value=data[k];$('objects').appendChild(node);renumber()}
+function renumber(){[...$('objects').children].forEach((n,i)=>n.querySelector('.object-heading').textContent='Objek pekerjaan '+(i+1))}
+function collect(){return {id:activeId||('ugc-'+Date.now()),date:$('date').value,area:$('area').value,team:$('team').value,notes:$('notes').value,startTime:$('startTime').value,endTime:$('endTime').value,progressData:$('progressData').value,progressPull:$('progressPull').value,jbSet:$('jbSet').value,cutover:$('cutover').value,arrived:$('arrived').checked,returned:$('returned').checked,obstacles:$('obstacles').value,updatedAt:new Date().toISOString(),objects:[...$('objects').children].map(n=>({objectId:n.dataset.objectId,type:n.querySelector('.type').value,code:n.querySelector('.code').value,location:n.querySelector('.location').value,lat:n.querySelector('.lat').value,lng:n.querySelector('.lng').value,status:n.querySelector('.status').value,plan:n.querySelector('.plan').value,action:n.querySelector('.action').value,remark:n.querySelector('.remark').value,cables:[...n.querySelectorAll('.cable-row')].map(r=>({cableId:r.dataset.cableId,brand:r.querySelector('.cable-brand').value,year:r.querySelector('.cable-year').value,core:r.querySelector('.cable-core').value,construction:r.querySelector('.cable-type').value,direction:r.querySelector('.cable-direction').value,condition:r.querySelector('.cable-condition').value})),captionBefore:n.querySelector('.caption-before').value,captionProcess:n.querySelector('.caption-process').value,captionAfter:n.querySelector('.caption-after').value}))}}
+const ACTIVE_KEY='sipop_pm_ugc_active_v1',DB_NAME='sipop_pm_ugc_media_v1',DB_STORE='photos';let autosaveTimer=null,dbPromise=null;
+function photoDB(){if(!('indexedDB' in window))return Promise.reject(new Error('IndexedDB tidak tersedia'));if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:'key'});if(!db.objectStoreNames.contains('outbox'))db.createObjectStore('outbox',{keyPath:'draftId'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return dbPromise}
+async function putOutbox(report){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('outbox','readwrite');tx.objectStore('outbox').put({draftId:report.id,report,queueStatus:'waiting_schema',updatedAt:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function getOutbox(){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('outbox','readonly'),req=tx.objectStore('outbox').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function deleteOutbox(draftId){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('outbox','readwrite');tx.objectStore('outbox').delete(draftId);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function updateOutboxBadge(){try{const rows=await getOutbox();const el=$('syncQueueStatus');if(el)el.textContent=rows.length+' antrean • '+(ugcUser?'terhubung':'lokal');}catch(e){const el=$('syncQueueStatus');if(el)el.textContent='Antrean lokal tidak tersedia';}}
+async function storePhoto(draftId,objectId,kind,file){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put({key:[draftId,objectId,kind].join('::'),draftId,objectId,kind,name:file.name,type:file.type,blob:file,updatedAt:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function getPhotos(draftId,objectId){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly'),req=tx.objectStore(DB_STORE).getAll();req.onsuccess=()=>resolve(req.result.filter(p=>p.draftId===draftId&&p.objectId===objectId));req.onerror=()=>reject(req.error)})}
+async function deleteDraftPhotos(draftId){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite'),store=tx.objectStore(DB_STORE),req=store.getAll();req.onsuccess=()=>req.result.filter(p=>p.draftId===draftId).forEach(p=>store.delete(p.key));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function deleteObjectPhotos(draftId,objectId){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite'),store=tx.objectStore(DB_STORE),req=store.getAll();req.onsuccess=()=>req.result.filter(p=>p.draftId===draftId&&p.objectId===objectId).forEach(p=>store.delete(p.key));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+async function showObjectPhotos(draftId,node){try{const photos=await getPhotos(draftId,node.dataset.objectId),box=node.querySelector('.photo-previews');box.innerHTML='';photos.forEach(p=>{const wrap=document.createElement('div');wrap.className='rounded-lg border border-slate-200 p-1';const img=document.createElement('img');img.src=URL.createObjectURL(p.blob);img.alt=p.kind+' tersimpan';img.className='w-full h-20 object-cover rounded';const cap=document.createElement('div');cap.className='text-[10px] text-slate-500 truncate mt-1';cap.textContent=p.kind+' • '+p.name;wrap.append(img,cap);box.append(wrap)})}catch(e){console.warn('Foto lokal belum dapat dibaca:',e)}}
+
+
+const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co';
+const SUPABASE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const UGC_BUCKET='pm-ugc-dokumentasi';
+let ugcSb=null,ugcUser=null,ugcRole=null;
+function setSyncStatus(label,detail='',tone='amber'){
+ const el=$('syncQueueStatus');el.textContent=label;
+ el.className='text-[10px] rounded-full px-2.5 py-1 font-bold '+(tone==='green'?'bg-emerald-50 text-emerald-700':tone==='red'?'bg-rose-50 text-rose-700':'bg-amber-50 text-amber-700');
+ if(detail)$('syncMessage').textContent=detail;
+}
+async function initUgcConnection(){
+ try{
+  if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
+  if(!ugcSb)ugcSb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data,error}=await ugcSb.auth.getSession();if(error)throw error;
+  if(!data.session){setSyncStatus('Belum login','Silakan login SIPOP menggunakan akun Google yang terdaftar, lalu buka kembali menu PM UGC.');return false}
+  ugcUser=data.session.user;const email=(ugcUser.email||'').toLowerCase();
+  const {data:access,error:accessError}=await ugcSb.from('sipop_user_access').select('email,role,is_active').ilike('email',email).eq('is_active',true).maybeSingle();
+  if(accessError)throw accessError;
+  if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak aktif atau bukan Admin/Teknisi SIPOP.');
+  ugcRole=String(access.role).toLowerCase();
+  setSyncStatus('Terhubung • '+(ugcRole==='admin'?'Admin':'Teknisi'),'Sesi Supabase tervalidasi untuk '+email+'. Draft tetap disimpan lokal sebelum dikirim.','green');
+  await updateOutboxBadge();await loadServerReports();return true;
+ }catch(e){console.error('PM UGC connection:',e);setSyncStatus('Koneksi bermasalah',e.message||'Tidak dapat memvalidasi sesi SIPOP.','red');return false}
+}
+function getFileExtension(file){
+ const m={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};return m[file.type]||'';
+}
+async function syncOneDraft(draft){
+ if(!ugcSb||!ugcUser)throw new Error('Sesi Supabase belum aktif.');
+ if(!draft.date||!draft.area||!draft.team||!draft.objects?.length)throw new Error('Lengkapi identitas dan minimal satu objek sebelum sinkronisasi.');
+ const email=(ugcUser.email||'').toLowerCase(),reportId=draft.serverId||(draft.serverId=crypto.randomUUID());
+ draft.objects.forEach(o=>{o.serverObjectId=o.serverObjectId||crypto.randomUUID();o.actionId=o.actionId||crypto.randomUUID()});
+ const localRows=read(),localIndex=localRows.findIndex(x=>x.id===draft.id);if(localIndex>=0){localRows[localIndex]=draft;localStorage.setItem(KEY,JSON.stringify(localRows));}
+ const report={id:reportId,tanggal_pelaksanaan:draft.date,area:draft.area,nama_pelaksana:draft.team,catatan_umum:draft.notes||null,created_by_email:email,updated_at:new Date().toISOString()};
+ let {error}=await ugcSb.from('trx_pm_ugc_reports').upsert(report,{onConflict:'id'});if(error)throw error;
+ const progressRow={id:draft.progressId||(draft.progressId=crypto.randomUUID()),report_id:reportId,jam_mulai:draft.startTime||null,jam_selesai:draft.endTime||null,sudah_di_lokasi:!!draft.arrived,balik_kanan:!!draft.returned,progres_pendataan:draft.progressData===''?null:Number(draft.progressData),progres_penarikan_kabel:draft.progressPull===''?null:Number(draft.progressPull),jumlah_setting_new_jb:draft.jbSet===''?null:Number(draft.jbSet),progres_cut_over:draft.cutover===''?null:Number(draft.cutover),kendala_umum:draft.obstacles||null,recorded_by_email:email,updated_at:new Date().toISOString()};
+ ({error}=await ugcSb.from('trx_pm_ugc_progress').upsert(progressRow,{onConflict:'report_id'}));if(error)throw error;
+ for(const o of draft.objects){
+  if(!o.type)throw new Error('Ada objek yang belum dipilih jenisnya.');
+  const objectId=o.serverObjectId||crypto.randomUUID(),actionId=o.actionId||crypto.randomUUID();
+  const objectRow={id:objectId,report_id:reportId,jenis_objek:o.type,kode_objek:o.code||null,lokasi:o.location||null,latitude:o.lat?Number(o.lat):null,longitude:o.lng?Number(o.lng):null,status:o.status||'Plan',updated_at:new Date().toISOString()};
+  ({error}=await ugcSb.from('trx_pm_ugc_objects').upsert(objectRow,{onConflict:'id'}));if(error)throw error;
+  const actionRow={id:actionId,object_id:objectId,plan:o.plan||null,action:o.action||null,keterangan:o.remark||null,recorded_by_email:email};
+  ({error}=await ugcSb.from('trx_pm_ugc_actions').upsert(actionRow,{onConflict:'id'}));if(error)throw error;
+  const cableRows=(o.cables||[]).map(c=>({id:c.cableId||crypto.randomUUID(),object_id:objectId,merk:c.brand||null,tahun:c.year?Number(c.year):null,kapasitas_core:c.core||null,konstruksi:c.construction||null,arah_kabel:c.direction||null,kondisi:c.condition||'Normal',recorded_by_email:email,is_active:true,updated_at:new Date().toISOString()}));
+  const {data:existingCables,error:existingCableError}=await ugcSb.from('trx_pm_ugc_cables').select('id').eq('object_id',objectId).eq('is_active',true);if(existingCableError)throw existingCableError;
+  const keepCableIds=cableRows.map(c=>c.id),removedCableIds=(existingCables||[]).map(c=>c.id).filter(id=>!keepCableIds.includes(id));
+  if(removedCableIds.length){({error}=await ugcSb.from('trx_pm_ugc_cables').update({is_active:false,updated_at:new Date().toISOString()}).in('id',removedCableIds));if(error)throw error;}
+  if(cableRows.length){({error}=await ugcSb.from('trx_pm_ugc_cables').upsert(cableRows,{onConflict:'id'}));if(error)throw error;}
+  const photos=await getPhotos(draft.id,o.objectId);
+  for(const p of photos){
+   if(!p.blob||!['image/jpeg','image/png','image/webp'].includes(p.type))throw new Error('Format foto '+p.name+' tidak didukung. Gunakan JPG, PNG, atau WebP.');
+   if(p.blob.size>10485760)throw new Error('Foto '+p.name+' melebihi batas 10 MB.');
+   const ext=getFileExtension(p.blob);if(!ext)throw new Error('Ekstensi foto tidak dikenali.');
+   const evidenceId=p.evidenceId||crypto.randomUUID(),path=reportId+'/'+objectId+'/'+evidenceId+'.'+ext;
+   const upload=await ugcSb.storage.from(UGC_BUCKET).upload(path,p.blob,{contentType:p.type,upsert:true});
+   if(upload.error)throw upload.error;
+   const captionKey=p.kind==='Sebelum'?'captionBefore':p.kind==='Proses'?'captionProcess':'captionAfter';
+   const ev={id:evidenceId,object_id:objectId,kategori:p.kind,storage_path:path,caption:o[captionKey]||null,mime_type:p.type,file_size_bytes:p.blob.size,uploaded_by_email:email};
+   ({error}=await ugcSb.from('trx_pm_ugc_evidence').upsert(ev,{onConflict:'id'}));if(error)throw error;
+  }
+ }
+ return reportId;
+}
+async function syncAllDrafts(){
+ const btn=$('syncNow');btn.disabled=true;btn.textContent='Menyinkronkan...';
+ try{
+  if(!await initUgcConnection())throw new Error('Login SIPOP belum tervalidasi.');
+  const queue=await getOutbox();if(!queue.length){setSyncStatus('Antrean kosong','Tidak ada draft lokal yang menunggu sinkronisasi.','green');return}
+  let done=0;
+  for(const item of queue){
+   setSyncStatus('Sinkronisasi '+(done+1)+'/'+queue.length,'Mengirim laporan '+(item.report.date||'tanpa tanggal')+' ke Supabase.');
+   await syncOneDraft(item.report);await deleteOutbox(item.draftId);done++;
+  }
+  await updateOutboxBadge();await loadServerReports();
+  setSyncStatus('Sinkronisasi berhasil',done+' laporan berhasil disimpan ke Supabase. Draft lokal tetap dipertahankan sebagai cadangan.','green');
+ }catch(e){console.error('PM UGC sync:',e);setSyncStatus('Sinkronisasi gagal',e.message||'Terjadi kesalahan saat mengirim data. Draft lokal tetap aman dan masih ada di antrean.','red');}
+ finally{btn.disabled=false;btn.textContent='Sinkronkan ke Supabase';}
+}
+async function loadServerReports(){
+ const box=$('serverList');if(!box||!ugcSb)return;
+ box.textContent='Memuat laporan dari server...';
+ try{
+  const {data,error}=await ugcSb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,updated_at').order('tanggal_pelaksanaan',{ascending:false}).limit(30);
+  if(error)throw error;
+  box.innerHTML=data?.length?data.map(r=>'<div class="rounded-xl border border-slate-200 p-3"><div class="font-bold text-slate-800">'+esc(r.tanggal_pelaksanaan)+' • '+esc(r.area)+'</div><div class="text-xs text-slate-500">'+esc(r.nama_pelaksana)+' • tersimpan di server</div></div>').join(''):'Belum ada laporan PM UGC di server.';
+ }catch(e){console.error('Load PM UGC server:',e);box.textContent='Gagal memuat data server: '+(e.message||'periksa koneksi dan izin akses.')}
+}
+
+function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+function persistDraft(r){const rows=read(),i=rows.findIndex(x=>x.id===r.id);if(i>=0)rows[i]=r;else rows.unshift(r);localStorage.setItem(KEY,JSON.stringify(rows));localStorage.setItem(ACTIVE_KEY,r.id);activeId=r.id;putOutbox(r).then(updateOutboxBadge).catch(e=>{console.error('Antrean lokal gagal disimpan:',e);$('draftStatus').textContent='Draft tersimpan, antrean gagal'})}
+function queueAutosave(){if(autosaveTimer)clearTimeout(autosaveTimer);$('draftStatus').textContent='Perubahan belum tersimpan';autosaveTimer=setTimeout(()=>{if(!activeId)activeId='ugc-'+Date.now();try{persistDraft(collect());$('draftStatus').textContent='Autosave tersimpan';refresh()}catch(e){$('draftStatus').textContent='Gagal menyimpan';console.error('PM UGC autosave:',e);}},700)}
+function refresh(){const rows=read();$('draftList').innerHTML=rows.length?rows.map(r=>'<div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3"><div class="min-w-0"><div class="font-bold text-slate-800">'+esc(r.date||'Tanggal belum diisi')+' • '+esc(r.area||'Area belum diisi')+'</div><div class="text-xs text-slate-500">'+(r.objects||[]).length+' objek • '+esc(r.team||'Pelaksana belum diisi')+'</div></div><div class="flex gap-2 shrink-0"><button data-load="'+esc(r.id)+'" class="text-xs font-bold text-sky-700">Buka</button><button data-del="'+esc(r.id)+'" class="text-xs font-bold text-rose-600">Hapus</button></div></div>').join(''):'Belum ada draft tersimpan.';document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>loadDraft(b.dataset.load));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const id=b.dataset.del;if(!confirm('Hapus draft beserta foto lokalnya?'))return;localStorage.setItem(KEY,JSON.stringify(read().filter(x=>x.id!==id)));try{await deleteDraftPhotos(id);await deleteOutbox(id)}catch(e){console.warn('Data lokal tidak seluruhnya terhapus:',e)}updateOutboxBadge();if(activeId===id){activeId=null;localStorage.removeItem(ACTIVE_KEY)}refresh()});$('kpiTotal').textContent=rows.length;$('kpiObjects').textContent=rows.reduce((a,r)=>a+(r.objects||[]).length,0);const all=rows.flatMap(r=>r.objects||[]);$('kpiDone').textContent=all.filter(o=>o.status==='Done').length;$('kpiOpen').textContent=all.filter(o=>o.status!=='Done').length}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function loadDraft(id){const r=read().find(x=>x.id===id);if(!r)return;activeId=r.id;activeServerId=r.serverId||crypto.randomUUID();$('date').value=r.date||'';$('area').value=r.area||'';$('team').value=r.team||'';$('notes').value=r.notes||'';$('startTime').value=r.startTime||'08:00';$('endTime').value=r.endTime||'16:00';$('progressData').value=r.progressData||'';$('progressPull').value=r.progressPull||'';$('jbSet').value=r.jbSet||'';$('cutover').value=r.cutover||'';$('arrived').checked=!!r.arrived;$('returned').checked=!!r.returned;$('obstacles').value=r.obstacles||'';$('objects').innerHTML='';(r.objects||[]).forEach(addObject);if(!r.objects?.length)addObject();[...$('objects').children].forEach(node=>showObjectPhotos(r.id,node));$('draftStatus').textContent='Draft dipulihkan';localStorage.setItem(ACTIVE_KEY,r.id);window.scrollTo({top:0,behavior:'smooth'})}
+$('addObject').onclick=()=>addObject();$('saveDraft').onclick=()=>{const r=collect();if(!r.date||!r.area||!r.team){alert('Lengkapi Tanggal, Area, dan Pelaksana terlebih dahulu.');return}if(!r.objects.length){alert('Tambahkan minimal satu objek pekerjaan.');return}if(r.objects.some(o=>!o.type)){alert('Pilih jenis objek untuk setiap pekerjaan.');return}try{persistDraft(r);$('draftStatus').textContent='Tersimpan lokal';refresh();alert('Draft PM UGC tersimpan di perangkat ini. Belum dikirim ke Supabase.')}catch(e){$('draftStatus').textContent='Gagal menyimpan';alert('Penyimpanan gagal. Periksa ruang penyimpanan browser/perangkat.');console.error(e)}};
+$('resetForm').onclick=()=>{if(!confirm('Bersihkan form yang sedang dibuka? Draft tersimpan tidak dihapus.'))return;if(autosaveTimer)clearTimeout(autosaveTimer);activeId=null;activeServerId=null;localStorage.removeItem(ACTIVE_KEY);['date','area','team','notes'].forEach(id=>$(id).value='');$('objects').innerHTML='';addObject();$('draftStatus').textContent='Draft lokal'};
+addObject();refresh();updateOutboxBadge();$('syncNow').onclick=syncAllDrafts;$('refreshServer').onclick=()=>initUgcConnection();initUgcConnection();
+document.querySelector('main').addEventListener('input',e=>{if(e.target.matches('input:not([type=file]),textarea,select'))queueAutosave()});
+document.querySelector('main').addEventListener('change',async e=>{if(!e.target.matches('input[type=file]'))return;const file=e.target.files?.[0];if(!file)return;const node=e.target.closest('.object-card');if(!activeId)activeId='ugc-'+Date.now();try{await storePhoto(activeId,node.dataset.objectId,e.target.classList.contains('photo-before')?'Sebelum':e.target.classList.contains('photo-process')?'Proses':'Sesudah',file);await showObjectPhotos(activeId,node);localStorage.setItem(ACTIVE_KEY,activeId);$('draftStatus').textContent='Foto tersimpan di perangkat'}catch(err){$('draftStatus').textContent='Gagal menyimpan foto';alert('Foto gagal disimpan di perangkat. Periksa ruang penyimpanan browser.');console.error(err)}});
+document.querySelector('main').addEventListener('click',e=>{if(e.target.closest('#addObject,.remove'))queueAutosave()});
+try{const last=localStorage.getItem(ACTIVE_KEY);if(last&&read().some(r=>r.id===last))loadDraft(last)}catch(e){console.warn('Pemulihan draft tidak tersedia:',e)}
+</script>
+</body></html>
