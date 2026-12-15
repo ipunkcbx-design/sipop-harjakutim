@@ -74,7 +74,12 @@ function buildInspectionSummary(){
  const v=id=>$(id)?.value.trim()||'';
  const findings=[];
  if(v('layanan'))findings.push('Status layanan '+v('layanan')+(v('uptime')?' dengan uptime perangkat '+v('uptime'):''));
- if(v('powerSource'))findings.push('Sumber power utama menggunakan '+v('powerSource'));\n if(v('iconVoltage'))findings.push('Tegangan Rectifier ICON terukur '+v('iconVoltage')+' VDC');\n if(v('plnVoltage'))findings.push('Tegangan Rectifier PLN terukur '+v('plnVoltage')+' VDC');\n if(v('plnCapacity'))findings.push('Kapasitas Rectifier PLN: '+v('plnCapacity').toLowerCase());\n if(v('powerProtection'))findings.push('Pemeriksaan polaritas dan proteksi: '+v('powerProtection').toLowerCase());\n if(v('powerRecommendation'))findings.push('Rekomendasi power: '+v('powerRecommendation'));
+ if(v('powerSource'))findings.push('Sumber power utama menggunakan '+v('powerSource'));
+ if(v('iconVoltage'))findings.push('Tegangan Rectifier ICON terukur '+v('iconVoltage')+' VDC');
+ if(v('plnVoltage'))findings.push('Tegangan Rectifier PLN terukur '+v('plnVoltage')+' VDC');
+ if(v('plnCapacity'))findings.push('Kapasitas Rectifier PLN: '+v('plnCapacity').toLowerCase());
+ if(v('powerProtection'))findings.push('Pemeriksaan polaritas dan proteksi: '+v('powerProtection').toLowerCase());
+ if(v('powerRecommendation'))findings.push('Rekomendasi power: '+v('powerRecommendation'));
  if(v('backupBattery'))findings.push(v('backupBattery')==='Ada'?'Backup battery 48V tersedia.':v('backupBattery')==='Tidak ada'?'Tidak tersedia backup battery 48V.':'Status backup battery 48V belum diperiksa.');
  if(v('fanCondition'))findings.push('Kondisi fan/pendingin '+v('fanCondition').toLowerCase());
  if(v('deviceTemp'))findings.push('Suhu perangkat tercatat '+v('deviceTemp')+'°C');
