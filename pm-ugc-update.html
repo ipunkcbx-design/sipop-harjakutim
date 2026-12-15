@@ -105,7 +105,7 @@ function parseWhatsApp(raw){
   }
  }
  if(!objects.length)throw new Error('Tidak menemukan titik JB/MH/FAT/FDT. Pastikan tiap objek memakai nomor, nama lokasi, dan koordinat.');
- const getLine=label=>(all.match(new RegExp('^\\s*[•▪-]?\\s*'+label+'\\s*:\\s*(.+)
+ const getLine=label=>(all.match(new RegExp('^\\s*[•▪-]?\\s*'+label+'\\s*:\\s*(.+)$','im'))||[])[1]?.trim()||'';
  const summary={
   pekerjaan:job,
   sudah_di_lokasi:/Sudah\s*di\s*lokasi/i.test(all),
