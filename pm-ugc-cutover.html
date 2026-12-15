@@ -65,7 +65,7 @@ End : 16.00 WIB"></textarea>
 <script>
 const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 let sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let id=null;const requestedId=new URLSearchParams(location.search).get('id'), el=x=>document.getElementById(x);let rows=[],deletedIds=[],reports=[],user=null,role=null;
+let id=null;const params=new URLSearchParams(location.search),requestedId=params.get('id'),editUpdateId=params.get('edit_update'),el=x=>document.getElementById(x);let rows=[],deletedIds=[],reports=[],user=null,role=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let parsedIncidents=[],savedIncidents=[];
 
@@ -154,11 +154,12 @@ el('saveWork').onclick=async()=>{
   const {data:{session},error:sessionError}=await sb.auth.getSession();
   if(sessionError)throw sessionError;
   if(!session)throw new Error('Sesi SIPOP tidak aktif. Silakan login kembali.');
-  const payload={tahap:'cutover',date:parsedWork.date,team:parsedWork.team,job:parsedWork.job,objects:parsedWork.objects,summary:parsedWork.summary};
-  const {error}=await sb.from('trx_pm_ugc_daily_updates').insert({report_id:reportId,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:payload,raw_whatsapp:el('workRaw').value,created_by_email:(session.user.email||'').toLowerCase()});
-  if(error){if(error.code==='23505')throw new Error('Laporan WhatsApp ini sudah pernah disimpan untuk tanggal tersebut.');throw error;}
-  el('workSaveStatus').innerHTML='Pelaksanaan Cut Over berhasil disimpan ke project induk. <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?id='+encodeURIComponent(reportId)+'#stage-cutover">Lihat histori, Flow Diagram & Jalur Google Maps ↗</a>';
-  el('workRaw').value='';parsedWork=null;el('workPreview').classList.add('hidden');el('workParseStatus').textContent='';
+  const payload={tahap:'cutover',stage:'cutover',date:parsedWork.date,team:parsedWork.team,job:parsedWork.job,objects:parsedWork.objects,summary:parsedWork.summary};
+  const row={report_id:reportId,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:payload,raw_whatsapp:el('workRaw').value,created_by_email:(session.user.email||'').toLowerCase(),updated_at:new Date().toISOString()};
+  const result=editUpdateId?await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId):await sb.from('trx_pm_ugc_daily_updates').insert(row);
+  if(result.error)throw result.error;
+  el('workSaveStatus').innerHTML=(editUpdateId?'Perubahan Cut Over berhasil diperbarui.':'Pelaksanaan Cut Over berhasil disimpan ke project induk.')+' <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?id='+encodeURIComponent(reportId)+'#stage-cutover">Lihat Flow Diagram & Jalur Google Maps ↗</a>';
+  if(!editUpdateId){el('workRaw').value='';parsedWork=null;el('workPreview').classList.add('hidden');el('workParseStatus').textContent='';}
  }catch(e){el('workSaveStatus').textContent='Gagal menyimpan: '+(e.message||'Periksa koneksi dan akses SIPOP.');}
  finally{btn.disabled=false;btn.textContent='Simpan Update Harian';}
 };
@@ -258,6 +259,7 @@ async function loadProject(reportId){
  rows=(data||[]).map(x=>({key:crypto.randomUUID(),...x,waktu_mulai:x.waktu_mulai||'',waktu_selesai:x.waktu_selesai||'',waktu_normal:x.waktu_normal||''}));
  if(!rows.length)addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});else render();
  el('status').textContent='Project terhubung • '+rows.length+' catatan layanan';
+ if(editUpdateId){const {data:u,error:ue}=await sb.from('trx_pm_ugc_daily_updates').select('*').eq('id',editUpdateId).eq('report_id',id).single();if(ue)throw ue;const p=u.ringkasan||{};el('workDate').value=u.tanggal_update||'';el('workTeam').value=u.tim_pelaksana||'';el('workRaw').value=u.raw_whatsapp||'';if(!el('workRaw').value&&p.objects?.length){el('workRaw').value=(p.job||'Pekerjaan Cut Over')+'\\n'+(p.objects||[]).map((o,i)=>(i+1)+'. '+[o.type,o.code,o.location].filter(Boolean).join(' ')+' '+o.latitude+','+o.longitude+' :\\n'+(o.activities||[]).map((a,j)=>String.fromCharCode(97+j)+'. '+a).join('\\n')).join('\\n');}el('saveWork').textContent='Simpan Perubahan Cut Over';if(el('workRaw').value){parsedWork=parseWorkWhatsApp(el('workRaw').value);renderWorkPreview(parsedWork);}}
  await loadIncidents();
 }
 async function connect(){
