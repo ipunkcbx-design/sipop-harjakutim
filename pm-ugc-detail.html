@@ -43,6 +43,14 @@ async function load(){
  const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
  const pdf=document.createElement('a');pdf.href='index.html#pmugc';pdf.className='rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700';pdf.textContent='Kembali ke Dashboard';
  el('actions').append(edit,pdf);
+ const project=section('Identitas Project Relokasi');
+ const meta=[
+ ['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],
+ ['Tanggal Permintaan',r.tanggal_permintaan?dateFmt(r.tanggal_permintaan):''],['Target Selesai',r.target_selesai?dateFmt(r.target_selesai):''],
+ ['Status Project',r.status_project],['Alasan Relokasi',r.alasan_relocasi],['Jalur Lama',r.jalur_lama]
+ ].filter(x=>x[1]);
+ if(meta.length){const grid=document.createElement('div');grid.className='grid grid-cols-1 sm:grid-cols-2 gap-3';meta.forEach(([k,v])=>{const cell=document.createElement('div');cell.className='rounded-xl bg-slate-50 p-3';const label=document.createElement('div');label.className='text-[11px] font-bold text-slate-500';label.textContent=k;const value=document.createElement('div');value.className='mt-1 text-sm font-semibold text-slate-800 whitespace-pre-wrap';value.textContent=v;cell.append(label,value);grid.appendChild(cell)});project.appendChild(grid)}else{const empty=document.createElement('p');empty.className='text-sm text-slate-500';empty.textContent='Identitas project belum dilengkapi.';project.appendChild(empty)}
+ el('content').appendChild(project);
  const base=section('Objek pada laporan utama');if(r.catatan_umum){const p=document.createElement('p');p.className='text-sm text-slate-600';p.textContent=r.catatan_umum;base.appendChild(p)}
  const rows=document.createElement('div');rows.className='space-y-2';objects.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-sm';x.innerHTML='<b>'+(i+1)+'. '+safe(o.jenis_objek)+' • '+safe(o.kode_objek)+'</b><div class="text-slate-500">'+safe(o.lokasi)+'</div><div class="text-xs text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+' • '+safe(o.status)+'</div>';rows.appendChild(x)});base.appendChild(rows);
  const f=document.createElement('div');f.className='mt-2';const fh=document.createElement('div');fh.className='text-xs font-extrabold text-sky-900';fh.textContent='Flow Jalur UGC • Laporan Utama';f.appendChild(fh);renderFlow(f,objects);base.appendChild(f);
