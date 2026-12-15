@@ -1798,11 +1798,23 @@ async function loadUgcDashboard(){
   results.removeAttribute('aria-hidden');
   if(!reports.length){results.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada laporan PM UGC yang tersinkronisasi.</div>';}
   for(const r of reports){
-   const list=objects.filter(o=>o.report_id===r.id);
+   let list=objects.filter(o=>o.report_id===r.id);
+   const updates=dailyUpdates.filter(u=>u.report_id===r.id);
+   const updatePoints=[];
+   updates.slice().sort((a,b)=>String(a.tanggal_update||'').localeCompare(String(b.tanggal_update||''))).forEach(u=>{
+    let payload=u.ringkasan||{};
+    if(typeof payload==='string'){try{payload=JSON.parse(payload);}catch(e){payload={};}}
+    (Array.isArray(payload.objects)?payload.objects:[]).forEach((p,i)=>{
+     const lat=p.latitude??p.lat??null,lng=p.longitude??p.lng??null;
+     const code=p.code||p.kode_objek||p.kode_item||'';
+     const location=p.location||p.lokasi||'';
+     const exists=list.some(o=>(lat!=null&&lng!=null&&o.latitude!=null&&o.longitude!=null&&Number(o.latitude)===Number(lat)&&Number(o.longitude)===Number(lng))||(code&&String(o.kode_objek||'').toLowerCase()===String(code).toLowerCase()&&String(o.lokasi||'').toLowerCase()===String(location).toLowerCase()));
+     if(!exists)updatePoints.push({id:'daily-'+u.id+'-'+i,report_id:r.id,jenis_objek:p.type||p.jenis_objek||'Objek Update',kode_objek:code,lokasi:location,latitude:lat,longitude:lng,status:'Update Harian',update_date:u.tanggal_update,update_team:u.tim_pelaksana,update_activities:Array.isArray(p.activities)?p.activities:[]});
+    });
+   });
+   list=[...list,...updatePoints];
    const article=document.createElement('article');article.className='rounded-xl border border-slate-200';article.style.cssText='padding:8px 10px;margin-bottom:8px;border-radius:12px;';
    article.dataset.reportSearch=[r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
-   const title=document.createElement('div');title.className='font-bold text-slate-800';title.textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');article.appendChild(title);
-   const updates=dailyUpdates.filter(u=>u.report_id===r.id);
    const updateDates=updates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
    const meta=document.createElement('div');meta.className='text-xs text-slate-500 mt-1';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(updates.length?' • '+updates.length+' update ('+updateDates+')':'');article.appendChild(meta);
    if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2 line-clamp-2';note.textContent=r.catatan_umum;article.appendChild(note);}
@@ -1813,7 +1825,7 @@ async function loadUgcDashboard(){
      const row=document.createElement('div');row.className='rounded-lg border border-slate-100 bg-slate-50';row.style.cssText='padding:7px 9px;border-radius:9px;';row.dataset.objectSearch=[o.jenis_objek,o.kode_objek,o.lokasi,o.status,o.latitude,o.longitude].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
      const top=document.createElement('div');top.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;';
      const name=document.createElement('div');name.style.cssText='font-size:12px;line-height:1.25;font-weight:700;color:#1e293b;';name.textContent=[o.jenis_objek,o.kode_objek].filter(Boolean).join(' • ')||'Objek tanpa kode';top.appendChild(name);
-     const state=document.createElement('span');state.style.cssText='font-size:10px;line-height:1.2;border-radius:999px;padding:3px 7px;font-weight:700;'+(['done','selesai'].includes(String(o.status||'').toLowerCase())?'background:#d1fae5;color:#047857;':'background:#fef3c7;color:#b45309;');state.className='rounded-full '+(['done','selesai'].includes(String(o.status||'').toLowerCase())?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700');state.textContent=o.status||'Belum ada status';top.appendChild(state);row.appendChild(top);
+     const state=document.createElement('span');state.style.cssText='font-size:10px;line-height:1.2;border-radius:999px;padding:3px 7px;font-weight:700;'+(String(o.status||'').toLowerCase()==='update harian'?'background:#dbeafe;color:#1d4ed8;':(['done','selesai'].includes(String(o.status||'').toLowerCase())?'background:#d1fae5;color:#047857;':'background:#fef3c7;color:#b45309;'));state.className='rounded-full '+(['done','selesai'].includes(String(o.status||'').toLowerCase())?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700');state.textContent=o.status==='Update Harian'?'Update '+(o.update_date||'harian'):o.status||'Belum ada status';top.appendChild(state);row.appendChild(top);
      if(o.lokasi){const loc=document.createElement('div');loc.style.cssText='font-size:12px;line-height:1.3;color:#475569;margin-top:3px;';loc.textContent=o.lokasi;row.appendChild(loc);}
      if(o.latitude!=null&&o.longitude!=null){const map=document.createElement('a');map.style.cssText='display:inline-block;font-size:11px;line-height:1.3;font-weight:600;color:#0369a1;margin-top:4px;';map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.latitude+','+o.longitude);map.target='_blank';map.rel='noopener noreferrer';map.textContent='Titik koordinat: '+o.latitude+', '+o.longitude+' • Buka Maps ↗';row.appendChild(map);}
      objectBox.appendChild(row);
