@@ -64,7 +64,7 @@ End : 16.00 WIB"></textarea>
 </main>
 <script>
 const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
-const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 let id=null;const requestedId=new URLSearchParams(location.search).get('id'), el=x=>document.getElementById(x);let rows=[],deletedIds=[],reports=[],user=null,role=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let parsedIncidents=[],savedIncidents=[];
@@ -282,7 +282,7 @@ async function loadReports(){
  const select=el('parentReport');select.innerHTML='<option value="">Pilih pekerjaan induk...</option>';
  reports.forEach(r=>{
   const codes=(objectsByReport[r.id]||[]).map(o=>o.kode_objek).filter(Boolean);
-  const option=document.createElement('option');option.value=r.id;option.textContent=(r.nama_project||r.catatan_umum||'Project UGC')+' • '+(r.area||'Area?')+' • '+formatDate(r.tanggal_pelaksanaan)+' • '+(r.status_project||'Status belum diatur')+' • '+(codes.join(', ')||'Belum ada kode');select.appendChild(option);
+  const option=document.createElement('option');option.value=r.id;option.textContent=(r.nama_project||r.catatan_umum||'Project UGC')+' • '+(r.area||'Area?')+' • '+(r.tanggal_pelaksanaan?new Date(r.tanggal_pelaksanaan+'T00:00:00').toLocaleDateString('id-ID'):'Tanggal?')+' • '+(r.status_project||'Status belum diatur')+' • '+(codes.join(', ')||'Belum ada kode');select.appendChild(option);
  });
  if(requestedId&&reports.some(r=>r.id===requestedId))select.value=requestedId;
  else if(reports.length===1)select.value=reports[0].id;
