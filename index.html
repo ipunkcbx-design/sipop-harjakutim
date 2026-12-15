@@ -1837,7 +1837,7 @@ async function loadUgcDashboard(){
      let cardObjects=0;
      rows.forEach(row=>{
       const match=reportMatch||!q||row.dataset.objectSearch.includes(q);
-      row.hidden=!match;
+      row.style.display=match?'':'none';
       if(match)cardObjects++;
      });
      const visible=reportMatch||cardObjects>0;
