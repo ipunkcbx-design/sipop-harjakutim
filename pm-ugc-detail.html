@@ -47,8 +47,9 @@ async function load(){
  const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
  const survey=document.createElement('a');survey.href='pm-ugc-survey.html?id='+encodeURIComponent(id);survey.className='rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800';survey.textContent='Survei Jalur';
  const cutover=document.createElement('a');cutover.href='pm-ugc-cutover.html?id='+encodeURIComponent(id);cutover.className='rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-bold text-violet-800';cutover.textContent='Input Cut Over';
+ const evidence=document.createElement('a');evidence.href='pm-ugc-completion-evidence.html?id='+encodeURIComponent(id);evidence.className='rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-800';evidence.textContent='Dokumentasi Foto Akhir';
  const pdf=document.createElement('a');pdf.href='index.html#pmugc';pdf.className='rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700';pdf.textContent='Kembali ke Dashboard';
- el('actions').append(edit,survey,cutover,pdf);
+ el('actions').append(edit,survey,cutover,evidence,pdf);
  const stageNames=['Perencanaan','Proses Pekerjaan','Cut Over','Penyelesaian'];
  const stageFields=['status_perencanaan','status_proses','status_cutover','status_penyelesaian'];
  const stageAnchors=['stage-planning','stage-process','stage-cutover','stage-completion'];
