@@ -86,7 +86,7 @@ function photoDB(){if(!('indexedDB' in window))return Promise.reject(new Error('
 async function putOutbox(report){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('outbox','readwrite');tx.objectStore('outbox').put({draftId:report.id,report,queueStatus:'waiting_schema',updatedAt:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 async function getOutbox(){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('outbox','readonly'),req=tx.objectStore('outbox').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function deleteOutbox(draftId){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction('outbox','readwrite');tx.objectStore('outbox').delete(draftId);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
-async function updateOutboxBadge(){try{const rows=await getOutbox();const el=$('syncQueueStatus');if(el)el.textContent=rows.length+' laporan menunggu integrasi';}catch(e){const el=$('syncQueueStatus');if(el)el.textContent='Antrean lokal tidak tersedia';}}
+async function updateOutboxBadge(){try{const rows=await getOutbox();const el=$('syncQueueStatus');if(el)el.textContent=rows.length+' antrean • '+(ugcUser?'terhubung':'lokal');}catch(e){const el=$('syncQueueStatus');if(el)el.textContent='Antrean lokal tidak tersedia';}}
 async function storePhoto(draftId,objectId,kind,file){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put({key:[draftId,objectId,kind].join('::'),draftId,objectId,kind,name:file.name,type:file.type,blob:file,updatedAt:new Date().toISOString()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 async function getPhotos(draftId,objectId){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly'),req=tx.objectStore(DB_STORE).getAll();req.onsuccess=()=>resolve(req.result.filter(p=>p.draftId===draftId&&p.objectId===objectId));req.onerror=()=>reject(req.error)})}
 async function deleteDraftPhotos(draftId){const db=await photoDB();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite'),store=tx.objectStore(DB_STORE),req=store.getAll();req.onsuccess=()=>req.result.filter(p=>p.draftId===draftId).forEach(p=>store.delete(p.key));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
@@ -106,7 +106,7 @@ function setSyncStatus(label,detail='',tone='amber'){
 async function initUgcConnection(){
  try{
   if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
-  ugcSb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  if(!ugcSb)ugcSb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   const {data,error}=await ugcSb.auth.getSession();if(error)throw error;
   if(!data.session){setSyncStatus('Belum login','Silakan login SIPOP menggunakan akun Google yang terdaftar, lalu buka kembali menu PM UGC.');return false}
   ugcUser=data.session.user;const email=(ugcUser.email||'').toLowerCase();
@@ -124,7 +124,9 @@ function getFileExtension(file){
 async function syncOneDraft(draft){
  if(!ugcSb||!ugcUser)throw new Error('Sesi Supabase belum aktif.');
  if(!draft.date||!draft.area||!draft.team||!draft.objects?.length)throw new Error('Lengkapi identitas dan minimal satu objek sebelum sinkronisasi.');
- const email=(ugcUser.email||'').toLowerCase(),reportId=draft.serverId||crypto.randomUUID();
+ const email=(ugcUser.email||'').toLowerCase(),reportId=draft.serverId||(draft.serverId=crypto.randomUUID());
+ draft.objects.forEach(o=>{o.serverObjectId=o.serverObjectId||crypto.randomUUID();o.actionId=o.actionId||crypto.randomUUID()});
+ const localRows=read(),localIndex=localRows.findIndex(x=>x.id===draft.id);if(localIndex>=0){localRows[localIndex]=draft;localStorage.setItem(KEY,JSON.stringify(localRows));}
  const report={id:reportId,tanggal_pelaksanaan:draft.date,area:draft.area,nama_pelaksana:draft.team,catatan_umum:draft.notes||null,created_by_email:email,updated_at:new Date().toISOString()};
  let {error}=await ugcSb.from('trx_pm_ugc_reports').upsert(report,{onConflict:'id'});if(error)throw error;
  for(const o of draft.objects){
