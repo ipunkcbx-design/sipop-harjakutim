@@ -114,9 +114,9 @@ function parseWhatsApp(raw){
  const getLine=prefix=>{const line=lines.find(x=>x.toLowerCase().startsWith(prefix.toLowerCase()));return line&&line.includes(':')?line.slice(line.indexOf(':')+1).trim():'';};
  const summary={
   pekerjaan:job,
-  aktivitas_harian:lines.filter(line=>/^[•▪◦●-]\\s*/.test(line)).map(line=>line.replace(/^[•▪◦●-]\\s*/,'').trim()),
-  sudah_di_lokasi:/Sudah\\s*di\\s*lokasi/i.test(all),
-  balik_kanan:/Balik\\s*kanan/i.test(all),
+  aktivitas_harian:lines.filter(line=>/^[•▪◦●-]\s*/.test(line)).map(line=>line.replace(/^[•▪◦●-]\s*/,'').trim()),
+  sudah_di_lokasi:/Sudah\s*di\s*lokasi/i.test(all),
+  balik_kanan:/Balik\s*kanan/i.test(all),
   koordinasi_noc:getLine('Koordinasi dengan NOC'),
   pendataan:getLine('Pendataan Kabel/JB/Core Connection/FAT/FDT'),
   penarikan_kabel:getLine('Penarikan Kabel UGC Baru'),
@@ -124,8 +124,8 @@ function parseWhatsApp(raw){
   setting_fat:getLine('Setting & Jointing Pelurusan Box FAT'),
   cut_over:getLine('Cut Over'),
   kendala:getLine('Kendala'),
-  jumlah_jb:((all.match(/Setting & Jointing Pelurusan JB\\s*:\\s*([0-9]+)/i)||[])[1]||''),
-  jumlah_fat:((all.match(/Setting & Jointing Pelurusan Box FAT\\s*:\\s*([0-9]+)/i)||[])[1]||'')
+  jumlah_jb:((all.match(/Setting & Jointing Pelurusan JB\s*:\s*([0-9]+)/i)||[])[1]||''),
+  jumlah_fat:((all.match(/Setting & Jointing Pelurusan Box FAT\s*:\s*([0-9]+)/i)||[])[1]||'')
  };
  return {date,team,job,start,end,objects,summary};
 }
