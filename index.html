@@ -1566,11 +1566,67 @@ async function renderUgcLeafletMap(el){
   map.fitBounds(latlngs,{padding:[24,24]});setTimeout(()=>map.invalidateSize(),150);
  }catch(e){console.warn('Peta PM UGC:',e);el.textContent='Peta tidak dapat dimuat. Gunakan tautan Google Maps.';}
 }
-function exportUgcDailyPdf(report,reportObjects,progress,allObjects,actions,cables){
- const objects=reportObjects,team=report.nama_pelaksana||'-';
- const rows=objects.map((o,i)=>{const a=actions.find(x=>x.object_id===o.id)||{},cs=cables.filter(c=>c.object_id===o.id);return '<tr><td>'+(i+1)+'</td><td><b>'+ugcPdfEsc(o.jenis_objek||'-')+(o.kode_objek?' • '+ugcPdfEsc(o.kode_objek):'')+'</b><br>'+ugcPdfEsc(o.lokasi||'-')+'</td><td>'+ugcPdfEsc(o.latitude??'')+', '+ugcPdfEsc(o.longitude??'')+'</td><td>'+ugcPdfEsc(o.status||'Plan')+'</td><td>'+ugcPdfEsc(a.plan||'-')+'</td><td>'+ugcPdfEsc(a.action||'-')+'</td><td>'+ugcPdfEsc(a.keterangan||'-')+'</td><td>'+cs.map(c=>ugcPdfEsc([c.merk,c.tahun,c.kapasitas_core,c.konstruksi,c.arah_kabel,c.kondisi].filter(Boolean).join(' • '))).join('<hr>')+'</td></tr>';}).join('');
- const doc='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>PM UGC - '+ugcPdfEsc(report.tanggal_pelaksanaan)+'</title><style>@page{size:A4 landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#172033}h1{font-size:22px;margin:0 0 4px;color:#075477}.sub{color:#526176;margin-bottom:14px}.hero{background:#075477;color:white;padding:14px 18px;border-radius:8px;margin-bottom:12px}.hero h1{color:white}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.kpi{border:1px solid #d9e2ec;border-radius:7px;padding:9px}.kpi b{display:block;font-size:17px;margin-top:4px}table{width:100%;border-collapse:collapse;font-size:9px}th{background:#eaf2f8;text-align:left}td,th{border:1px solid #d8e0e8;padding:6px;vertical-align:top} .foot{margin-top:12px;color:#64748b;font-size:9px}.maplink{color:#075477}@media print{button{display:none}}</style></head><body><div class="hero"><div>PLN ICON PLUS • SIPOP HARJAKUTIM</div><h1>Daily Progress Report – PM UGC</h1><div>Relokasi dan pendataan jaringan UGC</div></div><div class="sub"><b>Tanggal:</b> '+ugcPdfEsc(report.tanggal_pelaksanaan)+' &nbsp; <b>Area:</b> '+ugcPdfEsc(report.area)+' &nbsp; <b>Tim:</b> '+ugcPdfEsc(team)+'<br><b>Pekerjaan:</b> '+ugcPdfEsc(report.catatan_umum||'-')+'</div><div class="grid"><div class="kpi">Pendataan<b>'+(progress.progres_pendataan??'-')+'%</b></div><div class="kpi">Penarikan Kabel<b>'+(progress.progres_penarikan_kabel??'-')+'%</b></div><div class="kpi">Setting New JB<b>'+(progress.jumlah_setting_new_jb??0)+' unit</b></div><div class="kpi">Cut Over<b>'+(progress.progres_cut_over??'-')+'%</b></div><div class="kpi">Jam Mulai<b>'+(progress.jam_mulai||'-')+'</b></div><div class="kpi">Jam Selesai<b>'+(progress.jam_selesai||'-')+'</b></div><div class="kpi">Status Lokasi<b>'+(progress.sudah_di_lokasi?'Sudah di lokasi':'-')+'</b></div><div class="kpi">Balik Kanan<b>'+(progress.balik_kanan?'Ya':'Belum')+'</b></div></div><p><b>Kendala:</b> '+ugcPdfEsc(progress.kendala_umum||'-')+'</p><h2>Flow Jalur UGC</h2><p>'+objects.map((o,i)=>(i+1)+'. '+ugcPdfEsc(o.kode_objek||o.jenis_objek)+' – '+ugcPdfEsc(o.lokasi)).join(' &nbsp; → &nbsp; ')+'</p><h2>Detail Objek dan Inventaris Kabel</h2><table><thead><tr><th>No</th><th>Objek / Lokasi</th><th>Koordinat</th><th>Status</th><th>Plan</th><th>Action</th><th>Keterangan</th><th>Data Kabel</th></tr></thead><tbody>'+rows+'</tbody></table><p class="foot">Peta lokasi: buka tautan Google Maps dari dashboard PM UGC. Dokumen ini merupakan snapshot progres pada saat export. Status laporan: '+ugcPdfEsc(report.status||'Draft')+'.</p><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>';
- const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk export PDF.');return;}w.document.open();w.document.write(doc);w.document.close();
+async function loadUgcPdfLibrary(){
+ if(window.jspdf?.jsPDF&&window.jspdf.jsPDF.API.autoTable)return;
+ const load=(src)=>new Promise((resolve,reject)=>{const x=document.createElement('script');x.src=src;x.onload=resolve;x.onerror=()=>reject(new Error('Library PDF gagal dimuat. Periksa koneksi internet lalu coba lagi.'));document.head.appendChild(x);});
+ if(!window.jspdf?.jsPDF)await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+ if(!window.jspdf.jsPDF.API.autoTable)await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js');
+}
+async function exportUgcDailyPdf(report,reportObjects,progress,allObjects,actions,cables){
+ const button=event?.currentTarget; if(button){button.disabled=true;button.textContent='Membuat PDF...';}
+ try{
+  await loadUgcPdfLibrary();
+  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),objects=reportObjects||[];
+  const navy=[7,63,91],teal=[0,139,165],ink=[30,41,59],muted=[100,116,139],pale=[237,246,250],line=[218,228,236];
+  const safe=v=>String(v??'-').replace(/\s+/g,' ').trim()||'-';
+  const date=safe(report.tanggal_pelaksanaan),area=safe(report.area),team=safe(report.nama_pelaksana);
+  const filename=('PM_UGC_'+date+'_'+area).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
+  const drawHeader=(pageNo)=>{
+   doc.setFillColor(...navy);doc.rect(0,0,W,31,'F');
+   doc.setFillColor(...teal);doc.rect(0,31,W,1.5,'F');
+   doc.setTextColor(190,225,237);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('PLN ICON PLUS  /  SIPOP HARJAKUTIM',14,9);
+   doc.setTextColor(255,255,255);doc.setFontSize(19);doc.text('DAILY PROGRESS REPORT',14,19);
+   doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('PREVENTIVE MAINTENANCE UGC',14,25);
+   doc.setTextColor(...muted);doc.setFontSize(7);doc.text('DOKUMEN OPERASIONAL • SNAPSHOT PROGRES HARIAN',W-14,25,{align:'right'});
+   doc.setDrawColor(...line);doc.line(14,H-10,W-14,H-10);
+   doc.setFontSize(7);doc.setTextColor(...muted);doc.text('SIPOP • PM UGC',14,H-6);doc.text('Halaman '+pageNo,W-14,H-6,{align:'right'});
+  };
+  drawHeader(1);
+  let y=40;
+  doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('IDENTITAS PEKERJAAN',14,y);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Tanggal: '+date,14,y+7);doc.text('Area: '+area,94,y+7);doc.text('Pelaksana: '+team,174,y+7);
+  doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Pekerjaan: '+safe(report.catatan_umum),14,y+14,{maxWidth:W-28});
+  y+=24;
+  const cards=[
+   ['PENDATAAN',(progress.progres_pendataan==null?'-':progress.progres_pendataan+'%')],
+   ['PENARIKAN KABEL',(progress.progres_penarikan_kabel==null?'-':progress.progres_penarikan_kabel+'%')],
+   ['SETTING NEW JB',safe(progress.jumlah_setting_new_jb??0)+' unit'],
+   ['CUT OVER',(progress.progres_cut_over==null?'-':progress.progres_cut_over+'%')]
+  ];
+  const gap=4,cw=(W-28-gap*3)/4;
+  cards.forEach((c,i)=>{const x=14+i*(cw+gap);doc.setFillColor(...pale);doc.roundedRect(x,y,cw,19,2,2,'F');doc.setTextColor(...muted);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.text(c[0],x+4,y+6);doc.setTextColor(...navy);doc.setFontSize(14);doc.text(c[1],x+4,y+14);});
+  y+=25;
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...ink);doc.text('RINGKASAN PELAKSANAAN',14,y);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);
+  doc.text('Jam: '+safe(progress.jam_mulai)+' – '+safe(progress.jam_selesai)+'    |    Status lokasi: '+(progress.sudah_di_lokasi?'Sudah di lokasi':'Belum dicatat')+'    |    Balik kanan: '+(progress.balik_kanan?'Ya':'Tidak'),14,y+6);
+  doc.text('Kendala: '+safe(progress.kendala_umum),14,y+12,{maxWidth:W-28});
+  y+=20;
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...ink);doc.text('FLOW JALUR UGC',14,y);
+  const flow=objects.map((o,i)=>(i+1)+'. '+safe(o.kode_objek||o.jenis_objek)+' / '+safe(o.lokasi));
+  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...navy);
+  let flowText=flow.join('   →   ');const flowLines=doc.splitTextToSize(flowText,W-28);doc.text(flowLines,14,y+6);
+  y+=7+flowLines.length*4;
+  const rows=objects.map((o,i)=>{
+   const a=actions.find(x=>x.object_id===o.id)||{},cs=cables.filter(c=>c.object_id===o.id);
+   const cableText=cs.length?cs.map(c=>[c.merk,c.tahun,c.kapasitas_core,c.konstruksi,c.arah_kabel,c.kondisi].filter(Boolean).join(' • ')).join('\n'):'-';
+   return [String(i+1),safe(o.jenis_objek)+(o.kode_objek?' / '+o.kode_objek:''),safe(o.lokasi),o.latitude!=null&&o.longitude!=null?o.latitude+', '+o.longitude:'-',safe(o.status||'Plan'),safe(a.plan),safe(a.action),safe(a.keterangan),cableText];
+  });
+  doc.autoTable({startY:y+2,head:[['No','Jenis / Kode','Lokasi','Koordinat','Status','Plan','Action / Realisasi','Keterangan','Inventaris Kabel']],body:rows,theme:'grid',margin:{left:14,right:14,top:38,bottom:14},styles:{font:'helvetica',fontSize:6.5,cellPadding:2.1,overflow:'linebreak',textColor:ink,lineColor:line,lineWidth:.15,valign:'top'},headStyles:{fillColor:navy,textColor:255,fontStyle:'bold',fontSize:6.5},alternateRowStyles:{fillColor:[248,251,253]},columnStyles:{0:{cellWidth:8},1:{cellWidth:24},2:{cellWidth:34},3:{cellWidth:25},4:{cellWidth:17},5:{cellWidth:36},6:{cellWidth:47},7:{cellWidth:36},8:{cellWidth:43}},didDrawPage:()=>drawHeader(doc.internal.getNumberOfPages())});
+  const pages=doc.internal.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(7);doc.setTextColor(...muted);doc.text('Status laporan: '+safe(report.status||'Draft')+' • Dibuat dari SIPOP',14,H-6);}
+  doc.save(filename);
+  if(button){button.textContent='PDF berhasil dibuat';setTimeout(()=>{button.disabled=false;button.textContent='Export PDF Harian'},1800);}
+ }catch(e){console.error('Export PDF PM UGC:',e);alert('PDF belum berhasil dibuat: '+(e.message||'Periksa koneksi internet.'));if(button){button.disabled=false;button.textContent='Export PDF Harian';}}
 }
 function ugcPdfEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
