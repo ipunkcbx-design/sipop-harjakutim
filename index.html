@@ -1631,6 +1631,54 @@ async function showUgcPdfPreview(blob,filename,pageCount){
  }
 }
 
+function buildUgcFlowJpeg(objects,cables,scale=1){
+ const list=objects||[],inventory=cables||[],cols=3,rows=Math.max(1,Math.ceil(list.length/cols));
+ const cw=560,ch=310,pad=54,gap=28,W=pad*2+cols*cw+(cols-1)*gap,H=pad*2+rows*ch+(rows-1)*gap+100;
+ const canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ const navy='#073f5b',teal='#0787a5',ink='#263746',muted='#64748b',line='#8aa6b5',pale='#f2f8fb';
+ ctx.fillStyle=navy;ctx.fillRect(0,0,W,86);ctx.fillStyle='#f4d13d';ctx.fillRect(0,86,W,6);
+ ctx.fillStyle='#c8e8f1';ctx.font='bold 18px Arial';ctx.fillText('PLN ICON PLUS  /  SIPOP HARJAKUTIM',pad,31);
+ ctx.fillStyle='#fff';ctx.font='bold 30px Arial';ctx.fillText('FLOW JALUR UGC',pad,67);
+ ctx.fillStyle=muted;ctx.font='16px Arial';ctx.fillText('Diagram objek dan inventaris kabel • urutan mengikuti input laporan',pad,H-28);
+ const boxes=[];
+ list.forEach((o,i)=>{
+  const col=i%cols,row=Math.floor(i/cols),x=pad+col*(cw+gap),y=pad+row*(ch+gap)+65;
+  boxes.push({x,y,w:cw,h:ch});
+  ctx.fillStyle=pale;ctx.strokeStyle='#b8dce8';ctx.lineWidth=2;ctx.fillRect(x,y,cw,ch);ctx.strokeRect(x,y,cw,ch);
+  ctx.fillStyle=navy;ctx.fillRect(x,y,cw,48);
+  ctx.fillStyle='#fff';ctx.font='bold 19px Arial';ctx.fillText((i+1)+'. '+String(o.jenis_objek||'Objek')+(o.kode_objek?' • '+o.kode_objek:''),x+16,y+30);
+  ctx.fillStyle=ink;ctx.font='18px Arial';wrapCanvasText(ctx,String(o.lokasi||'Lokasi belum diisi'),x+16,y+78,cw-32,23,2);
+  ctx.fillStyle=muted;ctx.font='15px Arial';ctx.fillText('Status: '+String(o.status||'Plan'),x+16,y+125);
+  const rowsCable=inventory.filter(c=>c.object_id===o.id);
+  ctx.strokeStyle=teal;ctx.lineWidth=3;
+  const branchY=y+164;
+  ctx.beginPath();ctx.moveTo(x+cw/2, y+145);ctx.lineTo(x+cw/2,branchY+18);ctx.stroke();
+  rowsCable.slice(0,3).forEach((c,j)=>{
+   const side=j%2===0?-1:1,yy=branchY+Math.floor(j/2)*48;
+   ctx.beginPath();ctx.moveTo(x+cw/2,yy);ctx.lineTo(x+cw/2+side*55,yy);ctx.lineTo(x+cw/2+side*105,yy);ctx.stroke();
+   const ex=x+cw/2+side*105;
+   ctx.beginPath();ctx.moveTo(ex,yy);ctx.lineTo(ex-side*10,yy-6);ctx.moveTo(ex,yy);ctx.lineTo(ex-side*10,yy+6);ctx.stroke();
+   const label=[c.merk,c.tahun,c.kapasitas_core,c.konstruksi].filter(Boolean).join(' • ')||'Spesifikasi kabel belum diisi';
+   ctx.fillStyle=ink;ctx.font='14px Arial';ctx.textAlign=side<0?'right':'left';
+   ctx.fillText(label.slice(0,48),ex+side*8,yy-9);
+   ctx.fillStyle=muted;ctx.font='12px Arial';ctx.fillText(('Arah: '+(c.arah_kabel||'-')+' | Kondisi: '+(c.kondisi||'-')).slice(0,55),ex+side*8,yy+13);
+  });
+  if(rowsCable.length>3){ctx.fillStyle=muted;ctx.font='13px Arial';ctx.textAlign='left';ctx.fillText('+'+(rowsCable.length-3)+' kabel lainnya',x+16,y+ch-15);}
+  ctx.textAlign='left';
+ });
+ // Connect object cards in report order; this denotes sequence, not measured cable topology.
+ ctx.strokeStyle=teal;ctx.lineWidth=4;ctx.setLineDash([8,7]);
+ boxes.forEach((b,i)=>{if(i===boxes.length-1)return;const n=boxes[i+1];const sx=b.x+b.w-4,sy=b.y+b.h/2,ex=n.x+4,ey=n.y+n.h/2;
+  if(Math.floor(i/cols)===Math.floor((i+1)/cols)){ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();}
+ });ctx.setLineDash([]);
+ return canvas.toDataURL('image/jpeg',0.9);
+}
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
+ const words=text.split(/\\s+/);let line='',count=0;
+ for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y+count*lineHeight);line=word;count++;if(count>=maxLines)return;}else line=test;}
+ if(line&&count<maxLines)ctx.fillText(line,x,y+count*lineHeight);
+}
 async function exportUgcDailyPdf(report,reportObjects,progress,allObjects,actions,cables){
  const button=document.activeElement?.tagName==='BUTTON'?document.activeElement:null; if(button){button.disabled=true;button.textContent='Membuat PDF...';}
  try{
@@ -1671,11 +1719,14 @@ async function exportUgcDailyPdf(report,reportObjects,progress,allObjects,action
   doc.text('Jam: '+safe(progress.jam_mulai)+' – '+safe(progress.jam_selesai)+'    |    Status lokasi: '+(progress.sudah_di_lokasi?'Sudah di lokasi':'Belum dicatat')+'    |    Balik kanan: '+(progress.balik_kanan?'Ya':'Tidak'),14,y+6);
   doc.text('Kendala: '+safe(progress.kendala_umum),14,y+12,{maxWidth:W-28});
   y+=20;
-  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...ink);doc.text('FLOW JALUR UGC',14,y);
-  const flow=objects.map((o,i)=>(i+1)+'. '+safe(o.kode_objek||o.jenis_objek)+' / '+safe(o.lokasi));
-  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(...navy);
-  let flowText=flow.join('   →   ');const flowLines=doc.splitTextToSize(flowText,W-28);doc.text(flowLines,14,y+6);
-  y+=7+flowLines.length*4;
+  doc.addPage('a4','landscape');drawHeader(doc.internal.getNumberOfPages());
+  doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('LEMBAR FLOW JALUR & INVENTARIS KABEL',14,42);
+  const flowJpeg=buildUgcFlowJpeg(objects,cables,1);
+  const flowCanvas=document.createElement('img');flowCanvas.src=flowJpeg;
+  await new Promise((resolve,reject)=>{flowCanvas.onload=resolve;flowCanvas.onerror=reject;});
+  const flowW=W-28,flowH=H-62,ratio=Math.min(flowW/flowCanvas.naturalWidth,flowH/flowCanvas.naturalHeight);
+  doc.addImage(flowJpeg,'JPEG',14,49,flowCanvas.naturalWidth*ratio,flowCanvas.naturalHeight*ratio,undefined,'FAST');
+  doc.addPage('a4','landscape');drawHeader(doc.internal.getNumberOfPages());y=40;
   const rows=objects.map((o,i)=>{
    const a=actions.find(x=>x.object_id===o.id)||{},cs=cables.filter(c=>c.object_id===o.id);
    const cableText=cs.length?cs.map(c=>[c.merk,c.tahun,c.kapasitas_core,c.konstruksi,c.arah_kabel,c.kondisi].filter(Boolean).join(' • ')).join('\n'):'-';
@@ -1734,9 +1785,7 @@ async function loadUgcDashboard(){
    const routeObjects=list.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
    const flow=document.createElement('section');flow.className='mt-4 rounded-xl border border-sky-100 bg-sky-50/60 p-3';
    const flowTitle=document.createElement('div');flowTitle.className='text-xs font-extrabold text-sky-900';flowTitle.textContent='Flow Jalur UGC • urutan objek';flow.appendChild(flowTitle);
-   const flowList=document.createElement('div');flowList.className='mt-2 flex flex-wrap items-center gap-2';
-   list.forEach((o,i)=>{const step=document.createElement('span');step.className='rounded-lg border border-sky-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700';step.textContent=(i+1)+'. '+(o.kode_objek||o.jenis_objek||'Objek')+' • '+(o.lokasi||'');flowList.appendChild(step);if(i<list.length-1){const arrow=document.createElement('span');arrow.className='text-sky-500 font-bold';arrow.textContent='→';flowList.appendChild(arrow);}});
-   flow.appendChild(flowList);
+   const flowPreview=document.createElement('img');flowPreview.className='mt-3 w-full rounded-lg border border-slate-200 bg-white';flowPreview.alt='Diagram lembar Flow Jalur UGC';flowPreview.src=buildUgcFlowJpeg(list,cables,0.55);flow.appendChild(flowPreview);
    const mapBox=document.createElement('div');mapBox.className='mt-3';const mapHead=document.createElement('div');mapHead.className='flex flex-wrap items-center justify-between gap-2';const mapLabel=document.createElement('div');mapLabel.className='text-xs font-extrabold text-slate-700';mapLabel.textContent='Peta lokasi objek ('+routeObjects.length+' titik)';mapHead.appendChild(mapLabel);
    if(routeObjects.length>1){const routeLink=document.createElement('a');routeLink.className='text-xs font-bold text-sky-700 underline';routeLink.target='_blank';routeLink.rel='noopener';const origin=routeObjects[0],dest=routeObjects[routeObjects.length-1],wps=routeObjects.slice(1,-1).map(o=>o.latitude+','+o.longitude).join('|');routeLink.href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin.latitude+','+origin.longitude)+'&destination='+encodeURIComponent(dest.latitude+','+dest.longitude)+(wps?'&waypoints='+encodeURIComponent(wps):'')+'&travelmode=driving';routeLink.textContent='Buka Flow di Google Maps';mapHead.appendChild(routeLink);}
    mapBox.appendChild(mapHead);
