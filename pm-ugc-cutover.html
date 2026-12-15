@@ -260,17 +260,30 @@ async function loadProject(reportId){
  el('status').textContent='Project terhubung • '+rows.length+' catatan layanan';
  await loadIncidents();
 }
+async function withTimeout(promise,label,ms=12000){
+ let timer;
+ try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' tidak merespons dalam '+(ms/1000)+' detik. Periksa koneksi internet, lalu muat ulang halaman.')),ms);})]);}
+ finally{clearTimeout(timer);}
+}
 async function load(){
- const {data:{session},error:sessionError}=await sb.auth.getSession();if(sessionError)throw sessionError;
- if(!session)throw Error('Sesi SIPOP tidak ditemukan. Login melalui website utama terlebih dahulu.');
+ el('status').textContent='Memeriksa sesi SIPOP...';
+ el('connectionStatus').textContent='Mengambil sesi login dari SIPOP...';
+ const sessionResult=await withTimeout(sb.auth.getSession(),'Pemeriksaan sesi login');
+ const session=sessionResult?.data?.session,sessionError=sessionResult?.error;
+ if(sessionError)throw sessionError;
+ if(!session)throw Error('Sesi SIPOP tidak ditemukan. Kembali ke website utama, login ulang, lalu buka Tahap 3 dari Detail Project.');
  user=session.user;
- const {data:access,error:accessError}=await sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(user.email||'').toLowerCase()).eq('is_active',true).maybeSingle();
+ el('connectionStatus').textContent='Memeriksa hak akses akun...';
+ const accessResult=await withTimeout(sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(user.email||'').toLowerCase()).eq('is_active',true).maybeSingle(),'Pemeriksaan hak akses');
+ const access=accessResult.data,accessError=accessResult.error;
  if(accessError)throw accessError;
- if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw Error('Akun tidak aktif atau bukan Admin/Teknisi SIPOP.');
+ if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw Error('Akun '+(user.email||'')+' tidak aktif atau bukan Admin/Teknisi SIPOP. Periksa data sipop_user_access.');
  role=String(access.role).toLowerCase();
- el('connectionStatus').textContent='Terhubung sebagai '+role+' • '+user.email;
- const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status').order('updated_at',{ascending:false}).limit(200);
- if(error)throw error;reports=data||[];
+ el('connectionStatus').textContent='Hak akses valid • '+role+' • '+user.email;
+ el('status').textContent='Memuat daftar project UGC...';
+ const projectResult=await withTimeout(sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status').order('updated_at',{ascending:false}).limit(200),'Pembacaan daftar project UGC');
+ if(projectResult.error)throw projectResult.error;
+ reports=projectResult.data||[];
  const select=el('parentReport');select.innerHTML='<option value="">Pilih project induk...</option>';
  reports.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=(p.nama_project||p.catatan_umum||p.area||'Project UGC')+' • '+(p.area||'Area?')+' • '+(p.tanggal_pelaksanaan||'Tanggal?')+' • '+(p.status_project||p.status||'Status belum diatur');select.appendChild(o)});
  if(requestedId&&reports.some(p=>p.id===requestedId))select.value=requestedId;
