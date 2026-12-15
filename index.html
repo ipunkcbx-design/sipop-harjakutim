@@ -1531,7 +1531,7 @@
           <section id="view-pmugc" class="hidden space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div><h1 class="text-xl sm:text-2xl font-bold text-slate-900">Preventive Maintenance UGC</h1><p class="text-sm text-slate-500 mt-1">Dashboard hasil pekerjaan dan pemantauan laporan UGC.</p></div>
-              <a href="pm-ugc.html?v=9" class="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white px-5 py-3 text-sm font-bold shadow-sm">＋ Input Laporan PM UGC</a>
+              <div class="flex flex-col sm:flex-row gap-2"><a href="pm-ugc.html?v=9" class="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white px-5 py-3 text-sm font-bold shadow-sm">＋ Input Laporan PM UGC</a><a href="pm-ugc-update.html" class="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-5 py-3 text-sm font-bold">＋ Update dari WhatsApp</a></div>
             </div>
             <div class="grid grid-cols-2 xl:grid-cols-3 gap-3">
               <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs text-slate-500 font-semibold">Total Laporan</div><div id="ugcDashReports" class="mt-2 text-2xl font-extrabold text-slate-900">—</div><div class="text-[10px] text-slate-400 mt-1">Laporan tersimpan di Supabase</div></div>
@@ -1778,8 +1778,8 @@ async function loadUgcDashboard(){
   const sb=appState.supabaseClient||window.supabase.createClient(DEFAULT_SB_URL,DEFAULT_SB_KEY);
   const {data:reports,error:rErr}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum').order('tanggal_pelaksanaan',{ascending:false}).limit(100);
   if(rErr)throw rErr;
-  const ids=(reports||[]).map(r=>r.id);let objects=[],progressRows=[],actions=[],cables=[];
-  if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('id,report_id,jenis_objek,kode_objek,lokasi,latitude,longitude,status,created_at').in('report_id',ids).order('created_at',{ascending:true});if(q.error)throw q.error;objects=q.data||[];const objIds=objects.map(o=>o.id);const [p,a,c]=await Promise.all([sb.from('trx_pm_ugc_progress').select('*').in('report_id',ids),objIds.length?sb.from('trx_pm_ugc_actions').select('*').in('object_id',objIds):Promise.resolve({data:[],error:null}),objIds.length?sb.from('trx_pm_ugc_cables').select('*').in('object_id',objIds).eq('is_active',true):Promise.resolve({data:[],error:null})]);if(p.error)throw p.error;if(a.error)throw a.error;if(c.error)throw c.error;progressRows=p.data||[];actions=a.data||[];cables=c.data||[];}
+  const ids=(reports||[]).map(r=>r.id);let objects=[],progressRows=[],actions=[],cables=[],dailyUpdates=[];
+  if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('id,report_id,jenis_objek,kode_objek,lokasi,latitude,longitude,status,created_at').in('report_id',ids).order('created_at',{ascending:true});if(q.error)throw q.error;objects=q.data||[];const objIds=objects.map(o=>o.id);const [p,a,c,u]=await Promise.all([sb.from('trx_pm_ugc_progress').select('*').in('report_id',ids),objIds.length?sb.from('trx_pm_ugc_actions').select('*').in('object_id',objIds):Promise.resolve({data:[],error:null}),objIds.length?sb.from('trx_pm_ugc_cables').select('*').in('object_id',objIds).eq('is_active',true):Promise.resolve({data:[],error:null}),sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan,created_at').in('report_id',ids).order('tanggal_update',{ascending:false})]);if(p.error)throw p.error;if(a.error)throw a.error;if(c.error)throw c.error;if(u.error)throw u.error;progressRows=p.data||[];actions=a.data||[];cables=c.data||[];dailyUpdates=u.data||[];}
   const done=objects.filter(o=>['done','selesai'].includes(String(o.status||'').toLowerCase())).length;
   document.getElementById('ugcDashReports').textContent=reports.length;
   document.getElementById('ugcDashObjects').textContent=objects.length;
@@ -1793,6 +1793,20 @@ async function loadUgcDashboard(){
    article.dataset.reportSearch=[r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
    const title=document.createElement('div');title.className='font-bold text-slate-800';title.textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');article.appendChild(title);
    const team=document.createElement('div');team.className='text-xs text-slate-500 mt-1';team.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek';article.appendChild(team);
+   const updates=dailyUpdates.filter(u=>u.report_id===r.id);
+   if(updates.length){
+    const history=document.createElement('section');history.className='mt-3 rounded-xl border border-emerald-100 bg-emerald-50/50 p-3';
+    const historyTitle=document.createElement('div');historyTitle.className='text-xs font-extrabold text-emerald-900';historyTitle.textContent='Riwayat Update Harian • '+updates.length+' tanggal';history.appendChild(historyTitle);
+    updates.forEach(u=>{
+     const item=document.createElement('div');item.className='mt-2 border-t border-emerald-100 pt-2';
+     const date=document.createElement('div');date.className='text-xs font-bold text-slate-800';date.textContent=new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+     const who=document.createElement('div');who.className='text-[11px] text-slate-600 mt-0.5';who.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');
+     const summary=u.ringkasan?.summary||{};const meta=document.createElement('div');meta.className='text-[11px] text-emerald-800 mt-1';
+     meta.textContent='Cut Over: '+(summary.cut_over||'—')+' • Pendataan: '+(summary.pendataan||'—')+' • '+(u.ringkasan?.objects?.length||0)+' titik objek';
+     item.append(date,who,meta);history.appendChild(item);
+    });
+    article.appendChild(history);
+   }
    if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2';note.textContent=r.catatan_umum;article.appendChild(note);}
    const controls=document.createElement('div');controls.className='flex flex-wrap gap-2 mt-3 border-t border-slate-100 pt-3';
    const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(r.id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
