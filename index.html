@@ -1805,65 +1805,12 @@ async function loadUgcDashboard(){
    const article=document.createElement('article');article.className='rounded-xl border border-slate-200 p-3';
    article.dataset.reportSearch=[r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
    const title=document.createElement('div');title.className='font-bold text-slate-800';title.textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');article.appendChild(title);
-   const team=document.createElement('div');team.className='text-xs text-slate-500 mt-1';team.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek';article.appendChild(team);
    const updates=dailyUpdates.filter(u=>u.report_id===r.id);
-   if(updates.length){
-    const history=document.createElement('section');history.className='mt-3 rounded-xl border border-emerald-100 bg-emerald-50/40 p-3';
-    const historyTitle=document.createElement('div');historyTitle.className='text-sm font-extrabold text-emerald-900';historyTitle.textContent='UPDATE HARIAN • '+updates.length+' tanggal';history.appendChild(historyTitle);
-    updates.forEach(u=>{
-     const payload=u.ringkasan||{},summary=payload.summary||{},rawObjects=Array.isArray(payload.objects)?payload.objects:[];
-     const updateObjects=rawObjects.map((o,i)=>({id:'upd-'+u.id+'-'+i,jenis_objek:o.type||'Objek',kode_objek:o.code||'',lokasi:o.location||'Lokasi belum diisi',latitude:o.latitude,longitude:o.longitude,status:'Update '+(u.tanggal_update||'')}));
-     const valid=updateObjects.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
-     const item=document.createElement('section');item.className='mt-3 rounded-xl border border-emerald-200 bg-white p-3';
-     const date=document.createElement('div');date.className='text-sm font-extrabold text-slate-900';date.textContent='Update '+new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
-     const who=document.createElement('div');who.className='text-xs text-slate-600 mt-1';who.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');
-     const meta=document.createElement('div');meta.className='text-xs text-emerald-800 mt-2';meta.textContent='Cut Over: '+(summary.cut_over||'—')+' • Pendataan: '+(summary.pendataan||'—')+' • '+updateObjects.length+' titik objek';item.append(date,who,meta);
-     if(summary.pekerjaan){const job=document.createElement('p');job.className='text-xs text-slate-600 mt-2';job.textContent=summary.pekerjaan;item.appendChild(job);}
-     const flowTitle=document.createElement('div');flowTitle.className='text-xs font-extrabold text-sky-900 mt-4';flowTitle.textContent='Flow Jalur UGC • Update '+new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});item.appendChild(flowTitle);
-     if(updateObjects.length){
-      const flowImage=document.createElement('img');flowImage.className='mt-2 w-full rounded-lg border border-slate-200 bg-white';flowImage.alt='Flow jalur UGC update '+u.tanggal_update;flowImage.src=buildUgcFlowJpeg(updateObjects,[],0.55);item.appendChild(flowImage);
-      const mapBox=document.createElement('div');mapBox.className='mt-3';const mapHead=document.createElement('div');mapHead.className='flex flex-wrap items-center justify-between gap-2';
-      const mapLabel=document.createElement('div');mapLabel.className='text-xs font-extrabold text-slate-700';mapLabel.textContent='Peta lokasi update • '+valid.length+' titik';mapHead.appendChild(mapLabel);
-      if(valid.length>1){const routeLink=document.createElement('a');routeLink.className='text-xs font-bold text-sky-700 underline';routeLink.target='_blank';routeLink.rel='noopener';const origin=valid[0],dest=valid[valid.length-1],wps=valid.slice(1,-1).map(o=>o.latitude+','+o.longitude).join('|');routeLink.href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin.latitude+','+origin.longitude)+'&destination='+encodeURIComponent(dest.latitude+','+dest.longitude)+(wps?'&waypoints='+encodeURIComponent(wps):'')+'&travelmode=driving';routeLink.textContent='Buka rute di Google Maps';mapHead.appendChild(routeLink);}
-      mapBox.appendChild(mapHead);const mapCanvas=document.createElement('div');mapCanvas.id='ugc-map-update-'+String(u.id).replace(/[^a-zA-Z0-9_-]/g,'');mapCanvas.className='mt-2 h-64 w-full rounded-xl border border-slate-200 bg-slate-100';mapCanvas.dataset.points=JSON.stringify(valid.map(o=>({lat:Number(o.latitude),lng:Number(o.longitude),label:(o.kode_objek?o.kode_objek+' • ':'')+(o.lokasi||o.jenis_objek||'Objek')})));mapBox.appendChild(mapCanvas);
-      if(valid.length)requestAnimationFrame(()=>renderUgcLeafletMap(mapCanvas));else{mapCanvas.className+=' flex items-center justify-center text-xs text-slate-500';mapCanvas.textContent='Koordinat belum tersedia pada update ini.';}
-      item.appendChild(mapBox);
-      const objectList=document.createElement('div');objectList.className='mt-3 space-y-2';updateObjects.forEach((o,i)=>{const row=document.createElement('div');row.className='border-t border-slate-100 pt-2 text-xs';const label=document.createElement('div');label.className='font-bold text-slate-800';label.textContent=(i+1)+'. '+o.jenis_objek+(o.kode_objek?' • '+o.kode_objek:'');const loc=document.createElement('div');loc.className='text-slate-500';loc.textContent=o.lokasi+' • '+(o.latitude??'—')+', '+(o.longitude??'—');row.append(label,loc);objectList.appendChild(row);});item.appendChild(objectList);
-     }else{const empty=document.createElement('p');empty.className='text-xs text-slate-500 mt-3';empty.textContent='Rincian objek belum tersedia pada update ini.';item.appendChild(empty);}
-     history.appendChild(item);
-    });
-    article.appendChild(history);
-   }
-   if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2';note.textContent=r.catatan_umum;article.appendChild(note);}
-   const controls=document.createElement('div');controls.className='flex flex-wrap gap-2 mt-3 border-t border-slate-100 pt-3';
-   const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(r.id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
-   const pdf=document.createElement('button');pdf.type='button';pdf.className='rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700';pdf.textContent='Export PDF Harian';pdf.addEventListener('click',()=>exportUgcDailyPdf(r,list,progressRows.find(p=>p.report_id===r.id)||{},objects,actions,cables,dailyUpdates.filter(u=>u.report_id===r.id)));
-   const del=document.createElement('button');del.type='button';del.className='rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700';del.textContent='Hapus Laporan';del.addEventListener('click',()=>deleteUgcReport(r.id,del));
-   controls.append(edit,pdf,del);article.appendChild(controls);
-   const detail=document.createElement('div');detail.className='mt-3 space-y-2';
-   if(!list.length){detail.textContent='Belum ada rincian objek.';}
-   for(const o of list){
-    const row=document.createElement('div');row.className='flex items-start justify-between gap-2 border-t border-slate-100 pt-2';
-    row.dataset.objectSearch=[o.jenis_objek,o.kode_objek,o.lokasi,o.status,o.latitude,o.longitude,o.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
-    const left=document.createElement('div');left.className='min-w-0';
-    const name=document.createElement('div');name.className='text-xs font-semibold text-slate-800';name.textContent=(o.jenis_objek||'Objek')+(o.kode_objek?' • '+o.kode_objek:'');left.appendChild(name);
-    const loc=document.createElement('div');loc.className='text-xs text-slate-500';loc.textContent=o.lokasi||'Lokasi belum diisi';left.appendChild(loc);
-    if(o.latitude!=null&&o.longitude!=null){const map=document.createElement('a');map.className='text-xs text-sky-700 underline';map.target='_blank';map.rel='noopener';map.href='https://www.google.com/maps?q='+encodeURIComponent(o.latitude+','+o.longitude);map.textContent='Buka Maps';left.appendChild(map);}
-    const badge=document.createElement('span');badge.className='shrink-0 text-[10px] rounded-full px-2 py-1 bg-slate-100 text-slate-600';badge.textContent=o.status||'Plan';
-    row.append(left,badge);detail.appendChild(row);
-   }
-   article.appendChild(detail);
-   const routeObjects=list.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
-   const flow=document.createElement('section');flow.className='mt-4 rounded-xl border border-sky-100 bg-sky-50/60 p-3';
-   const flowTitle=document.createElement('div');flowTitle.className='text-xs font-extrabold text-sky-900';flowTitle.textContent='Flow Jalur UGC • urutan objek';flow.appendChild(flowTitle);
-   const flowPreview=document.createElement('img');flowPreview.className='mt-3 w-full rounded-lg border border-slate-200 bg-white';flowPreview.alt='Diagram lembar Flow Jalur UGC';flowPreview.src=buildUgcFlowJpeg(list,cables,0.55);flow.appendChild(flowPreview);
-   const mapBox=document.createElement('div');mapBox.className='mt-3';const mapHead=document.createElement('div');mapHead.className='flex flex-wrap items-center justify-between gap-2';const mapLabel=document.createElement('div');mapLabel.className='text-xs font-extrabold text-slate-700';mapLabel.textContent='Peta lokasi objek ('+routeObjects.length+' titik)';mapHead.appendChild(mapLabel);
-   if(routeObjects.length>1){const routeLink=document.createElement('a');routeLink.className='text-xs font-bold text-sky-700 underline';routeLink.target='_blank';routeLink.rel='noopener';const origin=routeObjects[0],dest=routeObjects[routeObjects.length-1],wps=routeObjects.slice(1,-1).map(o=>o.latitude+','+o.longitude).join('|');routeLink.href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin.latitude+','+origin.longitude)+'&destination='+encodeURIComponent(dest.latitude+','+dest.longitude)+(wps?'&waypoints='+encodeURIComponent(wps):'')+'&travelmode=driving';routeLink.textContent='Buka Flow di Google Maps';mapHead.appendChild(routeLink);}
-   mapBox.appendChild(mapHead);
-   const mapCanvas=document.createElement('div');mapCanvas.id='ugc-map-'+String(r.id).replace(/[^a-zA-Z0-9_-]/g,'');mapCanvas.className='mt-2 h-64 w-full rounded-xl border border-slate-200 bg-slate-100';mapCanvas.dataset.points=JSON.stringify(routeObjects.map(o=>({lat:Number(o.latitude),lng:Number(o.longitude),label:(o.kode_objek?o.kode_objek+' • ':'')+(o.lokasi||o.jenis_objek||'Objek')})));mapBox.appendChild(mapCanvas);
-   if(!routeObjects.length){mapCanvas.className+=' flex items-center justify-center text-xs text-slate-500';mapCanvas.textContent='Koordinat belum tersedia untuk laporan ini.';}
-   flow.appendChild(mapBox);article.appendChild(flow);results.appendChild(article);
-   if(routeObjects.length)renderUgcLeafletMap(mapCanvas);
+   const updateDates=updates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
+   const meta=document.createElement('div');meta.className='text-xs text-slate-500 mt-1';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(updates.length?' • '+updates.length+' update ('+updateDates+')':'');article.appendChild(meta);
+   if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2 line-clamp-2';note.textContent=r.catatan_umum;article.appendChild(note);}
+   const open=document.createElement('a');open.href='pm-ugc-detail.html?id='+encodeURIComponent(r.id);open.target='_blank';open.rel='noopener';open.className='mt-3 inline-flex items-center gap-2 rounded-lg bg-sky-800 px-4 py-2.5 text-xs font-bold text-white';open.textContent='Buka Detail Pekerjaan ↗';article.appendChild(open);
+   results.appendChild(article);
   }
   const searchInput=document.getElementById('ugcDashSearch');
   if(searchInput&&!searchInput.dataset.bound){
