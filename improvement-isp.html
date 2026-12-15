@@ -30,7 +30,7 @@ function toggleLocation(item){
 }
 function renderPopResults(){
  const query=$('popSearch').value.trim(),panel=$('popResults'),q=normalizePopSearch(query);
- const matches=(q?popRecords.filter(p=>normalizePopSearch([p.label,p.code,p.area].join(' ')).includes(q)):popRecords).slice(0,40);
+ const matches=(q?popRecords.filter(p=>normalizePopSearch([p.label,p.code,p.area,p.jenis].join(' ')).includes(q)):popRecords).slice(0,40);
  panel.innerHTML='';
  if(!matches.length){panel.innerHTML='<div class="pop-empty">Lokasi master tidak ditemukan. Jika ini lokasi user, tambahkan melalui kolom lokasi baru.</div>';panel.classList.remove('hidden');return}
  matches.forEach(p=>{
@@ -38,7 +38,7 @@ function renderPopResults(){
   const b=document.createElement('button');b.type='button';b.className='pop-result flex items-start gap-3';
   const check=document.createElement('span');check.className='mt-0.5 inline-flex items-center justify-center w-4 h-4 rounded border text-[10px] '+(chosen?'bg-blue-600 border-blue-600 text-white':'border-slate-400');check.textContent=chosen?'✓':'';
   const content=document.createElement('span');content.className='min-w-0 flex-1';content.append(document.createTextNode(p.label));
-  const meta=[p.code,p.area].filter(Boolean).join(' · ');if(meta){const small=document.createElement('small');small.textContent=meta;content.append(small)}
+  const meta=[p.code,p.area,p.jenis].filter(Boolean).join(' · ');if(meta){const small=document.createElement('small');small.textContent=meta;content.append(small)}
   b.append(check,content);b.addEventListener('click',()=>toggleLocation(p));panel.append(b);
  });
  panel.classList.remove('hidden');
@@ -60,12 +60,12 @@ async function loadPops(){
  try{
   const batchSize=1000;let data=[],from=0;
   while(true){
-   const {data:batch,error}=await sb.from('master_lokasi').select('id,jenis_lokasi,kode_site,area_zona,nama_lokasi').eq('jenis_lokasi','GH_GD').order('kode_site',{ascending:true}).range(from,from+batchSize-1);
+   const {data:batch,error}=await sb.from('master_lokasi').select('id,jenis_lokasi,kode_site,area_zona,nama_lokasi').order('kode_site',{ascending:true}).range(from,from+batchSize-1);
    if(error)throw error;
    data=data.concat(batch||[]);if(!batch||batch.length<batchSize)break;from+=batchSize;
   }
-  popRecords=data.map(p=>({label:String(p.nama_lokasi||p.kode_site||'Lokasi tanpa nama').trim(),code:String(p.kode_site||'').trim(),area:String(p.area_zona||'').trim(),source:'master',id:p.id})).filter(p=>p.label||p.code);
-  $('popSearch').placeholder='Cari lokasi Master Site GH/GD ('+popRecords.length+' lokasi)...';
+  popRecords=data.map(p=>({label:String(p.nama_lokasi||p.kode_site||'Lokasi tanpa nama').trim(),code:String(p.kode_site||'').trim(),area:String(p.area_zona||'').trim(),jenis:String(p.jenis_lokasi||'').trim(),source:'master',id:p.id})).filter(p=>p.label||p.code);
+  $('popSearch').placeholder='Cari seluruh Master Site ('+popRecords.length+' lokasi GH/GD + ZDT)...';
  }catch(err){console.error(err);$('popSearch').placeholder='Gagal memuat Master Site GH/GD';$('message').textContent='Master Site GH/GD gagal dimuat: '+err.message}
 }
 
