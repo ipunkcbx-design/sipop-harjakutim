@@ -34,12 +34,14 @@ async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
  const {data:session}=await sb.auth.getSession();if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
  const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw error;
- const [{data:objects,error:oe},{data:updates,error:ue},{data:surveyItems,error:se},{data:impacts,error:ie}]=await Promise.all([
+ const [{data:objects,error:oe},{data:updates,error:ue},{data:surveyItems,error:se},{data:impacts,error:ie},{data:asbuiltItems,error:ae},{data:coreMappings,error:ce}]=await Promise.all([
  sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
  sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false}),
  sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan'),
- sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan')]);
- if(oe)throw oe;if(ue)throw ue;if(se)throw se;if(ie)throw ie;
+ sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan'),
+ sb.from('trx_pm_ugc_asbuilt_items').select('*').eq('report_id',id).order('urutan'),
+ sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan')]);
+ if(oe)throw oe;if(ue)throw ue;if(se)throw se;if(ie)throw ie;if(ae)throw ae;if(ce)throw ce;
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
  const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
@@ -100,8 +102,18 @@ async function load(){
  const editCut=document.createElement('a');editCut.href='pm-ugc-cutover.html?id='+encodeURIComponent(id);editCut.className='inline-block rounded-lg bg-violet-700 px-3 py-2 text-xs font-bold text-white';editCut.textContent='Input / Edit Data Cut Over';stage3.appendChild(editCut);el('content').appendChild(stage3);
  const stage4=section('TAHAP 4 • PENYELESAIAN');
  stage4.id='stage-completion';stage4.className+=' scroll-mt-4';
- const c4=document.createElement('p');c4.className='text-sm text-slate-600';c4.textContent='Tahap ini akan menampung as-built route, inventaris MH/JB/FAT/FDT akhir, mapping core sebelum dan sesudah relokasi, serta dokumentasi dan verifikasi akhir.';stage4.appendChild(c4);
- const c4s=document.createElement('p');c4s.className='text-xs text-amber-700';c4s.textContent='Modul as-built dan mapping core akan dibuat sebagai bagian project induk ini.';stage4.appendChild(c4s);el('content').appendChild(stage4);
+ const completionMeta=[['Tanggal Penyelesaian',r.tanggal_penyelesaian?dateFmt(r.tanggal_penyelesaian):'-'],['Status Verifikasi',r.status_verifikasi_asbuilt||'Belum Diverifikasi'],['Jalur As-Built',r.jalur_asbuilt||'-'],['Catatan Verifikasi',r.catatan_verifikasi_asbuilt||'-']];
+ const cm=document.createElement('div');cm.className='grid grid-cols-1 sm:grid-cols-2 gap-2';
+ completionMeta.forEach(([k,v])=>{const d=document.createElement('div');d.className='rounded-lg bg-slate-50 p-3';d.innerHTML='<div class="text-[11px] font-bold text-slate-500">'+safe(k)+'</div><div class="text-sm font-semibold whitespace-pre-wrap mt-1">'+safe(v)+'</div>';cm.appendChild(d)});stage4.appendChild(cm);
+ const ah=document.createElement('h3');ah.className='font-bold text-sm mt-2';ah.textContent='Inventaris Infrastruktur As-Built';stage4.appendChild(ah);
+ const al=document.createElement('div');al.className='space-y-2';
+ (asbuiltItems||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.jenis_item)+' • '+safe(x.kode_item||'-')+'</b><div class="text-slate-500">'+safe(x.lokasi||'-')+'</div><div class="text-xs text-slate-500">Koordinat: '+safe(x.latitude??'-')+', '+safe(x.longitude??'-')+' • Kabel: '+safe(x.panjang_kabel_m??'-')+' m • Core: '+safe(x.kapasitas_core||'-')+'</div><div class="text-xs text-slate-600">Kondisi: '+safe(x.kondisi_akhir)+' • Verifikasi: '+safe(x.status_verifikasi)+'</div><div class="text-xs text-slate-500">'+safe(x.keterangan||'')+'</div>';al.appendChild(d)});
+ if(al.childElementCount)stage4.appendChild(al);else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Inventaris as-built belum diinput.';stage4.appendChild(p)}
+ const ch=document.createElement('h3');ch.className='font-bold text-sm mt-3';ch.textContent='Mapping Core Before–After';stage4.appendChild(ch);
+ const cl=document.createElement('div');cl.className='space-y-2';
+ (coreMappings||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.nama_kabel||'Kabel UGC')+' • '+safe(x.kapasitas_core||'-')+'</b><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2"><div class="rounded bg-amber-50 p-2"><div class="text-[10px] font-bold text-amber-800">MAPPING LAMA</div><div>'+safe(x.core_lama)+'</div><div class="text-xs text-slate-500">'+safe(x.tujuan_lama||'-')+'</div></div><div class="rounded bg-emerald-50 p-2"><div class="text-[10px] font-bold text-emerald-800">MAPPING BARU</div><div>'+safe(x.core_baru)+'</div><div class="text-xs text-slate-500">'+safe(x.tujuan_baru||'-')+'</div></div></div><div class="text-xs text-slate-600 mt-1">Status: '+safe(x.status_core)+' • '+safe(x.keterangan||'')+'</div>';cl.appendChild(d)});
+ if(cl.childElementCount)stage4.appendChild(cl);else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Mapping core before–after belum diinput.';stage4.appendChild(p)}
+ const editCompletion=document.createElement('a');editCompletion.href='pm-ugc-completion.html?id='+encodeURIComponent(id);editCompletion.className='inline-block rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white mt-2';editCompletion.textContent='Input / Edit As-Built & Mapping Core';stage4.appendChild(editCompletion);el('content').appendChild(stage4);
  el('status').textContent='Data pekerjaan berhasil dimuat.';
 }
 load().catch(e=>{el('title').textContent='Detail pekerjaan tidak dapat dibuka';el('status').textContent=e.message;});
