@@ -3,7 +3,7 @@ const URL_SB='https://engyuzaleykweuymexso.supabase.co',KEY_SB='sb_publishable_z
 const $=x=>document.getElementById(x),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let user=null,role='',rows=[],photos={awal:[],proses:[],akhir:[]};
 function login(msg=''){$('login').classList.remove('hidden');$('app').classList.add('hidden');$('loginError').textContent=msg}
-function app(){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('email').textContent=user.email+' · '+role}
+function app(){$('login').classList.add('hidden');$('app').classList.remove('hidden');const emailEl=$('email');if(emailEl)emailEl.textContent=user.email+' · '+role}
 async function verify(session){if(!session?.user?.email){user=null;login();return}const email=session.user.email.toLowerCase(),{data,error}=await sb.from('sipop_user_access').select('email,role,is_active').eq('email',email).eq('is_active',true).maybeSingle();role=String(data?.role||'').toLowerCase();if(error||!data||!['admin','technician'].includes(role)){await sb.auth.signOut();login(error?.message||'Akun belum terdaftar sebagai Admin/Teknisi aktif.');return}user=session.user;app();await loadPops();await loadRows()}
 $('loginBtn').onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0],queryParams:{prompt:'select_account'}}});if(error)login(error.message)};
 sb.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_IN'&&s)setTimeout(()=>verify(s),0);if(e==='SIGNED_OUT'){user=null;login()}});
@@ -56,7 +56,7 @@ $('popSearch').addEventListener('input',renderPopResults);
 $('popSearch').addEventListener('focus',renderPopResults);
 $('popSearch').addEventListener('blur',()=>setTimeout(()=>$('popResults').classList.add('hidden'),180));
 async function loadPops(){
- $('popSearch').placeholder='Memuat Master Site GH/GD...';
+ $('popSearch').placeholder='Memuat Master Site GH/GD + ZDT...';
  try{
   const batchSize=1000;let data=[],from=0;
   while(true){
@@ -66,7 +66,7 @@ async function loadPops(){
   }
   popRecords=data.map(p=>({label:String(p.nama_lokasi||p.kode_site||'Lokasi tanpa nama').trim(),code:String(p.kode_site||'').trim(),area:String(p.area_zona||'').trim(),jenis:String(p.jenis_lokasi||'').trim(),source:'master',id:p.id})).filter(p=>p.label||p.code);
   $('popSearch').placeholder='Cari seluruh Master Site ('+popRecords.length+' lokasi GH/GD + ZDT)...';
- }catch(err){console.error(err);$('popSearch').placeholder='Gagal memuat Master Site GH/GD';$('message').textContent='Master Site GH/GD gagal dimuat: '+err.message}
+ }catch(err){console.error(err);$('popSearch').placeholder='Gagal memuat Master Site';$('message').textContent='Master Site gagal dimuat: '+err.message}
 }
 
 function addParam(p={}){const d=document.createElement('div');d.className='grid sm:grid-cols-[1.2fr_1fr_1fr_auto] gap-2 p-3 rounded-xl bg-slate-50 border';d.innerHTML='<div><label>Parameter</label><input data-k="name" placeholder="Nama parameter"></div><div><label>Nilai</label><input data-k="value" placeholder="Hasil ukur"></div><div><label>Satuan / keterangan</label><input data-k="unit" placeholder="VDC, dBm, °C"></div><div class="flex items-end"><button type="button" class="btn danger">Hapus</button></div>';for(const k of ['name','value','unit'])d.querySelector('[data-k='+k+']').value=p[k]||'';d.querySelector('button').onclick=()=>d.remove();$('params').append(d)}
