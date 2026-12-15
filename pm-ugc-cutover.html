@@ -95,7 +95,7 @@ function parseWorkWhatsApp(raw){
   }
  }
  // Update harian boleh berisi progres umum tanpa daftar objek/koordinat baru.
- const getLine=prefix=>{const line=lines.find(x=>x.replace(/^[•▪◦●-]\\s*/,'').toLowerCase().startsWith(prefix.toLowerCase()));return line&&line.includes(':')?line.slice(line.indexOf(':')+1).trim():'';};
+ const getLine=prefix=>{const line=lines.find(x=>x.replace(/^[•▪◦●-]\s*/,'').toLowerCase().startsWith(prefix.toLowerCase()));return line&&line.includes(':')?line.slice(line.indexOf(':')+1).trim():'';};
  const summary={
   pekerjaan:job,
   aktivitas_harian:lines.filter(line=>/^[•▪◦●-]\s*/.test(line)).map(line=>line.replace(/^[•▪◦●-]\s*/,'').trim()),
