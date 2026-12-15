@@ -1810,7 +1810,7 @@ async function loadUgcDashboard(){
    const meta=document.createElement('div');meta.className='text-xs text-slate-500 mt-1';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(updates.length?' • '+updates.length+' update ('+updateDates+')':'');article.appendChild(meta);
    if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2 line-clamp-2';note.textContent=r.catatan_umum;article.appendChild(note);}
    const actions=document.createElement('div');actions.className='mt-3 flex flex-wrap gap-2';
-   const open=document.createElement('a');open.href='pm-ugc-detail.html?id='+encodeURIComponent(r.id);open.className='inline-flex items-center gap-2 rounded-lg bg-sky-800 px-4 py-2.5 text-xs font-bold text-white';open.textContent='Buka Detail Pekerjaan →';actions.appendChild(open);
+   const open=document.createElement('a');open.href='pm-ugc-detail.html?id='+encodeURIComponent(r.id);open.target='_blank';open.rel='noopener';open.className='inline-flex items-center gap-2 rounded-lg bg-sky-800 px-4 py-2.5 text-xs font-bold text-white';open.textContent='Buka Detail Pekerjaan →';actions.appendChild(open);
    if(typeof pmIsGoogleAdmin==='function'&&pmIsGoogleAdmin()){
     const del=document.createElement('button');del.type='button';del.className='inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700';del.textContent='Hapus Project';del.onclick=()=>deleteUgcReport(r.id,del);actions.appendChild(del);
    }
