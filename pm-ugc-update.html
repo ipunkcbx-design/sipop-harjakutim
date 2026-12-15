@@ -85,13 +85,12 @@ function parseClock(raw){const m=String(raw||'').match(/(\d{1,2})[.:](\d{2})/);r
 function parseWhatsApp(raw){
  const lines=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean),all=lines.join('\n');
  const dm=all.match(/(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)?[, ]*([0-3]?\d)\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})/i);
- if(!dm)throw new Error('Tanggal update tidak terbaca. Contoh: Selasa, 15 Desember 2026.');
- const date=resolvedDate;
  const parent=reports.find(r=>r.id===$('parentReport').value);
  const team=(all.match(/^Tim\s*:\s*(.+)$/im)||[])[1]?.trim()||$('updateTeam').value.trim()||(parent?.nama_pelaksana||'');
  const job=(all.match(/^Pekerjaan\s*:\s*(.+)$/im)||[])[1]?.trim()||'';
  const resolvedDate=dm?(dm[3]+'-'+months[dm[2].toLowerCase()]+'-'+dm[1].padStart(2,'0')):$('updateDate').value;
  if(!resolvedDate)throw new Error('Tanggal update belum diisi. Isi tanggal pada kolom Tanggal update atau tulis tanggal di pesan WhatsApp.');
+ const date=resolvedDate;
  const start=parseClock((all.match(/^Start\s*:\s*(.+)$/im)||[])[1]);
  const end=parseClock((all.match(/^End\s*:\s*(.+)$/im)||[])[1]);
  const objects=[];let current=null;
