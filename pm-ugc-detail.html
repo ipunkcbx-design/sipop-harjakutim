@@ -30,6 +30,22 @@ function renderMap(container,objects){
  if(ll.length>1)L.polyline(ll,{color:'#087ca5',weight:4}).addTo(map);map.fitBounds(ll,{padding:[24,24]});
 }
 function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
+function renderGoogleMapsRoute(container,points){
+ const valid=(points||[]).filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)));
+ const box=document.createElement('div');box.className='mt-2 flex flex-wrap gap-2';
+ if(!valid.length){const note=document.createElement('p');note.className='text-xs text-slate-500';note.textContent='Link Google Maps belum tersedia karena koordinat titik belum diisi.';container.appendChild(note);return;}
+ valid.forEach((p,i)=>{
+  const lat=Number(p.latitude),lng=Number(p.longitude),name=p.kode_objek||p.kode_item||p.lokasi||p.jenis_objek||p.jenis_item||('Titik '+(i+1));
+  const a=document.createElement('a');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lng);a.target='_blank';a.rel='noopener noreferrer';a.className='inline-flex items-center rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';a.textContent='Buka '+name+' di Google Maps ↗';box.appendChild(a);
+ });
+ const route=document.createElement('a');
+ const coords=valid.map(p=>Number(p.latitude)+','+Number(p.longitude));
+ const params=new URLSearchParams({api:'1',origin:coords[0],destination:coords[coords.length-1],travelmode:'driving'});
+ if(coords.length>2)params.set('waypoints',coords.slice(1,-1).join('|'));
+ route.href='https://www.google.com/maps/dir/?'+params.toString();route.target='_blank';route.rel='noopener noreferrer';route.className='inline-flex items-center rounded-lg bg-sky-800 px-3 py-2 text-xs font-bold text-white';route.textContent='Buka Jalur '+valid.length+' Titik di Google Maps ↗';box.appendChild(route);
+ container.appendChild(box);
+}
+
 async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
  const {data:session}=await sb.auth.getSession();if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
@@ -85,14 +101,14 @@ async function load(){
  const surveyMeta=[['Tanggal Survei',r.tanggal_survey?dateFmt(r.tanggal_survey):''],['Status Survei',r.status_survey],['Jalur Baru',r.jalur_baru],['Estimasi Panjang Kabel',r.estimasi_panjang_kabel_m!=null?Number(r.estimasi_panjang_kabel_m).toLocaleString('id-ID')+' m':''],['Catatan Survei',r.catatan_survey]].filter(x=>x[1]);
  if(surveyMeta.length){const grid=document.createElement('div');grid.className='grid grid-cols-1 sm:grid-cols-2 gap-2';surveyMeta.forEach(([k,v])=>{const d=document.createElement('div');d.className='rounded-lg bg-slate-50 p-3';d.innerHTML='<div class="text-[11px] font-bold text-slate-500">'+safe(k)+'</div><div class="text-sm font-semibold whitespace-pre-wrap mt-1">'+safe(v)+'</div>';grid.appendChild(d)});surveyBox.appendChild(grid)}
  const surveyRows=document.createElement('div');surveyRows.className='space-y-2';
- (surveyItems||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.jenis_item)+' • '+safe(x.kode_item||'-')+'</b><div class="text-slate-500">'+safe(x.lokasi||'')+'</div><div class="text-xs text-slate-500 mt-1">Koordinat: '+safe(x.latitude??'-')+', '+safe(x.longitude??'-')+' • Kabel: '+safe(x.panjang_kabel_m??'-')+' m • Core: '+safe(x.kapasitas_core||'-')+' • '+safe(x.status)+'</div>';surveyRows.appendChild(d)});
+ (surveyItems||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.jenis_item)+' • '+safe(x.kode_item||'-')+'</b><div class="text-slate-500">'+safe(x.lokasi||'')+'</div><div class="text-xs text-slate-500 mt-1">Koordinat: '+safe(x.latitude??'-')+', '+safe(x.longitude??'-')+' • Kabel: '+safe(x.panjang_kabel_m??'-')+' m • Core: '+safe(x.kapasitas_core||'-')+' • '+safe(x.status)+'</div>';const mapLink=document.createElement('a');if(x.latitude!=null&&x.longitude!=null){mapLink.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.latitude+','+x.longitude);mapLink.target='_blank';mapLink.rel='noopener noreferrer';mapLink.className='inline-block text-xs font-bold text-sky-700 mt-1';mapLink.textContent='Buka titik di Google Maps ↗';d.appendChild(mapLink)}surveyRows.appendChild(d)});
  if(surveyRows.childElementCount)surveyBox.appendChild(surveyRows);else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Belum ada data titik survei.';surveyBox.appendChild(p)}
- el('content').appendChild(surveyBox);
+ const surveyMapLinks=section('Peta & Jalur Survei Google Maps');renderGoogleMapsRoute(surveyMapLinks,surveyItems||[]);surveyBox.appendChild(surveyMapLinks);el('content').appendChild(surveyBox);
  const stage2=document.createElement('div');stage2.id='stage-process';stage2.className='scroll-mt-4';const h2=document.createElement('h2');h2.className='text-base font-extrabold text-sky-950';h2.textContent='TAHAP 2 • PROSES PEKERJAAN';stage2.appendChild(h2);el('content').appendChild(stage2);
  const base=section('Objek pada laporan utama');if(r.catatan_umum){const p=document.createElement('p');p.className='text-sm text-slate-600';p.textContent=r.catatan_umum;base.appendChild(p)}
  const rows=document.createElement('div');rows.className='space-y-2';objects.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-sm';x.innerHTML='<b>'+(i+1)+'. '+safe(o.jenis_objek)+' • '+safe(o.kode_objek)+'</b><div class="text-slate-500">'+safe(o.lokasi)+'</div><div class="text-xs text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+' • '+safe(o.status)+'</div>';rows.appendChild(x)});base.appendChild(rows);
  const f=document.createElement('div');f.className='mt-2';const fh=document.createElement('div');fh.className='text-xs font-extrabold text-sky-900';fh.textContent='Flow Jalur UGC • Laporan Utama';f.appendChild(fh);renderFlow(f,objects);base.appendChild(f);
- const map=document.createElement('div');map.className='map mt-3';base.appendChild(map);el('content').appendChild(base);renderMap(map,objects);
+ const map=document.createElement('div');map.className='map mt-3';base.appendChild(map);const googleRoute=section('Jalur Google Maps • Objek Utama');renderGoogleMapsRoute(googleRoute,objects);base.appendChild(googleRoute);el('content').appendChild(base);renderMap(map,objects);
  updates.forEach(u=>{
   const payload=u.ringkasan||{},sum=payload.summary||{},list=payload.objects||[];
   const box=section('Update '+dateFmt(u.tanggal_update));const team=document.createElement('p');team.className='text-xs text-slate-600';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');box.appendChild(team);
@@ -100,7 +116,7 @@ async function load(){
   if(sum.pekerjaan){const job=document.createElement('p');job.className='text-sm text-slate-600';job.textContent=sum.pekerjaan;box.appendChild(job)}
   const ft=document.createElement('div');ft.className='text-xs font-extrabold text-sky-900 mt-2';ft.textContent='Flow Jalur UGC • Update '+dateFmt(u.tanggal_update);box.appendChild(ft);renderFlow(box,list);
   const mh=document.createElement('div');mh.className='text-xs font-extrabold text-slate-700 mt-3';mh.textContent='Peta lokasi update • '+list.filter(o=>o.latitude!=null&&o.longitude!=null).length+' titik';box.appendChild(mh);
-  const mp=document.createElement('div');mp.className='map';box.appendChild(mp);renderMap(mp,list);
+  const mp=document.createElement('div');mp.className='map';box.appendChild(mp);renderMap(mp,list);const updateRoute=section('Jalur Google Maps • Update Harian');renderGoogleMapsRoute(updateRoute,list.map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code,lokasi:o.location,jenis_objek:o.type})));box.appendChild(updateRoute);
   const detail=document.createElement('div');detail.className='space-y-2';list.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-xs';x.innerHTML='<b>'+(i+1)+'. '+safe(o.type)+' • '+safe(o.code)+'</b><div class="text-slate-500">'+safe(o.location)+'</div><div class="text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+'</div>'+(o.activities||[]).map(a=>'<div class="ml-3 text-slate-600">• '+safe(a)+'</div>').join('');detail.appendChild(x)});box.appendChild(detail);
   el('content').appendChild(box);
  });
