@@ -1554,10 +1554,11 @@
           <script id="ugcDashboardLogic">
 function renderUgcLocalDrafts(){
  const box=document.getElementById('ugcDashDrafts'),count=document.getElementById('ugcDraftCount');if(!box)return;
- let rows=[];try{const v=JSON.parse(localStorage.getItem('sipop_pm_ugc_drafts_v1')||'[]');rows=Array.isArray(v)?v:[];}catch(e){}
+ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ let rows=[];try{const v=JSON.parse(localStorage.getItem('sipop_pm_ugc_drafts_v1')||'[]');rows=Array.isArray(v)?v:[];}catch(e){console.warn('Draft PM UGC tidak dapat dibaca:',e);}
  if(count)count.textContent=rows.length+' draft lokal';
  if(!rows.length){box.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada draft laporan di perangkat ini.</div>';return;}
- box.innerHTML=rows.map(r=>'<article class="rounded-xl border border-slate-200 p-3"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">'+esc(r.date||'Tanggal belum diisi')+' • '+esc(r.area||'Area belum diisi')+'</div><div class="text-xs text-slate-500 mt-1">'+((r.objects||[]).length)+' objek • '+esc(Array.isArray(r.team)?r.team.join(', '):(r.team||'Pelaksana belum diisi'))+'</div><div class="text-xs text-slate-700 mt-1"><b>Pekerjaan:</b> '+esc(r.notes||'Belum diisi')+'</div></div><a class="shrink-0 text-sm font-bold text-sky-700" href="pm-ugc.html?v=6&amp;draft='+encodeURIComponent(r.id)+'">Buka</a></div></article>').join('');
+ box.innerHTML=rows.map(r=>'<article class="rounded-xl border border-slate-200 p-3"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">'+safe(r.date||'Tanggal belum diisi')+' • '+safe(r.area||'Area belum diisi')+'</div><div class="text-xs text-slate-500 mt-1">'+((r.objects||[]).length)+' objek • '+safe(Array.isArray(r.team)?r.team.join(', '):(r.team||'Pelaksana belum diisi'))+'</div><div class="text-xs text-slate-700 mt-1"><b>Pekerjaan:</b> '+safe(r.notes||'Belum diisi')+'</div></div><a class="shrink-0 text-sm font-bold text-sky-700" href="pm-ugc.html?v=7&amp;draft='+encodeURIComponent(r.id)+'">Buka</a></div></article>').join('');
 }
 async function loadUgcDashboard(){
  const status=document.getElementById('ugcDashStatus'),results=document.getElementById('ugcDashResults');
