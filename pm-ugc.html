@@ -106,47 +106,45 @@ function addCableRow(list,data={}){const row=document.createElement('div');row.d
 function addObject(data={}){const node=$('objectTemplate').content.firstElementChild.cloneNode(true);node.dataset.objectId=data.objectId||('obj-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));const n=$('objects').children.length+1;node.querySelector('.object-heading').textContent='Objek pekerjaan '+n;node.querySelector('.remove').onclick=async()=>{if(activeId){try{await deleteObjectPhotos(activeId,node.dataset.objectId)}catch(e){console.warn('Foto objek tidak terhapus:',e)}}node.remove();renumber();queueAutosave()};node.querySelector('.add-cable').onclick=()=>{addCableRow(node.querySelector('.cable-list'));queueAutosave()};(data.cables||[]).forEach(c=>addCableRow(node.querySelector('.cable-list'),c));const map={type:'.type',code:'.code',location:'.location',lat:'.lat',lng:'.lng',status:'.status',plan:'.plan',action:'.action',remark:'.remark',captionBefore:'.caption-before',captionProcess:'.caption-process',captionAfter:'.caption-after'};for(const [k,sel] of Object.entries(map))if(data[k]!=null)node.querySelector(sel).value=data[k];$('objects').appendChild(node);renumber()}
 function renumber(){[...$('objects').children].forEach((n,i)=>n.querySelector('.object-heading').textContent='Objek pekerjaan '+(i+1))}
 function parseWhatsappReport(raw){
- const lines=raw.replace(/\\r/g,'').split('\\n').map(x=>x.trim()).filter(Boolean);
- const all=lines.join('\\n');
- const dateMatch=all.match(/(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)?[, ]*([0-3]?\\d)\\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\\s+(20\\d{2})/i);
+ const lines=raw.replace(/\r/g,'').split(/\n/).map(x=>x.trim()).filter(Boolean);
+ const all=lines.join('\n');
+ const dateMatch=all.match(/(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)?[, ]*([0-3]?\d)\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})/i);
  const months={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
  if(!dateMatch)throw new Error('Tanggal tidak ditemukan. Gunakan format 14 Desember 2026.');
  const date=dateMatch[3]+'-'+months[dateMatch[2].toLowerCase()]+'-'+dateMatch[1].padStart(2,'0');
- const teamLine=all.match(/Tim\\s*:\\s*(.+)/i);
+ const teamLine=all.match(/Tim\s*:\s*(.+)/i);
  const team=(teamLine?teamLine[1]:'').split(/,| dan /i).map(x=>x.trim()).filter(Boolean);
  const getNum=(label)=>{const m=all.match(new RegExp(label+'\\s*:\\s*([\\d.,]+)','i'));return m?m[1].replace(',','.'):''};
- const start=(all.match(/Start\\s*:\\s*(\\d{1,2})[.:](\\d{2})/i)||[]);
- const end=(all.match(/End\\s*:\\s*(\\d{1,2})[.:](\\d{2})/i)||[]);
+ const startTime=(all.match(/Start\s*:\s*(\d{1,2})[.:](\d{2})/i)||[]);
+ const endTime=(all.match(/End\s*:\s*(\d{1,2})[.:](\d{2})/i)||[]);
  const objects=[];let current=null;
  for(const line of lines){
-  const head=line.match(/^\\d+\\.\\s*(.+?)\\s*-\\s*(-?\\d+\\.\\d+)(?:\\s*,\\s*|\\s+)(-?\\d+\\.\\d+)\\s*:?$/);
+  const head=line.match(/^\d+\.\s*(.+?)\s*-\s*(-?\d+\.\d+)(?:\s*,\s*|\s+)(-?\d+\.\d+)\s*:?$/);
   if(head){
    const desc=head[1].trim();let type='Kabel UGC',code='',location=desc;
-   if(/\\bJB\\b/i.test(desc)){type='JB';}
-   else if(/\\bFAT\\b/i.test(desc)){type='FAT';}
-   else if(/\\bFDT\\b/i.test(desc)){type='FDT';}
-   const codeMatch=desc.match(/\\b(?:CKGJ|TNAJ)\\s*\\d+\\b/i);
-   if(codeMatch){code=codeMatch[0].replace(/\\s+/g,' ').toUpperCase();location=desc.replace(codeMatch[0],'').trim();}
-   location=location.replace(/^Pendataan\\s+(?:Kabel|Box)\\s*/i,'').replace(/^JB\\s*/i,'').replace(/\\s+no\\s+ID$/i,'').trim();
+   if(/\bJB\b/i.test(desc))type='JB';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';
+   const codeMatch=desc.match(/\b(?:CKGJ|TNAJ)\s*\d+\b/i);
+   if(codeMatch){code=codeMatch[0].replace(/\s+/g,' ').toUpperCase();location=desc.replace(codeMatch[0],'').trim();}
+   location=location.replace(/^Pendataan\s+(?:Kabel|Box)\s*/i,'').replace(/^JB\s*/i,'').replace(/\s+no\s+ID$/i,'').trim();
    current={type,code,location,lat:head[2],lng:head[3],status:'On Progress',plan:'Pendataan Kabel/JB/Core Connection/FAT/FDT Relokasi UGC',action:'',remark:'',cables:[]};
    objects.push(current);continue;
   }
-  const cable=line.match(/^[a-f]\\.\\s*(.+)$/i);
+  const cable=line.match(/^[a-f]\.\s*(.+)$/i);
   if(cable&&current){
    let text=cable[1].trim(),condition='Normal';
-   if(/putus/i.test(text)){condition='Putus';text=text.replace(/\\s*putus\\s*/ig,' ').trim();}
-   const directionMatch=text.match(/\\(\\s*arah\\s+([^)]*)\\)/i);
+   if(/\bputus\b/i.test(text)){condition='Putus';text=text.replace(/\bputus\b/ig,' ').trim();}
+   const directionMatch=text.match(/\(\s*arah\s+([^)]*)\)/i);
    const direction=directionMatch?directionMatch[1].trim():'';
    if(directionMatch)text=text.replace(directionMatch[0],'').trim();
-   const yearMatch=text.match(/\\b(19\\d{2}|20\\d{2})\\b/);
-   const coreMatch=text.match(/\\b\\d+\\s*C\\b/i);
-   const constructionMatch=text.match(/\\b(?:ADSS|fig\\.?\\s*8|figure\\s*8)\\b/i);
-   current.cables.push({brand:text.split(/\\s+/)[0]||'',year:yearMatch?yearMatch[1]:'',core:coreMatch?coreMatch[0].replace(/\\s+/g,'').toUpperCase():'',construction:constructionMatch?(constructionMatch[0].toLowerCase().includes('fig')?'Fig.8':'ADSS'):'',direction,condition});
-   current.action+=(current.action?'\\n':'')+cable[1].trim();
+   const yearMatch=text.match(/\b(19\d{2}|20\d{2})\b/);
+   const coreMatch=text.match(/\b\d+\s*C\b/i);
+   const constructionMatch=text.match(/\b(?:ADSS|fig\.?\s*8|figure\s*8)\b/i);
+   current.cables.push({brand:text.split(/\s+/)[0]||'',year:yearMatch?yearMatch[1]:'',core:coreMatch?coreMatch[0].replace(/\s+/g,'').toUpperCase():'',construction:constructionMatch?(constructionMatch[0].toLowerCase().includes('fig')?'Fig.8':'ADSS'):'',direction,condition});
+   current.action+=(current.action?'\n':'')+cable[1].trim();
   }
  }
- if(!objects.length)throw new Error('Objek pekerjaan tidak terbaca. Pastikan nomor objek dan koordinat ditulis seperti contoh.');
- return {date,team,objects,startTime:start.length?start[1].padStart(2,'0')+':'+start[2]:'08:00',endTime:end.length?end[1].padStart(2,'0')+':'+end[2]:'16:00',progressData:getNum('Pendataan Kabel/JB/Core Connection/FAT/FDT'),progressPull:getNum('Penarikan kabel baru'),jbSet:getNum('Setting New JB'),cutover:getNum('Cut Over'),arrived:/Sudah\\s*di\\s*lokasi\\s*[^\\n]*/i.test(all),returned:/Balik\\s+kanan\\s*[^\\n]*/i.test(all),obstacles:(all.match(/Kendala\\s*:\\s*([^\\n]+)/i)||[])[1]||'-'};
+ if(!objects.length)throw new Error('Objek pekerjaan tidak terbaca. Periksa nomor objek dan koordinat.');
+ return {date,team,objects,startTime:startTime.length?startTime[1].padStart(2,'0')+':'+startTime[2]:'08:00',endTime:endTime.length?endTime[1].padStart(2,'0')+':'+endTime[2]:'16:00',progressData:getNum('Pendataan Kabel/JB/Core Connection/FAT/FDT'),progressPull:getNum('Penarikan kabel baru'),jbSet:getNum('Setting New JB'),cutover:getNum('Cut Over'),arrived:/Sudah\s*di\s*lokasi/i.test(all),returned:/Balik\s*kanan/i.test(all),obstacles:(all.match(/Kendala\s*:\s*([^\n]+)/i)||[])[1]||'-'};
 }
 function importWhatsapp(){
  try{
