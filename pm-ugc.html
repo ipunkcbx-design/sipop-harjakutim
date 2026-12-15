@@ -143,7 +143,7 @@ function importWhatsapp(){
   $('date').value=r.date;$('area').value='Jakarta Timur';$('notes').value='Pendataan Kabel/JB/Core Connection/FAT/FDT Relokasi UGC Jl. Pemuda Jakarta Timur';
   document.querySelectorAll('input[name="teamMember"]').forEach(x=>x.checked=r.team.includes(x.value));
   $('startTime').value=r.startTime;$('endTime').value=r.endTime;$('progressData').value=r.progressData;$('progressPull').value=r.progressPull;$('jbSet').value=r.jbSet;$('cutover').value=r.cutover;$('arrived').checked=r.arrived;$('returned').checked=r.returned;$('obstacles').value=r.obstacles;
-  $('objects').innerHTML='';r.objects.forEach(o=>addObject(o));activeId=null;localStorage.removeItem(ACTIVE_KEY);
+  $('objects').innerHTML='';r.objects.forEach(o=>addObject(o));activeId=null;activeServerId=null;localStorage.removeItem(ACTIVE_KEY);
   $('importStatus').textContent='Terbaca: '+r.objects.length+' objek, '+r.objects.reduce((n,o)=>n+o.cables.length,0)+' kabel. Periksa data lalu Simpan Draft.';
   $('draftStatus').textContent='Hasil import belum disimpan';window.scrollTo({top:0,behavior:'smooth'});
  }catch(e){$('importStatus').textContent=e.message;console.error('Import WhatsApp PM UGC:',e)}
