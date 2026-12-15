@@ -1557,27 +1557,24 @@
 function renderUgcLocalDrafts(){
  const box=document.getElementById('ugcDashDrafts'),count=document.getElementById('ugcDraftCount');if(!box)return;
  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let rows=[];try{const v=JSON.parse(localStorage.getItem('sipop_pm_ugc_drafts_v1')||'[]');rows=Array.isArray(v)?v:[];}catch(e){console.warn('Draft PM UGC tidak dapat dibaca:',e);}
+ let rows=[];try{const v=JSON.parse(localStorage.getItem('sipop_pm_ugc_drafts_v1')||'[]');rows=Array.isArray(v)?v:[];}catch(e){console.warn(e);}
  const localObjects=rows.reduce((n,r)=>n+((r.objects||[]).length),0);
- const localReports=document.getElementById('ugcDashLocalReports'),localObjectEl=document.getElementById('ugcDashLocalObjects');
- if(localReports)localReports.textContent=rows.length;if(localObjectEl)localObjectEl.textContent=localObjects;
- if(count)count.textContent=rows.length+' draft lokal';
+ const lr=document.getElementById('ugcDashLocalReports'),lo=document.getElementById('ugcDashLocalObjects');if(lr)lr.textContent=rows.length;if(lo)lo.textContent=localObjects;if(count)count.textContent=rows.length+' draft lokal';
  if(!rows.length){box.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada draft laporan di perangkat ini.</div>';return;}
- box.innerHTML=rows.map(r=>'<article class="rounded-xl border border-slate-200 p-3"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">'+safe(r.date||'Tanggal belum diisi')+' • '+safe(r.area||'Area belum diisi')+'</div><div class="text-xs text-slate-500 mt-1">'+((r.objects||[]).length)+' objek • '+safe(Array.isArray(r.team)?r.team.join(', '):(r.team||'Pelaksana belum diisi'))+'</div><div class="text-xs text-slate-700 mt-1"><b>Pekerjaan:</b> '+safe(r.notes||'Belum diisi')+'</div></div><div class="flex shrink-0 items-center gap-3"><a class="text-sm font-bold text-sky-700" href="pm-ugc.html?v=9&amp;draft='+encodeURIComponent(r.id)+'">Edit</a><button type="button" data-ugc-delete="'+safe(r.id)+'" class="text-sm font-bold text-rose-600">Hapus</button></div></div></article>').join('');
+ box.innerHTML=rows.map(r=>'<article class="rounded-xl border border-slate-200 p-3"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">'+safe(r.date||'Tanggal belum diisi')+' • '+safe(r.area||'Area belum diisi')+'</div><div class="text-xs text-slate-500 mt-1">'+((r.objects||[]).length)+' objek • '+safe(Array.isArray(r.team)?r.team.join(', '):(r.team||'Pelaksana belum diisi'))+'</div><div class="text-xs text-slate-700 mt-1"><b>Pekerjaan:</b> '+safe(r.notes||'Belum diisi')+'</div></div><div class="flex shrink-0 items-center gap-3"><button type="button" data-ugc-edit="'+safe(r.id)+'" class="text-sm font-bold text-sky-700">Edit</button><button type="button" data-ugc-delete="'+safe(r.id)+'" class="text-sm font-bold text-rose-600">Hapus</button></div></div></article>').join('');
+ box.querySelectorAll('[data-ugc-edit]').forEach(btn=>btn.addEventListener('click',()=>{
+  const id=btn.getAttribute('data-ugc-edit');if(!id)return;
+  try{localStorage.setItem('sipop_pm_ugc_active_v1',id);}catch(e){alert('Browser tidak mengizinkan akses draft lokal.');return;}
+  const url=new URL('pm-ugc.html',location.href);url.searchParams.set('v','10');url.searchParams.set('draft',id);location.href=url.href;
+ }));
  box.querySelectorAll('[data-ugc-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
   const id=btn.getAttribute('data-ugc-delete');if(!id||!confirm('Hapus draft lokal ini beserta foto dan antrean sinkronisasinya?'))return;
   btn.disabled=true;btn.textContent='Menghapus...';
   try{
-   const raw=JSON.parse(localStorage.getItem('sipop_pm_ugc_drafts_v1')||'[]');
-   localStorage.setItem('sipop_pm_ugc_drafts_v1',JSON.stringify((Array.isArray(raw)?raw:[]).filter(r=>r.id!==id)));
-   if('indexedDB' in window){
-    const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('sipop_pm_ugc_media_v1',2);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
-    await new Promise((resolve,reject)=>{const names=['photos','outbox'].filter(n=>db.objectStoreNames.contains(n));if(!names.length){resolve();return;}const tx=db.transaction(names,'readwrite');if(names.includes('photos')){const st=tx.objectStore('photos'),q=st.getAll();q.onsuccess=()=>q.result.filter(p=>p.draftId===id).forEach(p=>st.delete(p.key));}if(names.includes('outbox'))tx.objectStore('outbox').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
-    db.close();
-   }
-   if(localStorage.getItem('sipop_pm_ugc_active_v1')===id)localStorage.removeItem('sipop_pm_ugc_active_v1');
-   renderUgcLocalDrafts();
-  }catch(e){console.error('Hapus draft PM UGC:',e);alert('Draft gagal dihapus seluruhnya. Periksa penyimpanan browser lalu coba lagi.');btn.disabled=false;btn.textContent='Hapus';}
+   const raw=JSON.parse(localStorage.getItem('sipop_pm_ugc_drafts_v1')||'[]');localStorage.setItem('sipop_pm_ugc_drafts_v1',JSON.stringify((Array.isArray(raw)?raw:[]).filter(r=>r.id!==id)));
+   if('indexedDB' in window){const db=await new Promise((resolve,reject)=>{const req=indexedDB.open('sipop_pm_ugc_media_v1',2);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});await new Promise((resolve,reject)=>{const names=['photos','outbox'].filter(n=>db.objectStoreNames.contains(n));if(!names.length)return resolve();const tx=db.transaction(names,'readwrite');if(names.includes('photos')){const st=tx.objectStore('photos'),q=st.getAll();q.onsuccess=()=>q.result.filter(p=>p.draftId===id).forEach(p=>st.delete(p.key));}if(names.includes('outbox'))tx.objectStore('outbox').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();}
+   if(localStorage.getItem('sipop_pm_ugc_active_v1')===id)localStorage.removeItem('sipop_pm_ugc_active_v1');renderUgcLocalDrafts();
+  }catch(e){console.error(e);alert('Draft gagal dihapus seluruhnya. Coba lagi.');btn.disabled=false;btn.textContent='Hapus';}
  }));
 }
 async function loadUgcDashboard(){
