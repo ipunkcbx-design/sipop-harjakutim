@@ -1573,7 +1573,7 @@ async function loadUgcPdfLibrary(){
  if(!window.jspdf.jsPDF.API.autoTable)await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js');
 }
 async function exportUgcDailyPdf(report,reportObjects,progress,allObjects,actions,cables){
- const button=event?.currentTarget; if(button){button.disabled=true;button.textContent='Membuat PDF...';}
+ const button=document.activeElement?.tagName==='BUTTON'?document.activeElement:null; if(button){button.disabled=true;button.textContent='Membuat PDF...';}
  try{
   await loadUgcPdfLibrary();
   const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
