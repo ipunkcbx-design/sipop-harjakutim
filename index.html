@@ -1898,8 +1898,10 @@ async function loadUgcDashboard(){
    const article=document.createElement('article');article.className='rounded-xl border border-slate-200';article.style.cssText='padding:8px 10px;margin-bottom:8px;border-radius:12px;';
    article.dataset.reportSearch=[r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
    const updateDates=updates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
-   const meta=document.createElement('div');meta.className='text-xs text-slate-500 mt-1';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(updates.length?' • '+updates.length+' update ('+updateDates+')':'');article.appendChild(meta);
-   if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2 line-clamp-2';note.textContent=r.catatan_umum;article.appendChild(note);}
+   const projectTitle=String(r.nama_project||r.catatan_umum||'Project tanpa judul').trim();
+   const title=document.createElement('h3');title.className='text-sm sm:text-base font-extrabold leading-snug text-slate-900';title.style.cssText='font-size:14px;font-weight:800;line-height:1.35;color:#0f172a;margin:0 0 5px;';title.textContent=projectTitle;article.appendChild(title);
+   const meta=document.createElement('div');meta.className='text-xs text-slate-500';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(updates.length?' • '+updates.length+' update ('+updateDates+')':'');article.appendChild(meta);
+   if(r.catatan_umum&&r.nama_project&&String(r.catatan_umum).trim()!==String(r.nama_project).trim()){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2 line-clamp-2';note.textContent=r.catatan_umum;article.appendChild(note);}
    if(list.length){
     const objectBox=document.createElement('div');objectBox.style.cssText='margin-top:7px;display:flex;flex-direction:column;gap:6px;';
     const objectHeading=document.createElement('div');objectHeading.className='text-xs font-bold text-slate-700';objectHeading.textContent='Daftar Objek / Jalur ('+list.length+')';objectBox.appendChild(objectHeading);
