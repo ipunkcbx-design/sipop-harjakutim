@@ -1838,7 +1838,8 @@ async function loadUgcDashboard(){
     chunks.forEach((segment,i)=>{if(segment.length<2)return;const params=new URLSearchParams({api:'1',origin:segment[0],destination:segment[segment.length-1],travelmode:'driving'});if(segment.length>2)params.set('waypoints',segment.slice(1,-1).join('|'));const link=document.createElement('a');link.href='https://www.google.com/maps/dir/?'+params.toString();link.target='_blank';link.rel='noopener noreferrer';link.textContent=chunks.length>1?'Google Maps • Segmen '+(i+1)+' ↗':'Buka Jalur 16 Titik di Google Maps ↗';link.style.cssText='display:inline-flex;margin:7px 6px 0 0;border-radius:8px;background:#075985;color:white;padding:8px 10px;font-size:11px;font-weight:700;text-decoration:none;';globalSection.appendChild(link);});
     renderUgcLeafletMap(globalMap);
    }else{const noMap=document.createElement('p');noMap.textContent='Peta global belum dapat ditampilkan karena koordinat objek belum tersedia.';noMap.style.cssText='font-size:11px;color:#b45309;';globalSection.appendChild(noMap);}
-   article.appendChild(globalSection);
+   const objectDetailsForFlow=article.querySelector('details');
+   if(objectDetailsForFlow)objectDetailsForFlow.appendChild(globalSection);else article.appendChild(globalSection);
    const full=document.createElement('div');full.hidden=true;full.style.cssText='margin-top:10px;border-top:1px solid #e2e8f0;padding-top:10px;display:none;';
    const addHeading=(parent,label)=>{const h=document.createElement('h3');h.textContent=label;h.style.cssText='font-size:13px;font-weight:800;color:#0c4a6e;margin:12px 0 6px;';parent.appendChild(h);return h;};
    const addText=(parent,label,value)=>{if(value===null||value===undefined||value==='')return;const p=document.createElement('p');p.style.cssText='font-size:12px;color:#475569;line-height:1.5;margin:3px 0;';p.textContent=label+': '+value;parent.appendChild(p);};
