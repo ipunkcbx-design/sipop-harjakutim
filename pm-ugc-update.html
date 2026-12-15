@@ -175,6 +175,7 @@ async function loadReports(){
 }
 function renderParent(){
  const id=$('parentReport').value,r=reports.find(x=>x.id===id),items=objectsByReport[id]||[];
+ if(r&&!$('updateTeam').value.trim())$('updateTeam').value=r.nama_pelaksana||'';
  $('parentDetail').textContent=r?(r.nama_project||r.catatan_umum||'Project UGC')+' • Status: '+(r.status_project||'Belum ditentukan')+' • Mulai: '+formatDate(r.tanggal_pelaksanaan)+' • Objek: '+(items.map(o=>(o.kode_objek||o.jenis_objek)+' '+(o.lokasi||'')).join(' | ')||'belum ada objek'):'Pilih pekerjaan untuk melihat objek yang sudah terdaftar.';
  loadHistory().catch(e=>$('historyList').textContent='Gagal memuat histori: '+e.message);
 }
