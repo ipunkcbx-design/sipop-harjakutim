@@ -65,38 +65,38 @@ let parsedIncidents=[],savedIncidents=[];
 
 const workMonths={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
 let parsedWork=null;
-function parseWorkClock(raw){const m=String(raw||'').match(/(\\d{1,2})[.:](\\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:null;}
+function parseWorkClock(raw){const m=String(raw||'').match(/(\d{1,2})[.:](\d{2})/);return m?m[1].padStart(2,'0')+':'+m[2]:null;}
 function parseWorkWhatsApp(raw){
- const lines=String(raw||'').replace(/\\r/g,'').split('\\n').map(x=>x.trim()).filter(Boolean),all=lines.join('\\n');
- const dm=all.match(/(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)?[, ]*([0-3]?\\d)\\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\\s+(20\\d{2})/i);
- const team=(all.match(/^Tim\\s*:\\s*(.+)$/im)||[])[1]?.trim()||el('workTeam').value.trim();
- const job=(all.match(/^Pekerjaan\\s*:\\s*(.+)$/im)||[])[1]?.trim()||'';
+ const lines=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean),all=lines.join('\n');
+ const dm=all.match(/(?:Senin|Selasa|Rabu|Kamis|Jumat|Sabtu|Minggu)?[, ]*([0-3]?\d)\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(20\d{2})/i);
+ const team=(all.match(/^Tim\s*:\s*(.+)$/im)||[])[1]?.trim()||el('workTeam').value.trim();
+ const job=(all.match(/^Pekerjaan\s*:\s*(.+)$/im)||[])[1]?.trim()||'';
  const date=dm?(dm[3]+'-'+workMonths[dm[2].toLowerCase()]+'-'+dm[1].padStart(2,'0')):el('workDate').value;
  if(!date)throw new Error('Tanggal update belum diisi atau tidak ditemukan pada pesan.');
  if(!team)throw new Error('Nama tim belum terbaca. Isi kolom Tim pelaksana.');
- const start=parseWorkClock((all.match(/^Start\\s*:\\s*(.+)$/im)||[])[1]);
- const end=parseWorkClock((all.match(/^End\\s*:\\s*(.+)$/im)||[])[1]);
+ const start=parseWorkClock((all.match(/^Start\s*:\s*(.+)$/im)||[])[1]);
+ const end=parseWorkClock((all.match(/^End\s*:\s*(.+)$/im)||[])[1]);
  const objects=[];let current=null;
- const headerRe=/^\\d+\\.\\s*(.+?)\\s+(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)\\s*:?$/;
+ const headerRe=/^\d+\.\s*(.+?)\s+(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*:?$/;
  for(const line of lines){
   const h=line.match(headerRe);
   if(h){
-   const desc=h[1].trim(),code=(desc.match(/\\b(?:CKGJ|TNAJ|CKGS)\\s*\\d+\\b/i)||[])[0]?.replace(/\\s+/g,' ').toUpperCase()||'';
-   let type='Kabel UGC';if(/\\bJB\\b/i.test(desc))type='JB';else if(/\\bMH\\b/i.test(desc))type='MH';else if(/\\bFAT\\b/i.test(desc))type='FAT';else if(/\\bFDT\\b/i.test(desc))type='FDT';
-   let location=desc.replace(/^JB\\s*/i,'').replace(/^MH\\s*/i,'').replace(code,'').trim().replace(/\\s{2,}/g,' ');
+   const desc=h[1].trim(),code=(desc.match(/\b(?:CKGJ|TNAJ|CKGS)\s*\d+\b/i)||[])[0]?.replace(/\s+/g,' ').toUpperCase()||'';
+   let type='Kabel UGC';if(/\bJB\b/i.test(desc))type='JB';else if(/\bMH\b/i.test(desc))type='MH';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';
+   let location=desc.replace(/^JB\s*/i,'').replace(/^MH\s*/i,'').replace(code,'').trim().replace(/\s{2,}/g,' ');
    current={type,code,location,latitude:h[2],longitude:h[3],activities:[]};objects.push(current);continue;
   }
   if(current){
-   if(/^•/.test(line)||/^Start\\s*:/i.test(line)||/^End\\s*:/i.test(line)||/^Balik\\s+kanan/i.test(line)){current=null;}
-   else if(/^[a-z]\\s*\\./i.test(line)||/^[▪◦●-]\\s*/.test(line)){current.activities.push(line.replace(/^[▪◦●-]\\s*/,'').trim());}
+   if(/^•/.test(line)||/^Start\s*:/i.test(line)||/^End\s*:/i.test(line)||/^Balik\s+kanan/i.test(line)){current=null;}
+   else if(/^[a-z]\s*\./i.test(line)||/^[▪◦●-]\s*/.test(line)){current.activities.push(line.replace(/^[▪◦●-]\s*/,'').trim());}
   }
  }
  const getLine=prefix=>{const line=lines.find(x=>x.toLowerCase().startsWith(prefix.toLowerCase()));return line&&line.includes(':')?line.slice(line.indexOf(':')+1).trim():'';};
  const summary={
   pekerjaan:job,
-  aktivitas_harian:lines.filter(line=>/^[•▪◦●-]\\s*/.test(line)).map(line=>line.replace(/^[•▪◦●-]\\s*/,'' ).trim()),
-  sudah_di_lokasi:/Sudah\\s*di\\s*lokasi/i.test(all),
-  balik_kanan:/Balik\\s*kanan/i.test(all),
+  aktivitas_harian:lines.filter(line=>/^[•▪◦●-]\s*/.test(line)).map(line=>line.replace(/^[•▪◦●-]\s*/,'' ).trim()),
+  sudah_di_lokasi:/Sudah\s*di\s*lokasi/i.test(all),
+  balik_kanan:/Balik\s*kanan/i.test(all),
   koordinasi_noc:getLine('Koordinasi dengan NOC'),
   pendataan:getLine('Pendataan Kabel/JB/Core Connection/FAT/FDT'),
   penarikan_kabel:getLine('Penarikan Kabel UGC Baru'),
@@ -104,8 +104,8 @@ function parseWorkWhatsApp(raw){
   setting_fat:getLine('Setting & Jointing Pelurusan Box FAT'),
   cut_over:getLine('Cut Over'),
   kendala:getLine('Kendala'),
-  jumlah_jb:((all.match(/Setting & Jointing Pelurusan JB\\s*:\\s*([0-9]+)/i)||[])[1]||''),
-  jumlah_fat:((all.match(/Setting & Jointing Pelurusan Box FAT\\s*:\\s*([0-9]+)/i)||[])[1]||'')
+  jumlah_jb:((all.match(/Setting & Jointing Pelurusan JB\s*:\s*([0-9]+)/i)||[])[1]||''),
+  jumlah_fat:((all.match(/Setting & Jointing Pelurusan Box FAT\s*:\s*([0-9]+)/i)||[])[1]||'')
  };
  return {date,team,job,start,end,objects,summary};
 }
