@@ -111,19 +111,21 @@ function parseWhatsApp(raw){
   }
  }
  // Update harian boleh berisi progres umum tanpa daftar objek/koordinat baru.
- const getLine=label=>(all.match(new RegExp('^\\s*[•▪-]?\\s*'+label+'\\s*:\\s*(.+)$','im'))||[])[1]?.trim()||'';
+ const getLine=prefix=>{const line=lines.find(x=>x.toLowerCase().startsWith(prefix.toLowerCase()));return line&&line.includes(':')?line.slice(line.indexOf(':')+1).trim():'';};
  const summary={
   pekerjaan:job,
-  aktivitas_harian:lines.filter(line=>/^[•▪◦●-]\s*/.test(line)).map(line=>line.replace(/^[•▪◦●-]\s*/,'').trim()),
-  sudah_di_lokasi:/Sudah\s*di\s*lokasi/i.test(all),
-  balik_kanan:/Balik\s*kanan/i.test(all),
-  koordinasi_noc:getLine('Koordinasi dengan NOC[^\\n]*'),
+  aktivitas_harian:lines.filter(line=>/^[•▪◦●-]\\s*/.test(line)).map(line=>line.replace(/^[•▪◦●-]\\s*/,'').trim()),
+  sudah_di_lokasi:/Sudah\\s*di\\s*lokasi/i.test(all),
+  balik_kanan:/Balik\\s*kanan/i.test(all),
+  koordinasi_noc:getLine('Koordinasi dengan NOC'),
   pendataan:getLine('Pendataan Kabel/JB/Core Connection/FAT/FDT'),
   penarikan_kabel:getLine('Penarikan Kabel UGC Baru'),
-  setting_jb:getLine('Setting & Jointing Pelurusan JB[^\\n]*'),
-  setting_fat:getLine('Setting & Jointing Pelurusan Box FAT[^\\n]*'),
+  setting_jb:getLine('Setting & Jointing Pelurusan JB'),
+  setting_fat:getLine('Setting & Jointing Pelurusan Box FAT'),
   cut_over:getLine('Cut Over'),
-  kendala:getLine('Kendala')
+  kendala:getLine('Kendala'),
+  jumlah_jb:((all.match(/Setting & Jointing Pelurusan JB\\s*:\\s*([0-9]+)/i)||[])[1]||''),
+  jumlah_fat:((all.match(/Setting & Jointing Pelurusan Box FAT\\s*:\\s*([0-9]+)/i)||[])[1]||'')
  };
  return {date,team,job,start,end,objects,summary};
 }
@@ -214,7 +216,7 @@ $('saveUpdate').onclick=async()=>{
   const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary};
   const {error}=await sb.from('trx_pm_ugc_daily_updates').insert({report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:$('whatsappText').value,created_by_email:(user.email||'').toLowerCase()});
   if(error){if(error.code==='23505')throw new Error('Laporan WhatsApp ini sudah pernah disimpan untuk tanggal tersebut.');throw error;}
-  $('saveStatus').textContent='Update harian berhasil disimpan. Laporan utama dan histori sebelumnya tidak diubah.';
+  $('saveStatus').innerHTML='Update harian berhasil disimpan. Laporan utama dan histori sebelumnya tidak diubah. <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?id='+encodeURIComponent(reportId)+'#stage-process">Lihat Flow Diagram & Jalur Google Maps ↗</a>';
   $('whatsappText').value='';parsed=null;$('previewCard').classList.add('hidden');$('parseStatus').textContent='';
   await loadHistory();
  }catch(e){$('saveStatus').textContent='Gagal menyimpan: '+(e.message||'Periksa koneksi dan akses SIPOP.');}
