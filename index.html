@@ -1548,6 +1548,32 @@
           </section>
 
           <script id="ugcDashboardLogic">
+let ugcLeafletLoading=null;
+function ensureUgcLeaflet(){
+ if(window.L)return Promise.resolve();
+ if(ugcLeafletLoading)return ugcLeafletLoading;
+ ugcLeafletLoading=new Promise((resolve,reject)=>{
+  if(!document.getElementById('ugcLeafletCss')){const css=document.createElement('link');css.id='ugcLeafletCss';css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);}
+  const js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.onload=resolve;js.onerror=()=>reject(new Error('Peta gagal dimuat.'));document.head.appendChild(js);
+ });
+ return ugcLeafletLoading;
+}
+async function renderUgcLeafletMap(el){
+ try{const points=JSON.parse(el.dataset.points||'[]');if(!points.length)return;await ensureUgcLeaflet();if(!el.isConnected)return;
+  const map=L.map(el,{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  const latlngs=points.map(p=>[p.lat,p.lng]);points.forEach((p,i)=>L.marker([p.lat,p.lng]).addTo(map).bindPopup('<b>'+(i+1)+'. '+String(p.label).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</b><br>'+p.lat+', '+p.lng));
+  if(points.length>1)L.polyline(latlngs,{color:'#087ca5',weight:4,opacity:.85}).addTo(map);
+  map.fitBounds(latlngs,{padding:[24,24]});setTimeout(()=>map.invalidateSize(),150);
+ }catch(e){console.warn('Peta PM UGC:',e);el.textContent='Peta tidak dapat dimuat. Gunakan tautan Google Maps.';}
+}
+function exportUgcDailyPdf(report,reportObjects,progress,allObjects,actions,cables){
+ const objects=reportObjects,team=report.nama_pelaksana||'-';
+ const rows=objects.map((o,i)=>{const a=actions.find(x=>x.object_id===o.id)||{},cs=cables.filter(c=>c.object_id===o.id);return '<tr><td>'+(i+1)+'</td><td><b>'+ugcPdfEsc(o.jenis_objek||'-')+(o.kode_objek?' • '+ugcPdfEsc(o.kode_objek):'')+'</b><br>'+ugcPdfEsc(o.lokasi||'-')+'</td><td>'+ugcPdfEsc(o.latitude??'')+', '+ugcPdfEsc(o.longitude??'')+'</td><td>'+ugcPdfEsc(o.status||'Plan')+'</td><td>'+ugcPdfEsc(a.plan||'-')+'</td><td>'+ugcPdfEsc(a.action||'-')+'</td><td>'+ugcPdfEsc(a.keterangan||'-')+'</td><td>'+cs.map(c=>ugcPdfEsc([c.merk,c.tahun,c.kapasitas_core,c.konstruksi,c.arah_kabel,c.kondisi].filter(Boolean).join(' • '))).join('<hr>')+'</td></tr>';}).join('');
+ const doc='<!doctype html><html lang="id"><head><meta charset="utf-8"><title>PM UGC - '+ugcPdfEsc(report.tanggal_pelaksanaan)+'</title><style>@page{size:A4 landscape;margin:12mm}body{font:10px Arial,sans-serif;color:#172033}h1{font-size:22px;margin:0 0 4px;color:#075477}.sub{color:#526176;margin-bottom:14px}.hero{background:#075477;color:white;padding:14px 18px;border-radius:8px;margin-bottom:12px}.hero h1{color:white}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.kpi{border:1px solid #d9e2ec;border-radius:7px;padding:9px}.kpi b{display:block;font-size:17px;margin-top:4px}table{width:100%;border-collapse:collapse;font-size:9px}th{background:#eaf2f8;text-align:left}td,th{border:1px solid #d8e0e8;padding:6px;vertical-align:top} .foot{margin-top:12px;color:#64748b;font-size:9px}.maplink{color:#075477}@media print{button{display:none}}</style></head><body><div class="hero"><div>PLN ICON PLUS • SIPOP HARJAKUTIM</div><h1>Daily Progress Report – PM UGC</h1><div>Relokasi dan pendataan jaringan UGC</div></div><div class="sub"><b>Tanggal:</b> '+ugcPdfEsc(report.tanggal_pelaksanaan)+' &nbsp; <b>Area:</b> '+ugcPdfEsc(report.area)+' &nbsp; <b>Tim:</b> '+ugcPdfEsc(team)+'<br><b>Pekerjaan:</b> '+ugcPdfEsc(report.catatan_umum||'-')+'</div><div class="grid"><div class="kpi">Pendataan<b>'+(progress.progres_pendataan??'-')+'%</b></div><div class="kpi">Penarikan Kabel<b>'+(progress.progres_penarikan_kabel??'-')+'%</b></div><div class="kpi">Setting New JB<b>'+(progress.jumlah_setting_new_jb??0)+' unit</b></div><div class="kpi">Cut Over<b>'+(progress.progres_cut_over??'-')+'%</b></div><div class="kpi">Jam Mulai<b>'+(progress.jam_mulai||'-')+'</b></div><div class="kpi">Jam Selesai<b>'+(progress.jam_selesai||'-')+'</b></div><div class="kpi">Status Lokasi<b>'+(progress.sudah_di_lokasi?'Sudah di lokasi':'-')+'</b></div><div class="kpi">Balik Kanan<b>'+(progress.balik_kanan?'Ya':'Belum')+'</b></div></div><p><b>Kendala:</b> '+ugcPdfEsc(progress.kendala_umum||'-')+'</p><h2>Flow Jalur UGC</h2><p>'+objects.map((o,i)=>(i+1)+'. '+ugcPdfEsc(o.kode_objek||o.jenis_objek)+' – '+ugcPdfEsc(o.lokasi)).join(' &nbsp; → &nbsp; ')+'</p><h2>Detail Objek dan Inventaris Kabel</h2><table><thead><tr><th>No</th><th>Objek / Lokasi</th><th>Koordinat</th><th>Status</th><th>Plan</th><th>Action</th><th>Keterangan</th><th>Data Kabel</th></tr></thead><tbody>'+rows+'</tbody></table><p class="foot">Peta lokasi: buka tautan Google Maps dari dashboard PM UGC. Dokumen ini merupakan snapshot progres pada saat export. Status laporan: '+ugcPdfEsc(report.status||'Draft')+'.</p><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>';
+ const w=window.open('','_blank');if(!w){alert('Izinkan pop-up untuk export PDF.');return;}w.document.open();w.document.write(doc);w.document.close();
+}
+function ugcPdfEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
 
 async function loadUgcDashboard(){
  const status=document.getElementById('ugcDashStatus'),results=document.getElementById('ugcDashResults');
@@ -1557,8 +1583,8 @@ async function loadUgcDashboard(){
   const sb=appState.supabaseClient||window.supabase.createClient(DEFAULT_SB_URL,DEFAULT_SB_KEY);
   const {data:reports,error:rErr}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum').order('tanggal_pelaksanaan',{ascending:false}).limit(100);
   if(rErr)throw rErr;
-  const ids=(reports||[]).map(r=>r.id);let objects=[];
-  if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('id,report_id,jenis_objek,kode_objek,lokasi,latitude,longitude,status').in('report_id',ids);if(q.error)throw q.error;objects=q.data||[];}
+  const ids=(reports||[]).map(r=>r.id);let objects=[],progressRows=[],actions=[],cables=[];
+  if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('id,report_id,jenis_objek,kode_objek,lokasi,latitude,longitude,status,created_at').in('report_id',ids).order('created_at',{ascending:true});if(q.error)throw q.error;objects=q.data||[];const objIds=objects.map(o=>o.id);const [p,a,c]=await Promise.all([sb.from('trx_pm_ugc_progress').select('*').in('report_id',ids),objIds.length?sb.from('trx_pm_ugc_actions').select('*').in('object_id',objIds):Promise.resolve({data:[],error:null}),objIds.length?sb.from('trx_pm_ugc_cables').select('*').in('object_id',objIds).eq('is_active',true):Promise.resolve({data:[],error:null})]);if(p.error)throw p.error;if(a.error)throw a.error;if(c.error)throw c.error;progressRows=p.data||[];actions=a.data||[];cables=c.data||[];}
   const done=objects.filter(o=>['done','selesai'].includes(String(o.status||'').toLowerCase())).length;
   document.getElementById('ugcDashReports').textContent=reports.length;
   document.getElementById('ugcDashObjects').textContent=objects.length;
@@ -1573,9 +1599,10 @@ async function loadUgcDashboard(){
    const team=document.createElement('div');team.className='text-xs text-slate-500 mt-1';team.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek';article.appendChild(team);
    if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2';note.textContent=r.catatan_umum;article.appendChild(note);}
    const controls=document.createElement('div');controls.className='flex flex-wrap gap-2 mt-3 border-t border-slate-100 pt-3';
-   const edit=document.createElement('a');edit.href='pm-ugc.html?v=9&edit='+encodeURIComponent(r.id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
+   const edit=document.createElement('a');edit.href='pm-ugc.html?v=10&edit='+encodeURIComponent(r.id);edit.className='rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit Laporan';
+   const pdf=document.createElement('button');pdf.type='button';pdf.className='rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700';pdf.textContent='Export PDF Harian';pdf.addEventListener('click',()=>exportUgcDailyPdf(r,list,progressRows.find(p=>p.report_id===r.id)||{},objects,actions,cables));
    const del=document.createElement('button');del.type='button';del.className='rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700';del.textContent='Hapus Laporan';del.addEventListener('click',()=>deleteUgcReport(r.id,del));
-   controls.append(edit,del);article.appendChild(controls);
+   controls.append(edit,pdf,del);article.appendChild(controls);
    const detail=document.createElement('div');detail.className='mt-3 space-y-2';
    if(!list.length){detail.textContent='Belum ada rincian objek.';}
    for(const o of list){
@@ -1587,7 +1614,20 @@ async function loadUgcDashboard(){
     const badge=document.createElement('span');badge.className='shrink-0 text-[10px] rounded-full px-2 py-1 bg-slate-100 text-slate-600';badge.textContent=o.status||'Plan';
     row.append(left,badge);detail.appendChild(row);
    }
-   article.appendChild(detail);results.appendChild(article);
+   article.appendChild(detail);
+   const routeObjects=list.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
+   const flow=document.createElement('section');flow.className='mt-4 rounded-xl border border-sky-100 bg-sky-50/60 p-3';
+   const flowTitle=document.createElement('div');flowTitle.className='text-xs font-extrabold text-sky-900';flowTitle.textContent='Flow Jalur UGC • urutan objek';flow.appendChild(flowTitle);
+   const flowList=document.createElement('div');flowList.className='mt-2 flex flex-wrap items-center gap-2';
+   list.forEach((o,i)=>{const step=document.createElement('span');step.className='rounded-lg border border-sky-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700';step.textContent=(i+1)+'. '+(o.kode_objek||o.jenis_objek||'Objek')+' • '+(o.lokasi||'');flowList.appendChild(step);if(i<list.length-1){const arrow=document.createElement('span');arrow.className='text-sky-500 font-bold';arrow.textContent='→';flowList.appendChild(arrow);}});
+   flow.appendChild(flowList);
+   const mapBox=document.createElement('div');mapBox.className='mt-3';const mapHead=document.createElement('div');mapHead.className='flex flex-wrap items-center justify-between gap-2';const mapLabel=document.createElement('div');mapLabel.className='text-xs font-extrabold text-slate-700';mapLabel.textContent='Peta lokasi objek ('+routeObjects.length+' titik)';mapHead.appendChild(mapLabel);
+   if(routeObjects.length>1){const routeLink=document.createElement('a');routeLink.className='text-xs font-bold text-sky-700 underline';routeLink.target='_blank';routeLink.rel='noopener';const origin=routeObjects[0],dest=routeObjects[routeObjects.length-1],wps=routeObjects.slice(1,-1).map(o=>o.latitude+','+o.longitude).join('|');routeLink.href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin.latitude+','+origin.longitude)+'&destination='+encodeURIComponent(dest.latitude+','+dest.longitude)+(wps?'&waypoints='+encodeURIComponent(wps):'')+'&travelmode=driving';routeLink.textContent='Buka Flow di Google Maps';mapHead.appendChild(routeLink);}
+   mapBox.appendChild(mapHead);
+   const mapCanvas=document.createElement('div');mapCanvas.id='ugc-map-'+String(r.id).replace(/[^a-zA-Z0-9_-]/g,'');mapCanvas.className='mt-2 h-64 w-full rounded-xl border border-slate-200 bg-slate-100';mapCanvas.dataset.points=JSON.stringify(routeObjects.map(o=>({lat:Number(o.latitude),lng:Number(o.longitude),label:(o.kode_objek?o.kode_objek+' • ':'')+(o.lokasi||o.jenis_objek||'Objek')})));mapBox.appendChild(mapCanvas);
+   if(!routeObjects.length){mapCanvas.className+=' flex items-center justify-center text-xs text-slate-500';mapCanvas.textContent='Koordinat belum tersedia untuk laporan ini.';}
+   flow.appendChild(mapBox);article.appendChild(flow);results.appendChild(article);
+   if(routeObjects.length)renderUgcLeafletMap(mapCanvas);
   }
   status.textContent='Data berhasil dimuat • '+new Date().toLocaleString('id-ID');
  }catch(e){console.error('Dashboard PM UGC:',e);status.textContent='Gagal memuat data: '+(e.message||'Periksa login dan izin akses Supabase.');results.textContent='Data belum dapat dimuat dari Supabase.';}
