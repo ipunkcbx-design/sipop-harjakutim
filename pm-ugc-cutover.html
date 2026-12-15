@@ -144,8 +144,11 @@ el('saveWork').onclick=async()=>{
  if(!parsedWork.team){el('workSaveStatus').textContent='Nama tim belum terbaca. Isi kolom Tim pelaksana terlebih dahulu.';return;}
  const btn=el('saveWork');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
+  const {data:{session},error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session)throw new Error('Sesi SIPOP tidak aktif. Silakan login kembali.');
   const payload={date:parsedWork.date,team:parsedWork.team,job:parsedWork.job,objects:parsedWork.objects,summary:parsedWork.summary};
-  const {error}=await sb.from('trx_pm_ugc_daily_updates').insert({report_id:reportId,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:payload,raw_whatsapp:el('workRaw').value,created_by_email:(user.email||'').toLowerCase()});
+  const {error}=await sb.from('trx_pm_ugc_daily_updates').insert({report_id:reportId,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:payload,raw_whatsapp:el('workRaw').value,created_by_email:(session.user.email||'').toLowerCase()});
   if(error){if(error.code==='23505')throw new Error('Laporan WhatsApp ini sudah pernah disimpan untuk tanggal tersebut.');throw error;}
   el('workSaveStatus').innerHTML='Update harian berhasil disimpan. <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?id='+encodeURIComponent(reportId)+'#stage-cutover">Lihat Flow Diagram & Jalur Google Maps ↗</a>';
   el('workRaw').value='';parsedWork=null;el('workPreview').classList.add('hidden');el('workParseStatus').textContent='';
