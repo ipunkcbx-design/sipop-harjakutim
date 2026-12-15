@@ -1632,47 +1632,67 @@ async function showUgcPdfPreview(blob,filename,pageCount){
 }
 
 function buildUgcFlowJpeg(objects,cables,scale=1){
- const list=objects||[],inventory=cables||[],cols=list.length>6?5:3,rows=Math.max(1,Math.ceil(list.length/cols));
- const cw=cols===5?330:560,ch=310,pad=54,gap=20,W=pad*2+cols*cw+(cols-1)*gap,H=pad*2+rows*ch+(rows-1)*gap+100;
+ const list=objects||[],inventory=cables||[];
+ const cols=list.length>6?6:3,rows=Math.max(1,Math.ceil(list.length/cols));
+ const pad=72,cellW=220,rowH=245,headerH=112,footerH=74;
+ const W=pad*2+cols*cellW,H=headerH+rows*rowH+footerH;
  const canvas=document.createElement('canvas');canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
- const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
- const navy='#073f5b',teal='#0787a5',ink='#263746',muted='#64748b',line='#8aa6b5',pale='#f2f8fb';
- ctx.fillStyle=navy;ctx.fillRect(0,0,W,86);ctx.fillStyle='#f4d13d';ctx.fillRect(0,86,W,6);
- ctx.fillStyle='#c8e8f1';ctx.font='bold 18px Arial';ctx.fillText('PLN ICON PLUS  /  SIPOP HARJAKUTIM',pad,31);
- ctx.fillStyle='#fff';ctx.font='bold 30px Arial';ctx.fillText('FLOW JALUR UGC',pad,67);
- ctx.fillStyle=muted;ctx.font='16px Arial';ctx.fillText('Diagram objek dan inventaris kabel • urutan mengikuti input laporan',pad,H-28);
- const boxes=[];
- list.forEach((o,i)=>{
-  const col=i%cols,row=Math.floor(i/cols),x=pad+col*(cw+gap),y=pad+row*(ch+gap)+65;
-  boxes.push({x,y,w:cw,h:ch});
-  ctx.fillStyle=pale;ctx.strokeStyle='#b8dce8';ctx.lineWidth=2;ctx.fillRect(x,y,cw,ch);ctx.strokeRect(x,y,cw,ch);
-  ctx.fillStyle=navy;ctx.fillRect(x,y,cw,48);
-  ctx.fillStyle='#fff';ctx.font='bold 19px Arial';ctx.fillText((i+1)+'. '+String(o.jenis_objek||'Objek')+(o.kode_objek?' • '+o.kode_objek:''),x+16,y+30);
-  ctx.fillStyle=ink;ctx.font='18px Arial';wrapCanvasText(ctx,String(o.lokasi||'Lokasi belum diisi'),x+16,y+78,cw-32,23,2);
-  ctx.fillStyle=muted;ctx.font='15px Arial';ctx.fillText('Status: '+String(o.status||'Plan'),x+16,y+125);
-  const rowsCable=inventory.filter(c=>c.object_id===o.id);
-  ctx.strokeStyle=teal;ctx.lineWidth=3;
-  const branchY=y+164;
-  ctx.beginPath();ctx.moveTo(x+cw/2, y+145);ctx.lineTo(x+cw/2,branchY+18);ctx.stroke();
-  rowsCable.slice(0,3).forEach((c,j)=>{
-   const side=j%2===0?-1:1,yy=branchY+Math.floor(j/2)*48;
-   ctx.beginPath();ctx.moveTo(x+cw/2,yy);ctx.lineTo(x+cw/2+side*55,yy);ctx.lineTo(x+cw/2+side*105,yy);ctx.stroke();
-   const ex=x+cw/2+side*105;
-   ctx.beginPath();ctx.moveTo(ex,yy);ctx.lineTo(ex-side*10,yy-6);ctx.moveTo(ex,yy);ctx.lineTo(ex-side*10,yy+6);ctx.stroke();
-   const label=[c.merk,c.tahun,c.kapasitas_core,c.konstruksi].filter(Boolean).join(' • ')||'Spesifikasi kabel belum diisi';
-   ctx.fillStyle=ink;ctx.font='14px Arial';ctx.textAlign=side<0?'right':'left';
-   ctx.fillText(label.slice(0,48),ex+side*8,yy-9);
-   ctx.fillStyle=muted;ctx.font='12px Arial';ctx.fillText(('Arah: '+(c.arah_kabel||'-')+' | Kondisi: '+(c.kondisi||'-')).slice(0,55),ex+side*8,yy+13);
-  });
-  if(rowsCable.length>3){ctx.fillStyle=muted;ctx.font='13px Arial';ctx.textAlign='left';ctx.fillText('+'+(rowsCable.length-3)+' kabel lainnya',x+16,y+ch-15);}
-  ctx.textAlign='left';
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ const ink='#161616',muted='#555',red='#e01818',yellow='#ffe500';
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,headerH);
+ ctx.fillStyle=red;ctx.font='bold 17px Arial';ctx.fillText('PLN ICON PLUS  /  SIPOP HARJAKUTIM',pad,30);
+ ctx.fillStyle=ink;ctx.font='bold 27px Arial';ctx.fillText('FLOW JALUR UGC',pad,67);
+ ctx.fillStyle=muted;ctx.font='14px Arial';
+ ctx.fillText('Lembar teknis • Urutan titik mengikuti urutan data laporan',pad,92);
+ const nodes=list.map((o,i)=>{
+  const row=Math.floor(i/cols),slot=i%cols;
+  const visualCol=row%2===0?slot:cols-1-slot;
+  return {o,i,row,x:pad+visualCol*cellW+cellW/2,y:headerH+row*rowH+112};
  });
- // Connect object cards in report order; this denotes sequence, not measured cable topology.
- ctx.strokeStyle=teal;ctx.lineWidth=4;ctx.setLineDash([8,7]);
- boxes.forEach((b,i)=>{if(i===boxes.length-1)return;const n=boxes[i+1];const sx=b.x+b.w-4,sy=b.y+b.h/2,ex=n.x+4,ey=n.y+n.h/2;
-  if(Math.floor(i/cols)===Math.floor((i+1)/cols)){ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();}
- });ctx.setLineDash([]);
- return canvas.toDataURL('image/jpeg',0.9);
+ // Draw continuous orthogonal route first, so every node symbol sits above the line.
+ ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.setLineDash([]);
+ for(let i=0;i<nodes.length-1;i++){
+  const a=nodes[i],b=nodes[i+1];
+  ctx.beginPath();ctx.moveTo(a.x,a.y);
+  if(a.row===b.row){ctx.lineTo(b.x,b.y);}
+  else{
+   const gutter=a.row%2===0?W-pad/2:pad/2;
+   ctx.lineTo(gutter,a.y);ctx.lineTo(gutter,b.y);ctx.lineTo(b.x,b.y);
+  }
+  ctx.stroke();
+ }
+ nodes.forEach((n)=>{
+  const o=n.o,box=66,x=n.x-box/2,y=n.y-box/2;
+  const title=String(o.jenis_objek||'Titik')+(o.kode_objek?' '+o.kode_objek:'');
+  const location=String(o.lokasi||'Lokasi belum diisi');
+  ctx.textAlign='center';ctx.fillStyle=ink;ctx.font='bold 14px Arial';
+  wrapCanvasText(ctx,title,n.x,n.y-75,cellW-16,17,2);
+  ctx.fillStyle=muted;ctx.font='11px Arial';
+  wrapCanvasText(ctx,location,n.x,n.y-48,cellW-18,14,2);
+  ctx.fillStyle=red;ctx.fillRect(x-5,y-5,box+10,box+10);
+  ctx.fillStyle=yellow;ctx.fillRect(x,y,box,box);
+  ctx.fillStyle=red;
+  ctx.fillRect(n.x-20,n.y-10,40,20);
+  ctx.fillRect(n.x-9,n.y-22,20,44);
+  ctx.fillRect(n.x+8,n.y+8,17,12);
+  ctx.fillStyle=ink;ctx.font='bold 11px Arial';
+  ctx.fillText('TITIK '+(n.i+1),n.x,n.y+54);
+  const rowsCable=inventory.filter(c=>String(c.object_id)===String(o.id));
+  const c=rowsCable[0]||{};
+  const cableLabel=[c.merk,c.tahun].filter(Boolean).join(' • ');
+  const core=c.kapasitas_core?'CORE '+c.kapasitas_core:'CORE belum diisi';
+  const construction=c.konstruksi||'';
+  ctx.fillStyle=muted;ctx.font='10px Arial';
+  ctx.fillText((cableLabel||'Data kabel belum diisi').slice(0,34),n.x,n.y+72);
+  ctx.fillText([core,construction].filter(Boolean).join(' • ').slice(0,38),n.x,n.y+86);
+  if(rowsCable.length>1)ctx.fillText('+'+(rowsCable.length-1)+' data kabel lain',n.x,n.y+100);
+  ctx.fillStyle=ink;ctx.font='10px Arial';
+  ctx.fillText('STATUS: '+String(o.status||'Plan').toUpperCase(),n.x,n.y+116);
+ });
+ ctx.textAlign='left';ctx.fillStyle=muted;ctx.font='12px Arial';
+ ctx.fillText('Catatan: garis menunjukkan urutan titik pada laporan. Jalur fisik dan mapping core perlu mengikuti data endpoint/trace aktual.',pad,H-30);
+ return canvas.toDataURL('image/jpeg',0.94);
 }
 function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
  const words=text.split(/\\s+/);let line='',count=0;
