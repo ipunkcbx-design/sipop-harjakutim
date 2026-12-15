@@ -157,6 +157,7 @@ async function connect(){
  role=String(access.role).toLowerCase();
  $('connectionStatus').textContent='Terhubung sebagai '+role+' • '+user.email;
  await loadReports();
+ if(editUpdateId)await loadEditUpdate();
 }
 async function loadReports(){
  const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status').order('updated_at',{ascending:false}).limit(200);if(error)throw error;
@@ -174,6 +175,22 @@ async function loadReports(){
  else if(reports.length===1)select.value=reports[0].id;
  if(select.value)renderParent();
  await loadHistory();
+}
+async function loadEditUpdate(){
+ const {data:u,error}=await sb.from('trx_pm_ugc_daily_updates').select('*').eq('id',editUpdateId).single();if(error)throw error;
+ if(!$('parentReport').value||$('parentReport').value!==u.report_id)$('parentReport').value=u.report_id;
+ renderParent();
+ $('updateDate').value=u.tanggal_update||'';
+ $('updateTeam').value=u.tim_pelaksana||'';
+ $('whatsappText').value=u.raw_whatsapp||'';
+ if(!$('whatsappText').value&&u.ringkasan?.objects?.length){
+  const p=u.ringkasan;const lines=[p.job||p.summary?.pekerjaan||'Pekerjaan'];
+  (p.objects||[]).forEach((o,i)=>{lines.push((i+1)+'. '+[o.type,o.code,o.location].filter(Boolean).join(' ')+' '+o.latitude+','+o.longitude+' :');(o.activities||[]).forEach((a,j)=>lines.push(String.fromCharCode(97+j)+'. '+a));});
+  $('whatsappText').value=lines.join('\\n');
+ }
+ $('saveUpdate').textContent='Simpan Perubahan Update';
+ if($('whatsappText').value){parsed=parseWhatsApp($('whatsappText').value);renderPreview(parsed);$('parseStatus').textContent='Mode edit: periksa dan koreksi seluruh field serta koordinat.';}
+ $('saveStatus').textContent='Mode edit aktif. Perubahan akan memperbarui laporan ini, bukan membuat histori baru.';
 }
 function renderParent(){
  const id=$('parentReport').value,r=reports.find(x=>x.id===id),items=objectsByReport[id]||[];
