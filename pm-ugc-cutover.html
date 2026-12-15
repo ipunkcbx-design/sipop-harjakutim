@@ -5,6 +5,20 @@
 <body><main class="max-w-4xl mx-auto p-3 sm:p-5 space-y-4">
 <div class="flex justify-between items-center"><a id="back" class="text-sm font-bold text-sky-800">← Kembali ke Detail Project</a><span id="status" class="text-xs text-slate-500">Memuat...</span></div>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Tahap 3 • UGC</div><h1 class="text-xl font-extrabold mt-1">Cut Over & Dampak Layanan</h1><p id="project" class="text-sm text-sky-100 mt-2">Pencatatan link/pelanggan terdampak dan pemulihan layanan.</p></header>
+<section class="card space-y-3">
+<h2 class="font-extrabold">Import Incident Impact dari WhatsApp / ICRM</h2>
+<p class="text-xs text-slate-500">Tempel pesan ICRM. SIPOP membaca ID Incident dan deskripsi setiap tiket. Status awal otomatis Open; periksa hasil sebelum disimpan.</p>
+<textarea id="incidentRaw" class="field" rows="8" placeholder="Tempel pesan WhatsApp ICRM di sini..."></textarea>
+<div class="flex flex-wrap gap-2">
+<button id="parseIncidents" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800">Baca Pesan</button>
+<button id="saveIncidents" type="button" class="btn bg-sky-800 text-white" disabled>Simpan Incident</button>
+</div>
+<div id="incidentPreview" class="space-y-2"></div>
+</section>
+<section class="card space-y-3">
+<div class="flex items-center justify-between gap-2"><h2 class="font-extrabold">Daftar Incident Impact</h2><span id="incidentCount" class="text-xs text-slate-500">0 tiket</span></div>
+<div id="incidentList" class="space-y-2"><p class="text-xs text-slate-500">Belum ada incident yang diimpor.</p></div>
+</section>
 <section class="card space-y-3"><h2 class="font-extrabold">Catatan Cut Over</h2><p class="text-xs text-slate-500">Satu baris untuk setiap link atau layanan yang terdampak. Isi waktu aktual sesuai kejadian lapangan.</p><div id="rows" class="space-y-3"></div><div class="flex flex-wrap gap-2"><button id="add" class="btn border border-sky-200 bg-sky-50 text-sky-800">+ Tambah Link/Layanan</button><button id="save" class="btn bg-sky-800 text-white">Simpan Data Cut Over</button></div></section>
 <p class="text-xs text-slate-500">Data tersimpan pada project UGC induk yang sama. Update WhatsApp harian tetap berada di Tahap 2.</p>
 </main>
@@ -13,6 +27,71 @@ const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWP
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const id=new URLSearchParams(location.search).get('id'), el=x=>document.getElementById(x);let rows=[],deletedIds=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let parsedIncidents=[],savedIncidents=[];
+function parseIncidentMessage(raw){
+ const text=String(raw||'').replace(/\\r/g,'').trim();
+ const re=/(?:✅\\s*)?ID\\s*Incident\\s*:\\s*([A-Za-z0-9_-]+)/gi;
+ const matches=[...text.matchAll(re)];
+ return matches.map((m,i)=>{
+  const start=m.index+m[0].length;
+  const end=i+1<matches.length?matches[i+1].index:text.length;
+  const desc=text.slice(start,end).replace(/^\\s*\\n?/,'').trim().replace(/^[-:：\\s]+/,'').trim();
+  const first=desc.split(/\\s+-\\s+/)[0]||'';
+  const category=first.length<=90?first:'';
+  return {incident_id:m[1].trim(),kategori:category,deskripsi:desc,raw_whatsapp:text,status_tiket:'Open'};
+ }).filter(x=>x.deskripsi);
+}
+function renderIncidentPreview(){
+ const box=el('incidentPreview');box.innerHTML='';
+ if(!parsedIncidents.length){box.textContent='Belum ada tiket yang terbaca. Pastikan pesan memuat baris ID Incident:.';el('saveIncidents').disabled=true;return;}
+ parsedIncidents.forEach((x,i)=>{
+  const card=document.createElement('div');card.className='rounded-xl border border-slate-200 p-3 text-sm';
+  card.innerHTML='<div class="flex justify-between gap-2"><b>'+esc(x.incident_id)+'</b><span class="text-xs font-bold text-rose-600">OPEN</span></div><p class="mt-1 text-xs text-slate-600 whitespace-pre-wrap">'+esc(x.deskripsi)+'</p>';
+  box.appendChild(card);
+ });
+ el('saveIncidents').disabled=false;
+}
+async function loadIncidents(){
+ const {data,error}=await sb.from('trx_pm_ugc_incident_impacts').select('*').eq('report_id',id).order('created_at',{ascending:true});
+ if(error)throw error;
+ savedIncidents=data||[];
+ el('incidentCount').textContent=savedIncidents.length+' tiket';
+ const box=el('incidentList');box.innerHTML='';
+ if(!savedIncidents.length){box.textContent='Belum ada incident yang diimpor.';return;}
+ savedIncidents.forEach(x=>{
+  const card=document.createElement('div');card.className='rounded-xl border border-slate-200 p-3 space-y-2';
+  const statusOptions=['Open','Monitoring','Normal','Closed'].map(v=>'<option '+(x.status_tiket===v?'selected':'')+'>'+v+'</option>').join('');
+  card.innerHTML='<div class="flex items-center justify-between gap-2"><b class="text-sm">'+esc(x.incident_id)+'</b><span class="text-xs text-slate-500">ICRM</span></div><p class="text-xs text-slate-600 whitespace-pre-wrap">'+esc(x.deskripsi)+'</p><div class="flex items-center gap-2"><label class="text-xs font-bold text-slate-500">Status</label><select class="field flex-1" data-incident-status="'+x.id+'">'+statusOptions+'</select><button type="button" class="btn bg-sky-800 text-white" data-save-incident="'+x.id+'">Simpan</button></div>';
+  box.appendChild(card);
+ });
+}
+el('parseIncidents').onclick=()=>{
+ parsedIncidents=parseIncidentMessage(el('incidentRaw').value);
+ const unique=new Map();parsedIncidents.forEach(x=>unique.set(x.incident_id,x));parsedIncidents=[...unique.values()];
+ renderIncidentPreview();
+};
+el('saveIncidents').onclick=async()=>{
+ const btn=el('saveIncidents');btn.disabled=true;
+ try{
+  const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi login tidak aktif.');
+  if(!parsedIncidents.length)throw Error('Belum ada incident yang terbaca.');
+  const payload=parsedIncidents.map(x=>({...x,report_id:id,created_by_email:session.user.email,updated_at:new Date().toISOString()}));
+  const {error}=await sb.from('trx_pm_ugc_incident_impacts').upsert(payload,{onConflict:'report_id,incident_id'});
+  if(error)throw error;
+  el('status').textContent=payload.length+' incident berhasil diimpor.';
+  el('incidentRaw').value='';parsedIncidents=[];renderIncidentPreview();await loadIncidents();
+ }catch(e){el('status').textContent='Gagal import incident: '+e.message;btn.disabled=false;}
+};
+el('incidentList').addEventListener('click',async e=>{
+ const idRow=e.target.dataset.saveIncident;if(!idRow)return;
+ const card=e.target.closest('.rounded-xl');const select=card?.querySelector('[data-incident-status]');
+ const btn=e.target;btn.disabled=true;
+ try{
+  const {error}=await sb.from('trx_pm_ugc_incident_impacts').update({status_tiket:select.value,waktu_normal:['Normal','Closed'].includes(select.value)?new Date().toISOString():null,waktu_closed:select.value==='Closed'?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq('id',idRow);
+  if(error)throw error;el('status').textContent='Status incident berhasil diperbarui.';await loadIncidents();
+ }catch(err){el('status').textContent='Gagal memperbarui incident: '+err.message;btn.disabled=false;}
+});
+
 function addRow(v={}){const key=crypto.randomUUID();rows.push({key,...v});render()}
 function render(){el('rows').innerHTML='';rows.forEach((r,i)=>{const d=document.createElement('div');d.className='rounded-xl border border-slate-200 p-3 space-y-3';d.dataset.key=r.key;d.innerHTML=`
 <div class="flex justify-between items-center"><b class="text-sm">Layanan Terdampak #${i+1}</b><button type="button" data-remove="${r.key}" class="text-xs font-bold text-rose-600">Hapus</button></div>
@@ -32,6 +111,6 @@ el('rows').addEventListener('change',e=>{const card=e.target.closest('[data-key]
 el('rows').addEventListener('click',e=>{const k=e.target.dataset.remove;if(k){{const gone=rows.find(x=>x.key===k);if(gone?.id)deletedIds.push(gone.id);rows=rows.filter(x=>x.key!==k);render()}}});
 el('add').onclick=()=>addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});
 el('save').onclick=async()=>{const btn=el('save');btn.disabled=true;try{const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi login tidak aktif. Silakan login ulang.');const payload=rows.map((r,i)=>({...(r.id?{id:r.id}:{}),report_id:id,urutan:i+1,link_id:r.link_id||null,nama_pelanggan:r.nama_pelanggan||null,lokasi_layanan:r.lokasi_layanan||null,jenis_dampak:r.jenis_dampak||'Terputus',waktu_mulai:r.waktu_mulai?new Date(r.waktu_mulai).toISOString():null,waktu_selesai:r.waktu_selesai?new Date(r.waktu_selesai).toISOString():null,status_layanan:r.status_layanan||'Belum Normal',waktu_normal:r.waktu_normal?new Date(r.waktu_normal).toISOString():null,catatan:r.catatan||null,created_by_email:session.user.email,updated_at:new Date().toISOString()}));if(deletedIds.length){const {error:de}=await sb.from('trx_pm_ugc_service_impacts').delete().in('id',deletedIds);if(de)throw de;deletedIds=[];}if(payload.length){const {error}=await sb.from('trx_pm_ugc_service_impacts').upsert(payload);if(error)throw error;}el('status').textContent='Data Cut Over berhasil disimpan.';await load()}catch(e){el('status').textContent='Gagal menyimpan: '+e.message}finally{btn.disabled=false}};
-async function load(){if(!id)throw Error('ID project tidak ditemukan.');const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');const {data:p,error:pe}=await sb.from('trx_pm_ugc_reports').select('nama_project,area,tanggal_pelaksanaan').eq('id',id).single();if(pe)throw pe;el('project').textContent=(p.nama_project||p.area||'Project UGC')+' • '+(p.tanggal_pelaksanaan||'');el('back').href='pm-ugc-detail.html?id='+encodeURIComponent(id);const {data,error}=await sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan');if(error)throw error;rows=(data||[]).map(x=>({key:crypto.randomUUID(),...x,waktu_mulai:x.waktu_mulai||'',waktu_selesai:x.waktu_selesai||'',waktu_normal:x.waktu_normal||''}));if(!rows.length)addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});else render();el('status').textContent=rows.length+' catatan layanan';}
+async function load(){if(!id)throw Error('ID project tidak ditemukan.');const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');const {data:p,error:pe}=await sb.from('trx_pm_ugc_reports').select('nama_project,area,tanggal_pelaksanaan').eq('id',id).single();if(pe)throw pe;el('project').textContent=(p.nama_project||p.area||'Project UGC')+' • '+(p.tanggal_pelaksanaan||'');el('back').href='pm-ugc-detail.html?id='+encodeURIComponent(id);const {data,error}=await sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan');if(error)throw error;rows=(data||[]).map(x=>({key:crypto.randomUUID(),...x,waktu_mulai:x.waktu_mulai||'',waktu_selesai:x.waktu_selesai||'',waktu_normal:x.waktu_normal||''}));if(!rows.length)addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});else render();el('status').textContent=rows.length+' catatan layanan';await loadIncidents();}
 load().catch(e=>el('status').textContent=e.message);
 </script></body></html>
