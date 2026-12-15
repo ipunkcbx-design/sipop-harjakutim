@@ -1799,7 +1799,7 @@ async function loadUgcDashboard(){
   if(!reports.length){results.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada laporan PM UGC yang tersinkronisasi.</div>';}
   for(const r of reports){
    const list=objects.filter(o=>o.report_id===r.id);
-   const article=document.createElement('article');article.className='rounded-xl border border-slate-200 p-3';
+   const article=document.createElement('article');article.className='rounded-xl border border-slate-200 p-2.5';
    article.dataset.reportSearch=[r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
    const title=document.createElement('div');title.className='font-bold text-slate-800';title.textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');article.appendChild(title);
    const updates=dailyUpdates.filter(u=>u.report_id===r.id);
@@ -1807,23 +1807,23 @@ async function loadUgcDashboard(){
    const meta=document.createElement('div');meta.className='text-xs text-slate-500 mt-1';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(updates.length?' • '+updates.length+' update ('+updateDates+')':'');article.appendChild(meta);
    if(r.catatan_umum){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2 line-clamp-2';note.textContent=r.catatan_umum;article.appendChild(note);}
    if(list.length){
-    const objectBox=document.createElement('div');objectBox.className='mt-3 space-y-2';
+    const objectBox=document.createElement('div');objectBox.className='mt-2 space-y-1.5';
     const objectHeading=document.createElement('div');objectHeading.className='text-xs font-bold text-slate-700';objectHeading.textContent='Daftar Objek / Jalur ('+list.length+')';objectBox.appendChild(objectHeading);
     list.forEach(o=>{
-     const row=document.createElement('div');row.className='rounded-lg border border-slate-100 bg-slate-50 p-3';row.dataset.objectSearch=[o.jenis_objek,o.kode_objek,o.lokasi,o.status,o.latitude,o.longitude].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
-     const top=document.createElement('div');top.className='flex flex-wrap items-center justify-between gap-2';
-     const name=document.createElement('div');name.className='text-xs font-bold text-slate-800';name.textContent=[o.jenis_objek,o.kode_objek].filter(Boolean).join(' • ')||'Objek tanpa kode';top.appendChild(name);
-     const state=document.createElement('span');state.className='text-[10px] rounded-full px-2 py-1 font-bold '+(['done','selesai'].includes(String(o.status||'').toLowerCase())?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700');state.textContent=o.status||'Belum ada status';top.appendChild(state);row.appendChild(top);
-     if(o.lokasi){const loc=document.createElement('div');loc.className='text-xs text-slate-600 mt-1';loc.textContent=o.lokasi;row.appendChild(loc);}
-     if(o.latitude!=null&&o.longitude!=null){const map=document.createElement('a');map.className='inline-block text-[11px] font-semibold text-sky-700 mt-1';map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.latitude+','+o.longitude);map.target='_blank';map.rel='noopener';map.textContent='Titik koordinat: '+o.latitude+', '+o.longitude+' • Buka Maps ↗';row.appendChild(map);}
+     const row=document.createElement('div');row.className='rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-2';row.dataset.objectSearch=[o.jenis_objek,o.kode_objek,o.lokasi,o.status,o.latitude,o.longitude].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
+     const top=document.createElement('div');top.className='flex flex-wrap items-center justify-between gap-1.5';
+     const name=document.createElement('div');name.className='text-[11px] font-bold text-slate-800';name.textContent=[o.jenis_objek,o.kode_objek].filter(Boolean).join(' • ')||'Objek tanpa kode';top.appendChild(name);
+     const state=document.createElement('span');state.className='text-[9px] rounded-full px-2 py-0.5 font-bold '+(['done','selesai'].includes(String(o.status||'').toLowerCase())?'bg-emerald-100 text-emerald-700':'bg-amber-100 text-amber-700');state.textContent=o.status||'Belum ada status';top.appendChild(state);row.appendChild(top);
+     if(o.lokasi){const loc=document.createElement('div');loc.className='text-[11px] text-slate-600 mt-0.5';loc.textContent=o.lokasi;row.appendChild(loc);}
+     if(o.latitude!=null&&o.longitude!=null){const map=document.createElement('a');map.className='inline-block text-[10px] font-semibold text-sky-700 mt-0.5';map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.latitude+','+o.longitude);map.target='_blank';map.rel='noopener noreferrer';map.textContent='Titik koordinat: '+o.latitude+', '+o.longitude+' • Buka Maps ↗';row.appendChild(map);}
      objectBox.appendChild(row);
     });
     article.appendChild(objectBox);
    }
-   const actions=document.createElement('div');actions.className='mt-3 flex flex-wrap gap-2';
-   const open=document.createElement('a');open.href='pm-ugc-detail.html?id='+encodeURIComponent(r.id);open.target='_blank';open.rel='noopener';open.className='inline-flex items-center gap-2 rounded-lg bg-sky-800 px-4 py-2.5 text-xs font-bold text-white';open.textContent='Buka Detail Pekerjaan →';actions.appendChild(open);
+   const actions=document.createElement('div');actions.className='mt-2 flex flex-wrap gap-1.5';
+   const open=document.createElement('a');open.href='pm-ugc-detail.html?id='+encodeURIComponent(r.id);open.target='_blank';open.rel='noopener noreferrer';open.className='inline-flex items-center gap-1.5 rounded-lg bg-sky-800 px-3 py-2 text-[11px] font-bold text-white';open.textContent='Buka Detail Pekerjaan →';actions.appendChild(open);
    if(typeof pmIsGoogleAdmin==='function'&&pmIsGoogleAdmin()){
-    const del=document.createElement('button');del.type='button';del.className='inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-700';del.textContent='Hapus Project';del.onclick=()=>deleteUgcReport(r.id,del);actions.appendChild(del);
+    const del=document.createElement('button');del.type='button';del.className='inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-bold text-rose-700';del.textContent='Hapus Project';del.onclick=()=>deleteUgcReport(r.id,del);actions.appendChild(del);
    }
    article.appendChild(actions);
    results.appendChild(article);
