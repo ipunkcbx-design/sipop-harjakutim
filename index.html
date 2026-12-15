@@ -1606,15 +1606,19 @@
               <div><h1 class="text-xl sm:text-2xl font-bold text-slate-900">Preventive Maintenance UGC</h1><p class="text-sm text-slate-500 mt-1">Dashboard hasil pekerjaan dan pemantauan laporan UGC.</p></div>
               <div class="flex flex-col sm:flex-row gap-2"><a href="pm-ugc.html?v=11" class="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white px-5 py-3 text-sm font-bold shadow-sm">＋ Buat Project Baru</a><a href="pm-ugc-update.html" class="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-5 py-3 text-sm font-bold">＋ Update Project Berjalan</a></div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs text-slate-500 font-semibold">Jumlah Project</div><div id="ugcDashReports" class="mt-2 text-3xl font-extrabold text-slate-900">—</div><div class="text-[10px] text-slate-400 mt-1">Total project PM UGC</div></div>
-              <div class="rounded-2xl border border-sky-100 bg-sky-50/70 p-4"><div class="text-xs text-sky-700 font-semibold">Project Sedang Dikerjakan</div><div id="ugcDashActive" class="mt-2 text-3xl font-extrabold text-sky-800">—</div><div class="text-[10px] text-sky-600 mt-1">Project dalam proses pekerjaan / cut over</div></div>
-              <div class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4"><div class="text-xs text-emerald-700 font-semibold">Project Closed</div><div id="ugcDashClosed" class="mt-2 text-3xl font-extrabold text-emerald-700">—</div><div class="text-[10px] text-emerald-600 mt-1">Project telah selesai dan ditutup</div></div>
-            </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs text-slate-500 font-semibold">Total Laporan</div><div id="ugcDashTotalReports" class="mt-2 text-2xl font-extrabold text-slate-900">—</div><div class="text-[10px] text-slate-400 mt-1">Laporan tersimpan di Supabase</div></div>
-              <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs text-slate-500 font-semibold">Objek Dikerjakan</div><div id="ugcDashObjects" class="mt-2 text-2xl font-extrabold text-slate-900">—</div><div class="text-[10px] text-slate-400 mt-1">Objek dalam laporan</div></div>
-              <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4"><div class="text-xs text-emerald-700 font-semibold">Selesai</div><div id="ugcDashDone" class="mt-2 text-2xl font-extrabold text-emerald-700">—</div><div class="text-[10px] text-emerald-600 mt-1">Status objek selesai</div></div>
-              <div class="rounded-2xl border border-amber-100 bg-amber-50/60 p-4"><div class="text-xs text-amber-700 font-semibold">Belum Selesai</div><div id="ugcDashOpen" class="mt-2 text-2xl font-extrabold text-amber-700">—</div><div class="text-[10px] text-amber-600 mt-1">Status objek belum selesai</div></div>
+            <div class="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Ringkasan project PM UGC">
+              <div class="min-w-0 rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4">
+                <div class="text-[10px] leading-tight sm:text-xs text-slate-500 font-semibold">Jumlah Project</div>
+                <div id="ugcDashReports" class="mt-2 text-2xl sm:text-3xl font-extrabold leading-none text-slate-900">—</div>
+              </div>
+              <div class="min-w-0 rounded-xl sm:rounded-2xl border border-sky-100 bg-sky-50/70 p-3 sm:p-4">
+                <div class="text-[10px] leading-tight sm:text-xs text-sky-700 font-semibold">Project Open</div>
+                <div id="ugcDashActive" class="mt-2 text-2xl sm:text-3xl font-extrabold leading-none text-sky-800">—</div>
+              </div>
+              <div class="min-w-0 rounded-xl sm:rounded-2xl border border-emerald-100 bg-emerald-50/70 p-3 sm:p-4">
+                <div class="text-[10px] leading-tight sm:text-xs text-emerald-700 font-semibold">Project Closed</div>
+                <div id="ugcDashClosed" class="mt-2 text-2xl sm:text-3xl font-extrabold leading-none text-emerald-700">—</div>
+              </div>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-4">
               <label for="ugcDashSearch" class="block text-sm font-bold text-slate-800">Cari Objek / Jalur UGC</label>
