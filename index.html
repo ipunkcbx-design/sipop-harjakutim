@@ -1542,11 +1542,23 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-4 flex items-center justify-between gap-3"><div><div class="font-bold text-slate-800">Status Data PM UGC</div><p id="ugcDashStatus" class="text-xs text-slate-500 mt-1">Menunggu koneksi Supabase.</p></div><button id="ugcDashRefresh" class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-sky-800">Muat Ulang</button></div>
             <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
               <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"><div class="flex items-center justify-between gap-2"><h2 class="font-bold text-slate-900">Hasil Pekerjaan PM UGC</h2><span class="text-[10px] rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1 font-bold">Laporan Masuk</span></div><div id="ugcDashResults" class="mt-4 space-y-3"><div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Memuat hasil pekerjaan...</div></div></section>
+              <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 xl:col-span-2">
+                <div class="flex items-center justify-between gap-2"><h2 class="font-bold text-slate-900">Draft Laporan PM UGC</h2><span id="ugcDraftCount" class="text-[10px] rounded-full bg-amber-50 text-amber-700 px-2.5 py-1 font-bold">0 draft lokal</span></div>
+                <p class="text-xs text-slate-500 mt-1">Draft tersimpan di perangkat ini dan belum dikirim ke Supabase. Buka draft untuk melanjutkan input.</p>
+                <div id="ugcDashDrafts" class="mt-4 space-y-3"><div class="text-sm text-slate-400">Memuat draft lokal...</div></div>
+              </section>
               <section class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"><div class="flex items-center justify-between gap-2"><h2 class="font-bold text-slate-900">Pekerjaan Belum Diinput</h2><span class="text-[10px] rounded-full bg-amber-50 text-amber-700 px-2.5 py-1 font-bold">Menunggu Laporan</span></div><p class="text-xs text-slate-500 mt-2">Daftar ini akan diisi dari jadwal/rencana PM UGC setelah master jadwal tersedia.</p><div id="ugcDashPending" class="mt-4 rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada sumber jadwal pekerjaan UGC yang terhubung.</div></section>
             </div>
           </section>
 
           <script id="ugcDashboardLogic">
+function renderUgcLocalDrafts(){
+ const box=document.getElementById('ugcDashDrafts'),count=document.getElementById('ugcDraftCount');if(!box)return;
+ let rows=[];try{const v=JSON.parse(localStorage.getItem('sipop_pm_ugc_drafts_v1')||'[]');rows=Array.isArray(v)?v:[];}catch(e){}
+ if(count)count.textContent=rows.length+' draft lokal';
+ if(!rows.length){box.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada draft laporan di perangkat ini.</div>';return;}
+ box.innerHTML=rows.map(r=>'<article class="rounded-xl border border-slate-200 p-3"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="font-bold text-slate-800">'+esc(r.date||'Tanggal belum diisi')+' • '+esc(r.area||'Area belum diisi')+'</div><div class="text-xs text-slate-500 mt-1">'+((r.objects||[]).length)+' objek • '+esc(Array.isArray(r.team)?r.team.join(', '):(r.team||'Pelaksana belum diisi'))+'</div><div class="text-xs text-slate-700 mt-1"><b>Pekerjaan:</b> '+esc(r.notes||'Belum diisi')+'</div></div><a class="shrink-0 text-sm font-bold text-sky-700" href="pm-ugc.html?v=6&amp;draft='+encodeURIComponent(r.id)+'">Buka</a></div></article>').join('');
+}
 async function loadUgcDashboard(){
  const status=document.getElementById('ugcDashStatus'),results=document.getElementById('ugcDashResults');
  if(!status||!results)return;
@@ -2366,6 +2378,7 @@ WHERE tanggal_open IS NULL;</pre>
       toggleSidebar(false);
       if (viewId === 'galeri') renderGaleriView();
       if (viewId === 'pmugc') loadUgcDashboard();
+      if (viewId === 'pmugc') renderUgcLocalDrafts();
       if (viewId === 'masterlokasi') loadMasterLokasi(false);
       if (viewId === 'pm') renderPmDashboard();
       if (viewId === 'master') {
