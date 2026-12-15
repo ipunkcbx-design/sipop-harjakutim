@@ -168,7 +168,7 @@ $('#pdfBtn').addEventListener('click',async()=>{
   const slug=v=>clean(v).replace(/[^A-Za-z0-9]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').toUpperCase();
   const d=activeReport.tanggal_pelaksanaan?new Date(activeReport.tanggal_pelaksanaan):null;
   const date=d&&!Number.isNaN(d.getTime())?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(d):'TANGGAL-TIDAK-TERSEDIA';
-  const filename='IMPROVEMENT_'+(slug(activeReport.report_code)||'TANPA-KODE')+'_'+date+'_'+(slug(activeReport.nama_pop)||'POP-TIDAK-DIKETAHUI')+'.pdf';
+  const filename='IMPROVEMENT_'+date+'_'+(slug(activeReport.nama_pop)||'LOKASI-TIDAK-DIKETAHUI')+'.pdf';
   const opt={margin:0,filename,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:[]}};
   await html2pdf().set(opt).from(clone).save();
  }catch(e){$('#status').textContent='Export PDF gagal: '+(e.message||e);$('#status').classList.add('error');}
