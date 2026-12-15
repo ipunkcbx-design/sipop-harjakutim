@@ -36,7 +36,8 @@ async function load(){
  const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw error;
  const [{data:objects,error:oe},{data:updates,error:ue},{data:surveyItems,error:se}]=await Promise.all([
  sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
- sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false}),\n sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan')]);
+ sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false}),
+ sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan')]);
  if(oe)throw oe;if(ue)throw ue;if(se)throw se;
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
