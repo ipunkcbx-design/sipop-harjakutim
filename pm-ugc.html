@@ -340,7 +340,33 @@ async function loadServerReportForEdit(reportId){
  document.querySelectorAll('input[name="teamMember"]').forEach(x=>x.checked=team.includes(x.value));
  $('notes').value=draft.notes;$('projectName').value=draft.projectName;$('requester').value=draft.requester;$('requestLetter').value=draft.requestLetter;$('requestDate').value=draft.requestDate;$('targetDate').value=draft.targetDate;$('projectStatus').value=draft.projectStatus;$('relocationReason').value=draft.relocationReason;$('oldRoute').value=draft.oldRoute;$('startTime').value=draft.startTime;$('endTime').value=draft.endTime;$('progressData').value=draft.progressData;$('progressPull').value=draft.progressPull;$('jbSet').value=draft.jbSet;$('cutover').value=draft.cutover;$('arrived').checked=draft.arrived;$('returned').checked=draft.returned;$('obstacles').value=draft.obstacles;
  $('objects').innerHTML='';draft.objects.forEach(addObject);if(!draft.objects.length)addObject();
+ 
+// Histori pekerjaan per tanggal — setiap laporan harian dapat diedit terpisah.
+async function renderProjectHistoryEditor(reportId){
+ const old=document.getElementById('projectHistoryEditor');if(old)old.remove();
+ const panel=document.createElement('section');panel.id='projectHistoryEditor';panel.className='card space-y-3';panel.innerHTML='<div><h2 class="font-extrabold text-lg">Histori Pekerjaan Project</h2><p class="text-xs text-slate-500 mt-1">Edit setiap laporan berdasarkan tanggal. Perubahan tanggal 1, 10, atau 15 Desember tidak mengubah laporan tanggal lainnya.</p></div><div id="projectHistoryRows" class="space-y-2 text-sm">Memuat histori...</div>';
+ const anchor=document.getElementById('importedProjectFields');(anchor?.parentElement||document.querySelector('main')).appendChild(panel);
+ const target=panel.querySelector('#projectHistoryRows');
+ try{
+  const {data,error}=await ugcSb.from('trx_pm_ugc_daily_updates').select('id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan').eq('report_id',reportId).order('tanggal_update',{ascending:true});
+  if(error)throw error;
+  if(!data?.length){target.textContent='Belum ada histori pekerjaan harian.';return;}
+  target.innerHTML='';
+  data.forEach(u=>{
+   const cut=u.ringkasan?.tahap==='cutover',card=document.createElement('div');card.className='rounded-xl border border-slate-200 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+   const info=document.createElement('div');info.className='min-w-0';
+   const title=document.createElement('div');title.className='font-extrabold text-slate-900';title.textContent=new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+' • '+(cut?'Cut Over':'Proses Pekerjaan');
+   const job=document.createElement('div');job.className='text-xs text-slate-600 mt-1';job.textContent=u.ringkasan?.job||u.ringkasan?.summary?.pekerjaan||'Pekerjaan belum diberi judul';
+   const team=document.createElement('div');team.className='text-xs text-slate-500 mt-1';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--')+' • '+(u.ringkasan?.objects?.length||0)+' objek';
+   info.append(title,job,team);
+   const btn=document.createElement('a');btn.className='btn bg-sky-800 text-white text-center whitespace-nowrap';btn.textContent='Edit Laporan Ini';btn.href='pm-ugc-edit-update.html?report='+encodeURIComponent(reportId)+'&update='+encodeURIComponent(u.id);
+   card.append(info,btn);target.appendChild(card);
+  });
+ }catch(e){target.textContent='Gagal memuat histori: '+(e.message||e);}
+}
+
  $('draftStatus').textContent='Laporan server dibuka untuk diedit. Perubahan akan disimpan ke laporan yang sama.';
+ renderProjectHistoryEditor(reportId);
  $('saveDraft').textContent='Simpan Perubahan ke Supabase';window.scrollTo({top:0,behavior:'smooth'});
 }
 $('addObject').onclick=()=>addObject();$('saveDraft').onclick=async()=>{const r=collect();if(!activeId)activeId=r.id='ugc-'+crypto.randomUUID();try{persistDraft(r);$('draftStatus').textContent='Mengirim draft ke Supabase...';if(!await initUgcConnection())throw new Error('Login SIPOP belum tervalidasi.');if(!r.date)r.date=new Date().toISOString().slice(0,10);await syncOneDraft(r,'Draft');r.serverId=activeServerId;persistDraft(r);$('draftStatus').textContent='Tersimpan di Supabase';updateWorkflowLinks();alert('Project berhasil disimpan ke Supabase. Tahap 2–4 sekarang dapat dibuka dari alur project.')}catch(e){$('draftStatus').textContent='Gagal menyimpan ke server';alert('Draft belum tersimpan di Supabase: '+(e.message||'periksa koneksi.'));console.error(e)}};
