@@ -2754,6 +2754,9 @@ WHERE tanggal_open IS NULL;</pre>
         const saved = localStorage.getItem(SIPOP_LAST_VIEW_KEY);
         if (!saved || !document.getElementById(`view-${saved}`)) return 'overview';
         if (saved === 'supabase' && appState.authSession?.role !== 'admin') return 'overview';
+        // Hindari memaksa pengguna masuk kembali ke dashboard PM UGC saat startup.
+        // Halaman UGC tetap dapat dibuka normal dari menu setelah aplikasi siap.
+        if (saved === 'pmugc') return 'overview';
         return saved;
       } catch (err) {
         console.warn('Tidak dapat membaca halaman terakhir SIPOP:', err);
