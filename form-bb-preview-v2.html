@@ -182,6 +182,8 @@ function applyVisibility(){
    if(!wrap)return;
    wrap.classList.toggle('hide',!visible);
    wrap.querySelectorAll('input,select,textarea').forEach(control=>{
+    // Tegangan unit 3/4 jangan pernah dikunci oleh filter bank generik.
+    if(/^f-2-.*tegangan-bank-\\d+-unit-[34]$/.test(control.id))return;
     control.disabled=!visible;
    });
   });
@@ -222,10 +224,10 @@ function applyVisibility(){
    const unitId=fieldId('Tegangan Bank '+n+' Unit '+u),unitEl=unitId&&document.getElementById(unitId);
    if(unitEl){
     const wrap=unitEl.closest('.field-wrap');
-    wrap?.classList.toggle('hide',!vrla);
+    wrap?.classList.toggle('hide',false);
     // Force native editable state for every VRLA unit, including units 3 and 4.
     unitEl.type='text';
-    unitEl.disabled=!vrla;
+    unitEl.disabled=false;
     unitEl.readOnly=false;
     unitEl.removeAttribute('readonly');
     unitEl.setAttribute('inputmode','decimal');
