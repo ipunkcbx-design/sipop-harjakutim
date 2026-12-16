@@ -20,14 +20,18 @@ const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRef
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search),reportId=params.get('report'),updateId=params.get('update');let current=null;
 function msg(t,bad=false){$('status').textContent=t;$('status').className='text-sm '+(bad?'text-rose-700':'text-slate-600');}
 async function init(){
- const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session)throw Error('Sesi SIPOP tidak aktif. Login kembali melalui website utama.');
- const {data:access,error:ae}=await sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(session.user.email||'').toLowerCase()).eq('is_active',true).maybeSingle();if(ae)throw ae;if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw Error('Akun tidak memiliki akses SIPOP.');
+ $('heading').textContent='Memeriksa sesi SIPOP...';
+ msg('Menghubungkan ke Supabase...');
+ const {data:{session},error}=await sb.auth.getSession();if(error)throw Error('Gagal membaca sesi: '+error.message);if(!session)throw Error('Sesi SIPOP tidak aktif. Login kembali melalui website utama.');
+ const {data:access,error:ae}=await sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(session.user.email||'').toLowerCase()).eq('is_active',true).maybeSingle();if(ae)throw Error('Pemeriksaan hak akses gagal: '+ae.message);if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw Error('Akun tidak memiliki akses SIPOP.');
  $('connection').textContent='Terhubung • '+access.role;
- if(!reportId||!updateId)throw Error('ID project atau histori tidak ditemukan.');
- const [{data:r,error:re},{data:u,error:ue}]=await Promise.all([
-  sb.from('trx_pm_ugc_reports').select('id,nama_project,area').eq('id',reportId).single(),
-  sb.from('trx_pm_ugc_daily_updates').select('*').eq('id',updateId).eq('report_id',reportId).single()
- ]);if(re)throw re;if(ue)throw ue;current=u;
+ if(!reportId||!updateId)throw Error('ID project atau histori tidak ditemukan pada alamat halaman.');
+ msg('Memuat laporan teknisi...');
+ const {data:u,error:ue}=await sb.from('trx_pm_ugc_daily_updates').select('*').eq('id',updateId).eq('report_id',reportId).maybeSingle();
+ if(ue)throw Error('Gagal membaca histori: '+ue.message);if(!u)throw Error('Histori tidak ditemukan untuk project ini. Periksa kembali ID laporan.');
+ const {data:r,error:re}=await sb.from('trx_pm_ugc_reports').select('id,nama_project,area').eq('id',reportId).maybeSingle();
+ if(re)throw Error('Gagal membaca project induk: '+re.message);if(!r)throw Error('Project induk tidak ditemukan atau akses ditolak.');
+ current=u;
  $('heading').textContent=(u.ringkasan?.tahap==='cutover'?'Cut Over':'Proses Pekerjaan')+' • '+new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
  $('project').textContent=(r.nama_project||r.area||'Project UGC')+' • '+r.area;
  $('back').href='pm-ugc.html?edit='+encodeURIComponent(reportId);
@@ -36,7 +40,9 @@ async function init(){
  $('start').value=(u.jam_mulai||'').slice(0,5);$('end').value=(u.jam_selesai||'').slice(0,5);
  $('raw').value=u.raw_whatsapp||'';
  $('structured').value=JSON.stringify(u.ringkasan||{},null,2);
+ msg('Laporan berhasil dimuat. Silakan koreksi field, koordinat, atau isi laporan.');
 }
+
 $('save').onclick=async()=>{
  const btn=$('save');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
@@ -50,5 +56,5 @@ $('save').onclick=async()=>{
  }catch(e){msg('Gagal menyimpan: '+(e.message||e),true);}
  finally{btn.disabled=false;btn.textContent='Simpan Perubahan Laporan';}
 };
-init().catch(e=>{msg(e.message||String(e),true);$('connection').textContent='Koneksi gagal';});
+init().catch(e=>{const message=e.message||String(e);$('heading').textContent='Laporan gagal dimuat';$('project').textContent=message;$('connection').textContent='Koneksi gagal';msg(message,true);console.error('Edit histori UGC:',e);});
 </script></body></html>
