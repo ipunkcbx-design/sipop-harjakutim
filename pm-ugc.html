@@ -27,20 +27,11 @@
   <p id="workflowHint" class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">Isi identitas project lalu tekan <b>Simpan Draft ke Supabase</b>. Setelah project tersimpan, tahap 2–4 dapat dibuka dan seluruh input tetap terhubung ke project induk ini.</p>
  </section>
  <div id="importedProjectFields" class="space-y-4">
- <section class="card space-y-4">
-  <div class="flex items-start justify-between gap-3"><div><h2 class="font-extrabold">Identitas Laporan</h2><p class="text-xs text-slate-500 mt-1">Informasi umum pelaksanaan pekerjaan.</p></div><span id="draftStatus" class="text-[10px] text-emerald-700 bg-emerald-50 rounded-full px-2.5 py-1 font-bold">Draft server</span></div>
-  <div class="two">
-   <label><span class="label">Tanggal Pelaksanaan *</span><input id="date" class="field" type="date" required></label>
-   <label><span class="label">Area *</span><input id="area" class="field" placeholder="Contoh: Jakarta Timur" required></label>
-   <div class="block"><span class="label">Nama Pelaksana / Tim *</span><div id="teamOptions" class="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="teamMember" value="Dedy Yusuf" class="w-4 h-4"> Dedy Yusuf</label>
-    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="teamMember" value="Sugiyatno" class="w-4 h-4"> Sugiyatno</label>
-    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="teamMember" value="Angga Reksa" class="w-4 h-4"> Angga Reksa</label>
-    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="teamMember" value="Muammarafi Mukti" class="w-4 h-4"> Muammarafi Mukti</label>
-   </div><p class="text-[10px] text-slate-400 mt-1">Pilih satu atau lebih nama pelaksana.</p></div>
-   <label class="block"><span class="label">Pekerjaan</span><textarea id="notes" class="field" rows="2">Pendataan Kabel/JB/Core Connection/FAT/FDT Relokasi UGC Jl. Pemuda Jakarta Timur</textarea></label>
-  </div>
- </section>
+ <div id="legacyReportFields" class="hidden" aria-hidden="true">
+  <input id="date" type="hidden"><input id="area" type="hidden"><textarea id="notes"> </textarea>
+  <div id="teamOptions"><input type="checkbox" name="teamMember" value="Dedy Yusuf"><input type="checkbox" name="teamMember" value="Sugiyatno"><input type="checkbox" name="teamMember" value="Angga Reksa"><input type="checkbox" name="teamMember" value="Muammarafi Mukti"></div>
+  <span id="draftStatus">Draft lokal</span>
+ </div>
  <section id="projectIdentity" class="card space-y-3">
   <div><h2 class="font-extrabold">Identitas Project Relokasi</h2><p class="text-xs text-slate-500 mt-1">Diisi satu kali sebagai data induk project. Laporan WhatsApp harian tetap menggunakan format lama.</p></div>
   <div class="two">
