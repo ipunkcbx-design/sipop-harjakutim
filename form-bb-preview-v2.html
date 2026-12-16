@@ -194,8 +194,12 @@ function applyVisibility(){
   const exists=previousExists&&valueOf(question)==='Y';
   const bankFields=groups[2].fields.filter(f=>{
    const name=f.trim();
-   return !name.startsWith('Apakah ada batre ') &&
-    (name.endsWith(' '+n)||name.includes('Bank '+n+' Unit '));
+   return name==='Merk Batre Bank '+n ||
+    name==='Jenis Batre '+n || name==='Tipe Batre '+n ||
+    name==='Kapasitas Batre '+n || name==='Tegangan Pack '+n ||
+    name.startsWith('Tegangan Bank '+n+' Unit ') ||
+    name==='foto Batre '+n ||
+    (n===1 && name==='foto Batre bank 1');
   });
   setBatteryFields(bankFields,exists);
   previousExists=exists;
