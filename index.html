@@ -2830,6 +2830,9 @@ WHERE tanggal_open IS NULL;</pre>
 
     function getSavedSipopView() {
       try {
+        // Deep link dari modul lain harus membuka menu yang diminta, bukan selalu Overview.
+        const requestedView = new URLSearchParams(window.location.search).get('view');
+        if (requestedView === 'pmugc') return 'pmugc';
         const saved = localStorage.getItem(SIPOP_LAST_VIEW_KEY);
         if (!saved || !document.getElementById(`view-${saved}`)) return 'overview';
         if (saved === 'supabase' && appState.authSession?.role !== 'admin') return 'overview';
