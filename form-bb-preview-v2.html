@@ -220,7 +220,21 @@ function applyVisibility(){
   if(packEl){packEl.closest('.field-wrap')?.classList.toggle('hide',!lithium);packEl.disabled=!lithium;}
   for(let u=1;u<=4;u++){
    const unitId=fieldId('Tegangan Bank '+n+' Unit '+u),unitEl=unitId&&document.getElementById(unitId);
-   if(unitEl){unitEl.closest('.field-wrap')?.classList.toggle('hide',!vrla);unitEl.disabled=!vrla;}
+   if(unitEl){
+    const wrap=unitEl.closest('.field-wrap');
+    wrap?.classList.toggle('hide',!vrla);
+    // Force native editable state for every VRLA unit, including units 3 and 4.
+    unitEl.type='text';
+    unitEl.disabled=!vrla;
+    unitEl.readOnly=false;
+    unitEl.removeAttribute('readonly');
+    unitEl.setAttribute('inputmode','decimal');
+    unitEl.setAttribute('autocomplete','off');
+    unitEl.style.pointerEvents=vrla?'auto':'';
+    unitEl.style.position='relative';
+    unitEl.style.zIndex=vrla?'2':'';
+    unitEl.tabIndex=vrla?0:-1;
+   }
   }
  }
  conditional(groups[3].fields.filter(f=>f!=='Ada KWH?'),valueOf('Ada KWH?')==='Y');
@@ -321,6 +335,7 @@ function validateCurrentStep(showErrors=false){
  return errors;
 }
 function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div><div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>fieldHTML(f,g+'-'+i)).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id)){if(el.multiple){const chosen=String(draftValues[el.id]).split(',').map(x=>x.trim());Array.from(el.options).forEach(o=>o.selected=chosen.includes(o.value))}else if(el.id===fieldId('Nama POP')){const pop=masterPopOptions.find(x=>x.kode_pop===draftValues[el.id]||x.label===draftValues[el.id]);el.value=pop?pop.label:draftValues[el.id]}else el.value=draftValues[el.id] }});calculateFormulas();updateRectifierUtilization();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
+document.getElementById('formSections').addEventListener('focusin',e=>{const el=e.target;if(el&&/^f-2-.*tegangan-bank-\\d+-unit-[34]$/.test(el.id)){el.disabled=false;el.readOnly=false;el.removeAttribute('readonly');}});
 document.getElementById('formSections').addEventListener('input',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(', '):el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
 document.getElementById('formSections').addEventListener('change',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
 // Hitung ulang utilisasi setiap input berubah; output dicari berdasarkan akhiran ID field.
