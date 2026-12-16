@@ -19,7 +19,7 @@
  <section class="card space-y-3">
   <div><div class="text-xs font-bold uppercase tracking-wide text-sky-700">Workflow Project</div><h2 class="font-extrabold text-lg text-slate-900 mt-1">Tahapan PM UGC dari Awal sampai Selesai</h2><p class="text-xs text-slate-500 mt-1">Project dibuat satu kali. Setelah tersimpan, setiap tahap dapat dibuka dari project yang sama.</p></div>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-   <a href="#projectIdentity" class="rounded-xl border border-sky-200 bg-sky-50 p-3"><div class="text-xs font-bold text-sky-800">TAHAP 1</div><div class="font-extrabold text-sm mt-1">Persiapan / Perencanaan</div><p class="text-xs text-slate-600 mt-1">Identitas project, permintaan, jalur lama, survei, titik MH/JB/FAT/FDT dan rencana kabel.</p><span class="text-xs font-bold text-sky-800 mt-2 inline-block">Isi data project ↓</span></a>
+   <a id="stage1Link" href="#projectIdentity" class="rounded-xl border border-sky-200 bg-sky-50 p-3"><div class="text-xs font-bold text-sky-800">TAHAP 1</div><div class="font-extrabold text-sm mt-1">Persiapan / Perencanaan</div><p class="text-xs text-slate-600 mt-1">Identitas project, permintaan, jalur lama, survei, titik MH/JB/FAT/FDT dan rencana kabel.</p><span class="text-xs font-bold text-sky-800 mt-2 inline-block">Isi data project ↓</span></a>
    <a href="#" data-stage="process" class="rounded-xl border border-emerald-200 bg-emerald-50 p-3"><div class="text-xs font-bold text-emerald-800">TAHAP 2</div><div class="font-extrabold text-sm mt-1">Proses Pekerjaan</div><p class="text-xs text-slate-600 mt-1">Update harian, penarikan kabel, pembangunan MH/JB/FAT/FDT, jointing dan progres lapangan.</p><span class="text-xs font-bold text-emerald-800 mt-2 inline-block">Buka setelah project tersimpan →</span></a>
    <a href="#" data-stage="cutover" class="rounded-xl border border-violet-200 bg-violet-50 p-3"><div class="text-xs font-bold text-violet-800">TAHAP 3</div><div class="font-extrabold text-sm mt-1">Cut Over</div><p class="text-xs text-slate-600 mt-1">Dampak link/pelanggan, waktu gangguan, koordinasi dan pemulihan layanan.</p><span class="text-xs font-bold text-violet-800 mt-2 inline-block">Buka setelah project tersimpan →</span></a>
    <a href="#" data-stage="completion" class="rounded-xl border border-amber-200 bg-amber-50 p-3"><div class="text-xs font-bold text-amber-800">TAHAP 4</div><div class="font-extrabold text-sm mt-1">Penyelesaian</div><p class="text-xs text-slate-600 mt-1">As-built, inventaris akhir, mapping core lama–baru, dokumentasi dan verifikasi.</p><span class="text-xs font-bold text-amber-800 mt-2 inline-block">Buka setelah project tersimpan →</span></a>
@@ -281,7 +281,19 @@ async function loadServerReports(){
 function updateWorkflowLinks(){
  const links={process:'pm-ugc-update.html?id=',cutover:'pm-ugc-cutover.html?id=',completion:'pm-ugc-completion.html?id='};
  document.querySelectorAll('[data-stage]').forEach(a=>{const key=a.dataset.stage;if(activeServerId){a.href=links[key]+encodeURIComponent(activeServerId);a.classList.remove('opacity-50')}else{a.href='#';a.classList.add('opacity-50')}});
- const hint=$('workflowHint');if(hint&&activeServerId)hint.innerHTML='Project induk sudah tersimpan. Tahap 2–4 sekarang dapat dibuka. Semua data akan masuk ke project yang sama.';
+ const stage1=$('stage1Link');
+ if(stage1){
+  if(activeServerId){
+   stage1.href='pm-ugc-survey.html?id='+encodeURIComponent(activeServerId);
+   stage1.querySelector('span').textContent='Buka Form Tahap 1 →';
+   stage1.classList.remove('opacity-70');
+  }else{
+   stage1.href='#projectIdentity';
+   stage1.querySelector('span').textContent='Isi identitas project dahulu ↓';
+  }
+ }
+ const hint=$('workflowHint');
+ if(hint&&activeServerId)hint.innerHTML='Project induk sudah tersimpan. <a class="font-extrabold text-sky-800 underline" href="pm-ugc-survey.html?id='+encodeURIComponent(activeServerId)+'">Lanjutkan ke Tahap 1 – Perencanaan & Survey KMZ</a>. Tahap 2–4 juga sudah terhubung ke project yang sama.';
 }
 document.querySelectorAll('[data-stage]').forEach(a=>a.addEventListener('click',e=>{if(!activeServerId){e.preventDefault();alert('Simpan project ke Supabase terlebih dahulu agar tahap ini terhubung ke project induk.')}}));
 function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
@@ -337,7 +349,7 @@ async function renderProjectHistoryEditor(reportId){
  renderProjectHistoryEditor(reportId);
  $('saveDraft').textContent='Simpan Perubahan ke Supabase';window.scrollTo({top:0,behavior:'smooth'});
 }
-$('addObject').onclick=()=>addObject();$('saveDraft').onclick=async()=>{const r=collect();if(!activeId)activeId=r.id='ugc-'+crypto.randomUUID();try{persistDraft(r);$('draftStatus').textContent='Mengirim draft ke Supabase...';if(!await initUgcConnection())throw new Error('Login SIPOP belum tervalidasi.');if(!r.date)r.date=new Date().toISOString().slice(0,10);await syncOneDraft(r,'Draft');r.serverId=activeServerId;persistDraft(r);$('draftStatus').textContent='Tersimpan di Supabase';updateWorkflowLinks();alert('Project berhasil disimpan ke Supabase. Tahap 2–4 sekarang dapat dibuka dari alur project.')}catch(e){$('draftStatus').textContent='Gagal menyimpan ke server';alert('Draft belum tersimpan di Supabase: '+(e.message||'periksa koneksi.'));console.error(e)}};
+$('addObject').onclick=()=>addObject();$('saveDraft').onclick=async()=>{const r=collect();if(!activeId)activeId=r.id='ugc-'+crypto.randomUUID();try{persistDraft(r);$('draftStatus').textContent='Mengirim draft ke Supabase...';if(!await initUgcConnection())throw new Error('Login SIPOP belum tervalidasi.');if(!r.date)r.date=new Date().toISOString().slice(0,10);await syncOneDraft(r,'Draft');r.serverId=activeServerId;persistDraft(r);$('draftStatus').textContent='Tersimpan di Supabase';updateWorkflowLinks();alert('Project berhasil disimpan ke Supabase. Silakan lanjutkan Tahap 1 – Perencanaan & Survey Jalur UGC melalui kartu Tahap 1.')}catch(e){$('draftStatus').textContent='Gagal menyimpan ke server';alert('Draft belum tersimpan di Supabase: '+(e.message||'periksa koneksi.'));console.error(e)}};
 $('resetForm').onclick=()=>{if(!confirm('Bersihkan form yang sedang dibuka? Draft tersimpan tidak dihapus.'))return;if(autosaveTimer)clearTimeout(autosaveTimer);activeId=null;activeServerId=null;localStorage.removeItem(ACTIVE_KEY);['date','area','projectName','requester','requestLetter','requestDate','targetDate','relocationReason','oldRoute'].forEach(id=>{if($(id))$(id).value=''});document.querySelectorAll('input[name="teamMember"]').forEach(x=>x.checked=false);$('notes').value='Pendataan Kabel/JB/Core Connection/FAT/FDT Relokasi UGC Jl. Pemuda Jakarta Timur';$('objects').innerHTML='';$('importedProjectFields').classList.add('hidden');$('whatsappImport').value='';$('importStatus').textContent='';$('draftStatus').textContent='Menunggu import WhatsApp'};
 refresh();updateOutboxBadge();updateWorkflowLinks();const editId=new URLSearchParams(location.search).get('edit');if(editId){loadServerReportForEdit(editId).catch(e=>{console.error('Buka edit PM UGC:',e);alert('Gagal membuka laporan: '+(e.message||'periksa koneksi.'))})}const syncButton=$('syncNow');if(syncButton)syncButton.onclick=syncAllDrafts;const refreshButton=$('refreshServer');if(refreshButton)refreshButton.onclick=()=>initUgcConnection();initUgcConnection();
 document.querySelector('main').addEventListener('input',e=>{if(e.target.matches('.coordinates'))updateObjectMapLink(e.target.closest('.object-card'));if(e.target.matches('input:not([type=file]),textarea,select')&&e.target.id!=='whatsappImport'&&!$('importedProjectFields').classList.contains('hidden'))queueAutosave()});
