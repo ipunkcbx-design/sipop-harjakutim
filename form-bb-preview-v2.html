@@ -18,7 +18,7 @@
 </main>
 <div class="bottom-bar fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200">
  <div class="app px-3 sm:px-5 pt-3 flex items-center gap-2"><button id="prevBtn" class="h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-600 font-bold text-sm" onclick="move(-1)">← Kembali</button><button class="h-12 px-4 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs" onclick="window.print()">Cetak preview</button><button id="nextBtn" class="h-12 flex-1 rounded-xl bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-900/15" onclick="move(1)">Selanjutnya →</button></div>
- <div class="app px-4 pt-2 pb-1 flex items-center justify-between gap-2 text-[9px] text-slate-400"><span id="draftStatus" aria-live="polite">Draft lokal belum dimuat</span><button type="button" id="clearDraftBtn" class="font-bold text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50">Hapus draft</button></div><div class="app px-4 pb-1 text-center text-[9px] text-slate-400">Preview • draft tersimpan di perangkat ini, belum dikirim ke Supabase</div>
+ <div class="app px-4 pt-2 pb-1 flex items-center justify-between gap-2 text-[9px] text-slate-400"><span id="draftStatus" aria-live="polite">Draft lokal belum dimuat</span><button type="button" id="exportDraftBtn" class="font-bold text-sky-700 px-2 py-1 rounded-lg hover:bg-sky-50">Unduh draft</button><button type="button" id="clearDraftBtn" class="font-bold text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50">Hapus draft</button></div><div class="app px-4 pb-1 text-center text-[9px] text-slate-400">Preview • draft tersimpan di perangkat ini, belum dikirim ke Supabase</div>
 </div>
 </div>
 <script>
@@ -68,6 +68,21 @@ function loadDraftLocal(){
   const when=parsed.savedAt?new Date(parsed.savedAt).toLocaleString("id-ID"):"waktu tidak diketahui";
   updateDraftStatus("Draft dipulihkan • terakhir tersimpan "+when);
  }catch(err){updateDraftStatus("Draft tidak dapat dibaca; isi baru tetap bisa digunakan")}
+}
+
+function exportDraftLocal(){
+ try{
+  saveDraftLocal();
+  const raw=localStorage.getItem(DRAFT_STORAGE_KEY);
+  if(!raw)throw new Error('Draft lokal tidak ditemukan di perangkat ini.');
+  const payload=JSON.parse(raw);
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='SIPOP_Form_BB_Draft_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  updateDraftStatus('File draft berhasil diunduh. Kirim file JSON ini ke admin SIPOP.');
+ }catch(err){alert('Draft gagal diekspor: '+(err.message||err));}
 }
 function clearDraftLocal(){
  if(!confirm("Hapus draft Form BB yang tersimpan di perangkat ini?"))return;
@@ -355,6 +370,7 @@ function move(d){if(d>0){const errors=validateCurrentStep(true);if(errors.length
 loadDraftLocal();
 requestMasterPop();
 document.getElementById("clearDraftBtn").addEventListener("click",clearDraftLocal);
+document.getElementById("exportDraftBtn").addEventListener("click",exportDraftLocal);
 window.addEventListener("beforeunload",saveDraftLocal);
 render();
 </script></body></html>
