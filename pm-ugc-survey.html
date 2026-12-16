@@ -119,6 +119,19 @@ async function init(){
  const {data:d,error:de}=await sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan');if(de)throw de;items=d||[];const {data:rr,error:rre}=await sb.from('trx_pm_ugc_survey_routes').select('*').eq('report_id',id).order('urutan');if(rre)throw rre;routes=(rr||[]).map(r=>({id:r.id,nama_jalur:r.nama_jalur,kapasitas:r.kapasitas,coordinates:r.coordinates||[],sumber:r.sumber||'KMZ'}));render();renderKmzRoutes();renderMap();$('status').textContent='Terhubung • Tahap 1 siap diedit';
 }
 $('add').onclick=()=>{items.push({jenis_item:'JB',status:'Rencana'});render();};
+$('importKmz').onclick=async()=>{
+ const btn=$('importKmz'),file=$('kmzFile').files[0];
+ if(!file){$('kmzMessage').textContent='Pilih file KMZ atau KML terlebih dahulu.';return;}
+ btn.disabled=true;btn.textContent='Membaca file...';$('kmzMessage').textContent='Sedang membaca titik dan jalur dari KMZ...';
+ try{
+  const parsed=await parseKmlFile(file);
+  if((items.length||routes.length)&&!confirm('Ganti daftar objek dan jalur draft dengan '+parsed.points.length+' titik dan '+parsed.lines.length+' jalur dari file ini? Data server belum berubah sampai disimpan.'))return;
+  items=parsed.points;routes=parsed.lines;render();renderKmzRoutes();renderMap();
+  $('kmzMessage').textContent='Berhasil: '+items.length+' titik dan '+routes.length+' jalur berhasil dibaca. Periksa hasil di daftar objek dan peta, lalu Simpan Tahap 1.';
+  document.getElementById('items').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){$('kmzMessage').textContent='Import gagal: '+(e.message||String(e));}
+ finally{btn.disabled=false;btn.textContent='Import KMZ / KML';}
+};
 $('importWhatsapp').onclick=()=>{
  try{
   const parsed=parseWhatsAppObjects($('whatsappInput').value);
