@@ -204,11 +204,25 @@ function applyVisibility(){
   setBatteryFields(bankFields,exists);
   previousExists=exists;
  }
- // Jenis baterai menentukan kolom pengukuran yang ditampilkan.
+ // Jenis baterai menentukan kolom pengukuran dan status input.
+ // Nilai draft tidak pernah dikosongkan hanya karena field sedang disembunyikan.
+ const bankEnabled={1:true};
+ for(let n=2;n<=14;n++)bankEnabled[n]=previousBankEnabled(n);
+ function previousBankEnabled(n){
+  for(let k=2;k<=n;k++)if(valueOf('Apakah ada batre '+k+'?')!=='Y')return false;
+  return true;
+ }
  for(let n=1;n<=14;n++){
-  const kind=String(valueOf(`Jenis Batre ${n}`)||'').toUpperCase();
-  conditional([`Tegangan Pack ${n}`],kind==='LITHIUM');
-  conditional([1,2,3,4].map(u=>`Tegangan Bank ${n} Unit ${u}`),kind==='VRLA');
+  const kind=String(valueOf('Jenis Batre '+n)||'').toUpperCase();
+  const bankOk=bankEnabled[n]!==false;
+  const lithium=kind==='LITHIUM'&&bankOk;
+  const vrla=kind==='VRLA'&&bankOk;
+  const packId=fieldId('Tegangan Pack '+n),packEl=packId&&document.getElementById(packId);
+  if(packEl){packEl.closest('.field-wrap')?.classList.toggle('hide',!lithium);packEl.disabled=!lithium;}
+  for(let u=1;u<=4;u++){
+   const unitId=fieldId('Tegangan Bank '+n+' Unit '+u),unitEl=unitId&&document.getElementById(unitId);
+   if(unitEl){unitEl.closest('.field-wrap')?.classList.toggle('hide',!vrla);unitEl.disabled=!vrla;}
+  }
  }
  conditional(groups[3].fields.filter(f=>f!=='Ada KWH?'),valueOf('Ada KWH?')==='Y');
  conditional(groups[5].fields.filter(f=>f!=='Ada AC?'),valueOf('Ada AC?')==='Y');
