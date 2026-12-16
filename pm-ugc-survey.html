@@ -36,7 +36,14 @@
 </main>
 <script>
 const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
-const id=new URLSearchParams(location.search).get('id'),sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const id=new URLSearchParams(location.search).get('id');
+let sb=null;
+function ensureSupabase(){
+ if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('Library Supabase belum berhasil dimuat. Periksa koneksi/CDN, lalu muat ulang halaman.');
+ if(!sb)sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ return sb;
+}
+
 const $=x=>document.getElementById(x);let user=null,items=[],routes=[],map=null,markers=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kinds=['Titik Jalur','MH','JB','FAT','FDT','Kabel UGC','Lainnya'];
@@ -132,6 +139,7 @@ function render(){ $('items').innerHTML=items.map(itemHtml).join('');document.qu
 function collect(){return [...$('items').children].map((n,i)=>{const kind=n.querySelector('.kind').value,custom=n.querySelector('.custom-kind').value.trim(),lat=n.querySelector('.lat').value,lng=n.querySelector('.lng').value;if((lat&&!lng)||(!lat&&lng))throw Error('Latitude dan longitude harus diisi berpasangan pada objek '+(i+1)+'.');if(lat&&(Math.abs(Number(lat))>90||Math.abs(Number(lng))>180))throw Error('Koordinat objek '+(i+1)+' di luar rentang yang valid.');if(!n.querySelector('.loc').value.trim())throw Error('Nama lokasi objek '+(i+1)+' wajib diisi.');if(kind==='Lainnya'&&!custom)throw Error('Isi jenis objek tambahan pada objek '+(i+1)+'.');return {id:n.dataset.id||crypto.randomUUID(),report_id:id,urutan:i+1,jenis_item:kind==='Lainnya'?custom:kind,kode_item:n.querySelector('.code').value.trim()||null,lokasi:n.querySelector('.loc').value.trim(),panjang_kabel_m:n.querySelector('.length').value===''?null:Number(n.querySelector('.length').value),latitude:lat===''?null:Number(lat),longitude:lng===''?null:Number(lng),kapasitas_core:n.querySelector('.core').value.trim()||null,konstruksi_kabel:n.querySelector('.construct').value.trim()||null,status:n.querySelector('.state').value,keterangan:n.querySelector('.note').value.trim()||null,created_by_email:user.email};});}
 function renderMap(){const pts=[...$('items').children].map((n,i)=>({name:n.querySelector('.code').value||n.querySelector('.loc').value||('Objek '+(i+1)),kind:n.querySelector('.kind').value,lat:n.querySelector('.lat').value,lng:n.querySelector('.lng').value})).filter(p=>p.lat!==''&&p.lng!==''&&Math.abs(Number(p.lat))<=90&&Math.abs(Number(p.lng))<=180);$('mapLinks').innerHTML='';if(map){map.remove();map=null;}if(!pts.length){$('mapHint').textContent='Belum ada koordinat valid. Peta jalur existing akan tampil setelah koordinat diisi.';return;}map=L.map('map',{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);const ll=pts.map(p=>[Number(p.lat),Number(p.lng)]);pts.forEach((p,i)=>L.marker(ll[i]).addTo(map).bindPopup('<b>'+(i+1)+'. '+esc(p.kind)+' '+esc(p.name)+'</b><br>'+ll[i].join(', ')));const routeBounds=[...ll];routes.forEach((r,i)=>{const pts=(r.coordinates||[]).map(c=>[Number(c[0]),Number(c[1])]).filter(c=>Number.isFinite(c[0])&&Number.isFinite(c[1]));if(pts.length>1){L.polyline(pts,{color:['#e8790c','#0f766e','#7c3aed','#be123c'][i%4],weight:5}).addTo(map).bindPopup('<b>'+esc(r.nama_jalur)+'</b> • '+esc(r.kapasitas||'Jalur rencana'));routeBounds.push(...pts);}});map.fitBounds(routeBounds,{padding:[24,24]});$('mapHint').textContent=pts.length+' titik objek dan '+routes.length+' jalur geometri ditampilkan. Jalur KMZ adalah rencana (PLAN), bukan existing (OLD).';const route=document.createElement('a');route.className='btn bg-emerald-700 text-white';route.target='_blank';route.rel='noopener noreferrer';const params=new URLSearchParams({api:'1',origin:ll[0].join(','),destination:ll[ll.length-1].join(','),travelmode:'driving'});if(ll.length>2)params.set('waypoints',ll.slice(1,-1).map(x=>x.join(',')).join('|'));route.href='https://www.google.com/maps/dir/?'+params.toString();route.textContent='Buka Jalur Existing di Google Maps ↗';$('mapLinks').appendChild(route);pts.forEach((p,i)=>{const a=document.createElement('a');a.className='btn border border-slate-200 bg-white text-slate-700';a.target='_blank';a.rel='noopener noreferrer';a.href='https://www.google.com/maps?q='+encodeURIComponent(p.lat+','+p.lng);a.textContent='Titik '+(i+1)+' ↗';$('mapLinks').appendChild(a);});}
 async function init(){
+ ensureSupabase();
  if(!id)throw Error('ID project tidak ditemukan. Buka Tahap 1 dari Detail Project.');
  const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session)throw Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');user=session.user;
  const {data:access,error:ae}=await sb.from('sipop_user_access').select('email,role,is_active').ilike('email',user.email).eq('is_active',true).maybeSingle();if(ae)throw ae;if(!access||!['admin','technician'].includes(String(access.role).toLowerCase()))throw Error('Akun tidak memiliki akses edit Tahap 1.');
@@ -205,5 +213,16 @@ $('save').addEventListener('click',async(ev)=>{
   msg.scrollIntoView({behavior:'smooth',block:'center'});
  }finally{btn.disabled=false;btn.textContent='Simpan Tahap 1';}
 });
-init().catch(e=>{$('status').textContent='Tidak terhubung';$('message').textContent=e.message||String(e);});
+init().catch(e=>{
+ const msg=$('message'),status=$('status');
+ if(status)status.textContent='Tidak terhubung';
+ if(msg)msg.textContent='INISIALISASI GAGAL: '+(e.message||String(e))+' Tombol import KMZ tetap dapat digunakan jika library KMZ tersedia.';
+ const notice=$('draftNotice');if(notice){notice.classList.remove('hidden');notice.textContent='Data draft lokal tidak dihapus. Koneksi layanan belum siap.';}
+});
+window.addEventListener('error',e=>{
+ const msg=$('message');if(msg)msg.textContent='KESALAHAN JAVASCRIPT: '+(e.message||'Script gagal dijalankan')+' • Draft lokal tetap dipertahankan.';
+});
+window.addEventListener('unhandledrejection',e=>{
+ const msg=$('message');if(msg)msg.textContent='PROSES GAGAL: '+(e.reason?.message||String(e.reason||'Kesalahan tidak diketahui'))+' • Draft lokal tetap dipertahankan.';
+});
 </script></body></html>
