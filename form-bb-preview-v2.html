@@ -18,7 +18,7 @@
 </main>
 <div class="bottom-bar fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200">
  <div class="app px-3 sm:px-5 pt-3 flex items-center gap-2"><button id="prevBtn" class="h-12 px-4 rounded-xl border border-slate-300 bg-white text-slate-600 font-bold text-sm" onclick="move(-1)">← Kembali</button><button class="h-12 px-4 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs" onclick="window.print()">Cetak preview</button><button id="nextBtn" class="h-12 flex-1 rounded-xl bg-blue-700 text-white font-extrabold text-sm shadow-lg shadow-blue-900/15" onclick="move(1)">Selanjutnya →</button></div>
- <div class="app px-4 pt-2 pb-1 flex items-center justify-between gap-2 text-[9px] text-slate-400"><span id="draftStatus" aria-live="polite">Draft lokal belum dimuat</span><button type="button" id="exportDraftBtn" class="font-bold text-sky-700 px-2 py-1 rounded-lg hover:bg-sky-50">Unduh draft</button><button type="button" id="clearDraftBtn" class="font-bold text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50">Hapus draft</button></div><div class="app px-4 pb-1 text-center text-[9px] text-slate-400">Preview • draft tersimpan di perangkat ini, belum dikirim ke Supabase</div>
+ <div class="app px-4 pt-2 pb-1 flex items-center justify-between gap-2 text-[9px] text-slate-400"><span id="draftStatus" aria-live="polite">Draft lokal belum dimuat</span><button type="button" id="exportDraftBtn" class="font-bold text-sky-700 px-2 py-1 rounded-lg hover:bg-sky-50">Unduh draft</button><button type="button" id="clearDraftBtn" class="font-bold text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50">Hapus draft</button></div><div class="app px-4 pb-1 text-center text-[9px] text-slate-400">Draft tersimpan di perangkat. Tekan Kirim Laporan ke Supabase pada tahap terakhir untuk menyimpan ke server.</div>
 </div>
 </div>
 <script>
@@ -47,6 +47,97 @@ let current=0;
 // Menjaga isian antar-tahap selama halaman preview masih terbuka.
 const draftValues={};
 const DRAFT_STORAGE_KEY="sipop_form_bb_draft_v1";
+const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const BB_BUCKET='pm-isp-form-bb-dokumentasi';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const selectedFiles={};
+function setSaveStatus(message,isError=false){
+ const el=document.getElementById('draftStatus');if(el){el.textContent=message;el.className=isError?'text-rose-600 font-bold':'text-emerald-700 font-bold';}
+}
+function collectFormValues(){
+ const values={},sections={};
+ groups.forEach((group,g)=>{
+  const obj={};
+  group.fields.forEach((label,i)=>{
+   const id='f-'+g+'-'+i+'-'+slug(label.trim());
+   let value=Object.prototype.hasOwnProperty.call(draftValues,id)?draftValues[id]:'';
+   const el=document.getElementById(id);
+   if(el&&el.type!=='file')value=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(', '):el.value;
+   obj[label.trim()]=value??'';
+   values[label.trim()]=value??'';
+  });
+  sections[group.title]=obj;
+ });
+ return {values,sections};
+}
+function safeFileName(v){return String(v).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,65)||'foto'}
+async function submitFormBB(){
+ const btn=document.getElementById('nextBtn');
+ if(btn){btn.disabled=true;btn.textContent='Mengirim...';}
+ const uploaded=[];
+ try{
+  setSaveStatus('Memeriksa sesi login...');
+  const {data:{user},error:userError}=await sb.auth.getUser();
+  if(userError)throw userError;
+  if(!user?.email)throw new Error('Sesi login tidak ditemukan. Silakan login ulang; draft tetap aman.');
+  const {data:access,error:accessError}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').ilike('email',user.email).eq('is_active',true).maybeSingle();
+  if(accessError)throw accessError;
+  if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak aktif atau tidak memiliki akses Admin/Teknisi SIPOP.');
+  const {values,sections}=collectFormValues();
+  const syncId=localStorage.getItem(DRAFT_STORAGE_KEY+'_id_sync')||crypto.randomUUID();
+  localStorage.setItem(DRAFT_STORAGE_KEY+'_id_sync',syncId);
+  const photos={};
+  const files=Object.entries(selectedFiles).filter(([,file])=>file instanceof File);
+  for(let i=0;i<files.length;i++){
+   const [fieldId,file]=files[i];
+   if(!file||!file.type.startsWith('image/'))continue;
+   if(file.size>10*1024*1024)throw new Error('Foto '+fieldId+' melebihi batas 10 MB.');
+   const ext=(file.type.split('/')[1]||'jpeg').replace('jpeg','jpg');
+   const path=syncId+'/'+safeFileName(fieldId)+'-'+(i+1)+'.'+ext;
+   setSaveStatus('Mengunggah foto '+(i+1)+' dari '+files.length+'...');
+   const {error:uploadError}=await sb.storage.from(BB_BUCKET).upload(path,file,{contentType:file.type,upsert:true});
+   if(uploadError)throw uploadError;
+   uploaded.push(path);photos[fieldId]=path;
+  }
+  const rawPayload={version:2,id_sync:syncId,values,photos,sections,submitted_by:user.email,submitted_at:new Date().toISOString()};
+  const pick=(label)=>values[label]||null;
+  const name=pick('Nama POP');
+  const payload={
+   id_sync:syncId,no_wo:pick('NO WO'),tanggal_pelaksanaan:pick('Tanggal Pelaksanaan')||null,
+   nama_pelaksana:pick('Nama Pelaksana'),nama_pop:name,kode_pop:pick('Kode POP'),
+   kategori_pop:pick('Kategori POP'),building:pick('Building'),area:pick('Area'),
+   status_pm:'Submitted',catatan_temuan:pick('Temuan'),laporan_progress:pick('Laporan Progress'),
+   temuan:pick('Temuan'),rekomendasi:pick('Rekomendasi'),
+   tegangan_rectifier:pick('Tegangan Rectifier')?Number(String(pick('Tegangan Rectifier')).replace(',','.')):null,
+   utilisasi_rectifier:pick('Presentase Utilisasi Recti')?Number(String(pick('Presentase Utilisasi Recti')).replace(',','.')):null,
+   tegangan_pack_1:pick('Tegangan Pack 1')?Number(String(pick('Tegangan Pack 1')).replace(',','.')):null,
+   id_pel_listrik:pick('ID PEL LISTRIK'),total_daya_kwh:pick('Total Daya Terpakai KWH')?Number(String(pick('Total Daya Terpakai KWH')).replace(',','.')):null,
+   status_genset:pick('Ada Genset?'),suhu_ruangan:pick('Suhu Ruangan')?Number(String(pick('Suhu Ruangan')).replace(',','.')):null,
+   foto_url:Object.values(photos)[0]||null,form_sections:sections,raw_payload:rawPayload
+  };
+  setSaveStatus('Menyimpan laporan Form BB ke Supabase...');
+  const {data:existing,error:lookupError}=await sb.from('trx_form_bb').select('id,id_sync').eq('id_sync',syncId).maybeSingle();
+  if(lookupError)throw lookupError;
+  let saved,error;
+  if(existing){const result=await sb.from('trx_form_bb').update(payload).eq('id',existing.id).select('id').single();saved=result.data;error=result.error;}
+  else {const result=await sb.from('trx_form_bb').insert(payload).select('id').single();saved=result.data;error=result.error;}
+  if(error)throw error;
+  localStorage.setItem(DRAFT_STORAGE_KEY+'_server_saved',JSON.stringify({id:saved.id,id_sync:syncId,saved_at:new Date().toISOString()}));
+  setSaveStatus('BERHASIL TERSIMPAN • ID LAPORAN '+saved.id);
+  const msg='Laporan Form BB berhasil disimpan ke Supabase. ID: '+saved.id+'. Draft lokal tetap dipertahankan sebagai cadangan.';
+  alert(msg);
+  window.location.href='form-bb-report.html?id='+encodeURIComponent(saved.id);
+ }catch(err){
+  const detail=[err?.message,err?.details,err?.hint,err?.code].filter(Boolean).join(' • ')||String(err);
+  setSaveStatus('GAGAL KIRIM: '+detail+' • Draft lokal tetap aman.',true);
+  alert('Laporan belum terkirim ke Supabase.\n'+detail+'\nDraft lokal tidak dihapus.');
+  // Foto yang sudah terunggah tidak dihapus otomatis agar tidak kehilangan bukti saat retry.
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent=current===steps.length-1?'Kirim Laporan ke Supabase':'Selanjutnya →';}
+ }
+}
+
 function updateDraftStatus(message){const el=document.getElementById("draftStatus");if(el)el.textContent=message}
 function saveDraftLocal(){
  try{
@@ -351,9 +442,10 @@ function validateCurrentStep(showErrors=false){
  if(box){box.textContent=errors.slice(0,5).join(' • ');box.classList.toggle('hide',!showErrors||!errors.length)}
  return errors;
 }
-function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div><div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>fieldHTML(f,g+'-'+i)).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id)){if(el.multiple){const chosen=String(draftValues[el.id]).split(',').map(x=>x.trim());Array.from(el.options).forEach(o=>o.selected=chosen.includes(o.value))}else if(el.id===fieldId('Nama POP')){const pop=masterPopOptions.find(x=>x.kode_pop===draftValues[el.id]||x.label===draftValues[el.id]);el.value=pop?pop.label:draftValues[el.id]}else el.value=draftValues[el.id] }});calculateFormulas();updateRectifierUtilization();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Selesai preview ✓':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
+function render(){const step=steps[current];document.getElementById('stepCounter').textContent='Tahap '+(current+1)+' dari '+steps.length;document.getElementById('stepPercent').textContent=Math.round((current+1)/steps.length*100)+'%';document.getElementById('stepTitle').textContent=step.title;document.getElementById('stepDesc').textContent=step.desc;document.getElementById('stepNumber').textContent=String(current+1).padStart(2,'0');document.getElementById('stepEyebrow').textContent='TAHAP '+(current+1);document.getElementById('progress').innerHTML=steps.map((_,i)=>'<div class="step '+(i<current?'done':i===current?'active':'')+'"></div>').join('');let html='';step.groups.forEach(g=>{const group=groups[g];html+='<section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"><div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2"><div><h2 class="text-sm font-extrabold text-slate-900">'+group.title+'</h2><p class="text-[10px] text-slate-400 mt-0.5">'+group.fields.length+' field dari workbook FORM BB</p></div><span class="text-[10px] font-bold text-slate-400">FORM '+String(g+1).padStart(2,'0')+'</span></div><div class="p-3 sm:p-4 grid fields-grid grid-cols-1 gap-3">'+group.fields.map((f,i)=>fieldHTML(f,g+'-'+i)).join('')+'</div></section>'});document.getElementById('formSections').innerHTML=html;document.querySelectorAll('#formSections input:not([type=file]),#formSections select,#formSections textarea').forEach(el=>{if(Object.prototype.hasOwnProperty.call(draftValues,el.id)){if(el.multiple){const chosen=String(draftValues[el.id]).split(',').map(x=>x.trim());Array.from(el.options).forEach(o=>o.selected=chosen.includes(o.value))}else if(el.id===fieldId('Nama POP')){const pop=masterPopOptions.find(x=>x.kode_pop===draftValues[el.id]||x.label===draftValues[el.id]);el.value=pop?pop.label:draftValues[el.id]}else el.value=draftValues[el.id] }});calculateFormulas();updateRectifierUtilization();applyVisibility();validateCurrentStep();document.getElementById('prevBtn').disabled=current===0;document.getElementById('prevBtn').classList.toggle('opacity-40',current===0);document.getElementById('nextBtn').textContent=current===steps.length-1?'Kirim Laporan ke Supabase':'Selanjutnya →';document.getElementById('completionText').textContent='Tahap '+(current+1)+' siap ditinjau'}
 document.getElementById('formSections').addEventListener('focusin',e=>{const el=e.target;if(el&&/^f-2-.*tegangan-bank-\\d+-unit-[34]$/.test(el.id)){el.disabled=false;el.readOnly=false;el.removeAttribute('readonly');}});
 document.getElementById('formSections').addEventListener('input',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.multiple?Array.from(el.selectedOptions).map(o=>o.value).join(', '):el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
+document.getElementById('formSections').addEventListener('change',e=>{const el=e.target;if(el&&el.type==='file'&&el.id){if(el.files&&el.files[0])selectedFiles[el.id]=el.files[0];else delete selectedFiles[el.id];setSaveStatus('Foto dipilih: '+(el.files?.[0]?.name||'tidak ada'));}});
 document.getElementById('formSections').addEventListener('change',e=>{const el=e.target;if(el&&el.id&&el.type!=='file'){draftValues[el.id]=el.value;calculateFormulas();applyVisibility();saveDraftLocal()}});
 // Hitung ulang utilisasi setiap input berubah; output dicari berdasarkan akhiran ID field.
 document.addEventListener('input',function(e){
@@ -366,7 +458,7 @@ document.addEventListener('change',function(e){
  updateRectifierUtilization();
  saveDraftLocal();
 },true);
-function move(d){if(d>0){const errors=validateCurrentStep(true);if(errors.length){alert('Periksa isian pada tahap ini sebelum melanjutkan.');return}}if(current===steps.length-1&&d>0){alert('Preview tampilan selesai. Belum ada data yang dikirim atau disimpan.');return}current=Math.max(0,Math.min(steps.length-1,current+d));render();window.scrollTo({top:0,behavior:'smooth'})}
+function move(d){if(d>0){const errors=validateCurrentStep(true);if(errors.length){alert('Periksa isian pada tahap ini sebelum melanjutkan.');return}}if(current===steps.length-1&&d>0){submitFormBB();return}current=Math.max(0,Math.min(steps.length-1,current+d));render();window.scrollTo({top:0,behavior:'smooth'})}
 loadDraftLocal();
 requestMasterPop();
 document.getElementById("clearDraftBtn").addEventListener("click",clearDraftLocal);
