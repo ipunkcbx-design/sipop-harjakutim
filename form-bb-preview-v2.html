@@ -183,7 +183,6 @@ function applyVisibility(){
    wrap.classList.toggle('hide',!visible);
    wrap.querySelectorAll('input,select,textarea').forEach(control=>{
     control.disabled=!visible;
-    if(!visible){control.value='';draftValues[control.id]='';}
    });
   });
  };
