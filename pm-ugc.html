@@ -54,19 +54,6 @@
    <label class="block"><span class="label">Deskripsi Jalur Lama</span><textarea id="oldRoute" class="field" rows="2" placeholder="Rute kabel eksisting yang akan direlokasi"></textarea></label>
   </div>
  </section>
- <section class="card space-y-3">
-  <div><h2 class="font-extrabold">Rekap Progres Harian</h2><p class="text-xs text-slate-500 mt-1">Ringkasan pencapaian seluruh tim pada hari pelaksanaan.</p></div>
-  <div class="two">
-   <label><span class="label">Mulai Pekerjaan</span><input id="startTime" class="field" type="time" value="08:00"></label>
-   <label><span class="label">Selesai Pekerjaan</span><input id="endTime" class="field" type="time" value="16:00"></label>
-   <label><span class="label">Pendataan Kabel/JB/Core Connection/FAT/FDT (%)</span><input id="progressData" class="field" type="number" min="0" max="100" step="1" placeholder="85"></label>
-   <label><span class="label">Penarikan Kabel Baru (%)</span><input id="progressPull" class="field" type="number" min="0" max="100" step="1" placeholder="40"></label>
-   <label><span class="label">Setting New JB (unit)</span><input id="jbSet" class="field" type="number" min="0" step="1" placeholder="0"></label>
-   <label><span class="label">Cut Over (%)</span><input id="cutover" class="field" type="number" min="0" max="100" step="1" placeholder="0"></label>
-  </div>
-  <div class="flex flex-wrap gap-4 text-sm"><label class="flex items-center gap-2"><input id="arrived" type="checkbox" class="w-4 h-4"> Sudah di lokasi</label><label class="flex items-center gap-2"><input id="returned" type="checkbox" class="w-4 h-4"> Balik kanan</label></div>
-  <label class="block"><span class="label">Kendala / Hambatan Umum</span><textarea id="obstacles" class="field" rows="2" placeholder="Isi kendala, atau tanda - jika tidak ada"></textarea></label>
- </section>
  <section class="space-y-3">
   <div class="flex items-center justify-between gap-3"><div><h2 class="font-extrabold">Objek Pekerjaan UGC</h2><p class="text-xs text-slate-500 mt-1">Tambahkan objek satu per satu.</p></div><button id="addObject" class="btn bg-sky-800 text-white">＋ Tambah Objek</button></div>
   <div id="objects" class="space-y-3"></div>
