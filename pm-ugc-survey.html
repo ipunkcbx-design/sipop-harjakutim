@@ -53,7 +53,7 @@ function parseWhatsAppObjects(raw){
    const desc=body.slice(0,coord.index).replace(/[,:;\-\s]+$/,'').trim();
    let type='Titik Jalur';
    if(/\bMH\b/i.test(desc))type='MH';else if(/\bJB\b/i.test(desc))type='JB';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';else if(/\bkabel\b/i.test(desc))type='Kabel UGC';
-   const codeMatch=desc.match(/\b(?:[A-Z]{3,6}\s*\d{3,}|(?:MH|JB|FAT|FDT)[-_ ]?[A-Z0-9-]+)\b/i);
+   const codeMatch=desc.match(/\b(?:CKGJ|TNAJ)\s*\d+\b|\b(?:MH|JB|FAT|FDT)[-_][A-Z0-9-]+\b/i);
    const code=codeMatch?codeMatch[0].replace(/\s+/g,' ').toUpperCase():'';
    const location=desc.replace(codeMatch?codeMatch[0]:'','').replace(/^(?:pendataan|lokasi|objek)\s+/i,'').trim()||desc;
    current={jenis_item:type,kode_item:code,lokasi:location,latitude:Number(coord[1]),longitude:Number(coord[2]),status:'Disurvey',panjang_kabel_m:null,kapasitas_core:'',konstruksi_kabel:'',keterangan:''};
