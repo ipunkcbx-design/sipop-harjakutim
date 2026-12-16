@@ -26,13 +26,7 @@
   </div>
   <p id="workflowHint" class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">Isi identitas project lalu tekan <b>Simpan Draft ke Supabase</b>. Setelah project tersimpan, tahap 2–4 dapat dibuka dan seluruh input tetap terhubung ke project induk ini.</p>
  </section>
- <section class="card border-sky-200 bg-sky-50 space-y-2"><div class="font-extrabold text-sky-950">Alur Input PM UGC</div><p class="text-xs text-sky-900">Project baru dibuat satu kali di halaman ini. Setelah tersimpan, semua laporan tanggal berikutnya masuk melalui Update Project Berjalan.</p><a href="pm-ugc-update.html" class="inline-flex rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white">Update Project Berjalan →</a></section>
- <section class="card space-y-3">
-  <div><h2 class="font-extrabold">Import Laporan dari WhatsApp</h2><p class="text-xs text-slate-500 mt-1">Tempel pesan laporan WhatsApp. Sistem akan membaca identitas, progres, objek, koordinat, dan data kabel.</p></div>
-  <textarea id="whatsappImport" class="field" rows="6" placeholder="Tempel seluruh pesan laporan UGC dari WhatsApp di sini..."></textarea>
-  <div class="flex flex-wrap items-center gap-2"><button id="processWhatsapp" type="button" class="btn bg-sky-800 text-white">Proses Import</button><span id="importStatus" class="text-xs text-slate-500"></span></div>
- </section>
- <div id="importedProjectFields" class="hidden space-y-4">
+ <div id="importedProjectFields" class="space-y-4">
  <section class="card space-y-4">
   <div class="flex items-start justify-between gap-3"><div><h2 class="font-extrabold">Identitas Laporan</h2><p class="text-xs text-slate-500 mt-1">Informasi umum pelaksanaan pekerjaan.</p></div><span id="draftStatus" class="text-[10px] text-emerald-700 bg-emerald-50 rounded-full px-2.5 py-1 font-bold">Draft server</span></div>
   <div class="two">
