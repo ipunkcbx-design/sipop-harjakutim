@@ -26,6 +26,7 @@
 <label><span class="label">Estimasi Panjang Jalur Existing (meter)</span><input id="totalLength" type="number" min="0" step="0.1" class="field" placeholder="Contoh: 1250"></label>
 <label class="col-span-full"><span class="label">Catatan Survey / Kendala Lapangan</span><textarea id="surveyNotes" class="field" rows="3" placeholder="Kondisi akses, crossing, izin, kondisi duct/pole, rekomendasi teknis..."></textarea></label>
 </div><p class="rounded-lg bg-emerald-50 text-emerald-800 text-xs p-3">Status “Disetujui Tim” dapat dipilih langsung oleh teknisi/tim. Tidak menunggu persetujuan Admin.</p></section>
+<section class="card space-y-3 border-sky-200"><div><h2 class="font-extrabold">Import Laporan Objek dari WhatsApp</h2><p class="text-xs text-slate-500 mt-1">Tempel laporan WhatsApp yang berisi daftar objek dan koordinat. Hasil import akan masuk ke daftar objek sebagai draft yang bisa diperiksa dan diedit sebelum disimpan.</p></div><textarea id="whatsappInput" class="field" rows="7" placeholder="Tempel laporan WhatsApp UGC di sini...&#10;Contoh:&#10;1. JB MH Ujung Relokasi sisi Selatan -6.192478, 106.905688&#10;a. Voksel 2019 144C ADSS (arah Pulogadung)"></textarea><div class="flex flex-wrap items-center gap-2"><button id="importWhatsapp" type="button" class="btn bg-sky-800 text-white">Proses Import WhatsApp</button><span id="importMessage" class="text-xs text-slate-500" aria-live="polite"></span></div><p class="text-[11px] text-slate-400">Import tidak langsung menghapus data di server. Periksa hasilnya, edit bila perlu, lalu tekan Simpan Tahap 1.</p></section>
 <section class="card space-y-3"><div class="flex justify-between items-center gap-2"><div><h2 class="font-extrabold">C. Pendataan Objek di Jalur Existing</h2><p class="text-xs text-slate-500 mt-1">Urutan titik mengikuti jalur lama. Jenis objek bebas ditambah sesuai kondisi lapangan.</p></div><button id="add" class="btn bg-sky-800 text-white">＋ Tambah Objek</button></div><div id="items" class="space-y-3"></div><p class="text-[11px] text-slate-400">Jenis standar: Titik Jalur, MH, JB, FAT, FDT, Kabel UGC. Pilih “Lainnya” untuk mengetik jenis objek tambahan. Setiap objek dapat diedit atau dihapus.</p></section>
 <section class="card space-y-3"><div><h2 class="font-extrabold">D. Peta Jalur Existing (OLD)</h2><p class="text-xs text-slate-500 mt-1">Peta Tahap 1 hanya menampilkan titik dan urutan jalur existing. Jalur rencana baru tidak ditampilkan pada tahap ini.</p></div><div id="map" class="map"></div><div id="mapLinks" class="flex flex-wrap gap-2"></div><p id="mapHint" class="text-xs text-slate-500">Masukkan koordinat objek untuk menampilkan peta.</p></section>
 <div class="flex flex-wrap gap-2"><button id="save" class="btn bg-sky-800 text-white">Simpan Tahap 1</button><a id="detail" class="btn bg-white border border-slate-200 text-slate-700" href="#">Lihat Detail Project</a></div>
@@ -41,6 +42,35 @@ function itemHtml(x,i){
  const known=kinds.includes(x.jenis_item),kind=known?x.jenis_item:'Lainnya',custom=known?'':x.jenis_item;
  return '<article class="item space-y-2" data-id="'+esc(x.id||'')+'"><div class="flex justify-between items-center"><b class="text-xs text-sky-900">Objek '+(i+1)+'</b><button type="button" class="remove text-xs font-bold text-rose-600">Hapus</button></div><div class="grid2"><label><span class="label">Jenis Objek *</span><select class="field kind">'+kinds.map(v=>'<option value="'+esc(v)+'" '+(kind===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label><label><span class="label">Jenis Lainnya</span><input class="field custom-kind" value="'+esc(custom)+'" placeholder="Isi jenis objek jika pilih Lainnya" '+(kind==='Lainnya'?'':'disabled')+'></label><label><span class="label">Kode / ID Objek</span><input class="field code" value="'+esc(x.kode_item)+'" placeholder="Kode MH/JB/FAT/FDT"></label><label><span class="label">Nama Lokasi *</span><input class="field loc" value="'+esc(x.lokasi)+'" placeholder="Patokan lokasi"></label><label><span class="label">Latitude</span><input class="field lat" type="number" step="any" value="'+esc(x.latitude)+'" placeholder="-6.2"></label><label><span class="label">Longitude</span><input class="field lng" type="number" step="any" value="'+esc(x.longitude)+'" placeholder="106.9"></label><label><span class="label">Panjang Kabel (meter)</span><input class="field length" type="number" min="0" step="0.1" value="'+esc(x.panjang_kabel_m)+'"></label><label><span class="label">Kapasitas Core</span><input class="field core" value="'+esc(x.kapasitas_core)+'" placeholder="24C / 48C / 144C"></label><label><span class="label">Konstruksi Kabel</span><input class="field construct" value="'+esc(x.konstruksi_kabel)+'" placeholder="ADSS / Duct / Fig.8"></label><label><span class="label">Status Objek</span><select class="field state">'+['Rencana','Disurvey','Disetujui','Direvisi','Tidak digunakan'].map(v=>'<option '+((x.status||'Rencana')===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="col-span-full"><span class="label">Keterangan</span><textarea class="field note" rows="2">'+esc(x.keterangan)+'</textarea></label></div></article>';
 }
+function parseWhatsAppObjects(raw){
+ const lines=String(raw||'').replace(/\r/g,'').split(/\n/).map(v=>v.trim()).filter(Boolean),out=[];let current=null;
+ for(const line of lines){
+  const numbered=line.match(/^\d+\.\s*(.+)$/);
+  if(numbered){
+   const body=numbered[1];
+   const coord=body.match(/\(?\s*(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)\s*\)?\s*:?$/);
+   if(!coord)continue;
+   const desc=body.slice(0,coord.index).replace(/[,:;\-\s]+$/,'').trim();
+   let type='Titik Jalur';
+   if(/\bMH\b/i.test(desc))type='MH';else if(/\bJB\b/i.test(desc))type='JB';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';else if(/\bkabel\b/i.test(desc))type='Kabel UGC';
+   const codeMatch=desc.match(/\b(?:[A-Z]{3,6}\s*\d{3,}|(?:MH|JB|FAT|FDT)[-_ ]?[A-Z0-9-]+)\b/i);
+   const code=codeMatch?codeMatch[0].replace(/\s+/g,' ').toUpperCase():'';
+   const location=desc.replace(codeMatch?codeMatch[0]:'','').replace(/^(?:pendataan|lokasi|objek)\s+/i,'').trim()||desc;
+   current={jenis_item:type,kode_item:code,lokasi:location,latitude:Number(coord[1]),longitude:Number(coord[2]),status:'Disurvey',panjang_kabel_m:null,kapasitas_core:'',konstruksi_kabel:'',keterangan:''};
+   out.push(current);continue;
+  }
+  const detail=line.match(/^(?:[a-z]|[-•])(?:[.)]|\s+)\s*(.+)$/i);
+  if(detail&&current){
+   const v=detail[1].trim(),core=v.match(/\b\d+\s*C\b/i),construction=v.match(/\b(?:ADSS|Duct|Fig\.?\s*8|Figure\s*8)\b/i);
+   if(!current.kapasitas_core&&core)current.kapasitas_core=core[0].replace(/\s+/g,'').toUpperCase();
+   if(!current.konstruksi_kabel&&construction)current.konstruksi_kabel=construction[0];
+   current.keterangan+=(current.keterangan?'\n':'')+v;
+  }
+ }
+ if(!out.length)throw Error('Belum ada objek bernomor dengan koordinat yang terbaca. Pastikan tiap objek ditulis seperti: 1. Nama objek -6.xxxxxx, 106.xxxxxx');
+ for(const o of out){if(Math.abs(o.latitude)>90||Math.abs(o.longitude)>180)throw Error('Ada koordinat di luar rentang valid. Periksa laporan WhatsApp.');}
+ return out;
+}
 function render(){ $('items').innerHTML=items.map(itemHtml).join('');document.querySelectorAll('.remove').forEach(b=>b.onclick=()=>{const n=b.closest('.item');items.splice([...$('items').children].indexOf(n),1);render();renderMap()});document.querySelectorAll('.kind').forEach(s=>s.onchange=()=>{s.closest('.item').querySelector('.custom-kind').disabled=s.value!=='Lainnya';if(s.value!=='Lainnya')s.closest('.item').querySelector('.custom-kind').value='';});}
 function collect(){return [...$('items').children].map((n,i)=>{const kind=n.querySelector('.kind').value,custom=n.querySelector('.custom-kind').value.trim(),lat=n.querySelector('.lat').value,lng=n.querySelector('.lng').value;if((lat&&!lng)||(!lat&&lng))throw Error('Latitude dan longitude harus diisi berpasangan pada objek '+(i+1)+'.');if(lat&&(Math.abs(Number(lat))>90||Math.abs(Number(lng))>180))throw Error('Koordinat objek '+(i+1)+' di luar rentang yang valid.');if(!n.querySelector('.loc').value.trim())throw Error('Nama lokasi objek '+(i+1)+' wajib diisi.');if(kind==='Lainnya'&&!custom)throw Error('Isi jenis objek tambahan pada objek '+(i+1)+'.');return {id:n.dataset.id||crypto.randomUUID(),report_id:id,urutan:i+1,jenis_item:kind==='Lainnya'?custom:kind,kode_item:n.querySelector('.code').value.trim()||null,lokasi:n.querySelector('.loc').value.trim(),panjang_kabel_m:n.querySelector('.length').value===''?null:Number(n.querySelector('.length').value),latitude:lat===''?null:Number(lat),longitude:lng===''?null:Number(lng),kapasitas_core:n.querySelector('.core').value.trim()||null,konstruksi_kabel:n.querySelector('.construct').value.trim()||null,status:n.querySelector('.state').value,keterangan:n.querySelector('.note').value.trim()||null,created_by_email:user.email};});}
 function renderMap(){const pts=[...$('items').children].map((n,i)=>({name:n.querySelector('.code').value||n.querySelector('.loc').value||('Objek '+(i+1)),kind:n.querySelector('.kind').value,lat:n.querySelector('.lat').value,lng:n.querySelector('.lng').value})).filter(p=>p.lat!==''&&p.lng!==''&&Math.abs(Number(p.lat))<=90&&Math.abs(Number(p.lng))<=180);$('mapLinks').innerHTML='';if(map){map.remove();map=null;}if(!pts.length){$('mapHint').textContent='Belum ada koordinat valid. Peta jalur existing akan tampil setelah koordinat diisi.';return;}map=L.map('map',{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);const ll=pts.map(p=>[Number(p.lat),Number(p.lng)]);pts.forEach((p,i)=>L.marker(ll[i]).addTo(map).bindPopup('<b>'+(i+1)+'. '+esc(p.kind)+' '+esc(p.name)+'</b><br>'+ll[i].join(', ')));if(ll.length>1)L.polyline(ll,{color:'#087ca5',weight:4}).addTo(map);map.fitBounds(ll,{padding:[24,24]});$('mapHint').textContent=pts.length+' titik jalur existing ditampilkan sesuai urutan objek.';const route=document.createElement('a');route.className='btn bg-emerald-700 text-white';route.target='_blank';route.rel='noopener noreferrer';const params=new URLSearchParams({api:'1',origin:ll[0].join(','),destination:ll[ll.length-1].join(','),travelmode:'driving'});if(ll.length>2)params.set('waypoints',ll.slice(1,-1).map(x=>x.join(',')).join('|'));route.href='https://www.google.com/maps/dir/?'+params.toString();route.textContent='Buka Jalur Existing di Google Maps ↗';$('mapLinks').appendChild(route);pts.forEach((p,i)=>{const a=document.createElement('a');a.className='btn border border-slate-200 bg-white text-slate-700';a.target='_blank';a.rel='noopener noreferrer';a.href='https://www.google.com/maps?q='+encodeURIComponent(p.lat+','+p.lng);a.textContent='Titik '+(i+1)+' ↗';$('mapLinks').appendChild(a);});}
@@ -55,6 +85,17 @@ async function init(){
  const {data:d,error:de}=await sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan');if(de)throw de;items=d||[];render();renderMap();$('status').textContent='Terhubung • Tahap 1 siap diedit';
 }
 $('add').onclick=()=>{items.push({jenis_item:'JB',status:'Rencana'});render();};
+$('importWhatsapp').onclick=()=>{
+ try{
+  const parsed=parseWhatsAppObjects($('whatsappInput').value);
+  if(items.length&&!confirm('Ganti daftar objek yang sedang tampil dengan '+parsed.length+' objek hasil import? Data server belum berubah sampai tombol Simpan Tahap 1 ditekan.'))return;
+  items=parsed;render();renderMap();
+  $('importMessage').textContent=parsed.length+' objek berhasil dibaca. Periksa dan edit daftar di bawah sebelum menyimpan.';
+  $('message').textContent='Hasil import masih berupa draft di halaman ini.';
+  document.getElementById('items').scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(e){$('importMessage').textContent=e.message||String(e);}
+};
+
 $('items').addEventListener('input',e=>{if(e.target.matches('.lat,.lng,.loc,.code,.kind'))renderMap();});
 $('save').onclick=async()=>{
  const btn=$('save');btn.disabled=true;btn.textContent='Menyimpan...';
