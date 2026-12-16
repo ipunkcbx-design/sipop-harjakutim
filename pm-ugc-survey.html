@@ -90,13 +90,13 @@ async function parseKmlFile(file){
   const lineNodes=[...pm.getElementsByTagNameNS('http://www.opengis.net/kml/2.2','LineString')];
   if(pointNode){
    const raw=pointNode.getElementsByTagNameNS('http://www.opengis.net/kml/2.2','coordinates')[0]?.textContent||'';
-   const c=raw.trim().split(/[\\s]+/)[0]?.split(',').map(Number);
-   if(c?.length>=2&&Number.isFinite(c[0])&&Number.isFinite(c[1]))points.push({jenis_item:/^HB\\b/i.test(name)?'HB':/^Pole\\b/i.test(name)?'Pole PLN':'Titik Jalur',kode_item:name,lokasi:name,latitude:c[1],longitude:c[0],status:'Rencana',panjang_kabel_m:null,kapasitas_core:'',konstruksi_kabel:'',keterangan:desc});
+   const c=raw.trim().split(/[\s]+/)[0]?.split(',').map(Number);
+   if(c?.length>=2&&Number.isFinite(c[0])&&Number.isFinite(c[1]))points.push({jenis_item:/^HB\b/i.test(name)?'HB':/^Pole\b/i.test(name)?'Pole PLN':'Titik Jalur',kode_item:name,lokasi:name,latitude:c[1],longitude:c[0],status:'Rencana',panjang_kabel_m:null,kapasitas_core:'',konstruksi_kabel:'',keterangan:desc});
   }
   for(const ln of lineNodes){
    const raw=ln.getElementsByTagNameNS('http://www.opengis.net/kml/2.2','coordinates')[0]?.textContent||'';
-   const coords=raw.trim().split(/[\\s]+/).map(v=>v.split(',').map(Number)).filter(c=>c.length>=2&&Number.isFinite(c[0])&&Number.isFinite(c[1])).map(c=>[c[1],c[0]]);
-   if(coords.length>=2)lines.push({nama_jalur:name,kapasitas:/144\\s*C/i.test(name)?'144 Core':/48\\s*C/i.test(name)?'48 Core':'',coordinates:coords,sumber:'KMZ'});
+   const coords=raw.trim().split(/[\s]+/).map(v=>v.split(',').map(Number)).filter(c=>c.length>=2&&Number.isFinite(c[0])&&Number.isFinite(c[1])).map(c=>[c[1],c[0]]);
+   if(coords.length>=2)lines.push({nama_jalur:name,kapasitas:/144\s*C/i.test(name)?'144 Core':/48\s*C/i.test(name)?'48 Core':'',coordinates:coords,sumber:'KMZ'});
   }
  }
  if(!points.length&&!lines.length)throw Error('Tidak ditemukan titik atau jalur pada file KML/KMZ.');
