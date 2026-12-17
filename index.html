@@ -3724,8 +3724,10 @@ WHERE tanggal_open IS NULL;</pre>
       renderPmDashboard();
     }
     function pmIsGoogleAdmin(){
+      // Semua akun Admin ISP aktif yang login via Google boleh mengelola link PDF.
+      // Pembatasan akun aktif tetap ditegakkan oleh RLS Supabase pada tabel pm_history_2026.
       return appState.authSession?.role==='admin' && appState.authSession?.authProvider==='google' &&
-        String(appState.authSession?.username||'').toLowerCase()==='jakban.harjakutim@gmail.com';
+        !!String(appState.authSession?.username||'').trim();
     }
     async function openPmScheduleForm(id){
       if(!pmIsGoogleAdmin()){showToast('Hanya Admin Google yang dapat mengelola jadwal PM');return;}
@@ -3864,7 +3866,7 @@ WHERE tanggal_open IS NULL;</pre>
       const sb=appState.supabaseClient;if(!sb){showToast('Koneksi Supabase belum tersedia');return false;}
       try{
         const {data:authData,error:authError}=await sb.auth.getSession();if(authError)throw authError;
-        if(String(authData?.session?.user?.email||'').toLowerCase()!=='jakban.harjakutim@gmail.com')throw new Error('Sesi Admin Google tidak valid. Silakan login ulang.');
+        if(!pmIsGoogleAdmin())throw new Error('Fitur ini hanya untuk akun Admin ISP.');
         let result=await sb.from('pm_history_2026').update(payload).eq('pm_history_id',historyId).select().single();
         if(result.error){
           const message=String(result.error.message||'').toLowerCase();
