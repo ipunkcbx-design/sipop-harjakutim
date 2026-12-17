@@ -2469,11 +2469,11 @@ WHERE tanggal_open IS NULL;</pre>
     </div>
   </div>
 
-  <!-- TOAST -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-    <div class="px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2.5">
-      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-      <span id="toastText">Berhasil diperbarui</span>
+  <!-- TOAST: selalu tampil di atas navigasi/menu pada perangkat mobile -->
+  <div id="toast" role="alert" aria-live="assertive" class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] w-[calc(100%-2rem)] max-w-md transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="px-4 py-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-sm font-semibold shadow-2xl flex items-center gap-3">
+      <span class="w-7 h-7 shrink-0 rounded-full bg-amber-500 text-white flex items-center justify-center text-base font-black" aria-hidden="true">!</span>
+      <span id="toastText" class="leading-snug">Berhasil diperbarui</span>
     </div>
   </div>
 
