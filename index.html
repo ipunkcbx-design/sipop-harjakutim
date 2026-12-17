@@ -3992,7 +3992,22 @@ WHERE tanggal_open IS NULL;</pre>
       put('pmKpiPlan',rows.filter(x=>!pmIsCancelled(x)).length);
       put('pmKpiDone',done);put('pmKpiNotDone',notDone);put('pmKpiOverdue',overdue);put('pmKpiMissed',missed);put('pmKpiPending',pdfPending);
       document.getElementById('pmMonthLabel').textContent=pmCalendarDate.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
-      const dateMap={};rows.forEach(x=>{const d=pmPlanDate(x);if(d)(dateMap[d]||=[]).push(x);});
+      // Kalender 2026 menggabungkan histori tahunan dan jadwal operasional baru.
+      // KPI/rekap tetap memakai rows agar data historis tidak terhitung ganda.
+      const calendarRows=year===2026?[...(appState.data.pm_history_2026||[])]:[...(appState.data.pm_schedule||[])];
+      if(year===2026){
+        const seenCalendarKeys=new Set(calendarRows.map(x=>[
+          pmPlanDate(x),String(x.kode_pop||'').trim().toUpperCase(),
+          String(pmWoForHistory(x)||'').trim().toUpperCase()
+        ].join('|')));
+        (appState.data.pm_schedule||[]).forEach(x=>{
+          const d=pmPlanDate(x);
+          if(!d||!d.startsWith('2026-'))return;
+          const key=[d,String(x.kode_pop||'').trim().toUpperCase(),String(x.no_wo||'').trim().toUpperCase()].join('|');
+          if(!seenCalendarKeys.has(key)){calendarRows.push(x);seenCalendarKeys.add(key);}
+        });
+      }
+      const dateMap={};calendarRows.forEach(x=>{const d=pmPlanDate(x);if(d)(dateMap[d]||=[]).push(x);});
       const y=pmCalendarDate.getFullYear(),m=pmCalendarDate.getMonth(),offset=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let html='';
       for(let i=0;i<offset;i++)html+='<div class="min-h-16 bg-slate-50 rounded-lg"></div>';
       for(let d=1;d<=days;d++){
