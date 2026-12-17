@@ -75,6 +75,54 @@ function makeBatteryPage(obj,num){
  html+='</tbody></table><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+num+'</span></div></section>';
  return {html,num:num+1};
 }
+function makePowerPanelPages(title,rows,num){
+ if(!rows.length)return {html:'',num};
+ let html='';
+ for(let i=0;i<rows.length;i+=18){
+  html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">'+esc(title)+'</h2><table class="table power-panel-table"><thead><tr><th>No.</th><th>Panel / Fasa</th><th>Jenis / Merk MCB</th><th>Nama Beban</th><th>Kapasitas (A)</th><th>Load (A)</th><th>Utilisasi</th></tr></thead><tbody>';
+  html+=rows.slice(i,i+18).map((r,j)=>'<tr>'+[i+j+1,...r].map(v=>'<td>'+esc(v||'—')+'</td>').join('')+'</tr>').join('');
+  html+='</tbody></table><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+num+'</span></div></section>';num++;
+ }
+ return {html,num};
+}
+function makeAcpdbRows(obj){
+ const rows=[];
+ for(const phase of ['R','S','T']){
+  const main=['Merk MCB Utama ACPDB Fasa '+phase,'Kapasitas MCB Utama ACPDB Fasa '+phase,'Load MCB Utama ACPDB Fasa '+phase,'Utilisasi MCB Utama ACPDB Fasa '+phase].map(k=>obj[k]||'');
+  if(main.some(v=>String(v).trim()))rows.push(['MCB Utama • Fasa '+phase,main[0], 'Beban Utama',main[1],main[2],main[3]]);
+  for(let n=1;n<=8;n++){
+   const vals=['Merk MCB Cabang '+phase+'-'+n,'Kapasitas MCB Cabang '+phase+'-'+n,'Load MCB Cabang '+phase+'-'+n,'Utilisasi MCB Cabang '+phase+'-'+n,'Nama Beban MCB Cabang '+phase+'-'+n].map(k=>obj[k]||'');
+   if(vals.some(v=>String(v).trim()))rows.push(['MCB Cabang • Fasa '+phase,vals[0],vals[4],vals[1],vals[2],vals[3]]);
+  }
+ }
+ return rows;
+}
+function makeDcpdbRows(obj){
+ const rows=[];
+ for(let p=1;p<=5;p++){
+  const type=String(obj['Jenis Panel DCPDB '+p]||'').trim();
+  const panel=String(obj['ID/Nama Panel DCPDB '+p]||'').trim();
+  if(!type&&!panel&&p>1&&String(obj['Apakah ada DCPDB '+p+'?']||'').toUpperCase()==='N')continue;
+  const groups=type.toLowerCase()==='coupled'?['Rectifier 1','Rectifier 2']:['Single'];
+  for(const g of groups){
+   const suffix=g==='Single'?'':' '+g;
+   const merk=obj['Merk MCB Utama'+(suffix?' '+g:'')+' DCPDB '+p]||obj['Merk MCB Utama DCPDB '+p]||'';
+   const cap=obj['Kapasitas MCB Utama'+(suffix?' '+g:'')+' DCPDB '+p]||obj['Kapasitas MCB Utama DCPDB '+p]||'';
+   const load=obj['Load MCB Utama'+(suffix?' '+g:'')+' DCPDB '+p]||obj['Load MCB Utama DCPDB '+p]||'';
+   const util=obj['Utilisasi MCB Utama'+(suffix?' '+g:'')+' DCPDB '+p]||obj['Utilisasi MCB Utama DCPDB '+p]||'';
+   const source=obj['Sumber Input Rectifier DCPDB '+p]||'';
+   const voltage=obj['Tegangan Input DC DCPDB '+p]||'';
+   if([merk,cap,load,util,source,voltage].some(v=>String(v).trim()))rows.push(['Panel '+p+' • '+g+' / '+(source||voltage+' VDC'),merk,'MCB Utama',cap,load,util]);
+   const max=g==='Single'?12:6;
+   for(let n=1;n<=max;n++){
+    const prefix='MCB Cabang DCPDB '+p+' '+g+' '+n;
+    const vals=['Merk '+prefix,'Nama Beban '+prefix,'Kapasitas '+prefix,'Load '+prefix,'Utilisasi '+prefix].map(k=>obj[k]||'');
+    if(vals.some(v=>String(v).trim()))rows.push(['Panel '+p+' • '+g+' • Cabang '+n,vals[0],vals[1],vals[2],vals[3],vals[4]]);
+   }
+  }
+ }
+ return rows;
+}
 function makePages(title,rows,num){let html='';for(let i=0;i<rows.length;i+=12){html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">'+esc(title)+'</h2><table class="table"><thead><tr><th style="width:34%">Parameter</th><th>Hasil Pemeriksaan</th></tr></thead><tbody>'+rows.slice(i,i+12).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v||'—')+'</td></tr>').join('')+'</tbody></table><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+num+++'</span></div></section>'}return {html,num}}
 async function load(){try{if(!id)throw Error('ID laporan tidak ditemukan.');const {data:{user}}=await sb.auth.getUser();if(!user)throw Error('Login SIPOP diperlukan untuk membuka laporan.');const {data:d,error}=await sb.from('trx_form_bb').select('*').eq('id',id).single();if(error)throw error;const raw=d.raw_payload||{},photos=raw.photos||{},photoManifest=d.photo_manifest||{},sections=d.form_sections||raw.sections||{};const dateParts=String(d.tanggal_pelaksanaan||'').slice(0,10).split('-');const reportDate=dateParts.length===3?new Date(Number(dateParts[0]),Number(dateParts[1])-1,Number(dateParts[2])).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):(d.tanggal_pelaksanaan||'—');const popName=d.nama_pop||'POP';const woName=d.no_wo||'Tanpa-NO-WO';let html='<section class="page cover cover-bb"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Artwork laporan operasional ISP"><div class="cover-shade"></div><div class="cover-copy"><div class="brand">SIPOP • HARJAKUTIM</div><h1>LAPORAN PREVENTIVE<br>MAINTENANCE ISP</h1><div class="subtitle">FORM BB • PEMERIKSAAN INFRASTRUKTUR POP</div></div><div class="cover-meta"><div class="meta-item"><b>NOMOR WO</b>'+esc(woName)+'</div><div class="meta-item"><b>TANGGAL PELAKSANAAN</b>'+esc(reportDate)+'</div><div class="meta-item"><b>NAMA POP</b>'+esc(popName)+'</div></div><div class="cover-foot">DOKUMEN OPERASIONAL INTERNAL • ID LAPORAN '+esc(d.id)+'</div></section>';
 const docSection=sections.dokumentasi||{};
@@ -102,6 +150,8 @@ for(const stage of reportStages){
   const obj=sections[key]||{};
   if(key==='perangkat'){const p=makeDevicePages(obj,n);html+=p.html;n=p.num;continue;}
   if(key==='baterai'){const p=makeBatteryPage(obj,n);html+=p.html;n=p.num;continue;}
+  if(key==='acpdb'){const p=makePowerPanelPages('PEMERIKSAAN 6 • ACPDB',makeAcpdbRows(obj),n);html+=p.html;n=p.num;continue;}
+  if(key==='dcpdb'){const p=makePowerPanelPages('PEMERIKSAAN 6 • DCPDB',makeDcpdbRows(obj),n);html+=p.html;n=p.num;continue;}
   for(const [field,value] of Object.entries(obj)){
    if(String(value??'').trim()!==''&&!photos[field])rows.push([field,value]);
   }
