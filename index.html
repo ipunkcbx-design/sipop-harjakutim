@@ -1409,7 +1409,7 @@
                     <label class="text-xs font-semibold text-slate-600">Status<select id="pmStatus" required class="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm"><option value="PLANNED">PLANNED</option><option value="DONE">DONE</option><option value="MISSED">MISSED</option><option value="CANCELLED">CANCELLED</option></select></label>
                     <div class="sm:col-span-2 lg:col-span-3 flex justify-end gap-2"><button type="button" onclick="closePmScheduleForm()" class="px-4 py-2 rounded-lg border text-sm">Batal</button><button id="pmScheduleSaveBtn" type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold">Simpan Jadwal</button></div>
                   </form><p id="pmScheduleFormMessage" class="text-xs mt-2 text-rose-600"></p>
-                  <div id="pmScheduleWhatsAppAction" class="hidden mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3"><p class="text-xs text-emerald-900 mb-2">Tiket tersimpan. Kirim pemberitahuan penugasan kepada teknisi melalui WhatsApp.</p><a id="pmScheduleWhatsAppLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white"> <i class="fa-brands fa-whatsapp"></i> Kirim WhatsApp</a></div>
+                  <div id="pmScheduleTelegramAction" class="hidden mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900"><i class="fa-brands fa-telegram mr-1"></i> Notifikasi penugasan dikirim otomatis ke grup Telegram operasional.</div>
                 </div>
               </div>
               <div id="pmWoAnomalyPanel" class="hidden bg-white border border-amber-200 rounded-2xl p-4 space-y-3">
@@ -3683,7 +3683,7 @@ WHERE tanggal_open IS NULL;</pre>
     async function openPmScheduleForm(id){
       if(!pmIsGoogleAdmin()){showToast('Hanya Admin Google yang dapat mengelola jadwal PM');return;}
       const wrap=document.getElementById('pmScheduleFormWrap'),form=document.getElementById('pmScheduleForm');
-      form.reset();document.getElementById('pmScheduleId').value='';document.getElementById('pmScheduleFormMessage').textContent='';document.getElementById('pmScheduleWhatsAppAction')?.classList.add('hidden');
+      form.reset();document.getElementById('pmScheduleId').value='';document.getElementById('pmScheduleFormMessage').textContent='';document.getElementById('pmScheduleTelegramAction')?.classList.add('hidden');
       const sel=document.getElementById('pmPopSelect');
       const techSel=document.getElementById('pmPelaksana');techSel.innerHTML='<option value="">Memuat teknisi...</option>';
       const techResult=await appState.supabaseClient.from('sipop_user_access').select('email,display_name').eq('role','technician').eq('is_active',true).order('display_name');
@@ -3742,32 +3742,25 @@ WHERE tanggal_open IS NULL;</pre>
         };
         if(!payload.no_wo)throw new Error('Nomor WO wajib diisi.');if(!payload.pelaksana_email)throw new Error('Teknisi pelaksana wajib dipilih.');if(!payload.kode_pop||!payload.tanggal_plan)throw new Error('POP dan tanggal plan wajib dipilih.');
         const id=document.getElementById('pmScheduleId').value;
-        if(id){const previous=(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(id));if(previous&&String(previous.pelaksana_email||'').toLowerCase()!==String(payload.pelaksana_email||'').toLowerCase()){if(previous.ticket_status==='SUBMITTED')throw new Error('Tiket yang sudah dilaporkan tidak dapat dialihkan ke teknisi lain.');payload.ticket_status='ASSIGNED';payload.ticket_assigned_at=new Date().toISOString();}}
+        const previous=id?(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(id)):null;
+        const notifyTelegram=!id||!!(previous&&String(previous.pelaksana_email||'').toLowerCase()!==String(payload.pelaksana_email||'').toLowerCase());
+        if(id){if(previous&&String(previous.pelaksana_email||'').toLowerCase()!==String(payload.pelaksana_email||'').toLowerCase()){if(previous.ticket_status==='SUBMITTED')throw new Error('Tiket yang sudah dilaporkan tidak dapat dialihkan ke teknisi lain.');payload.ticket_status='ASSIGNED';payload.ticket_assigned_at=new Date().toISOString();}}
         const result=id?await sb.from('pm_schedule').update(payload).eq('id',id).select().single():await sb.from('pm_schedule').insert({...payload,ticket_status:'ASSIGNED',ticket_assigned_at:new Date().toISOString()}).select().single();
         if(result.error)throw result.error;
         const fresh=await sb.from('pm_schedule').select('*').order('tanggal_plan',{ascending:true}).limit(3000);if(fresh.error)throw fresh.error;
         appState.data.pm_schedule=fresh.data||[];renderPmDashboard();
-        const techName=payload.pelaksana||payload.pelaksana_email;
-        const waMessage=[
-          '📋 *PENUGASAN PM ISP - SIPOP*',
-          '',
-          'Yth. '+techName+',',
-          'Anda mendapatkan penugasan PM ISP dengan detail:',
-          '',
-          '• No. WO: '+payload.no_wo,
-          '• POP: '+payload.nama_pop+' ('+payload.kode_pop+')',
-          '• Area: '+(payload.area||'-'),
-          '• Tanggal Plan: '+payload.tanggal_plan,
-          '• Status: DITUGASKAN',
-          '',
-          'Silakan login ke SIPOP dan buka menu *Pekerjaan Saya* untuk memulai pekerjaan.',
-          'https://ipunkcbx-design.github.io/sipop-harjakutim/',
-          '',
-          'Terima kasih.'
-        ].join('\n');
-        const waLink=document.getElementById('pmScheduleWhatsAppLink');
-        const waAction=document.getElementById('pmScheduleWhatsAppAction');
-        if(waLink&&waAction){waLink.href='https://wa.me/?text='+encodeURIComponent(waMessage);waAction.classList.remove('hidden');}
+        if(notifyTelegram){
+          const telegramResult=await sb.functions.invoke('notify-pm-telegram',{body:{
+            no_wo:payload.no_wo,pelaksana:payload.pelaksana,nama_pop:payload.nama_pop,kode_pop:payload.kode_pop,
+            area:payload.area,tanggal_plan:payload.tanggal_plan
+          }});
+          if(telegramResult.error){
+            console.error('Notifikasi Telegram gagal:',telegramResult.error);
+            showToast('Tiket tersimpan, tetapi notifikasi Telegram gagal dikirim.');
+          }else{
+            document.getElementById('pmScheduleTelegramAction')?.classList.remove('hidden');
+          }
+        }
         msg.textContent='';showToast(id?'Jadwal PM berhasil diperbarui':'Jadwal PM berhasil ditambahkan');
       }catch(err){msg.textContent='Gagal menyimpan: '+(err.message||String(err));}
       finally{btn.disabled=false;btn.textContent='Simpan Jadwal';}
