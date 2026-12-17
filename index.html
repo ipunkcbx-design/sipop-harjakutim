@@ -4183,7 +4183,7 @@ WHERE tanggal_open IS NULL;</pre>
           .sort((a, b) => new Date(b.tanggal_pelaksanaan || 0) - new Date(a.tanggal_pelaksanaan || 0))
           .slice(0, 3);
         recentPm.innerHTML = latestPm.length ? latestPm.map(r => {
-          const finding = String(r.temuan || r.catatan_temuan || '').trim();
+          const finding = String(r.temuan || '').trim();
           const hasFinding = finding && !['-', 'nihil', 'tidak ada', 'aman'].includes(finding.toLowerCase());
           return `
             <div class="py-3 flex items-center justify-between gap-3">
@@ -4370,7 +4370,7 @@ WHERE tanggal_open IS NULL;</pre>
       const mobile = document.getElementById('formBbMobileCards');
       if (!tbody) return;
       tbody.innerHTML = rows.map((r, index) => {
-        const temuanTxt = String(r.temuan || r.catatan_temuan || '').trim();
+        const temuanTxt = String(r.temuan || '').trim();
         const hasTemuan = temuanTxt && temuanTxt !== '-' && temuanTxt.toLowerCase() !== 'nihil';
         const rectV = r.tegangan_rectifier ?? null;
         const rectInfo = r.rectifier_baterai || (rectV !== null ? `Rectifier ${rectV} Vdc` : 'Detail teknis tersedia');
@@ -4388,7 +4388,7 @@ WHERE tanggal_open IS NULL;</pre>
       }).join('');
       if (mobile) {
         mobile.innerHTML = rows.length ? rows.map((r, index) => {
-          const temuanTxt = String(r.temuan || r.catatan_temuan || '').trim();
+          const temuanTxt = String(r.temuan || '').trim();
           const hasTemuan = temuanTxt && !['-', 'nihil', 'tidak ada', 'aman'].includes(temuanTxt.toLowerCase());
           const rectV = r.tegangan_rectifier ?? null;
           const rectInfo = r.rectifier_baterai || (rectV !== null ? `Rectifier ${rectV} Vdc` : 'Detail teknis tersedia');
