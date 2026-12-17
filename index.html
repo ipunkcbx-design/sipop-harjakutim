@@ -1152,6 +1152,35 @@
       #sidebar nav ul > li > button[data-nav] > span.flex { display:flex !important; flex-direction:row !important; align-items:center !important; gap:10px !important; }
       #sidebar nav ul > li > button[data-nav] > span[id] { margin-left:auto !important; }
     }
+
+    /* Colorful illustrated app icons inspired by the supplied Android reference. */
+    #sidebar nav ul > li > button[data-nav] .sipop-app-art {
+      width:58px !important;height:58px !important;min-width:58px !important;
+      display:flex !important;align-items:center !important;justify-content:center !important;
+      margin:0 auto !important;padding:0 !important;border:0 !important;
+      border-radius:50% !important;background:transparent !important;box-shadow:none !important;
+      flex:0 0 58px !important;
+    }
+    #sidebar nav ul > li > button[data-nav] .sipop-app-art svg {
+      display:block !important;width:58px !important;height:58px !important;
+      padding:0 !important;background:transparent !important;border:0 !important;
+      filter:drop-shadow(0 2px 2px rgba(20,80,145,.08));
+    }
+    #sidebar nav ul > li > button[data-nav] {
+      grid-template-rows:62px 34px 16px !important;
+      height:116px !important;min-height:116px !important;border-radius:14px !important;
+    }
+    #sidebar nav ul > li > button[data-nav] > span:not([id]) {font-size:10px !important;line-height:1.2 !important;}
+    @media (max-width:1023px) {
+      #sidebar nav ul {grid-template-columns:repeat(3,minmax(0,1fr)) !important;grid-auto-rows:116px !important;gap:5px !important;}
+    }
+    @media (min-width:480px) and (max-width:1023px) {#sidebar nav ul {grid-template-columns:repeat(4,minmax(0,1fr)) !important;}}
+    @media (min-width:700px) and (max-width:1023px) {#sidebar nav ul {grid-template-columns:repeat(5,minmax(0,1fr)) !important;}}
+    @media (min-width:1024px) {
+      #sidebar nav ul > li > button[data-nav] .sipop-app-art {width:24px !important;height:24px !important;min-width:24px !important;flex:0 0 24px !important;margin:0 !important;}
+      #sidebar nav ul > li > button[data-nav] .sipop-app-art svg {width:24px !important;height:24px !important;}
+      #sidebar nav ul > li > button[data-nav] {height:auto !important;min-height:42px !important;grid-template-rows:none !important;}
+    }
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -1287,30 +1316,30 @@
               <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Utama</div>
               <ul class="space-y-1">
                 <li>
-                  <button onclick="navigate('overview')" data-nav="overview" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-indigo-50/90 text-indigo-600 cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                  <button onclick="navigate('overview')" data-nav="overview" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors bg-indigo-50/90 text-indigo-600 cursor-pointer"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><rect x="12" y="15" width="40" height="36" rx="7" fill="#1685e8"/><rect x="17" y="20" width="30" height="26" rx="4" fill="#fff"/><path d="M22 14v10M42 14v10" stroke="#0874d1" stroke-width="4" stroke-linecap="round"/><path d="m24 34 5 5 11-12" fill="none" stroke="#27b45b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                    
                     <span>Overview</span>
                   </button>
                 </li>
                 <li>
-                  <button onclick="navigate('master')" data-nav="master" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                  <button onclick="navigate('master')" data-nav="master" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><rect x="13" y="16" width="38" height="35" rx="5" fill="#1685e8"/><rect x="18" y="21" width="28" height="25" rx="2" fill="#fff"/><path d="M23 27h6v6h-6zm12 0h6v6h-6zm-12 11h6v5h-6zm12 0h6v5h-6z" fill="#62b5f4"/></svg></span>
                     <span class="flex items-center gap-3">
-                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                      
                       <span>Master Site</span>
                     </span>
                     <span id="navMasterCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 tabular-nums">8</span>
                   </button>
                 </li>
                 <li>
-                  <button onclick="navigate('masterlokasi')" data-nav="masterlokasi" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.35 7-11a7 7 0 10-14 0c0 6.65 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <button onclick="navigate('masterlokasi')" data-nav="masterlokasi" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><path d="M32 53S13 35 17 24a15 15 0 0130 0c4 11-15 29-15 29" fill="#f28b35"/><circle cx="32" cy="25" r="8" fill="#fff"/><path d="m19 43 11-7 13 5-11 8z" fill="#35b86b"/></svg></span>
+                    
                     <span>Master Lokasi GH/GD &amp; ZDT</span>
                   </button>
                 </li>
                 <li>
-                  <button onclick="navigate('smartpop')" data-nav="smartpop" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                  <button onclick="navigate('smartpop')" data-nav="smartpop" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><path d="M13 23 32 13l19 10v26H13z" fill="#167fda"/><path d="M20 27h24v17H20z" fill="#fff"/><path d="M25 31h5v5h-5zm10 0h5v5h-5zm-10 8h5v5h-5zm10 0h5v5h-5z" fill="#52b4ed"/></svg></span>
                     <span class="flex items-center gap-3">
-                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                      
                       <span>Smart PoP &amp; ATS</span>
                     </span>
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -1323,15 +1352,15 @@
               <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Operasional</div>
               <ul class="space-y-1">
                 <li class="pm-app-section"><div>PM ISP</div></li>
-                <li><button onclick="navigate('pm')" data-nav="pm" class="nav-item pm-app-tile w-full"><span class="pm-app-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M16 2v4M8 2v4M3 9h18M8 13h3m-3 4h6"/></svg></span><span class="pm-app-label">Dashboard &amp; Kalender</span><span class="pm-app-badge-slot"></span></button></li>
-                <li><button onclick="navigate('formbbpreview')" data-nav="formbbpreview" class="nav-item pm-app-tile w-full"><span class="pm-app-icon"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4Z"/></svg></span><span class="pm-app-label">Input PM ISP</span><span class="pm-app-badge-slot"></span></button></li>
-                <li><button onclick="navigate('formbb')" data-nav="formbb" class="nav-item pm-app-tile w-full"><span class="pm-app-icon"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5"/></svg></span><span class="pm-app-label">Data &amp; Riwayat PM</span><span id="pmTicketNavBadge" class="pm-app-badge">0</span></button></li>
-                <li><button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item pm-app-tile w-full"><span class="pm-app-icon"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3m-4 3v7m-3-3h6"/></svg></span><span class="pm-app-label">Uji Kapasitas Baterai</span><span class="pm-app-badge-slot"></span></button></li>
-                <li><button onclick="navigate('temuan')" data-nav="temuan" class="nav-item pm-app-tile w-full"><span class="pm-app-icon"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a5 5 0 00-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 006.4-6.4l-3 3-3-3z"/></svg></span><span class="pm-app-label">Temuan &amp; TL</span><span id="navTemuanBadge" class="pm-app-badge pm-app-badge-soft">64</span></button></li>
+                <li><button onclick="navigate('pm')" data-nav="pm" class="nav-item pm-app-tile w-full"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><rect x="12" y="16" width="40" height="36" rx="7" fill="#1685e8"/><rect x="17" y="21" width="30" height="26" rx="4" fill="#fff"/><path d="M23 14v10M41 14v10" stroke="#0874d1" stroke-width="4" stroke-linecap="round"/><path d="m25 35 5 5 10-11" fill="none" stroke="#28b65d" stroke-width="5" stroke-linecap="round"/></svg></span><span class="pm-app-label">Dashboard &amp; Kalender</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('formbbpreview')" data-nav="formbbpreview" class="nav-item pm-app-tile w-full"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><rect x="17" y="12" width="30" height="42" rx="5" fill="#1685e8"/><rect x="22" y="18" width="20" height="31" rx="2" fill="#fff"/><path d="M27 25h10m-10 7h10m-10 7h7" stroke="#4ba9ed" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="45" r="11" fill="#28b65d" stroke="#fff" stroke-width="2"/><path d="M46 39v12m-6-6h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><span class="pm-app-label">Input PM ISP</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('formbb')" data-nav="formbb" class="nav-item pm-app-tile w-full"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><rect x="15" y="14" width="34" height="40" rx="5" fill="#1685e8"/><rect x="20" y="19" width="24" height="30" rx="2" fill="#fff"/><path d="M25 27h14m-14 7h14m-14 7h9" stroke="#4ba9ed" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="45" r="10" fill="#28b65d" stroke="#fff" stroke-width="2"/><path d="m41 45 4 4 6-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="pm-app-label">Data &amp; Riwayat PM</span><span id="pmTicketNavBadge" class="pm-app-badge">0</span></button></li>
+                <li><button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item pm-app-tile w-full"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><rect x="9" y="20" width="44" height="26" rx="6" fill="#159b79"/><rect x="14" y="25" width="34" height="16" rx="3" fill="#fff"/><path d="m31 25-8 10h7l-1 7 11-12h-7l1-5z" fill="#f6c83e"/></svg></span><span class="pm-app-label">Uji Kapasitas Baterai</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('temuan')" data-nav="temuan" class="nav-item pm-app-tile w-full"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><path d="m32 10 22 40H10z" fill="#f4b72e"/><path d="M32 23v13" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="43" r="2.8" fill="#fff"/><circle cx="48" cy="47" r="11" fill="#1679d5" stroke="#fff" stroke-width="2"/><path d="m44 51 8-8m-8 0 8 8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="pm-app-label">Temuan &amp; TL</span><span id="navTemuanBadge" class="pm-app-badge pm-app-badge-soft">64</span></button></li>
                 <li class="pm-app-section"><div>Operasional lainnya</div></li>
-                <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item pm-app-tile w-full"><span class="pm-app-icon"><svg viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg></span><span class="pm-app-label">PM UGC</span><span class="pm-app-badge-slot"></span></button></li>
-                <li><button onclick="navigate('harian')" data-nav="harian" class="nav-item pm-app-tile w-full"><span class="pm-app-icon"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8m-8 4h8"/></svg></span><span class="pm-app-label">Report Harian</span><span class="pm-app-badge-slot"></span></button></li>
-                <li><button onclick="navigate('galeri')" data-nav="galeri" class="nav-item pm-app-tile w-full"><span class="pm-app-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span><span class="pm-app-label">Dokumentasi POP</span><span id="navGaleriBadge" class="pm-app-badge pm-app-badge-soft">0</span></button></li>
+                <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item pm-app-tile w-full"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><ellipse cx="32" cy="20" rx="19" ry="8" fill="#1685e8"/><path d="M13 20v25c0 5 38 5 38 0V20" fill="#e6a62e"/><path d="M13 27c0 5 38 5 38 0M13 34c0 5 38 5 38 0M13 41c0 5 38 5 38 0" fill="none" stroke="#ffcf5c" stroke-width="4"/><ellipse cx="32" cy="20" rx="19" ry="8" fill="#4bb1f1"/></svg></span><span class="pm-app-label">PM UGC</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('harian')" data-nav="harian" class="nav-item pm-app-tile w-full"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><path d="M17 11h22l10 10v32H17z" fill="#1685e8"/><path d="M22 16h15v9h9v23H22z" fill="#fff"/><path d="M27 31h14m-14 7h14" stroke="#4ba9ed" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="10" fill="#28b65d" stroke="#fff" stroke-width="2"/><path d="m41 46 4 4 6-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="pm-app-label">Report Harian</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('galeri')" data-nav="galeri" class="nav-item pm-app-tile w-full"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#edf5ff"/><rect x="12" y="17" width="38" height="31" rx="5" transform="rotate(-7 12 17)" fill="#8dc9f3"/><rect x="17" y="15" width="34" height="30" rx="4" transform="rotate(5 17 15)" fill="#fff" stroke="#1685e8" stroke-width="2"/><circle cx="39" cy="24" r="4" fill="#f4bf39"/><path d="m20 40 9-11 7 7 5-5 7 11z" fill="#28b66a"/></svg></span><span class="pm-app-label">Dokumentasi POP</span><span id="navGaleriBadge" class="pm-app-badge pm-app-badge-soft">0</span></button></li>
               </ul>
             </div>
 
@@ -1340,9 +1369,9 @@
               <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Administrasi</div>
               <ul class="space-y-1">
                 <li>
-                  <button onclick="navigate('supabase')" data-nav="supabase" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
+                  <button onclick="navigate('supabase')" data-nav="supabase" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"><span class="sipop-app-art"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#e9f8f1"/><ellipse cx="32" cy="17" rx="18" ry="7" fill="#1685e8"/><path d="M14 17v27c0 9 36 9 36 0V17" fill="#287ed0"/><path d="M14 26c0 9 36 9 36 0M14 35c0 9 36 9 36 0" fill="none" stroke="#9ed7ff" stroke-width="3"/><circle cx="47" cy="47" r="10" fill="#25b65c" stroke="#fff" stroke-width="2"/><path d="M47 41v12m-6-6h12" stroke="#fff" stroke-width="2.5"/></svg></span>
                     <span class="flex items-center gap-3 min-w-0">
-                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21 3.582 4-8 4s-8-1.79-8-4"/></svg>
+                      
                       <span class="truncate">Supabase &amp; Akun</span>
                     </span>
                     <span id="sidebarDbDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
