@@ -54,6 +54,27 @@ function makeDevicePages(obj,startNum){
  html+='</tbody></table><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+startNum+'</span></div></section>';
  return {html,num:startNum+1};
 }
+function makeBatteryPage(obj,num){
+ const specs=[
+  ['Merk Batre Bank','Merk'],
+  ['Jenis Batre','Jenis'],
+  ['Tipe Batre','Tipe'],
+  ['Kapasitas Batre','Kapasitas'],
+  ['Tegangan Pack','Tegangan Pack']
+ ];
+ const unitKeys=Object.keys(obj).filter(k=>/^Tegangan Bank \\d+ Unit \\d+$/i.test(k));
+ const maxUnits=Math.max(0,...unitKeys.map(k=>Number((k.match(/Unit (\\d+)/i)||[])[1]||0)));
+ for(let i=1;i<=maxUnits;i++) specs.push([null,'Tegangan Unit '+i,i]);
+ const get=(base,bank,unit)=>base?obj[base+' '+bank]??'':obj['Tegangan Bank '+bank+' Unit '+unit]??'';
+ const rows=specs.map(([base,label,unit])=>[label,get(base,1,unit),get(base,2,unit)]);
+ const hasBank2=String(obj['Apakah ada batre 2?']||'').toUpperCase()==='Y'||rows.some(r=>String(r[2]??'').trim());
+ const hasBank1=rows.some(r=>String(r[1]??'').trim());
+ if(!hasBank1&&!hasBank2)return {html:'',num};
+ let html='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">PEMERIKSAAN 2 • BATERAI</h2><table class="table battery-table"><thead><tr><th style="width:30%">Parameter</th><th style="width:35%">Baterai 1</th><th style="width:35%">Baterai 2</th></tr></thead><tbody>';
+ html+=rows.filter(r=>String(r[1]??'').trim()||String(r[2]??'').trim()).map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1]||'—')+'</td><td>'+esc(r[2]||'—')+'</td></tr>').join('');
+ html+='</tbody></table><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+num+'</span></div></section>';
+ return {html,num:num+1};
+}
 function makePages(title,rows,num){let html='';for(let i=0;i<rows.length;i+=12){html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">'+esc(title)+'</h2><table class="table"><thead><tr><th style="width:34%">Parameter</th><th>Hasil Pemeriksaan</th></tr></thead><tbody>'+rows.slice(i,i+12).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v||'—')+'</td></tr>').join('')+'</tbody></table><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+num+++'</span></div></section>'}return {html,num}}
 async function load(){try{if(!id)throw Error('ID laporan tidak ditemukan.');const {data:{user}}=await sb.auth.getUser();if(!user)throw Error('Login SIPOP diperlukan untuk membuka laporan.');const {data:d,error}=await sb.from('trx_form_bb').select('*').eq('id',id).single();if(error)throw error;const raw=d.raw_payload||{},photos=raw.photos||{},photoManifest=d.photo_manifest||{},sections=d.form_sections||raw.sections||{};const dateParts=String(d.tanggal_pelaksanaan||'').slice(0,10).split('-');const reportDate=dateParts.length===3?new Date(Number(dateParts[0]),Number(dateParts[1])-1,Number(dateParts[2])).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):(d.tanggal_pelaksanaan||'—');const popName=d.nama_pop||'POP';const woName=d.no_wo||'Tanpa-NO-WO';let html='<section class="page cover cover-bb"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Artwork laporan operasional ISP"><div class="cover-shade"></div><div class="cover-copy"><div class="brand">SIPOP • HARJAKUTIM</div><h1>LAPORAN PREVENTIVE<br>MAINTENANCE ISP</h1><div class="subtitle">FORM BB • PEMERIKSAAN INFRASTRUKTUR POP</div></div><div class="cover-meta"><div class="meta-item"><b>NOMOR WO</b>'+esc(woName)+'</div><div class="meta-item"><b>TANGGAL PELAKSANAAN</b>'+esc(reportDate)+'</div><div class="meta-item"><b>NAMA POP</b>'+esc(popName)+'</div></div><div class="cover-foot">DOKUMEN OPERASIONAL INTERNAL • ID LAPORAN '+esc(d.id)+'</div></section>';
 const docSection=sections.dokumentasi||{};
@@ -80,6 +101,7 @@ for(const stage of reportStages){
   renderedSectionKeys.add(key);
   const obj=sections[key]||{};
   if(key==='perangkat'){const p=makeDevicePages(obj,n);html+=p.html;n=p.num;continue;}
+  if(key==='baterai'){const p=makeBatteryPage(obj,n);html+=p.html;n=p.num;continue;}
   for(const [field,value] of Object.entries(obj)){
    if(String(value??'').trim()!==''&&!photos[field])rows.push([field,value]);
   }
