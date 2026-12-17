@@ -4216,7 +4216,26 @@ WHERE tanggal_open IS NULL;</pre>
       }, 220);
     }
 
+    function renderPmMyTickets() {
+      const panel=document.getElementById('pmMyTicketsPanel'),list=document.getElementById('pmMyTicketsList');
+      if(!panel||!list)return;
+      const session=appState.authSession||{},isTech=String(session.role||'').toLowerCase()==='technician';
+      panel.classList.toggle('hidden',!isTech);
+      if(!isTech)return;
+      const email=String(session.username||'').toLowerCase();
+      const reports=appState.data.trx_form_bb||[];
+      const tickets=(appState.data.pm_schedule||[]).filter(t=>String(t.pelaksana_email||'').toLowerCase()===email).sort((a,b)=>String(b.tanggal_plan||'').localeCompare(String(a.tanggal_plan||'')));
+      if(!tickets.length){list.innerHTML='<div class="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-sm text-slate-500">Belum ada tiket PM ISP untuk akun ini. Admin perlu membuat jadwal dan menugaskan pekerjaan terlebih dahulu.</div>';return;}
+      list.innerHTML=tickets.map(t=>{
+        const report=reports.find(r=>String(r.ticket_id||'')===String(t.id));
+        const status=report||t.ticket_status==='SUBMITTED'?'SELESAI DILAPORKAN':(t.ticket_status==='IN_PROGRESS'?'SEDANG DIKERJAKAN':'DITUGASKAN');
+        const canStart=!report&&['ASSIGNED','IN_PROGRESS'].includes(t.ticket_status||'ASSIGNED');
+        const action=canStart?'<button type="button" onclick="openFormBbNineStep(null,\''+pmEsc(t.id)+'\')" class="w-full rounded-lg bg-blue-700 text-white px-3 py-2.5 text-xs font-bold">Mulai / Lanjutkan Form BB →</button>':(report?'<button type="button" onclick="openFormBbDetail(\''+pmEsc(report.id)+'\')" class="w-full rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 px-3 py-2 text-xs font-bold">Lihat Laporan</button>':'<div class="text-xs text-slate-400">Tiket tidak tersedia untuk pelaporan.</div>');
+        return '<article class="rounded-xl border border-slate-200 bg-white p-3 space-y-2"><div class="flex flex-wrap justify-between items-center gap-2"><b class="text-sm text-slate-900">'+pmEsc(t.no_wo||'Tanpa WO')+'</b><span class="text-[10px] font-bold rounded-full px-2 py-1 '+(report?'bg-emerald-50 text-emerald-700':'bg-blue-50 text-blue-700')+'">'+status+'</span></div><div class="text-sm font-semibold">'+pmEsc(t.nama_pop||t.kode_pop||'POP')+'</div><div class="text-xs text-slate-500">'+pmEsc(t.kode_pop||'')+' • Plan '+pmEsc(t.tanggal_plan||'-')+' • '+pmEsc(t.area||'-')+'</div>'+action+'</article>';
+      }).join('');
+    }
     function renderFormBbTable() {
+      renderPmMyTickets();
       const rows = filterByGlobalAndCat(appState.data.trx_form_bb, ['no_wo', 'nama_pop', 'kode_pop', 'nama_pelaksana', 'temuan'])
         .filter(r => [r.no_wo, r.tanggal_pelaksanaan, r.nama_pop, r.kode_pop, r.nama_pelaksana]
           .some(value => value !== null && value !== undefined && String(value).trim() !== ''));
