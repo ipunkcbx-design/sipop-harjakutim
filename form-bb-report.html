@@ -153,24 +153,30 @@ for(const stage of reportStages){
   if(key==='acpdb'){const p=makePowerPanelPages('PEMERIKSAAN 6 • ACPDB',makeAcpdbRows(obj),n);html+=p.html;n=p.num;continue;}
   if(key==='dcpdb'){const p=makePowerPanelPages('PEMERIKSAAN 6 • DCPDB',makeDcpdbRows(obj),n);html+=p.html;n=p.num;continue;}
   for(const [field,value] of Object.entries(obj)){
-   if(String(value??'').trim()!==''&&!photos[field])rows.push([field,value]);
+   if(String(value??'').trim()!==''&&!photos[field]&&!/^foto\b/i.test(field))rows.push([field,value]);
   }
  }
  if(rows.length){const p=makePages(stage.title,rows,n);html+=p.html;n=p.num}
 }
 const remaining=Object.keys(sections).filter(key=>!renderedSectionKeys.has(key)&&key!=='identitas'&&key!=='dokumentasi');
 for(const key of remaining){
- const rows=Object.entries(sections[key]||{}).filter(([field,value])=>String(value??'').trim()!==''&&!photos[field]);
+ const rows=Object.entries(sections[key]||{}).filter(([field,value])=>String(value??'').trim()!==''&&!photos[field]&&!/^foto\b/i.test(field));
  if(rows.length){const p=makePages('DATA TAMBAHAN • '+key.replace(/_/g,' ').toUpperCase(),rows,n);html+=p.html;n=p.num}
 }
 const photoPathEntries=new Map();
 const documentationSection=sections.dokumentasi||{};
-const pathLabels=new Map(),photoDescriptions=new Map();
-for(const [label,value] of Object.entries(documentationSection)){
- const textValue=typeof value==='string'?value.trim():'';
- if(/^foto/i.test(label)&&textValue&&!textValue.startsWith('data:image/'))pathLabels.set(textValue,label);
- const descriptionMatch=String(label).match(/(?:keterangan|deskripsi|caption)\s*(?:foto)?\s*(\d+)/i);
- if(descriptionMatch&&textValue&&!textValue.startsWith('data:image/'))photoDescriptions.set(Number(descriptionMatch[1]),textValue);
+const pathLabels=new Map(),photoDescriptions=new Map(),photoFileNames=new Map();
+for(const [sectionName,section] of Object.entries(sections)){
+ if(!section||typeof section!=='object')continue;
+ for(const [label,value] of Object.entries(section)){
+  const textValue=typeof value==='string'?value.trim():'';
+  if(/^foto/i.test(label)&&textValue&&!textValue.startsWith('data:image/')){
+   pathLabels.set(textValue,label);
+   photoFileNames.set(textValue.split('/').pop(),label);
+  }
+  const descriptionMatch=String(label).match(/(?:keterangan|deskripsi|caption)\s*(?:foto)?\s*(\d+)/i);
+  if(descriptionMatch&&textValue&&!textValue.startsWith('data:image/'))photoDescriptions.set(Number(descriptionMatch[1]),textValue);
+ }
 }
 const addPhotoEntry=(label,value)=>{
  const path=typeof value==='string'?value:(value?.storage_path||value?.path||value?.url||'');
@@ -187,7 +193,8 @@ for(const [field,value] of Object.entries(photos)){
 }
 for(const [key,value] of Object.entries(photoManifest)){
  const path=value?.storage_path||value?.path||'';
- addPhotoEntry(pathLabels.get(path)||value?.label||('Foto '+key.replace(/^recovered_/i,'').replace(/_/g,' ')),value);
+ const fileName=value?.file_name||path.split('/').pop()||'';
+ addPhotoEntry(pathLabels.get(path)||photoFileNames.get(fileName)||value?.label||('Foto '+key.replace(/^recovered_/i,'').replace(/_/g,' ')),value);
 }
 const pics=[],photoErrors=[];
 await Promise.all([...photoPathEntries.entries()].map(async([path,entry])=>{
