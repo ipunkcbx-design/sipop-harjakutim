@@ -5275,6 +5275,28 @@ WHERE tanggal_open IS NULL;</pre>
     // 8. KONEKSI SUPABASE JS V2 LIVE & AUTO-CONNECT
     // =========================================================================
     let supabaseConnectInFlight = null;
+    // Resume handler: tampilkan kembali aplikasi dari cache memori tanpa reload.
+    let sipopLastSuccessfulSyncAt = Date.now();
+    let sipopHiddenAt = 0;
+    let sipopResumeRefreshInFlight = false;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        sipopHiddenAt = Date.now();
+        return;
+      }
+      if (document.visibilityState !== 'visible' || !appState.authSession) return;
+      const awayFor = sipopHiddenAt ? Date.now() - sipopHiddenAt : 0;
+      sipopHiddenAt = 0;
+      // Kembali dari aplikasi lain: UI langsung memakai data yang sudah ada di memori.
+      // Sinkronisasi terbaru berjalan di belakang layar hanya bila data sudah cukup lama.
+      if (awayFor < 120000 || Date.now() - sipopLastSuccessfulSyncAt < 180000) return;
+      if (sipopResumeRefreshInFlight || supabaseConnectInFlight) return;
+      // Jangan mengganggu teknisi yang sedang mengisi atau mengedit Form BB.
+      if (['formbbpreview', 'formbb'].includes(appState.currentView)) return;
+      if (!appState.sbUrl || !appState.sbKey || !appState.supabaseClient) return;
+      sipopResumeRefreshInFlight = true;
+      connectLiveSupabase().finally(() => { sipopResumeRefreshInFlight = false; });
+    });
 
     async function connectLiveSupabase() {
       // Cegah beberapa klik Sync Data memicu query Supabase yang sama bersamaan.
@@ -5341,6 +5363,7 @@ WHERE tanggal_open IS NULL;</pre>
         appState.sbUrl = url;
         appState.sbKey = key;
         appState.supabaseClient = sb;
+        sipopLastSuccessfulSyncAt = Date.now();
         appState.data = {
           master_pop: resMaster.data || [],
           trx_form_bb: resBb.data || [],
