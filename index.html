@@ -3710,7 +3710,6 @@ WHERE tanggal_open IS NULL;</pre>
           no_wo:document.getElementById('pmNoWo').value.trim().toUpperCase(),
           pelaksana:document.getElementById('pmPelaksana').selectedOptions[0]?.textContent||'',
           pelaksana_email:document.getElementById('pmPelaksana').value,
-          ticket_assigned_at:new Date().toISOString(),
           kode_pop:document.getElementById('pmKodePop').value,
           nama_pop:document.getElementById('pmNamaPop').value,
           building:document.getElementById('pmBuilding').value||null,
@@ -3722,8 +3721,8 @@ WHERE tanggal_open IS NULL;</pre>
         };
         if(!payload.no_wo)throw new Error('Nomor WO wajib diisi.');if(!payload.pelaksana_email)throw new Error('Teknisi pelaksana wajib dipilih.');if(!payload.kode_pop||!payload.tanggal_plan)throw new Error('POP dan tanggal plan wajib dipilih.');
         const id=document.getElementById('pmScheduleId').value;
-        if(id){const previous=(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(id));if(previous&&String(previous.pelaksana_email||'').toLowerCase()!==String(payload.pelaksana_email||'').toLowerCase()){payload.ticket_status='ASSIGNED';payload.ticket_assigned_at=new Date().toISOString();}}
-        const result=id?await sb.from('pm_schedule').update(payload).eq('id',id).select().single():await sb.from('pm_schedule').insert({...payload,ticket_status:'ASSIGNED'}).select().single();
+        if(id){const previous=(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(id));if(previous&&String(previous.pelaksana_email||'').toLowerCase()!==String(payload.pelaksana_email||'').toLowerCase()){if(previous.ticket_status==='SUBMITTED')throw new Error('Tiket yang sudah dilaporkan tidak dapat dialihkan ke teknisi lain.');payload.ticket_status='ASSIGNED';payload.ticket_assigned_at=new Date().toISOString();}}
+        const result=id?await sb.from('pm_schedule').update(payload).eq('id',id).select().single():await sb.from('pm_schedule').insert({...payload,ticket_status:'ASSIGNED',ticket_assigned_at:new Date().toISOString()}).select().single();
         if(result.error)throw result.error;
         const fresh=await sb.from('pm_schedule').select('*').order('tanggal_plan',{ascending:true}).limit(3000);if(fresh.error)throw fresh.error;
         appState.data.pm_schedule=fresh.data||[];closePmScheduleForm();renderPmDashboard();
