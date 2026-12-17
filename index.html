@@ -1401,6 +1401,7 @@
                     <label class="text-xs font-semibold text-slate-600">Nama POP<input id="pmNamaPop" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
                     <label class="text-xs font-semibold text-slate-600">Building<input id="pmBuilding" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
                     <label class="text-xs font-semibold text-slate-600">Area<input id="pmArea" placeholder="Isi area jika belum tersedia di Master POP" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></label>
+                    <label class="text-xs font-semibold text-slate-600">Teknisi Pelaksana<select id="pmPelaksana" required class="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm"><option value="">Pilih teknisi</option></select></label>
                     <label class="text-xs font-semibold text-slate-600">Tanggal Plan PM<input id="pmTanggalPlan" type="date" required onchange="derivePmPeriod()" class="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm"></label>
                     <label class="text-xs font-semibold text-slate-600">Minggu Plan<input id="pmMingguPlan" type="number" min="1" max="53" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
                     <label class="text-xs font-semibold text-slate-600">Triwulan Plan<input id="pmTriwulanPlan" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
@@ -3658,14 +3659,18 @@ WHERE tanggal_open IS NULL;</pre>
       return appState.authSession?.role==='admin' && appState.authSession?.authProvider==='google' &&
         String(appState.authSession?.username||'').toLowerCase()==='jakban.harjakutim@gmail.com';
     }
-    function openPmScheduleForm(id){
+    async function openPmScheduleForm(id){
       if(!pmIsGoogleAdmin()){showToast('Hanya Admin Google yang dapat mengelola jadwal PM');return;}
       const wrap=document.getElementById('pmScheduleFormWrap'),form=document.getElementById('pmScheduleForm');
       form.reset();document.getElementById('pmScheduleId').value='';document.getElementById('pmScheduleFormMessage').textContent='';
       const sel=document.getElementById('pmPopSelect');
+      const techSel=document.getElementById('pmPelaksana');techSel.innerHTML='<option value="">Memuat teknisi...</option>';
+      const techResult=await appState.supabaseClient.from('sipop_user_access').select('email,display_name').eq('role','technician').eq('is_active',true).order('display_name');
+      if(techResult.error){document.getElementById('pmScheduleFormMessage').textContent='Gagal memuat daftar teknisi: '+techResult.error.message;return;}
+      techSel.innerHTML='<option value="">Pilih teknisi</option>'+(techResult.data||[]).map(t=>'<option value="'+pmEsc(t.display_name||t.email)+'">'+pmEsc(t.display_name||t.email)+'</option>').join('');
       sel.innerHTML='<option value="">Pilih Master POP</option>'+(appState.data.master_pop||[]).map(p=>'<option value="'+pmEsc(p.kode_pop)+'">'+pmEsc(p.kode_pop)+' — '+pmEsc(p.nama_pop_lengkap)+'</option>').join('');
       const row=id?(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(id)):null;
-      if(row){sel.value=row.kode_pop;fillPmPopFields();document.getElementById('pmScheduleId').value=row.id;document.getElementById('pmNoWo').value=row.no_wo||'';document.getElementById('pmTanggalPlan').value=String(row.tanggal_plan||'').slice(0,10);document.getElementById('pmStatus').value=row.status||'PLANNED';derivePmPeriod();}
+      if(row){sel.value=row.kode_pop;fillPmPopFields();document.getElementById('pmScheduleId').value=row.id;document.getElementById('pmNoWo').value=row.no_wo||'';document.getElementById('pmPelaksana').value=row.pelaksana||'';document.getElementById('pmTanggalPlan').value=String(row.tanggal_plan||'').slice(0,10);document.getElementById('pmStatus').value=row.status||'PLANNED';derivePmPeriod();}
       else document.getElementById('pmStatus').value='PLANNED';
       wrap.classList.remove('hidden');wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
     }
@@ -3694,6 +3699,7 @@ WHERE tanggal_open IS NULL;</pre>
         if(String(authData?.session?.user?.email||'').toLowerCase()!=='jakban.harjakutim@gmail.com')throw new Error('Sesi Google Admin tidak valid. Login ulang diperlukan.');
         const payload={
           no_wo:document.getElementById('pmNoWo').value.trim().toUpperCase(),
+          pelaksana:document.getElementById('pmPelaksana').value,
           kode_pop:document.getElementById('pmKodePop').value,
           nama_pop:document.getElementById('pmNamaPop').value,
           building:document.getElementById('pmBuilding').value||null,
@@ -3703,7 +3709,7 @@ WHERE tanggal_open IS NULL;</pre>
           triwulan_plan:document.getElementById('pmTriwulanPlan').value||null,
           status:document.getElementById('pmStatus').value
         };
-        if(!payload.no_wo)throw new Error('Nomor WO wajib diisi.');if(!payload.kode_pop||!payload.tanggal_plan)throw new Error('POP dan tanggal plan wajib dipilih.');
+        if(!payload.no_wo)throw new Error('Nomor WO wajib diisi.');if(!payload.pelaksana)throw new Error('Teknisi pelaksana wajib dipilih.');if(!payload.kode_pop||!payload.tanggal_plan)throw new Error('POP dan tanggal plan wajib dipilih.');
         const id=document.getElementById('pmScheduleId').value;
         const result=id?await sb.from('pm_schedule').update(payload).eq('id',id).select().single():await sb.from('pm_schedule').insert(payload).select().single();
         if(result.error)throw result.error;
