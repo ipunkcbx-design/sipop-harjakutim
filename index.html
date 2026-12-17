@@ -2929,7 +2929,25 @@ WHERE tanggal_open IS NULL;</pre>
       }
     }
 
+    function hasActivePmTicketForCurrentTechnician() {
+      const session=appState.authSession||{};
+      if(String(session.role||'').toLowerCase()!=='technician') return true;
+      const email=String(session.username||'').trim().toLowerCase();
+      return !!email&&(appState.data.pm_schedule||[]).some(t=>
+        String(t.pelaksana_email||'').trim().toLowerCase()===email &&
+        ['ASSIGNED','IN_PROGRESS'].includes(String(t.ticket_status||'ASSIGNED').toUpperCase())
+      );
+    }
+
+    function showPmTicketAssignmentWarning() {
+      showToast('Anda belum memiliki penugasan PM ISP. Silakan hubungi Admin untuk mendapatkan tiket pekerjaan.');
+    }
+
     function navigate(viewId) {
+      if(viewId==='formbbpreview'&&!hasActivePmTicketForCurrentTechnician()){
+        showPmTicketAssignmentWarning();
+        return;
+      }
       if (viewId === 'supabase' && (!appState.authSession || appState.authSession.role !== 'admin')) {
         showToast('Menu Supabase & Akun hanya dapat diakses oleh Admin ISP');
         return;
@@ -4542,6 +4560,15 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     function openFormBbNineStep(editId=null,ticketId=null) {
+      const session=appState.authSession||{};
+      if(!editId&&String(session.role||'').toLowerCase()==='technician'){
+        const email=String(session.username||'').trim().toLowerCase();
+        const ticket=(appState.data.pm_schedule||[]).find(t=>String(t.id)===String(ticketId));
+        if(!ticket||String(ticket.pelaksana_email||'').trim().toLowerCase()!==email||!['ASSIGNED','IN_PROGRESS'].includes(String(ticket.ticket_status||'ASSIGNED').toUpperCase())){
+          showPmTicketAssignmentWarning();
+          return;
+        }
+      }
       const modal=document.getElementById('formBbNineStepModal');const frame=document.getElementById('formBbNineStepFrame');if(!modal||!frame)return;
       const row=editId?(appState.data.trx_form_bb||[]).find(r=>String(r.id)===String(editId)):null;if(editId&&!row){showToast('Laporan tidak ditemukan. Sinkronkan data terlebih dahulu.');return;}
       frame.onload=()=>{if(row)frame.contentWindow.postMessage({type:'SIPOP_FORMBB_LOAD_REPORT',row},location.origin);else if(ticketId){const ticket=(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(ticketId));const pop=(appState.data.master_pop||[]).find(p=>String(p.kode_pop)===String(ticket?.kode_pop));if(ticket)frame.contentWindow.postMessage({type:'SIPOP_FORMBB_LOAD_TICKET',ticket,pop},location.origin);}};
