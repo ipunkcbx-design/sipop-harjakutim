@@ -40,6 +40,20 @@
 </style></head><body><div class="toolbar"><div><b>SIPOP • HARJAKUTIM</b><div style="font-size:12px">Laporan PM ISP / Form BB</div></div><button id="pdfBtn">Export PDF</button></div><div id="status" class="status">Memuat laporan dari Supabase...</div><main id="report" class="report"></main><script>
 const safeFilePart=v=>String(v??'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();
 const sb=window.supabase.createClient('https://engyuzaleykweuymexso.supabase.co','sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}),id=new URLSearchParams(location.search).get('id'),$=x=>document.getElementById(x),esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function makeDevicePages(obj,startNum){
+ const get=(prefix,i)=>obj[prefix+' '+i]??'';
+ const rows=[];
+ for(let i=1;i<=20;i++){
+  const type=get('Type Perangkat',i),brand=get('Merk / Hostname Perangkat',i),power=get('Sumber Power Perangkat',i),status=get('Status Perangkat',i),exists=get('Ada Perangkat',i);
+  if(![type,brand,power,status].some(v=>String(v??'').trim())||String(exists).toUpperCase()==='N')continue;
+  rows.push([i,type||'—',brand||'—',power||'—',status||'—']);
+ }
+ if(!rows.length)return {html:'',num:startNum};
+ let html='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">DAFTAR PERANGKAT POP</h2><table class="table device-table"><thead><tr><th style="width:6%">No.</th><th style="width:15%">Tipe Perangkat</th><th style="width:25%">Merk / Hostname</th><th style="width:27%">Sumber Power</th><th style="width:27%">Status Perangkat</th></tr></thead><tbody>';
+ html+=rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+ html+='</tbody></table><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+startNum+'</span></div></section>';
+ return {html,num:startNum+1};
+}
 function makePages(title,rows,num){let html='';for(let i=0;i<rows.length;i+=12){html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">'+esc(title)+'</h2><table class="table"><thead><tr><th style="width:34%">Parameter</th><th>Hasil Pemeriksaan</th></tr></thead><tbody>'+rows.slice(i,i+12).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v||'—')+'</td></tr>').join('')+'</tbody></table><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+num+++'</span></div></section>'}return {html,num}}
 async function load(){try{if(!id)throw Error('ID laporan tidak ditemukan.');const {data:{user}}=await sb.auth.getUser();if(!user)throw Error('Login SIPOP diperlukan untuk membuka laporan.');const {data:d,error}=await sb.from('trx_form_bb').select('*').eq('id',id).single();if(error)throw error;const raw=d.raw_payload||{},photos=raw.photos||{},photoManifest=d.photo_manifest||{},sections=d.form_sections||raw.sections||{};const dateParts=String(d.tanggal_pelaksanaan||'').slice(0,10).split('-');const reportDate=dateParts.length===3?new Date(Number(dateParts[0]),Number(dateParts[1])-1,Number(dateParts[2])).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):(d.tanggal_pelaksanaan||'—');const popName=d.nama_pop||'POP';const woName=d.no_wo||'Tanpa-NO-WO';let html='<section class="page cover cover-bb"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Artwork laporan operasional ISP"><div class="cover-shade"></div><div class="cover-copy"><div class="brand">SIPOP • HARJAKUTIM</div><h1>LAPORAN PREVENTIVE<br>MAINTENANCE ISP</h1><div class="subtitle">FORM BB • PEMERIKSAAN INFRASTRUKTUR POP</div></div><div class="cover-meta"><div class="meta-item"><b>NOMOR WO</b>'+esc(woName)+'</div><div class="meta-item"><b>TANGGAL PELAKSANAAN</b>'+esc(reportDate)+'</div><div class="meta-item"><b>NAMA POP</b>'+esc(popName)+'</div></div><div class="cover-foot">DOKUMEN OPERASIONAL INTERNAL • ID LAPORAN '+esc(d.id)+'</div></section>';
 const docSection=sections.dokumentasi||{};
@@ -65,6 +79,7 @@ for(const stage of reportStages){
  for(const key of stage.keys){
   renderedSectionKeys.add(key);
   const obj=sections[key]||{};
+  if(key==='perangkat'){const p=makeDevicePages(obj,n);html+=p.html;n=p.num;continue;}
   for(const [field,value] of Object.entries(obj)){
    if(String(value??'').trim()!==''&&!photos[field])rows.push([field,value]);
   }
