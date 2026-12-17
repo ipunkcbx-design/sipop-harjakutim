@@ -4388,54 +4388,7 @@ WHERE tanggal_open IS NULL;</pre>
     function exportPmPdf(){
       const year=document.getElementById('pmYearFilter').value,content=document.getElementById('pmPdfReport').innerHTML,w=window.open('','_blank');
       if(!w){showToast('Izinkan pop-up untuk ekspor PDF');return;}
-      w.document.write('<html><head><title>Laporan PM ISP '+year+'</title><style>body{font-family:Arial;padding:20px;color:#172033}h1{font-size:20px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid>div,.bg-white{border:1px solid #ddd;padding:10px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:10px}td,th{border:1px solid #ddd;padding:5px;text-align:left}th{background:#eee}.text-xs{font-size:11px}.text-2xl{font-size:22px;font-weight:bold}.space-y-4>*{margin-bottom:12px}@page{size:A4 landscape;margin:12mm}
-    /* FIX: keep illustration spans as real boxes (older mobile rule used display:contents). */
-    @media (max-width:1023px) {
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon {
-        display:block !important; position:relative !important; visibility:visible !important;
-        grid-row:1 !important; grid-column:1 / -1 !important;
-        width:68px !important;height:68px !important;min-width:68px !important;
-        flex:none !important; margin:0 auto 2px !important; padding:0 !important;
-        border:0 !important;border-radius:50% !important;
-        background-color:transparent !important;
-        background-image:inherit !important;background-repeat:no-repeat !important;
-        background-size:500% 300% !important;
-        box-shadow:none !important; opacity:1 !important;
-      }
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-0 {background-position:0% 0% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-1 {background-position:25% 0% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-2 {background-position:50% 0% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-3 {background-position:75% 0% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-4 {background-position:100% 0% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-5 {background-position:0% 50% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-6 {background-position:25% 50% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-7 {background-position:50% 50% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-8 {background-position:75% 50% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-9 {background-position:100% 50% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-10 {background-position:0% 100% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-11 {background-position:25% 100% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon.sipop-icon-12 {background-position:50% 100% !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul {grid-auto-rows:108px !important;gap:4px 6px !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] {height:108px !important;min-height:108px !important;grid-template-rows:72px 28px 0px !important;gap:1px !important;padding:3px 3px 2px !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.pm-app-label,
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span:not(.sipop-image-icon):not([id]) {
-        display:flex !important;grid-row:2 !important;grid-column:1 / -1 !important;
-        align-items:flex-start !important;justify-content:center !important;
-        width:100% !important;height:28px !important;min-height:0 !important;
-        font-size:11px !important;line-height:1.15 !important;text-align:center !important;
-      }
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span[id],
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.pm-app-badge-slot {display:none !important}
-      #sidebar nav.px-3\\.5.py-4 {gap:10px !important;padding:10px 14px 20px !important}
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li.pm-app-section {height:24px !important;min-height:24px !important}
-    }
-    @media (min-width:1024px) {
-      #sidebar nav.px-3\\.5.py-4 > div > ul > li > button[data-nav] > span.sipop-image-icon {
-        display:block !important;width:38px !important;height:38px !important;min-width:38px !important;
-        background-size:500% 300% !important;background-repeat:no-repeat !important;
-      }
-    }
-</style></head><body><h1>Dashboard Monitoring PM ISP HARJAKUTIM - '+year+'</h1><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p>'+content+'</body></html>');
+      w.document.write('<html><head><title>Laporan PM ISP '+year+'</title><style>body{font-family:Arial;padding:20px;color:#172033}h1{font-size:20px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid>div,.bg-white{border:1px solid #ddd;padding:10px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:10px}td,th{border:1px solid #ddd;padding:5px;text-align:left}th{background:#eee}.text-xs{font-size:11px}.text-2xl{font-size:22px;font-weight:bold}.space-y-4>*{margin-bottom:12px}@page{size:A4 landscape;margin:12mm}</style></head><body><h1>Dashboard Monitoring PM ISP HARJAKUTIM - '+year+'</h1><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p>'+content+'</body></html>');
       w.document.close();w.focus();setTimeout(()=>w.print(),500);
     }
 
