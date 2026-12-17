@@ -1241,6 +1241,27 @@
       #sidebar nav ul > li > button[data-nav] > span[id],
       #sidebar nav ul > li > button[data-nav] > span.w-2 {position:static !important;transform:none !important;margin-left:auto !important;}
     }
+
+    /* Final mobile menu proportions */
+    @media (max-width:1023px) {
+      #sidebar {width:min(92vw,560px) !important;max-width:560px !important;}
+      #sidebar nav {padding:8px 12px 18px !important;gap:5px !important;}
+      #sidebar nav > div {flex:0 0 auto !important;margin:0 !important;padding:0 !important;}
+      #sidebar nav > div > div:first-child {margin:0 0 3px !important;padding:0 5px !important;}
+      #sidebar nav ul {grid-auto-rows:88px !important;gap:0 2px !important;margin:0 !important;padding:0 !important;}
+      #sidebar nav ul > li {height:88px !important;min-height:0 !important;margin:0 !important;padding:0 !important;}
+      #sidebar nav ul > li.pm-app-section {
+        height:23px !important;min-height:23px !important;
+        margin:0 !important;padding:0 !important;
+      }
+      #sidebar nav ul > li.pm-app-section > div {height:23px !important;padding:0 5px !important;margin:0 !important;}
+      #sidebar nav ul > li > button[data-nav] {height:88px !important;min-height:88px !important;padding:1px 1px 0 !important;gap:1px !important;}
+      #sidebar nav ul > li > button[data-nav] .sipop-app-art {
+        width:76px !important;height:76px !important;min-width:76px !important;flex:0 0 76px !important;
+      }
+      #sidebar nav ul > li > button[data-nav] .sipop-app-art svg {width:76px !important;height:76px !important;}
+      #sidebar nav ul > li > button[data-nav] > span:not(.sipop-app-art) {font-size:10px !important;line-height:1.1 !important;}
+    }
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
