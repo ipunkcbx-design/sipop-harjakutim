@@ -3935,6 +3935,10 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     function pmWoForHistory(row) {
+      // Jadwal operasional sudah menyimpan WO langsung; prioritaskan agar tidak
+      // bergantung pada pencocokan tanggal Form BB yang bisa berbeda.
+      const directWo = String(row.no_wo || row.nomor_wo || row.wo || '').trim();
+      if (directWo) return directWo;
       const source = appState.data.trx_form_bb || [];
       const pop = String(row.kode_pop || '').trim().toUpperCase();
       if (!pop) return '-';
