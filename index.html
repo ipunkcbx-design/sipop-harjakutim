@@ -910,10 +910,11 @@
         width: 100vw !important;
         max-width: 100vw !important;
         padding: 24px 28px !important;
-        display: flex;
         align-items: center;
         justify-content: center;
       }
+      #formBbDetailModal.hidden { display: none !important; }
+      #formBbDetailModal:not(.hidden) { display: flex !important; }
       #formBbDetailModal > div {
         width: min(1180px, calc(100vw - 56px)) !important;
         max-width: 1180px !important;
