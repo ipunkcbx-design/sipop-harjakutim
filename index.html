@@ -5647,6 +5647,7 @@ WHERE tanggal_open IS NULL;</pre>
         area: String(p.area || '')
       })).filter(p => p.kode_pop || p.nama_pop);
       event.source?.postMessage({ type: 'SIPOP_FORMBB_MASTER_POP', rows }, event.origin);
+      }
     });
 </script>
 
