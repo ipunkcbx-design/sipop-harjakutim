@@ -4353,6 +4353,7 @@ WHERE tanggal_open IS NULL;</pre>
       const row = (appState.data.trx_form_bb || []).find((r, i) => String(r.id ?? i) === String(id));
       window.currentFormBbReportId = row?.id ?? id;
       if (!row) { showToast('Data laporan tidak ditemukan. Silakan sinkronkan ulang.'); return; }
+      const editButton=document.getElementById('formBbDetailEditButton');if(editButton)editButton.classList.toggle('hidden',!canEditFormBbReport(row));
       const sections = formBbParseObject(row.form_sections);
       const raw = formBbParseObject(row.raw_payload || row.raw);
       const modal = document.getElementById('formBbDetailModal');
@@ -4652,7 +4653,15 @@ WHERE tanggal_open IS NULL;</pre>
       } catch (err) { showToast('Draft gagal disimpan. Periksa ruang penyimpanan browser.'); }
     }
 
-    function editFormBbReport(id) { const session=appState.authSession;if(!session||!['admin','technician'].includes(session.role)||!appState.supabaseClient){showToast('Login Admin/Teknisi dan koneksi Supabase diperlukan.');return;}closeFormBbDetail();openFormBbNineStep(id); }
+    function canEditFormBbReport(row) {
+      const session=appState.authSession||{},email=String(session.username||'').toLowerCase(),role=String(session.role||'').toLowerCase();
+      if(role==='admin')return true;
+      if(role!=='technician'||!email||!row)return false;
+      if(String(row.created_by_email||'').toLowerCase()===email)return true;
+      const ticket=(appState.data.pm_schedule||[]).find(t=>String(t.id)===String(row.ticket_id));
+      return !!ticket&&String(ticket.pelaksana_email||'').toLowerCase()===email;
+    }
+    function editFormBbReport(id) { const session=appState.authSession,row=(appState.data.trx_form_bb||[]).find(r=>String(r.id)===String(id));if(!session||!appState.supabaseClient){showToast('Login dan koneksi Supabase diperlukan.');return;}if(!canEditFormBbReport(row)){showToast('Akses edit hanya untuk Admin atau teknisi yang mengerjakan laporan ini.');return;}closeFormBbDetail();openFormBbNineStep(id); }
     function closeFormBbDetail() {
       const modal = document.getElementById('formBbDetailModal');
       if (modal) modal.classList.add('hidden');
@@ -5862,7 +5871,7 @@ WHERE tanggal_open IS NULL;</pre>
     <div class="max-w-6xl mx-auto my-2 sm:my-5 bg-slate-50 rounded-2xl shadow-2xl overflow-hidden">
       <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-start justify-between gap-3">
         <div class="min-w-0"><div class="text-[10px] uppercase tracking-widest text-indigo-600 font-extrabold">LAPORAN TEKNIS PREVENTIVE MAINTENANCE</div><h2 id="formBbDetailTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 truncate">Detail Laporan PM</h2><p id="formBbDetailSubtitle" class="text-xs text-slate-500 mt-1 break-words"></p></div>
-        <div class="flex items-center gap-2 shrink-0"><button type="button" onclick="editFormBbReport(window.currentFormBbReportId)" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-2 text-sm font-bold text-white">Edit ✎</button><button type="button" onclick="if(window.currentFormBbReportId)window.open('form-bb-report.html?id='+encodeURIComponent(window.currentFormBbReportId),'_blank')" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-sm font-bold text-white">Export PDF ↗</button><button type="button" onclick="closeFormBbDetail()" class="shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button></div>
+        <div class="flex items-center gap-2 shrink-0"><button id="formBbDetailEditButton" type="button" onclick="editFormBbReport(window.currentFormBbReportId)" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-2 text-sm font-bold text-white">Edit ✎</button><button type="button" onclick="if(window.currentFormBbReportId)window.open('form-bb-report.html?id='+encodeURIComponent(window.currentFormBbReportId),'_blank')" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-sm font-bold text-white">Export PDF ↗</button><button type="button" onclick="closeFormBbDetail()" class="shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button></div>
       </div>
       <div class="p-3 sm:p-5 space-y-4">
         <div id="formBbDetailContent" class="space-y-4"></div>
