@@ -84,10 +84,15 @@ const addPhotoEntry=(label,value)=>{
  if(path.startsWith('data:image/')||/^https?:\/\//i.test(path))return;
  if(!photoPathEntries.has(path))photoPathEntries.set(path,String(label||'Dokumentasi foto'));
 };
-for(const [field,value] of Object.entries(photos))addPhotoEntry(field,value);
+const documentationSection=sections.dokumentasi||{};
+const pathLabels=new Map();
+for(const [label,value] of Object.entries(documentationSection)){
+ if(/^foto/i.test(label)&&typeof value==='string'&&value.trim()&&!value.startsWith('data:image/'))pathLabels.set(value.trim(),label);
+}
+for(const [field,value] of Object.entries(photos))addPhotoEntry(pathLabels.get(typeof value==='string'?value:(value?.storage_path||value?.path||''))||field,value);
 for(const [key,value] of Object.entries(photoManifest)){
- const fileName=value?.file_name||value?.filename||'';
- const label=fileName?('Dokumentasi '+key.replace(/_/g,' ')+' • '+fileName):('Dokumentasi '+key.replace(/_/g,' '));
+ const path=value?.storage_path||value?.path||'';
+ const label=pathLabels.get(path)||('Dokumentasi foto '+key.replace(/^recovered_/i,'').replace(/_/g,' '));
  addPhotoEntry(label,value);
 }
 const pics=[],photoErrors=[];
@@ -98,7 +103,7 @@ await Promise.all([...photoPathEntries.entries()].map(async([path,field])=>{
 }));
 pics.sort((a,b)=>a.field.localeCompare(b.field,'id',{numeric:true}));
 for(let i=0;i<pics.length;i+=6){
- html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">DOKUMENTASI FOTO</h2><div class="photos">'+pics.slice(i,i+6).map(p=>'<div class="photo"><img crossorigin="anonymous" loading="eager" src="'+esc(p.url)+'" alt="'+esc(p.field)+'"><p>'+esc(p.field)+'</p></div>').join('')+'</div><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+n+++'</span></div></section>';
+ html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">DOKUMENTASI FOTO</h2><div class="note" style="margin:-8px 0 14px;color:#315675"><b>Kegiatan PM ISP:</b> '+esc(documentationSection.Progress||d.laporan_progress||'Dokumentasi pemeriksaan dan pemeliharaan POP')+'</div><div class="photos">'+pics.slice(i,i+6).map((p,j)=>'<div class="photo"><img crossorigin="anonymous" loading="eager" src="'+esc(p.url)+'" alt="'+esc(p.field)+'"><p>'+esc(/^foto\s*pulih/i.test(p.field)?('Dokumentasi Foto '+p.field.replace(/^foto\s*pulih\s*/i,'')):p.field)+'</p></div>').join('')+'</div><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+n+++'</span></div></section>';
 }
 if(!pics.length)html+='<section class="page"><div class="pagehead"></div><h2 class="pagetitle">DOKUMENTASI FOTO</h2><p class="note">Belum ada foto yang berhasil dimuat dari Storage.</p></section>';
 
