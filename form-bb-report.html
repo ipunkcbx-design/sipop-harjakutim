@@ -82,14 +82,14 @@ const pathLabels=new Map(),photoDescriptions=new Map();
 for(const [label,value] of Object.entries(documentationSection)){
  const textValue=typeof value==='string'?value.trim():'';
  if(/^foto/i.test(label)&&textValue&&!textValue.startsWith('data:image/'))pathLabels.set(textValue,label);
- const descriptionMatch=String(label).match(/(?:keterangan|deskripsi|caption)\\s*(?:foto)?\\s*(\\d+)/i);
+ const descriptionMatch=String(label).match(/(?:keterangan|deskripsi|caption)\s*(?:foto)?\s*(\d+)/i);
  if(descriptionMatch&&textValue&&!textValue.startsWith('data:image/'))photoDescriptions.set(Number(descriptionMatch[1]),textValue);
 }
 const addPhotoEntry=(label,value)=>{
  const path=typeof value==='string'?value:(value?.storage_path||value?.path||value?.url||'');
  if(typeof path!=='string'||!path.trim())return;
  const normalizedPath=path.trim();
- if(normalizedPath.startsWith('data:image/')||/^https?:\\/\\//i.test(normalizedPath))return;
+ if(normalizedPath.startsWith('data:image/')||/^https?:\/\//i.test(normalizedPath))return;
  const suppliedCaption=typeof value==='object'?(value?.caption||value?.description||value?.keterangan||''):'';
  if(!photoPathEntries.has(normalizedPath))photoPathEntries.set(normalizedPath,{label:String(label||'Dokumentasi foto'),caption:String(suppliedCaption||'')});
  else if(suppliedCaption&&!photoPathEntries.get(normalizedPath).caption)photoPathEntries.get(normalizedPath).caption=String(suppliedCaption);
@@ -106,7 +106,7 @@ const pics=[],photoErrors=[];
 await Promise.all([...photoPathEntries.entries()].map(async([path,entry])=>{
  const {data:signed,error}=await sb.storage.from('pm-isp-form-bb-dokumentasi').createSignedUrl(path,3600);
  if(error||!signed?.signedUrl){photoErrors.push({field:entry.label,path,error:error?.message||'URL foto tidak tersedia'});return;}
- const numberMatch=entry.label.match(/(\\d+)/);
+ const numberMatch=entry.label.match(/(\d+)/);
  const photoNumber=numberMatch?Number(numberMatch[1]):pics.length+1;
  pics.push({field:entry.label,caption:entry.caption||photoDescriptions.get(photoNumber)||('Foto '+String(photoNumber).padStart(2,'0')+' • Dokumentasi kegiatan PM ISP'),number:photoNumber,url:signed.signedUrl});
 }));
