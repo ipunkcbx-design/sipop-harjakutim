@@ -4047,7 +4047,18 @@ WHERE tanggal_open IS NULL;</pre>
     }
     function renderPmDetailRows(){
       const year=Number(document.getElementById('pmYearFilter')?.value||2026);
-      const rows=year===2026?(appState.data.pm_history_2026||[]):(appState.data.pm_schedule||[]);
+      const rows=year===2026?[...(appState.data.pm_history_2026||[])]:[...(appState.data.pm_schedule||[])];
+      if(year===2026){
+        const seenDetailKeys=new Set(rows.map(x=>[
+          pmPlanDate(x),String(x.kode_pop||'').trim().toUpperCase()
+        ].join('|')));
+        (appState.data.pm_schedule||[]).forEach(x=>{
+          const d=pmPlanDate(x);
+          if(!d||!d.startsWith('2026-'))return;
+          const key=[d,String(x.kode_pop||'').trim().toUpperCase()].join('|');
+          if(!seenDetailKeys.has(key)){rows.push(x);seenDetailKeys.add(key);}
+        });
+      }
       const query=String(document.getElementById('pmDetailSearch')?.value||'').trim().toLowerCase();
       const filter=document.getElementById('pmDetailStatusFilter')?.value||'ALL';
       const monthFilter=document.getElementById('pmDetailMonthFilter')?.value||'ALL';
