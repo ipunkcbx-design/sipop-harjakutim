@@ -1166,7 +1166,6 @@
                     <span>Overview</span>
                   </button>
                 </li>
-                <li><button onclick="navigate('pm')" data-nav="pm" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600"><span><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h6"/></svg></span><span>Dashboard &amp; Kalender PM</span></button></li>
                 <li>
                   <button onclick="navigate('master')" data-nav="master" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
                     <span class="flex items-center gap-3">
@@ -1198,50 +1197,23 @@
               <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Operasional</div>
               <ul class="space-y-1">
                 <li>
-                  <button onclick="navigate('formbbpreview')" data-nav="formbbpreview" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16M4 12h16M4 19h10M7 2v6m10-6v6"/></svg>
-                    <span>Input PM ISP</span>
-                  </button>
+                  <details id="pmNavigationGroup" open class="group rounded-xl border border-indigo-100 bg-indigo-50/40 overflow-hidden">
+                    <summary class="list-none cursor-pointer flex items-center justify-between gap-2 px-3 py-3 text-sm font-bold text-indigo-800 hover:bg-indigo-50">
+                      <span class="flex items-center gap-3"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="3"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 9h18"/></svg>PM ISP</span>
+                      <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                    </summary>
+                    <ul class="mx-3 mb-3 ml-5 pl-3 border-l-2 border-indigo-100 space-y-1">
+                      <li><button onclick="navigate('pm')" data-nav="pm" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-white"><span>▦</span><span>Dashboard &amp; Kalender</span></button></li>
+                      <li><button onclick="navigate('formbbpreview')" data-nav="formbbpreview" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-white"><span>＋</span><span>Input PM ISP</span></button></li>
+                      <li><button onclick="navigate('formbb')" data-nav="formbb" class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-white"><span class="flex items-center gap-3"><span>▤</span><span>Data &amp; Riwayat PM</span></span><span id="pmTicketNavBadge" class="hidden rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-extrabold text-white">0</span></button></li>
+                      <li><button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-white"><span>ϟ</span><span>Uji Kapasitas Baterai</span></button></li>
+                      <li><button onclick="navigate('temuan')" data-nav="temuan" class="nav-item w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-white"><span class="flex items-center gap-3"><span>⚑</span><span>Temuan &amp; TL</span></span><span id="navTemuanBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-600 tabular-nums">3</span></button></li>
+                    </ul>
+                  </details>
                 </li>
-                <li>
-                  <button onclick="navigate('formbb')" data-nav="formbb" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                    <span>Data &amp; Riwayat PM ISP</span><span id="pmTicketNavBadge" class="hidden rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-extrabold text-white">0</span>
-                  </button>
-                </li>
-                <li>
-                  <button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h18M5 7l1 13h12l1-13M9 7V4h6v3m-5 5v4m4-4v4"/></svg>
-                    <span>PM UGC</span>
-                  </button>
-                </li>
-                <li>
-                  <button onclick="navigate('harian')" data-nav="harian" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span>Report Harian</span>
-                  </button>
-                </li>
-                <li>
-                  <button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
-                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                    <span>Uji Kapasitas Batre</span>
-                  </button>
-                </li>
-                <li>
-                  <button onclick="navigate('temuan')" data-nav="temuan" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
-                    <span class="flex items-center gap-3">
-                      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                      <span>Temuan &amp; TL</span>
-                    </span>
-                    <span id="navTemuanBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-600 tabular-nums">3</span>
-                  </button>
-                </li>
-              <li>
-                <button onclick="navigate('galeri')" data-nav="galeri" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
-                  <span class="flex items-center gap-3"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Dokumentasi POP</span>
-                  <span id="navGaleriBadge" class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">0</span>
-                </button>
-              </li>
+                <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50"><span>◇</span><span>PM UGC</span></button></li>
+                <li><button onclick="navigate('harian')" data-nav="harian" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50"><span>▤</span><span>Report Harian</span></button></li>
+                <li><button onclick="navigate('galeri')" data-nav="galeri" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50"><span class="flex items-center gap-3"><span>▧</span><span>Dokumentasi POP</span></span><span id="navGaleriBadge" class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">0</span></button></li>
               </ul>
             </div>
 
