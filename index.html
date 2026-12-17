@@ -901,6 +901,29 @@
       #view-master .leaflet-container { width: 100% !important; max-width: 100%; }
     }
 
+    /* Form BB edit/input harus berada di atas sidebar desktop. */
+    @media (min-width: 1024px) {
+      #formBbNineStepModal {
+        z-index: 1300 !important;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+      }
+      #formBbNineStepModal > div {
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0 !important;
+      }
+      #formBbNineStepFrame {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+      }
+    }
+
     /* Desktop: modal detail harus berada di atas sidebar dan terpusat di viewport. */
     @media (min-width: 1024px) {
       #formBbDetailModal {
