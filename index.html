@@ -1041,7 +1041,118 @@
       }
     }
 
-  </style>
+  
+    /* SIPOP refreshed visual theme — brighter, softer and consistent across desktop/mobile. */
+    :root {
+      --sipop-blue:#1684e8;
+      --sipop-blue-deep:#1556c0;
+      --sipop-sky:#e8f4ff;
+      --sipop-indigo:#eef0ff;
+      --sipop-mint:#e8fbf2;
+      --sipop-amber:#fff6df;
+      --sipop-rose:#fff0f1;
+      --sipop-ink:#17233b;
+      --sipop-muted:#64748b;
+      --sipop-line:#e5edf7;
+    }
+    body { background:linear-gradient(180deg,#f8fbff 0%,#f2f7ff 55%,#f8fbff 100%) !important; color:var(--sipop-ink); }
+    #mainContent { background:transparent !important; }
+    #sidebar { background:rgba(255,255,255,.97) !important; border-color:#e3ecf8 !important; }
+    #sidebar nav { scrollbar-width:thin; }
+    #sidebar nav > div > div:first-child { color:#8292aa !important; }
+    #sidebar nav ul { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; grid-auto-rows:104px !important; gap:7px !important; }
+    #sidebar nav ul > li { min-width:0 !important; min-height:0 !important; }
+    #sidebar nav ul > li > button[data-nav] {
+      width:100% !important; height:104px !important; min-height:104px !important;
+      padding:7px 4px 5px !important; display:grid !important;
+      grid-template-rows:48px 32px 16px !important; align-content:start !important;
+      justify-items:center !important; align-items:start !important; gap:2px !important;
+      border:1px solid transparent !important; border-radius:16px !important;
+      background:transparent !important; box-shadow:none !important;
+      color:#34445f !important; text-align:center !important; white-space:normal !important;
+      font-size:10px !important; font-weight:650 !important; line-height:1.2 !important;
+    }
+    #sidebar nav ul > li > button[data-nav] > svg,
+    #sidebar nav ul > li > button[data-nav] > span > svg {
+      width:26px !important; height:26px !important; flex:0 0 26px !important;
+      padding:0 !important; color:#1677d2 !important; stroke:#1677d2 !important;
+      background:transparent !important; border:0 !important;
+    }
+    #sidebar nav ul > li > button[data-nav] > svg {
+      width:42px !important; height:42px !important; padding:9px !important;
+      border-radius:50% !important; background:linear-gradient(145deg,#e6f4ff,#f1f4ff) !important;
+      filter:drop-shadow(0 3px 5px rgba(40,115,190,.08));
+    }
+    #sidebar nav ul > li > button[data-nav] > span:not([id]),
+    #sidebar nav ul > li > button[data-nav] > span.flex { display:contents !important; }
+    #sidebar nav ul > li > button[data-nav] > span:not([id]) {
+      width:100% !important; height:32px !important; display:flex !important;
+      align-items:flex-start !important; justify-content:center !important;
+      padding:0 1px !important; margin:0 !important; color:inherit !important;
+      font-size:10px !important; font-weight:650 !important; line-height:1.2 !important;
+      text-align:center !important; overflow-wrap:anywhere !important;
+    }
+    #sidebar nav ul > li > button[data-nav] > span[id] {
+      min-width:22px !important; height:16px !important; display:inline-flex !important;
+      align-items:center !important; justify-content:center !important; margin:0 !important;
+      padding:1px 6px !important; border-radius:999px !important; font-size:9px !important;
+    }
+    #sidebar nav ul > li > button[data-nav].nav-mobile-active {
+      background:#eef5ff !important; border-color:#d7e8ff !important;
+      color:#1556c0 !important; box-shadow:0 4px 12px rgba(38,116,205,.08) !important;
+    }
+    #sidebar nav ul > li.pm-app-section {
+      grid-column:1/-1 !important; height:28px !important; min-height:28px !important;
+      padding:0 !important; align-self:end !important;
+    }
+    #sidebar nav ul > li.pm-app-section > div {
+      height:28px !important; display:flex !important; align-items:center !important;
+      padding:4px 4px 0 !important; color:#8494ad !important;
+      font-size:10px !important; font-weight:800 !important; letter-spacing:.13em !important;
+    }
+    #sidebar nav ul > li > button[data-nav]:active { transform:scale(.97); }
+    /* Distinct gentle color accents for operational and admin icon circles. */
+    #operationalNavGroup nav ul > li > button[data-nav] > svg,
+    #operationalNavGroup > ul > li > button[data-nav] > svg { background:linear-gradient(145deg,#e5f4ff,#eef0ff) !important; }
+    #adminConfigMenuGroup > ul > li > button[data-nav] > svg { background:linear-gradient(145deg,#e9f8f1,#e8f3ff) !important; }
+    #sidebar nav ul > li > button[data-nav] > span > svg { color:#1684e8 !important; }
+    /* Colorful app surfaces and controls across SIPOP pages. */
+    #mainContent .bg-white.rounded-2xl,
+    #mainContent .bg-white.rounded-xl {
+      border-color:#e4edf8 !important;
+      box-shadow:0 5px 20px rgba(38,87,145,.045) !important;
+    }
+    #mainContent button.bg-indigo-600,
+    #mainContent button.bg-blue-600,
+    #mainContent .bg-indigo-600.text-white,
+    #mainContent .bg-blue-600.text-white {
+      background:linear-gradient(135deg,#2563eb,#1684e8) !important;
+      box-shadow:0 5px 14px rgba(37,99,235,.18) !important;
+    }
+    #mainContent .border-indigo-100 { border-color:#dce8ff !important; }
+    #mainContent .bg-indigo-50 { background:#eef4ff !important; }
+    #mainContent .text-indigo-600 { color:#2563c8 !important; }
+    #mainContent input:focus, #mainContent select:focus, #mainContent textarea:focus {
+      outline:none; border-color:#80baff !important;
+      box-shadow:0 0 0 3px rgba(59,130,246,.12) !important;
+    }
+    @media (min-width:1024px) {
+      #sidebar nav ul { display:block !important; }
+      #sidebar nav ul > li > button[data-nav] {
+        display:flex !important; width:100% !important; height:auto !important; min-height:42px !important;
+        grid-template-rows:none !important; flex-direction:row !important; justify-content:flex-start !important;
+        align-items:center !important; gap:10px !important; padding:9px 12px !important;
+        border-radius:12px !important; text-align:left !important; font-size:13px !important;
+      }
+      #sidebar nav ul > li > button[data-nav] > svg {
+        width:18px !important; height:18px !important; padding:0 !important;
+        border-radius:0 !important; background:transparent !important; filter:none !important;
+      }
+      #sidebar nav ul > li > button[data-nav] > span:not([id]),
+      #sidebar nav ul > li > button[data-nav] > span.flex { display:flex !important; flex-direction:row !important; align-items:center !important; gap:10px !important; }
+      #sidebar nav ul > li > button[data-nav] > span[id] { margin-left:auto !important; }
+    }
+</style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
