@@ -900,7 +900,87 @@
       #appShell main section { min-width: 0; }
       #view-master .leaflet-container { width: 100% !important; max-width: 100%; }
     }
-</style>
+
+    /* Form BB detail modal: mobile-first layout correction */
+    #formBbDetailModal { box-sizing: border-box; }
+    #formBbDetailModal > div {
+      width: 100%;
+      max-width: 1120px;
+      min-width: 0;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #formBbDetailModal #formBbDetailContent,
+    #formBbDetailModal #formBbDetailPhotosWrap,
+    #formBbDetailModal #formBbDetailPhotos {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+    #formBbDetailModal #formBbDetailContent > section { width: 100%; min-width: 0; }
+    #formBbDetailModal #formBbDetailContent > section > div:last-child {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+      min-width: 0;
+    }
+    #formBbDetailModal #formBbDetailContent > section > div:last-child > div {
+      min-width: 0;
+      width: 100%;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+    #formBbDetailModal #formBbDetailTitle,
+    #formBbDetailModal #formBbDetailSubtitle { overflow-wrap: anywhere; }
+    @media (max-width: 639px) {
+      #formBbDetailModal { padding: 8px !important; }
+      #formBbDetailModal > div {
+        width: 100%;
+        max-width: none;
+        margin: 0 auto;
+        border-radius: 18px;
+      }
+      #formBbDetailModal > div > div:first-child {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 14px !important;
+      }
+      #formBbDetailModal > div > div:first-child > div:first-child {
+        width: 100%;
+        min-width: 0;
+      }
+      #formBbDetailModal > div > div:first-child > div:last-child {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+        gap: 7px;
+      }
+      #formBbDetailModal > div > div:first-child > div:last-child button {
+        min-width: 0;
+        padding: 10px 5px !important;
+        font-size: 11px !important;
+        white-space: nowrap;
+      }
+      #formBbDetailModal > div > div:nth-child(2) { padding: 12px !important; }
+      #formBbDetailModal #formBbDetailContent > section > div:first-child {
+        padding: 12px 14px !important;
+        font-size: 13px !important;
+      }
+      #formBbDetailModal #formBbDetailContent > section > div:last-child { padding: 4px 14px !important; }
+      #formBbDetailModal #formBbDetailContent > section > div:last-child > div { padding: 10px 0 !important; }
+      #formBbDetailModal #formBbDetailPhotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 640px) {
+      #formBbDetailModal #formBbDetailContent > section > div:last-child {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+  </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
