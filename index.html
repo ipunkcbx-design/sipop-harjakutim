@@ -174,20 +174,28 @@
       #sidebar nav ul li button.nav-mobile-active > span > svg {
         background: linear-gradient(145deg, #075985, #0284c7) !important;
       }
-      /* PM ISP app drawer: airy illustrated icons without rigid icon tiles. */
+      /* Unified Android-style app grid: fixed icon, label and badge baselines for every tile. */
       #operationalNavGroup > ul {
         display: grid !important;
         grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+        grid-auto-rows: 132px !important;
         align-items: stretch !important;
         gap: 8px !important;
       }
-      #operationalNavGroup > ul > li { min-width: 0; }
+      #operationalNavGroup > ul > li { min-width: 0; min-height: 0; }
       #operationalNavGroup > ul > li.pm-app-section {
         grid-column: 1 / -1;
-        padding-top: 8px;
+        grid-row: auto;
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 !important;
+        align-self: end;
       }
       #operationalNavGroup > ul > li.pm-app-section > div {
-        padding: 10px 4px 4px !important;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        padding: 4px 4px 0 !important;
         color: #64748b;
         font-size: 11px !important;
         font-weight: 800;
@@ -195,14 +203,16 @@
         text-transform: uppercase;
       }
       #operationalNavGroup > ul > li > button.pm-app-tile {
-        min-height: 112px !important;
-        height: 100% !important;
-        padding: 12px 5px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important;
-        justify-content: center !important;
-        gap: 7px !important;
+        width: 100% !important;
+        height: 132px !important;
+        min-height: 132px !important;
+        padding: 8px 5px 6px !important;
+        display: grid !important;
+        grid-template-rows: 60px 34px 18px !important;
+        align-content: start !important;
+        justify-items: center !important;
+        align-items: start !important;
+        gap: 2px !important;
         border: 1px solid transparent !important;
         border-radius: 16px !important;
         background: transparent !important;
@@ -212,42 +222,56 @@
         white-space: normal !important;
       }
       #operationalNavGroup .pm-app-icon {
-        display: block !important;
-        width: auto !important;
-        height: 52px !important;
-        min-width: 52px !important;
+        width: 60px !important;
+        height: 60px !important;
+        min-width: 60px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
         padding: 0 !important;
+        margin: 0 auto !important;
         border: 0 !important;
         border-radius: 0 !important;
         background: transparent !important;
         box-shadow: none !important;
-        font-size: 42px !important;
-        line-height: 1.2 !important;
+        font-size: 46px !important;
+        line-height: 1 !important;
         text-align: center !important;
       }
       #operationalNavGroup .pm-app-label {
-        display: block !important;
         width: 100% !important;
-        max-width: 100% !important;
+        height: 34px !important;
+        display: flex !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 0 1px !important;
         color: inherit !important;
-        font-size: 11px !important;
+        font-size: 10px !important;
         font-weight: 650 !important;
-        line-height: 1.3 !important;
+        line-height: 1.25 !important;
         text-align: center !important;
-        overflow-wrap: break-word !important;
+        overflow-wrap: anywhere !important;
       }
-      #operationalNavGroup .pm-app-badge {
-        display: inline-block !important;
-        min-width: 21px !important;
-        margin-top: 1px !important;
-        padding: 2px 7px !important;
+      #operationalNavGroup .pm-app-badge,
+      #operationalNavGroup .pm-app-badge-slot {
+        width: auto !important;
+        min-width: 24px !important;
+        height: 18px !important;
+        min-height: 18px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin: 0 !important;
+        padding: 1px 7px !important;
         border-radius: 999px !important;
         background: #e11d48 !important;
         color: white !important;
         font-size: 10px !important;
         font-weight: 800 !important;
-        line-height: 1.3 !important;
+        line-height: 1 !important;
       }
+      #operationalNavGroup .pm-app-badge-slot { visibility: hidden !important; }
       #operationalNavGroup .pm-app-badge-soft {
         background: #ffe4e6 !important;
         color: #be123c !important;
@@ -260,7 +284,7 @@
       #operationalNavGroup > ul > li > button.pm-app-tile:active {
         transform: scale(.97);
       }
-      #sidebar > div:last-child {
+#sidebar > div:last-child {
         display: none;
       }
     }
@@ -1283,15 +1307,15 @@
               <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Operasional</div>
               <ul class="space-y-1">
                 <li class="pm-app-section"><div>PM ISP</div></li>
-                <li><button onclick="navigate('pm')" data-nav="pm" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">📅</span><span class="pm-app-label">Dashboard &amp; Kalender</span></button></li>
-                <li><button onclick="navigate('formbbpreview')" data-nav="formbbpreview" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">📝</span><span class="pm-app-label">Input PM ISP</span></button></li>
-                <li><button onclick="navigate('formbb')" data-nav="formbb" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">📋</span><span class="pm-app-label">Data &amp; Riwayat PM</span><span id="pmTicketNavBadge" class="pm-app-badge hidden">0</span></button></li>
-                <li><button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">🔋</span><span class="pm-app-label">Uji Kapasitas Baterai</span></button></li>
+                <li><button onclick="navigate('pm')" data-nav="pm" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">📅</span><span class="pm-app-label">Dashboard &amp; Kalender</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('formbbpreview')" data-nav="formbbpreview" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">📝</span><span class="pm-app-label">Input PM ISP</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('formbb')" data-nav="formbb" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">📋</span><span class="pm-app-label">Data &amp; Riwayat PM</span><span id="pmTicketNavBadge" class="pm-app-badge">0</span></button></li>
+                <li><button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">🔋</span><span class="pm-app-label">Uji Kapasitas Baterai</span><span class="pm-app-badge-slot"></span></button></li>
                 <li><button onclick="navigate('temuan')" data-nav="temuan" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">🛠️</span><span class="pm-app-label">Temuan &amp; TL</span><span id="navTemuanBadge" class="pm-app-badge pm-app-badge-soft">64</span></button></li>
                 <li class="pm-app-section"><div>Operasional lainnya</div></li>
-                <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50"><span>🗺️</span><span>PM UGC</span></button></li>
-                <li><button onclick="navigate('harian')" data-nav="harian" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50"><span>📄</span><span>Report Harian</span></button></li>
-                <li><button onclick="navigate('galeri')" data-nav="galeri" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50"><span class="flex items-center gap-3"><span>🖼️</span><span>Dokumentasi POP</span></span><span id="navGaleriBadge" class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">0</span></button></li>
+                <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">🗺️</span><span class="pm-app-label">PM UGC</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('harian')" data-nav="harian" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">📄</span><span class="pm-app-label">Report Harian</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('galeri')" data-nav="galeri" class="nav-item pm-app-tile w-full"><span class="pm-app-icon">🖼️</span><span class="pm-app-label">Dokumentasi POP</span><span id="navGaleriBadge" class="pm-app-badge pm-app-badge-soft">0</span></button></li>
               </ul>
             </div>
 
