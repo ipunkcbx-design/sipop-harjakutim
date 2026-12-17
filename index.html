@@ -1395,6 +1395,7 @@
                 <div id="pmScheduleFormWrap" class="hidden rounded-xl bg-slate-50 border p-3">
                   <form id="pmScheduleForm" onsubmit="savePmSchedule(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     <input type="hidden" id="pmScheduleId">
+                    <label class="text-xs font-semibold text-slate-600">No. WO<input id="pmNoWo" type="text" required maxlength="80" placeholder="Contoh: WP112026053236" class="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm uppercase"></label>
                     <label class="text-xs font-semibold text-slate-600">Pilih POP<select id="pmPopSelect" required onchange="fillPmPopFields()" class="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm"><option value="">Pilih Master POP</option></select></label>
                     <label class="text-xs font-semibold text-slate-600">Kode POP<input id="pmKodePop" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
                     <label class="text-xs font-semibold text-slate-600">Nama POP<input id="pmNamaPop" readonly class="mt-1 w-full rounded-lg border bg-slate-100 px-3 py-2 text-sm"></label>
@@ -3664,7 +3665,7 @@ WHERE tanggal_open IS NULL;</pre>
       const sel=document.getElementById('pmPopSelect');
       sel.innerHTML='<option value="">Pilih Master POP</option>'+(appState.data.master_pop||[]).map(p=>'<option value="'+pmEsc(p.kode_pop)+'">'+pmEsc(p.kode_pop)+' — '+pmEsc(p.nama_pop_lengkap)+'</option>').join('');
       const row=id?(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(id)):null;
-      if(row){sel.value=row.kode_pop;fillPmPopFields();document.getElementById('pmScheduleId').value=row.id;document.getElementById('pmTanggalPlan').value=String(row.tanggal_plan||'').slice(0,10);document.getElementById('pmStatus').value=row.status||'PLANNED';derivePmPeriod();}
+      if(row){sel.value=row.kode_pop;fillPmPopFields();document.getElementById('pmScheduleId').value=row.id;document.getElementById('pmNoWo').value=row.no_wo||'';document.getElementById('pmTanggalPlan').value=String(row.tanggal_plan||'').slice(0,10);document.getElementById('pmStatus').value=row.status||'PLANNED';derivePmPeriod();}
       else document.getElementById('pmStatus').value='PLANNED';
       wrap.classList.remove('hidden');wrap.scrollIntoView({behavior:'smooth',block:'nearest'});
     }
@@ -3692,6 +3693,7 @@ WHERE tanggal_open IS NULL;</pre>
         const {data:authData,error:authError}=await sb.auth.getSession();if(authError)throw authError;
         if(String(authData?.session?.user?.email||'').toLowerCase()!=='jakban.harjakutim@gmail.com')throw new Error('Sesi Google Admin tidak valid. Login ulang diperlukan.');
         const payload={
+          no_wo:document.getElementById('pmNoWo').value.trim().toUpperCase(),
           kode_pop:document.getElementById('pmKodePop').value,
           nama_pop:document.getElementById('pmNamaPop').value,
           building:document.getElementById('pmBuilding').value||null,
@@ -3701,7 +3703,7 @@ WHERE tanggal_open IS NULL;</pre>
           triwulan_plan:document.getElementById('pmTriwulanPlan').value||null,
           status:document.getElementById('pmStatus').value
         };
-        if(!payload.kode_pop||!payload.tanggal_plan)throw new Error('POP dan tanggal plan wajib dipilih.');
+        if(!payload.no_wo)throw new Error('Nomor WO wajib diisi.');if(!payload.kode_pop||!payload.tanggal_plan)throw new Error('POP dan tanggal plan wajib dipilih.');
         const id=document.getElementById('pmScheduleId').value;
         const result=id?await sb.from('pm_schedule').update(payload).eq('id',id).select().single():await sb.from('pm_schedule').insert(payload).select().single();
         if(result.error)throw result.error;
