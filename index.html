@@ -1160,7 +1160,7 @@
                 <li>
                   <button onclick="navigate('formbb')" data-nav="formbb" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                    <span>PM ISP (Form BB)</span>
+                    <span>PM ISP (Form BB)</span><span id="pmTicketNavBadge" class="hidden rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-extrabold text-white">0</span>
                   </button>
                 </li>
                 <li>
@@ -1368,6 +1368,7 @@
           </section>
 
           <section id="view-pm" class="hidden space-y-4">
+            <div id="pmTicketNotice" class="hidden rounded-2xl border border-blue-200 bg-blue-50 p-4"><div class="flex items-start justify-between gap-3"><div><div class="text-sm font-extrabold text-blue-950">Tiket Pekerjaan PM ISP</div><p id="pmTicketNoticeText" class="mt-1 text-xs text-blue-800">Ada pekerjaan yang ditugaskan kepada Anda.</p></div><span id="pmTicketNoticeCount" class="rounded-full bg-blue-700 px-2.5 py-1 text-xs font-bold text-white">0</span></div><button type="button" onclick="navigate('formbb')" class="mt-3 rounded-xl bg-blue-700 px-4 py-2 text-xs font-bold text-white">Buka Pekerjaan Saya →</button></div>
             <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path stroke-linecap="round" d="M16 2.5v4M8 2.5v4M3 9.5h18M8 13h3m-3 4h7"/></svg></div><div><h1 class="text-xl sm:text-2xl font-bold">Dashboard &amp; Kalender PM ISP</h1><p class="text-xs sm:text-sm text-slate-500 mt-1">Histori PM 2026 dan monitoring jadwal berikutnya</p></div></div><div class="flex gap-2"><select id="pmYearFilter" onchange="handlePmYearChange()" class="px-3 py-2 rounded-xl border bg-white text-sm"><option value="2026">Histori 2026</option><option value="2027">Jadwal 2027</option></select><button onclick="exportPmPdf()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Export PDF</button></div></div>
             <div id="pmPdfReport" class="space-y-4">
               <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -2953,7 +2954,8 @@ WHERE tanggal_open IS NULL;</pre>
       if (viewId === 'galeri') renderGaleriView();
       if (viewId === 'pmugc') loadUgcDashboard();
       if (viewId === 'masterlokasi') loadMasterLokasi(false);
-      if (viewId === 'pm') renderPmDashboard();
+      if (viewId === 'pm') { renderPmDashboard(); renderPmMyTickets(); }
+      if (viewId === 'formbb') renderPmMyTickets();
       if (viewId === 'master') {
         // Leaflet perlu menghitung ulang ukuran setelah panel yang semula hidden ditampilkan.
         [120, 450, 900].forEach(delay => setTimeout(() => {
@@ -4235,6 +4237,9 @@ WHERE tanggal_open IS NULL;</pre>
       const email=String(session.username||'').toLowerCase();
       const reports=appState.data.trx_form_bb||[];
       const tickets=(appState.data.pm_schedule||[]).filter(t=>String(t.pelaksana_email||'').toLowerCase()===email).sort((a,b)=>String(b.tanggal_plan||'').localeCompare(String(a.tanggal_plan||'')));
+      const active=tickets.filter(t=>['ASSIGNED','IN_PROGRESS'].includes(t.ticket_status||'ASSIGNED'));
+      const badge=document.getElementById('pmTicketNavBadge');if(badge){badge.textContent=String(active.length);badge.classList.toggle('hidden',!isTech||active.length===0);}
+      const notice=document.getElementById('pmTicketNotice');if(notice){notice.classList.toggle('hidden',!isTech||active.length===0);const textNode=document.getElementById('pmTicketNoticeText'),countNode=document.getElementById('pmTicketNoticeCount');if(textNode)textNode.textContent=active.length+' tiket PM ISP menunggu atau sedang Anda kerjakan.';if(countNode)countNode.textContent=String(active.length);}
       if(!tickets.length){list.innerHTML='<div class="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-sm text-slate-500">Belum ada tiket PM ISP untuk akun ini. Admin perlu membuat jadwal dan menugaskan pekerjaan terlebih dahulu.</div>';return;}
       list.innerHTML=tickets.map(t=>{
         const report=reports.find(r=>String(r.ticket_id||'')===String(t.id));
