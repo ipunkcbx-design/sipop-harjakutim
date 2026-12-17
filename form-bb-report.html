@@ -77,45 +77,64 @@ for(const key of remaining){
  if(rows.length){const p=makePages('DATA TAMBAHAN • '+key.replace(/_/g,' ').toUpperCase(),rows,n);html+=p.html;n=p.num}
 }
 const photoPathEntries=new Map();
-const addPhotoEntry=(label,value)=>{
- let path=typeof value==='string'?value:(value?.storage_path||value?.path||value?.url||'');
- if(typeof path!=='string'||!path.trim())return;
- path=path.trim();
- if(path.startsWith('data:image/')||/^https?:\/\//i.test(path))return;
- if(!photoPathEntries.has(path))photoPathEntries.set(path,String(label||'Dokumentasi foto'));
-};
 const documentationSection=sections.dokumentasi||{};
-const pathLabels=new Map();
+const pathLabels=new Map(),photoDescriptions=new Map();
 for(const [label,value] of Object.entries(documentationSection)){
- if(/^foto/i.test(label)&&typeof value==='string'&&value.trim()&&!value.startsWith('data:image/'))pathLabels.set(value.trim(),label);
+ const textValue=typeof value==='string'?value.trim():'';
+ if(/^foto/i.test(label)&&textValue&&!textValue.startsWith('data:image/'))pathLabels.set(textValue,label);
+ const descriptionMatch=String(label).match(/(?:keterangan|deskripsi|caption)\\s*(?:foto)?\\s*(\\d+)/i);
+ if(descriptionMatch&&textValue&&!textValue.startsWith('data:image/'))photoDescriptions.set(Number(descriptionMatch[1]),textValue);
 }
-for(const [field,value] of Object.entries(photos))addPhotoEntry(pathLabels.get(typeof value==='string'?value:(value?.storage_path||value?.path||''))||field,value);
+const addPhotoEntry=(label,value)=>{
+ const path=typeof value==='string'?value:(value?.storage_path||value?.path||value?.url||'');
+ if(typeof path!=='string'||!path.trim())return;
+ const normalizedPath=path.trim();
+ if(normalizedPath.startsWith('data:image/')||/^https?:\\/\\//i.test(normalizedPath))return;
+ const suppliedCaption=typeof value==='object'?(value?.caption||value?.description||value?.keterangan||''):'';
+ if(!photoPathEntries.has(normalizedPath))photoPathEntries.set(normalizedPath,{label:String(label||'Dokumentasi foto'),caption:String(suppliedCaption||'')});
+ else if(suppliedCaption&&!photoPathEntries.get(normalizedPath).caption)photoPathEntries.get(normalizedPath).caption=String(suppliedCaption);
+};
+for(const [field,value] of Object.entries(photos)){
+ const path=typeof value==='string'?value:(value?.storage_path||value?.path||'');
+ addPhotoEntry(pathLabels.get(path)||value?.label||field,value);
+}
 for(const [key,value] of Object.entries(photoManifest)){
  const path=value?.storage_path||value?.path||'';
- const label=pathLabels.get(path)||('Dokumentasi foto '+key.replace(/^recovered_/i,'').replace(/_/g,' '));
- addPhotoEntry(label,value);
+ addPhotoEntry(pathLabels.get(path)||value?.label||('Foto '+key.replace(/^recovered_/i,'').replace(/_/g,' ')),value);
 }
 const pics=[],photoErrors=[];
-await Promise.all([...photoPathEntries.entries()].map(async([path,field])=>{
+await Promise.all([...photoPathEntries.entries()].map(async([path,entry])=>{
  const {data:signed,error}=await sb.storage.from('pm-isp-form-bb-dokumentasi').createSignedUrl(path,3600);
- if(error||!signed?.signedUrl){photoErrors.push({field,path,error:error?.message||'URL foto tidak tersedia'});return;}
- pics.push({field,url:signed.signedUrl});
+ if(error||!signed?.signedUrl){photoErrors.push({field:entry.label,path,error:error?.message||'URL foto tidak tersedia'});return;}
+ const numberMatch=entry.label.match(/(\\d+)/);
+ const photoNumber=numberMatch?Number(numberMatch[1]):pics.length+1;
+ pics.push({field:entry.label,caption:entry.caption||photoDescriptions.get(photoNumber)||('Foto '+String(photoNumber).padStart(2,'0')+' • Dokumentasi kegiatan PM ISP'),number:photoNumber,url:signed.signedUrl});
 }));
-pics.sort((a,b)=>a.field.localeCompare(b.field,'id',{numeric:true}));
+pics.sort((a,b)=>a.number-b.number||a.field.localeCompare(b.field,'id',{numeric:true}));
 for(let i=0;i<pics.length;i+=6){
- html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">DOKUMENTASI FOTO</h2><div class="note" style="margin:-8px 0 14px;color:#315675"><b>Kegiatan PM ISP:</b> '+esc(documentationSection.Progress||d.laporan_progress||'Dokumentasi pemeriksaan dan pemeliharaan POP')+'</div><div class="photos">'+pics.slice(i,i+6).map((p,j)=>'<div class="photo"><img crossorigin="anonymous" loading="eager" src="'+esc(p.url)+'" alt="'+esc(p.field)+'"><p>'+esc(/^foto\s*pulih/i.test(p.field)?('Dokumentasi Foto '+p.field.replace(/^foto\s*pulih\s*/i,'')):p.field)+'</p></div>').join('')+'</div><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+n+++'</span></div></section>';
+ html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">DOKUMENTASI FOTO</h2><div class="note" style="margin:-8px 0 14px;color:#315675"><b>Kegiatan PM ISP:</b> '+esc(documentationSection.Progress||d.laporan_progress||'Dokumentasi pemeriksaan dan pemeliharaan POP')+'</div><div class="photos">'+pics.slice(i,i+6).map(p=>'<div class="photo"><img crossorigin="anonymous" loading="eager" src="'+esc(p.url)+'" alt="'+esc(p.caption)+'"><p>'+esc(p.caption)+'</p></div>').join('')+'</div><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+n+++'</span></div></section>';
 }
 if(!pics.length)html+='<section class="page"><div class="pagehead"></div><h2 class="pagetitle">DOKUMENTASI FOTO</h2><p class="note">Belum ada foto yang berhasil dimuat dari Storage.</p></section>';
 
 const teamName=d.nama_pelaksana||'Tim Pelaksana PM ISP';
 html+='<section class="page endcover-bb"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Artwork penutup laporan operasional"><div class="cover-shade"></div><div class="end-content"><h2>TERIMA KASIH</h2><p class="end-sub">SIPOP • HARJAKUTIM | LAPORAN PREVENTIVE MAINTENANCE ISP</p><div class="end-meta"><div><b>NOMOR WO</b><span>'+esc(woName)+'</span></div><div><b>TANGGAL PELAKSANAAN</b><span>'+esc(reportDate)+'</span></div><div><b>NAMA POP</b><span>'+esc(popName)+'</span></div><div style="grid-column:1/-1"><b>PELAKSANA</b><span>'+esc(teamName)+'</span></div></div></div><div class="end-foot"><span>PLN ICON PLUS • SIPOP HARJAKUTIM</span><span>DOKUMEN OPERASIONAL INTERNAL • ID '+esc(d.id)+'</span></div></section>';$('report').innerHTML=html;
-$('status').textContent='Laporan berhasil dimuat dari Supabase • ID '+d.id+' • '+pics.length+' foto siap'+(photoErrors.length?' • '+photoErrors.length+' foto gagal diakses':'');
+$('status').textContent='Laporan berhasil dimuat dari Supabase • ID '+d.id+' • '+pics.length+' foto siap'+(photoErrors.length?' • '+photoErrors.length+' foto gagal: '+photoErrors.map(x=>x.field).join(', '):'');
 $('pdfBtn').onclick=async()=>{const b=$('pdfBtn');b.disabled=true;b.textContent='Memuat foto...';try{
  const photoImgs=Array.from(document.querySelectorAll('.photo img'));
  const imageResults=await Promise.all(photoImgs.map(img=>img.complete?Promise.resolve(img.naturalWidth>0):new Promise(resolve=>{img.onload=()=>resolve(true);img.onerror=()=>resolve(false);setTimeout(()=>resolve(img.naturalWidth>0),15000)})));
  const failedImages=imageResults.filter(ok=>!ok).length;
  if(failedImages)throw new Error(failedImages+' foto gagal dimuat. PDF dibatalkan agar dokumentasi tidak hilang.');
  b.textContent='Membuat PDF...';
- await html2pdf().set({margin:0,filename:('Report PM ISP Online - '+safeFilePart(d.no_wo||'Tanpa-NO-WO')+' - '+safeFilePart(reportDate)+' - '+safeFilePart(popName)+'.pdf'),image:{type:'jpeg',quality:.94},html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#fff',windowWidth:1280},jsPDF:{unit:'px',format:[1280,720],orientation:'landscape'},pagebreak:{mode:['css']}}).from($('report')).save()}catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr)}finally{b.disabled=false;b.textContent='Export PDF'}}}catch(e){$('status').textContent='Gagal membuka laporan: '+(e.message||e)}}
+ const reportSource=$('report');
+ const exportClone=reportSource.cloneNode(true);
+ exportClone.removeAttribute('style');
+ exportClone.style.cssText='width:1280px;margin:0;transform:none;transform-origin:top left;position:fixed;left:-20000px;top:0;background:#fff';
+ exportClone.querySelectorAll('.page').forEach(page=>{page.style.width='1280px';page.style.height='720px';page.style.minHeight='720px';page.style.maxHeight='720px';page.style.transform='none';});
+ document.body.appendChild(exportClone);
+ try{
+  const cloneImages=Array.from(exportClone.querySelectorAll('img'));
+  await Promise.all(cloneImages.map(async img=>{if(img.complete&&img.naturalWidth>0)return;await new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,15000)});}));
+  await html2pdf().set({margin:0,filename:('Report PM ISP Online - '+safeFilePart(d.no_wo||'Tanpa-NO-WO')+' - '+safeFilePart(reportDate)+' - '+safeFilePart(popName)+'.pdf'),image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'px',format:[1280,720],orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy']}}).from(exportClone).save();
+ }finally{exportClone.remove();}}catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr)}finally{b.disabled=false;b.textContent='Export PDF'}}}catch(e){$('status').textContent='Gagal membuka laporan: '+(e.message||e)}}
 load();
 </script></body></html>
