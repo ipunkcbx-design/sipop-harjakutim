@@ -2328,7 +2328,7 @@ async function loadUgcDashboard(){
   const {data:reports,error:rErr}=await sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(100);
   if(rErr)throw rErr;
   const ids=(reports||[]).map(r=>r.id);let objects=[],progressRows=[],actions=[],cables=[],dailyUpdates=[],surveyItems=[];
-  if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('*').in('report_id',ids).order('created_at',{ascending:true});if(q.error)throw q.error;objects=q.data||[];const objIds=objects.map(o=>o.id);const [p,a,c,u,v]=await Promise.all([sb.from('trx_pm_ugc_progress').select('*').in('report_id',ids),objIds.length?sb.from('trx_pm_ugc_actions').select('*').in('object_id',objIds):Promise.resolve({data:[],error:null}),objIds.length?sb.from('trx_pm_ugc_cables').select('*').in('object_id',objIds).eq('is_active',true):Promise.resolve({data:[],error:null}),sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan,created_at').in('report_id',ids).order('tanggal_update',{ascending:false}),sb.from('trx_pm_ugc_survey_items').select('*').in('report_id',ids).order('urutan',{ascending:true})]);if(p.error)throw p.error;if(a.error)throw a.error;if(c.error)throw c.error;if(u.error)throw u.error;progressRows=p.data||[];actions=a.data||[];cables=c.data||[];dailyUpdates=u.data||[];surveyItems=v.error?[]:(v.data||[]);}
+  if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('*').in('report_id',ids).order('created_at',{ascending:true});if(q.error)throw q.error;objects=q.data||[];const objIds=objects.map(o=>o.id);const [p,a,c,u,v]=await Promise.all([sb.from('trx_pm_ugc_progress').select('*').in('report_id',ids),objIds.length?sb.from('trx_pm_ugc_actions').select('*').in('object_id',objIds):Promise.resolve({data:[],error:null}),objIds.length?sb.from('trx_pm_ugc_cables').select('*').in('object_id',objIds).eq('is_active',true):Promise.resolve({data:[],error:null}),sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan,created_at').in('report_id',ids).order('tanggal_update',{ascending:false}),sb.from('trx_pm_ugc_survey_items').select('*').in('report_id',ids).order('urutan',{ascending:true})]);if(p.error)throw p.error;if(a.error)throw a.error;if(c.error)throw c.error;if(u.error)throw u.error;if(v.error)throw v.error;progressRows=p.data||[];actions=a.data||[];cables=c.data||[];dailyUpdates=u.data||[];surveyItems=v.data||[];}
   const normalizeProjectStatus=v=>String(v||'').trim().toLowerCase();
   const isClosed=r=>normalizeProjectStatus(r.status_cutover)==='selesai';
   // Project Closed hanya jika status Cutover bernilai Selesai; selain itu tetap aktif.
@@ -2341,7 +2341,14 @@ async function loadUgcDashboard(){
   results.removeAttribute('aria-hidden');
   if(!reports.length){results.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada laporan PM UGC yang tersinkronisasi.</div>';}
   for(const r of reports){
-   let list=objects.filter(o=>o.report_id===r.id);
+   const operationalItems=objects.filter(o=>o.report_id===r.id);
+   const projectSurveyItems=surveyItems.filter(o=>o.report_id===r.id).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
+   const normalizedSurveyItems=projectSurveyItems.map(o=>({...o,jenis_objek:o.jenis_item,kode_objek:o.kode_item,urutan:Number(o.urutan)||0,sumber_data:'Survey'}));
+   const list=[...normalizedSurveyItems];
+   operationalItems.forEach(o=>{
+    const duplicate=list.some(x=>(o.latitude!=null&&o.longitude!=null&&x.latitude!=null&&x.longitude!=null&&Number(o.latitude)===Number(x.latitude)&&Number(o.longitude)===Number(x.longitude))||(String(o.kode_objek||'').trim()&&String(o.kode_objek||'').trim().toLowerCase()===String(x.kode_objek||'').trim().toLowerCase()&&String(o.lokasi||'').trim().toLowerCase()===String(x.lokasi||'').trim().toLowerCase()));
+    if(!duplicate)list.push(o);
+   });
    const updates=dailyUpdates.filter(u=>u.report_id===r.id);
    const updatePoints=[];
    updates.slice().sort((a,b)=>String(a.tanggal_update||'').localeCompare(String(b.tanggal_update||''))).forEach(u=>{
