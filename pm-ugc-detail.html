@@ -77,7 +77,7 @@ function renderFlow(container,objects){
 function renderMap(container,objects){
  const pts=objects.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
  if(!pts.length){container.textContent='Koordinat belum tersedia untuk update ini.';container.className+=' flex items-center justify-center text-sm text-slate-500';return;}
- const map=L.map(container,{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ const map=L.map(container,{scrollWheelZoom:false});container._leaflet_map=map;const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});tiles.addTo(map);
  const ll=pts.map(o=>[Number(o.latitude),Number(o.longitude)]);
  pts.forEach((o,i)=>L.marker(ll[i]).addTo(map).bindPopup('<b>'+(i+1)+'. '+safe(o.kode_objek||o.code||o.jenis_objek||o.type)+'</b><br>'+safe(o.lokasi||o.location||'')+'<br>'+ll[i].join(', ')));
  if(ll.length>1)L.polyline(ll,{color:'#087ca5',weight:4}).addTo(map);map.fitBounds(ll,{padding:[24,24]});
@@ -112,7 +112,7 @@ function createProjectReport(r){
  cover.appendChild(meta);const foot=document.createElement('div');foot.className='ugc-foot';foot.textContent='SIPOP • OPERASIONAL ISP  |  HAR JAKARTA TIMUR';cover.appendChild(foot);
  main.insertBefore(cover,main.firstChild);
  const oldTitle=document.title;document.title='Laporan Project UGC - '+(r.nama_project||'SIPOP');
- setTimeout(()=>{window.dispatchEvent(new Event('resize'));window.print();},900);
+ const maps=[...document.querySelectorAll('.map')].map(x=>x._leaflet_map).filter(Boolean);maps.forEach(m=>{try{m.invalidateSize({animate:false})}catch(e){}});setTimeout(()=>{window.dispatchEvent(new Event('resize'));maps.forEach(m=>{try{m.invalidateSize({animate:false})}catch(e){}});window.print();},1800);
  const cleanup=()=>{cover.remove();document.title=oldTitle;window.removeEventListener('afterprint',cleanup)};
  window.addEventListener('afterprint',cleanup,{once:true});
  setTimeout(cleanup,60000);
