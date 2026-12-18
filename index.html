@@ -1296,6 +1296,34 @@
       #sidebar nav .sipop-image-icon {width:34px !important;height:34px !important;min-width:34px !important;flex-basis:34px !important}
     }
 
+
+    /* Reliable icon fallback: the legacy WebP atlas in the source is malformed
+       (base64 payload length is not divisible by four), so render native emoji glyphs. */
+    @media (max-width:1023px) {
+      #sidebar nav .sipop-image-icon {
+        display:flex!important;align-items:center!important;justify-content:center!important;
+        width:48px!important;height:48px!important;min-width:48px!important;flex:0 0 48px!important;
+        margin:0 auto!important;border:0!important;border-radius:12px!important;
+        background:none!important;background-image:none!important;box-shadow:none!important;
+        font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;
+        font-size:29px!important;line-height:1!important;
+      }
+      #sidebar nav .sipop-image-icon::before {display:block!important;line-height:1!important}
+      #sidebar nav .sipop-icon-0::before {content:"📊"}
+      #sidebar nav .sipop-icon-1::before {content:"🏢"}
+      #sidebar nav .sipop-icon-2::before {content:"📍"}
+      #sidebar nav .sipop-icon-3::before {content:"⚡"}
+      #sidebar nav .sipop-icon-4::before {content:"📅"}
+      #sidebar nav .sipop-icon-5::before {content:"📝"}
+      #sidebar nav .sipop-icon-6::before {content:"📁"}
+      #sidebar nav .sipop-icon-7::before {content:"🔋"}
+      #sidebar nav .sipop-icon-8::before {content:"🔎"}
+      #sidebar nav .sipop-icon-9::before {content:"🛠️"}
+      #sidebar nav .sipop-icon-10::before {content:"📋"}
+      #sidebar nav .sipop-icon-11::before {content:"🖼️"}
+      #sidebar nav .sipop-icon-12::before {content:"⚙️"}
+    }
+
     /* SIPOP mobile menu: compact grid; section rows must size to content. */
     @media (max-width:1023px) {
       #sidebar {width:min(94vw,560px)!important;height:88dvh!important;max-height:88dvh!important}
