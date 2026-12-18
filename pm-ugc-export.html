@@ -123,14 +123,37 @@ async function createProjectReport(r){
 }
 async function downloadProjectPdf(){
  if(!ugcPdfHost)throw new Error('Preview PDF belum siap.');
- if(!window.html2pdf)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PDF tidak dapat dimuat.'));document.head.appendChild(sc);});
+ if(!window.html2pdf)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PDF tidak dapat dimuat.'));document.head.appendChild(sc);});
  const button=el('downloadPdfButton');button.disabled=true;button.textContent='Menyiapkan PDF...';
+ let exportRoot=null;
  try{
   const filename=('Report_Project_UGC_'+(window.ugcCurrentReport?.nama_project||'SIPOP')).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
-  await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:.94},html2canvas:{scale:1.5,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1040},jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},pagebreak:{mode:['css'],avoid:['.map']}}).from(ugcPdfHost).save();
-  el('status').textContent='PDF berhasil dibuat.';
+  exportRoot=ugcPdfHost.cloneNode(true);
+  exportRoot.removeAttribute('id');
+  exportRoot.style.cssText='display:block;position:absolute;left:-12000px;top:0;width:1040px;max-width:none;transform:none;margin:0;padding:0;background:#fff;overflow:visible;box-shadow:none';
+  const cover=exportRoot.querySelector('.ugc-pdf-cover');
+  if(cover){cover.style.cssText+=';width:1040px;height:736px;min-height:736px;max-height:736px;break-after:page;page-break-after:always';}
+  exportRoot.querySelectorAll('.map').forEach((map,i)=>{
+   const panel=document.createElement('div');
+   panel.style.cssText='width:100%;height:190px;border:1px solid #cbd5e1;border-radius:10px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#475569;font:14px Arial,sans-serif;break-inside:avoid;page-break-inside:avoid';
+   panel.textContent='Peta interaktif ditampilkan melalui tautan Google Maps di bagian ini. Gunakan tautan jalur/titik pada laporan untuk membuka peta.';
+   map.replaceWith(panel);
+  });
+  exportRoot.querySelectorAll('#actions,#stagePanel,.no-print').forEach(x=>x.remove());
+  document.body.appendChild(exportRoot);
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const imgs=[...exportRoot.querySelectorAll('img')];
+  await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,10000)})));
+  await html2pdf().set({
+   margin:0,filename,
+   image:{type:'jpeg',quality:.96},
+   html2canvas:{scale:1.35,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1040,windowHeight:736,scrollX:0,scrollY:0},
+   jsPDF:{unit:'px',format:[1040,736],orientation:'landscape',compress:true},
+   pagebreak:{mode:['css','legacy'],avoid:['.card','.node','img','table']}
+  }).from(exportRoot).save();
+  el('status').textContent='PDF berhasil dibuat. Peta interaktif tersedia melalui tautan Google Maps pada laporan.';
  }catch(e){console.error('Create UGC PDF:',e);el('status').textContent='PDF gagal dibuat: '+(e?.message||e);alert('PDF belum berhasil dibuat: '+(e?.message||e));}
- finally{button.disabled=false;button.textContent='Unduh PDF';}
+ finally{if(exportRoot)exportRoot.remove();button.disabled=false;button.textContent='Export PDF';}
 }
 async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
