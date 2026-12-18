@@ -117,7 +117,7 @@ async function load(){
   sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',projectId).order('urutan')
  ]),'Data As-Built / Mapping Core');
  if(ir.error)throw ir.error;if(cr.error)throw cr.error;
- items=(ir.data||[]).map(x=>({...x,key:crypto.randomUUID()}));cores=(cr.data||[]).map(x=>({...x,key:crypto.randomUUID()}));renderItems();renderCores();renderCorePreview();
+ items.splice(0,items.length,...(ir.data||[]).map(x=>({...x,key:crypto.randomUUID()})));cores.splice(0,cores.length,...(cr.data||[]).map(x=>({...x,key:crypto.randomUUID()})));renderItems();renderCores();renderCorePreview();
  step='Membaca flow dari laporan WhatsApp Tahap 1–3';setStatus('Menyusun flow objek...');
  const ur=await timeout(sb.from('trx_pm_ugc_daily_updates').select('tanggal_update,ringkasan').eq('report_id',projectId).order('tanggal_update',{ascending:true}),'Riwayat WhatsApp');
  if(ur.error)throw ur.error;
@@ -128,7 +128,7 @@ async function load(){
  $('flowList').innerHTML=objects.length?objects.map((o,i)=>{const lat=Number(o.latitude),lon=Number(o.longitude),geo=Number.isFinite(lat)&&Number.isFinite(lon)&&o.latitude!==''&&o.longitude!=='';const point=geo?lat+','+lon:'';return '<div class="flex gap-3 border-b border-slate-100 py-2"><b class="text-sky-800">'+(i+1)+'.</b><div class="min-w-0 flex-1"><b>'+esc(o.type||'Objek')+' • '+esc(o.code||'Tanpa ID')+'</b><div class="text-xs text-slate-500">'+esc(o.location||'Lokasi belum dicatat')+'</div>'+(geo?'<a class="text-xs font-bold text-sky-700" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(point)+'">Buka titik di Maps ↗</a>':'<span class="text-xs text-amber-700">Koordinat tidak tersedia</span>')+'</div></div>'}).join(''):'<p class="text-amber-700">Belum ada objek terstruktur pada laporan WhatsApp.</p>';
  const geo=objects.filter(o=>o.latitude!==''&&o.longitude!==''&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
  $('mapsLink').innerHTML=geo.length>=2?'<a class="btn bg-sky-800 text-white" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(geo[0].latitude+','+geo[0].longitude)+'&destination='+encodeURIComponent(geo[geo.length-1].latitude+','+geo[geo.length-1].longitude)+(geo.length>2?'&waypoints='+encodeURIComponent(geo.slice(1,-1).map(o=>o.latitude+','+o.longitude).join('|')):'')+'&travelmode=driving">Buka Jalur Google Maps ('+geo.length+' titik)</a>':'<span class="text-xs text-slate-500">Jalur rute membutuhkan minimal dua titik GPS.</span>';
- if(!items.length&&objects.length){items=objects.map(o=>({key:crypto.randomUUID(),jenis_item:o.type||'Lainnya',kode_item:o.code||'',lokasi:o.location||'',latitude:o.latitude||'',longitude:o.longitude||'',keterangan:Array.isArray(o.activities)?o.activities.join('; '):'',kondisi_akhir:'Baik',status_verifikasi:'Belum Diverifikasi'}));renderItems();}
+ if(!items.length&&objects.length){items.splice(0,items.length,...objects.map(o=>({key:crypto.randomUUID(),jenis_item:o.type||'Lainnya',kode_item:o.code||'',lokasi:o.location||'',latitude:o.latitude||'',longitude:o.longitude||'',keterangan:Array.isArray(o.activities)?o.activities.join('; '):'',kondisi_akhir:'Baik',status_verifikasi:'Belum Diverifikasi'})));renderItems();}
  $('errorPanel').classList.add('hidden');setStatus('Tahap 4 siap digunakan • '+objects.length+' objek dari laporan WhatsApp.');
 }
 $('save').onclick=async()=>{
