@@ -63,7 +63,8 @@ End : 16.00 WIB"></textarea>
 <p class="text-xs text-slate-500">Seluruh input Tahap 3 tersimpan pada project induk yang dipilih. Pastikan nama project di atas sudah benar sebelum menyimpan.</p>
 </main>
 <script>
-const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const SUPABASE_PROJECT_URL='https://engyuzaleykweuymexso.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 let sb=null;
 let id=null;const params=new URLSearchParams(location.search),requestedId=params.get('id'),editUpdateId=params.get('edit_update'),el=x=>document.getElementById(x);let rows=[],deletedIds=[],reports=[],user=null,role=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -268,7 +269,7 @@ async function connect(){
  try{
   stage('Memeriksa library Supabase...');
   if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat. Periksa koneksi CDN.');
-  if(!sb)sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  if(!sb)sb=window.supabase.createClient(SUPABASE_PROJECT_URL.trim(),SUPABASE_PUBLISHABLE_KEY.trim(),{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
   stage('Memeriksa sesi login...');
   const {data,error}=await timed(sb.auth.getSession(),'Pemeriksaan sesi');
   if(error)throw error;
