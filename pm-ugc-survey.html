@@ -61,7 +61,8 @@ function parseWhatsAppObjects(raw){
    if(!coord)continue;
    const desc=body.slice(0,coord.index).replace(/[,:;\-\s]+$/,'').trim();
    let type='Titik Jalur';
-   if(/\bMH\b/i.test(desc))type='MH';else if(/\bJB\b/i.test(desc))type='JB';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';else if(/\bkabel\b/i.test(desc))type='Kabel UGC';
+   const prefix=desc.match(/^\s*(JB|MH|FAT|FDT)\b/i)?.[1]?.toUpperCase();
+   if(prefix)type=prefix;else if(/\bkabel\b/i.test(desc))type='Kabel UGC';else if(/\bJB\b/i.test(desc))type='JB';else if(/\bMH\b/i.test(desc))type='MH';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';
    const codeMatch=desc.match(/\b(?:CKGJ|TNAJ)\s*\d+\b|\b(?:MH|JB|FAT|FDT)[-_][A-Z0-9-]+\b/i);
    const code=codeMatch?codeMatch[0].replace(/\s+/g,' ').toUpperCase():'';
    const location=desc.replace(codeMatch?codeMatch[0]:'','').replace(/^(?:pendataan|lokasi|objek)\s+/i,'').trim()||desc;
@@ -197,7 +198,8 @@ $('save').addEventListener('click',async(ev)=>{
   const {data:existingRoutes,error:er}=await sb.from('trx_pm_ugc_survey_routes').select('id').eq('report_id',id);if(er)throw er;
   if(rows.length){msg.textContent='Menyimpan '+rows.length+' objek...';const {error}=await sb.from('trx_pm_ugc_survey_items').upsert(rows,{onConflict:'id'});if(error)throw error;}
   const surveyStatus=$('surveyStatus').value;
-  const patch={nama_project:$('projectName').value.trim(),area:$('area').value.trim(),instansi_pemohon:$('requester').value.trim()||null,nomor_surat_permintaan:$('letterNo').value.trim()||null,tanggal_permintaan:$('requestDate').value||null,target_selesai:$('targetDate').value||null,tanggal_pelaksanaan:$('planDate').value||new Date().toISOString().slice(0,10),alasan_relocasi:$('reason').value.trim()||null,jalur_lama:$('oldRoute').value.trim()||null,nama_pelaksana:$('surveyTeam').value.trim()||null,tanggal_survey:$('surveyDate').value,status_survey:surveyStatus,status_perencanaan:surveyStatus==='Disetujui Tim'?'Disetujui':surveyStatus==='Perlu Revisi'?'Perlu Revisi':surveyStatus,estimasi_panjang_kabel_m:$('totalLength').value===''?null:Number($('totalLength').value),catatan_survey:$('surveyNotes').value.trim()||null,tahap_aktif:'Perencanaan',updated_at:new Date().toISOString()};
+  const planningStatusMap={'Draft':'Belum Dimulai','Dalam Survey':'Berjalan','Survey Selesai':'Selesai','Disetujui Tim':'Selesai','Perlu Revisi':'Pending'};
+   const patch={nama_project:$('projectName').value.trim(),area:$('area').value.trim(),instansi_pemohon:$('requester').value.trim()||null,nomor_surat_permintaan:$('letterNo').value.trim()||null,tanggal_permintaan:$('requestDate').value||null,target_selesai:$('targetDate').value||null,tanggal_pelaksanaan:$('planDate').value||new Date().toISOString().slice(0,10),alasan_relocasi:$('reason').value.trim()||null,jalur_lama:$('oldRoute').value.trim()||null,nama_pelaksana:$('surveyTeam').value.trim()||null,tanggal_survey:$('surveyDate').value,status_survey:surveyStatus,status_perencanaan:planningStatusMap[surveyStatus]||'Belum Dimulai',estimasi_panjang_kabel_m:$('totalLength').value===''?null:Number($('totalLength').value),catatan_survey:$('surveyNotes').value.trim()||null,tahap_aktif:'Perencanaan',updated_at:new Date().toISOString()};
   msg.textContent='Menyimpan identitas project...';
   const {data:updated,error:he}=await sb.from('trx_pm_ugc_reports').update(patch).eq('id',id).select('id').maybeSingle();if(he)throw he;if(!updated)throw Error('Data project tidak berubah. Periksa hak akses UPDATE (RLS) pada trx_pm_ugc_reports.');
   const keep=rows.map(x=>x.id),obsolete=(existing||[]).filter(x=>!keep.includes(x.id)).map(x=>x.id);
