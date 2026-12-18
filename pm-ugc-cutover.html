@@ -60,7 +60,8 @@ End : 16.00 WIB"></textarea>
 <div id="incidentList" class="space-y-2"><p class="text-xs text-slate-500">Belum ada incident yang diimpor.</p></div>
 </section>
 <section class="card space-y-3"><h2 class="font-extrabold">Catatan Cut Over</h2><p class="text-xs text-slate-500">Satu baris untuk setiap link atau layanan yang terdampak. Isi waktu aktual sesuai kejadian lapangan.</p><div id="rows" class="space-y-3"></div><div class="flex flex-wrap gap-2"><button id="add" class="btn border border-sky-200 bg-sky-50 text-sky-800">+ Tambah Link/Layanan</button><button id="save" class="btn bg-sky-800 text-white">Simpan Data Cut Over</button></div></section>
-<p class="text-xs text-slate-500">Seluruh input Tahap 3 tersimpan pada project induk yang dipilih. Pastikan nama project di atas sudah benar sebelum menyimpan.</p>
+<section class="card space-y-3 border border-emerald-200"><h2 class="font-extrabold text-emerald-900">Penutupan Tahap 3 • Cut Over</h2><p class="text-xs text-slate-600">Tutup Tahap 3 setelah progres Cut Over mencapai 100%, seluruh tiket ICRM sudah Normal/Closed, dan seluruh layanan terdampak Normal/Tidak Terdampak. Setelah ditutup, project berpindah ke Tahap 4 • As-Built & Mapping Core.</p><button id="closeCutover" type="button" class="btn bg-emerald-700 text-white w-full">Tandai Cut Over Selesai & Lanjut Tahap 4</button><p id="closeCutoverStatus" class="text-xs text-slate-600"></p></section>
+ <p class="text-xs text-slate-500">Seluruh input Tahap 3 tersimpan pada project induk yang dipilih. Pastikan nama project di atas sudah benar sebelum menyimpan.</p>
 </main>
 <script>
 const SUPABASE_PROJECT_URL='https://engyuzaleykweuymexso.supabase.co';
@@ -246,6 +247,39 @@ el('rows').addEventListener('change',e=>{const card=e.target.closest('[data-key]
 el('rows').addEventListener('click',e=>{const k=e.target.dataset.remove;if(k){{const gone=rows.find(x=>x.key===k);if(gone?.id)deletedIds.push(gone.id);rows=rows.filter(x=>x.key!==k);render()}}});
 el('add').type='button';el('add').onclick=()=>{addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});el('status').textContent='Baris layanan baru ditambahkan. Isi detail lalu tekan Simpan Data Cut Over.';el('status').className='text-xs text-sky-700';};
 el('save').type='button';
+el('closeCutover').onclick=async()=>{
+  const btn=el('closeCutover'),msg=el('closeCutoverStatus');btn.disabled=true;btn.textContent='Memeriksa syarat penutupan...';msg.textContent='';
+  try{
+   if(!id)throw Error('Pilih project induk terlebih dahulu.');
+   const {data:{session},error:se}=await sb.auth.getSession();if(se)throw se;if(!session)throw Error('Sesi login tidak aktif. Silakan login kembali.');
+   const [projectRes,updatesRes,incidentsRes,servicesRes]=await Promise.all([
+    sb.from('trx_pm_ugc_reports').select('id,status_cutover').eq('id',id).single(),
+    sb.from('trx_pm_ugc_daily_updates').select('tanggal_update,ringkasan').eq('report_id',id).order('tanggal_update',{ascending:false}),
+    sb.from('trx_pm_ugc_incident_impacts').select('incident_id,status_tiket').eq('report_id',id),
+    sb.from('trx_pm_ugc_service_impacts').select('link_id,status_layanan').eq('report_id',id)
+   ]);
+   for(const q of [projectRes,updatesRes,incidentsRes,servicesRes])if(q.error)throw q.error;
+   const isCutover=u=>{let p=u.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}const stage=String(p.tahap||p.stage||'').toLowerCase().replace(/[\s_-]/g,'');const job=String(p.job||p.summary?.pekerjaan||'').toLowerCase();return stage==='cutover'||job.includes('cut over')||job.includes('cutover')};
+   const latest=(updatesRes.data||[]).filter(isCutover).sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')))[0];
+   if(!latest)throw Error('Belum ada laporan pelaksanaan Cut Over dari WhatsApp.');
+   let payload=latest.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}
+   const progress=String(payload.summary?.cut_over||'').match(/(\d+(?:[.,]\d+)?)\s*%/);
+   if(!progress||Number(progress[1].replace(',','.'))<100)throw Error('Progres Cut Over belum 100%. Progres terakhir: '+(payload.summary?.cut_over||'belum terbaca')+'.');
+   const incidents=incidentsRes.data||[];
+   const pendingIncidents=incidents.filter(x=>!['normal','closed'].includes(String(x.status_tiket||'').trim().toLowerCase()));
+   if(pendingIncidents.length)throw Error(pendingIncidents.length+' tiket ICRM belum Normal/Closed. Perbarui status tiket terlebih dahulu.');
+   const services=servicesRes.data||[];
+   const pendingServices=services.filter(x=>!['normal','tidak terdampak'].includes(String(x.status_layanan||'').trim().toLowerCase()));
+   if(pendingServices.length)throw Error(pendingServices.length+' layanan masih belum Normal/Tidak Terdampak. Perbarui status layanan terlebih dahulu.');
+   if(String(projectRes.data.status_cutover||'').toLowerCase()==='selesai'){msg.textContent='Cut Over sudah ditutup sebelumnya.';return;}
+   if(!confirm('Tutup Tahap 3 Cut Over dan pindahkan project ke Tahap 4 • Penyelesaian?'))return;
+   const {error:upErr}=await sb.from('trx_pm_ugc_reports').update({status_cutover:'Selesai',tahap_aktif:'Penyelesaian',status_penyelesaian:'Belum Dimulai',status_project:'Monitoring'}).eq('id',id);
+   if(upErr)throw upErr;
+   msg.textContent='Tahap 3 berhasil ditutup. Membuka Tahap 4...';msg.className='text-xs font-semibold text-emerald-700';
+   location.href='pm-ugc-completion.html?id='+encodeURIComponent(id);
+  }catch(e){msg.textContent='Belum bisa ditutup: '+(e.message||String(e));msg.className='text-xs font-semibold text-rose-700';}
+  finally{btn.disabled=false;btn.textContent='Tandai Cut Over Selesai & Lanjut Tahap 4';}
+ };
 el('save').onclick=async()=>{
  const btn=el('save'),original=btn.textContent;btn.disabled=true;btn.textContent='Menyimpan...';
  try{
