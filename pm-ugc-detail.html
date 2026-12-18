@@ -2,7 +2,33 @@
 <html lang="id"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Detail Pekerjaan PM UGC • SIPOP</title>
 <script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>body{background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:14px}.map{height:260px;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden}.node{min-width:125px;max-width:180px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;padding:10px;text-align:center;font-size:12px}.arrow{font-size:20px;color:#0284c7;font-weight:bold;align-self:center}@media print{body{background:#fff!important}#actions,#stagePanel,#status{display:none!important}main{max-width:none!important;padding:0!important}.card,header{break-inside:avoid;box-shadow:none!important}.map{height:230px!important}} </style></head>
+<style>body{background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:14px}.map{height:260px;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden}.node{min-width:125px;max-width:180px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;padding:10px;text-align:center;font-size:12px}.arrow{font-size:20px;color:#0284c7;font-weight:bold;align-self:center}@media print{body{background:#fff!important}#actions,#stagePanel,#status{display:none!important}main{max-width:none!important;padding:0!important}.card,header{break-inside:avoid;box-shadow:none!important}.map{height:230px!important}} </style><style id="ugc-project-pdf-style">
+@media print{
+ @page{size:13.333in 7.5in;margin:0}
+ html,body{background:#fff!important;margin:0!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ body{font-family:Arial,Helvetica,sans-serif!important;color:#172b45!important}
+ main{display:block!important;width:1280px!important;max-width:none!important;margin:0!important;padding:0 0 24px!important}
+ #actions,#stagePanel,#status,.no-print{display:none!important}
+ #content{display:block!important}
+ #content>.card,#content>section{break-inside:avoid-page;page-break-inside:avoid;margin:0 0 18px!important;border:1px solid #d5deea!important;border-radius:10px!important;padding:28px 36px!important;box-shadow:none!important}
+ #content h2{color:#123d68!important}
+ .map{height:330px!important;min-height:330px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .node{min-width:125px!important;background:#f0f9ff!important;border-color:#8bc9e8!important}
+ a{color:#075b8f!important;text-decoration:none!important}
+ .ugc-print-cover{width:1280px;height:720px;position:relative;overflow:hidden;page-break-after:always;break-after:page;background:#06315f;color:#fff}
+ .ugc-print-cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .ugc-print-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,38,73,.78),rgba(4,38,73,.28) 72%,rgba(4,38,73,.08))}
+ .ugc-print-cover .ugc-cover-copy{position:absolute;z-index:2;left:72px;top:72px;width:690px}
+ .ugc-print-cover .ugc-brand{display:inline-block;background:#ffffffdf;color:#0879b9;padding:12px 18px;border-radius:5px;font-size:20px;font-weight:900;letter-spacing:1px;margin-bottom:58px}
+ .ugc-print-cover .ugc-kicker{display:inline-block;background:#ffd629;color:#082b52;padding:9px 18px;font-weight:900;font-size:18px;letter-spacing:1px;margin-bottom:16px}
+ .ugc-print-cover h1{font-size:64px;line-height:1.02;margin:0 0 18px;color:#fff;font-weight:900;text-transform:uppercase;text-shadow:0 2px 5px #062b50}
+ .ugc-print-cover .ugc-sub{font-size:22px;line-height:1.35;color:#fff;font-weight:700;border-left:7px solid #ffd629;padding:7px 14px;background:#06315f88}
+ .ugc-print-cover .ugc-meta{position:absolute;z-index:2;left:0;right:0;bottom:0;min-height:130px;background:linear-gradient(105deg,#063765ee,#075c91e8 68%,#07345de8);padding:25px 70px;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:24px;align-items:center}
+ .ugc-print-cover .ugc-meta b{display:block;color:#ffdf36;font-size:13px;letter-spacing:1px;margin-bottom:8px}
+ .ugc-print-cover .ugc-meta span{font-size:17px;font-weight:700;color:#fff;overflow-wrap:anywhere}
+ .ugc-print-cover .ugc-foot{position:absolute;z-index:3;bottom:10px;left:70px;font-size:10px;letter-spacing:1px;color:#d9efff}
+}
+</style></head>
 <body><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
 <div class="flex items-center justify-between"><a href="index.html#pmugc" class="text-sm font-bold text-sky-800">← Kembali ke daftar pekerjaan</a><span class="text-[10px] font-bold text-slate-400">SIPOP • PM UGC</span></div>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Detail pekerjaan</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
@@ -73,6 +99,24 @@ function renderGoogleMapsRoute(container,points){
  container.appendChild(box);
 }
 
+function createProjectReport(r){
+ const main=document.querySelector('main');if(!main)return;
+ const cover=document.createElement('section');cover.className='ugc-print-cover';
+ const art=document.createElement('img');art.src='assets/cover_gangguan_fot_repo_asset.jpg';art.alt='Cover laporan operasional SIPOP';cover.appendChild(art);
+ const copy=document.createElement('div');copy.className='ugc-cover-copy';
+ copy.innerHTML='<div class="ugc-brand">DANANTARA INDONESIA&nbsp;&nbsp; | &nbsp;&nbsp;PLN ICON PLUS</div><div class="ugc-kicker">LAPORAN OPERASIONAL PROJECT</div><h1>PROJECT UGC</h1><div class="ugc-sub">Laporan pelaksanaan relokasi dan penataan jalur jaringan fiber optik</div>';
+ cover.appendChild(copy);
+ const meta=document.createElement('div');meta.className='ugc-meta';
+ const items=[['NAMA PROJECT',r.nama_project||'-'],['AREA / LOKASI',r.area||'-'],['TANGGAL PELAKSANAAN',r.tanggal_pelaksanaan?new Date(r.tanggal_pelaksanaan+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-']];
+ items.forEach(([k,v])=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=k;const span=document.createElement('span');span.textContent=v;d.append(b,span);meta.appendChild(d)});
+ cover.appendChild(meta);const foot=document.createElement('div');foot.className='ugc-foot';foot.textContent='SIPOP • OPERASIONAL ISP  |  HAR JAKARTA TIMUR';cover.appendChild(foot);
+ main.insertBefore(cover,main.firstChild);
+ const oldTitle=document.title;document.title='Laporan Project UGC - '+(r.nama_project||'SIPOP');
+ setTimeout(()=>{window.dispatchEvent(new Event('resize'));window.print();},900);
+ const cleanup=()=>{cover.remove();document.title=oldTitle;window.removeEventListener('afterprint',cleanup)};
+ window.addEventListener('afterprint',cleanup,{once:true});
+ setTimeout(cleanup,60000);
+}
 async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
  ensureSupabase();
@@ -106,7 +150,7 @@ async function load(){
  const cutover=actionLink('pm-ugc-cutover.html?id='+encodeURIComponent(id),'Edit Tahap 3 • Cut Over',actionClass+' border-violet-200 bg-violet-50 text-violet-800');
  const completion=actionLink('pm-ugc-completion.html?id='+encodeURIComponent(id),'Edit Tahap 4 • Penyelesaian',actionClass+' border-amber-200 bg-amber-50 text-amber-800');
  const evidence=actionLink('pm-ugc-completion-evidence.html?id='+encodeURIComponent(id),'Dokumentasi Foto Akhir',actionClass+' border-emerald-200 bg-emerald-50 text-emerald-800');
- const pdf=document.createElement('button');pdf.type='button';pdf.className=actionClass+' border-slate-200 bg-slate-900 text-white';pdf.textContent='Export PDF Project';pdf.onclick=()=>{const oldTitle=document.title;document.title='Laporan UGC - '+(r.nama_project||id);window.print();setTimeout(()=>{document.title=oldTitle},1500);};
+ const pdf=document.createElement('button');pdf.type='button';pdf.className=actionClass+' border-slate-200 bg-slate-900 text-white';pdf.textContent='Create Report Project';pdf.onclick=()=>createProjectReport(r);
  const close=document.createElement('button');close.type='button';close.className=actionClass+' border-rose-200 bg-rose-50 text-rose-800';close.textContent='Closed Project';
  const stagesComplete=stageFields.every(k=>String(r[k]||'').toLowerCase()==='selesai');close.disabled=!stagesComplete||String(r.status_project||'').toLowerCase()==='closed';close.title=stagesComplete?'Tutup project setelah konfirmasi.':'Selesaikan keempat tahap terlebih dahulu.';
  close.onclick=async()=>{if(!confirm('Tutup project ini? Project akan ditandai Closed dan tidak lagi dianggap aktif.'))return;close.disabled=true;try{const patch={status_project:'Closed',status:'Submitted',submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()};const result=await sb.from('trx_pm_ugc_reports').update(patch).eq('id',id).select('id').maybeSingle();if(result.error)throw result.error;if(!result.data?.id)throw new Error('Tidak ada data yang diperbarui. Periksa izin akses.');el('status').textContent='Project berhasil ditutup.';alert('Project berhasil ditandai Closed.');location.reload();}catch(e){el('status').textContent='Gagal menutup project: '+e.message;alert('Gagal menutup project: '+e.message);close.disabled=false;}};
