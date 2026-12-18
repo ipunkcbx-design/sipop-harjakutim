@@ -60,17 +60,77 @@ function bindRows(container,list,delList,attr){$(container).addEventListener('in
 bindRows('items',items,deletedItems,'data-del-item');bindRows('cores',cores,deletedCores,'data-del-core');
 $('addItem').onclick=()=>addItem();$('addCore').onclick=()=>{addCore();renderCoreFlow()};
 function nullableNum(v){return v===''||v==null?null:Number(v)}
-async function load(){if(!id)throw Error('ID project tidak ditemukan.');const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');sessionUser=session.user;
-const {data:p,error:pe}=await sb.from('trx_pm_ugc_reports').select('nama_project,area,tanggal_pelaksanaan,tanggal_penyelesaian,jalur_asbuilt,catatan_verifikasi_asbuilt,status_verifikasi_asbuilt').eq('id',id).single();if(pe)throw pe;
-$('project').textContent=(p.nama_project||p.area||'Project UGC')+' • '+(p.tanggal_pelaksanaan||'');$('back').href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(id);$('detail').href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(id);$('evidence').href='pm-ugc-completion-evidence.html?id='+encodeURIComponent(id);
-$('finishDate').value=p.tanggal_penyelesaian||'';$('route').value=p.jalur_asbuilt||'';$('notes').value=p.catatan_verifikasi_asbuilt||'';$('verifyStatus').value=p.status_verifikasi_asbuilt||'Belum Diverifikasi';
-const [a,b,u]=await Promise.all([sb.from('trx_pm_ugc_asbuilt_items').select('*').eq('report_id',id).order('urutan'),sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan'),sb.from('trx_pm_ugc_daily_updates').select('tanggal_update,ringkasan').eq('report_id',id).order('tanggal_update',{ascending:true})]);if(a.error)throw a.error;if(b.error)throw b.error;if(u.error)throw u.error;
-const autoObjects=[],seen=new Map();(u.data||[]).forEach(up=>{let payload=up.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}(payload.objects||[]).forEach(o=>{const key=String(o.code||[o.type,o.latitude,o.longitude].join('|')).trim();if(!key)return;const prev=seen.get(key)||{};seen.set(key,{...prev,...o,_date:up.tanggal_update});});});autoObjects.push(...seen.values());
-const geo=autoObjects.filter(o=>Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))&&o.latitude!==''&&o.longitude!=='');
-$('flowAuto').innerHTML=autoObjects.length?autoObjects.map((o,i)=>{const coord=Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))?Number(o.latitude)+','+Number(o.longitude):'';const map=coord?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coord):'';return '<div class="flex items-start gap-2 border-b border-slate-100 py-2"><b class="text-sky-800">'+(i+1)+'.</b><div class="min-w-0 flex-1"><b>'+(esc(o.type||'Objek'))+' • '+esc(o.code||'Tanpa ID')+'</b><div class="text-xs text-slate-500">'+esc(o.location||'Lokasi belum dicatat')+'</div>'+(coord?'<a class="text-xs font-semibold text-sky-700" target="_blank" rel="noopener" href="'+map+'">Lihat titik GPS ↗</a>':'<span class="text-xs text-amber-700">Koordinat belum tersedia</span>')+'</div></div>'}).join(''):'<span class="text-sm text-amber-700">Belum ada data objek pada laporan WhatsApp.</span>';
-$('routeAuto').innerHTML='';if(geo.length>=2){const coords=geo.map(o=>Number(o.latitude)+','+Number(o.longitude));const url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(coords[0])+'&destination='+encodeURIComponent(coords[coords.length-1])+(coords.length>2?'&waypoints='+encodeURIComponent(coords.slice(1,-1).join('|')):'')+'&travelmode=driving';const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.className='btn bg-sky-800 text-white';link.textContent='Buka Jalur Google Maps ('+geo.length+' titik)';$('routeAuto').appendChild(link);}else{$('routeAuto').textContent='Jalur otomatis belum dapat dibuat: koordinat GPS kurang dari 2 titik.'}
-$('oldRouteInfo').textContent='Jalur lama tercatat: '+(p.jalur_lama||'Belum dicatat')+'. Jalur baru hasil survey: '+(p.jalur_baru||'Belum ada deskripsi jalur baru di data survey')+'.';
-items=(a.data||[]).map(x=>({key:crypto.randomUUID(),...x}));cores=(b.data||[]).map(x=>({key:crypto.randomUUID(),...x}));if(!items.length&&autoObjects.length){items=autoObjects.map(o=>({key:crypto.randomUUID(),jenis_item:o.type||'Lainnya',kode_item:o.code||'',lokasi:o.location||'',latitude:o.latitude||'',longitude:o.longitude||'',keterangan:(o.activities||[]).join('; '),kondisi_akhir:'Baik',status_verifikasi:'Belum Diverifikasi'}));renderItems();}else if(!items.length)addItem();else renderItems();if(!cores.length)addCore();else renderCores();renderCoreFlow();$('status').textContent='Data project dan flow WhatsApp berhasil dimuat.'}
+async function load(){
+ if(!id)throw Error('ID project tidak ditemukan.');
+ $('status').textContent='Memuat data project...';
+ const {data:{session},error:sessionError}=await sb.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!session)throw Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
+ sessionUser=session.user;
+ const {data:p,error:pe}=await sb.from('trx_pm_ugc_reports').select('nama_project,area,tanggal_pelaksanaan,tanggal_penyelesaian,jalur_lama,jalur_baru,jalur_asbuilt,catatan_verifikasi_asbuilt,status_verifikasi_asbuilt').eq('id',id).single();
+ if(pe)throw pe;
+ $('project').textContent=(p.nama_project||p.area||'Project UGC')+' • '+(p.tanggal_pelaksanaan||'');
+ $('back').href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(id);
+ $('detail').href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(id);
+ $('evidence').href='pm-ugc-completion-evidence.html?id='+encodeURIComponent(id);
+ $('finishDate').value=p.tanggal_penyelesaian||'';
+ $('route').value=p.jalur_asbuilt||'';
+ $('notes').value=p.catatan_verifikasi_asbuilt||'';
+ $('verifyStatus').value=p.status_verifikasi_asbuilt||'Belum Diverifikasi';
+ $('flowAuto').textContent='Memuat daftar objek dan koordinat...';
+ const [a,b]=await Promise.all([
+  sb.from('trx_pm_ugc_asbuilt_items').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan')
+ ]);
+ if(a.error)throw new Error('Gagal memuat inventaris As-Built: '+a.error.message);
+ if(b.error)throw new Error('Gagal memuat Data Core: '+b.error.message);
+ items=(a.data||[]).map(x=>({key:crypto.randomUUID(),...x}));
+ cores=(b.data||[]).map(x=>({key:crypto.randomUUID(),...x}));
+ // Render saved forms immediately; WhatsApp history is supplemental and must not block Tahap 4.
+ if(!items.length)addItem();else renderItems();
+ if(!cores.length)addCore();else renderCores();
+ renderCoreFlow();
+ $('status').textContent='Form Tahap 4 siap digunakan. Memuat flow WhatsApp...';
+ try{
+  const {data:u,error:ue}=await sb.from('trx_pm_ugc_daily_updates').select('tanggal_update,ringkasan').eq('report_id',id).order('tanggal_update',{ascending:true});
+  if(ue)throw ue;
+  const seen=new Map();
+  (u||[]).forEach(up=>{
+   let payload=up.ringkasan||{};
+   if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}
+   (Array.isArray(payload.objects)?payload.objects:[]).forEach(o=>{
+    const key=String(o.code||[o.type,o.latitude,o.longitude].join('|')).trim();
+    if(!key)return;
+    const prev=seen.get(key)||{};
+    seen.set(key,{...prev,...o,_date:up.tanggal_update});
+   });
+  });
+  const autoObjects=[...seen.values()];
+  const geo=autoObjects.filter(o=>o.latitude!==''&&o.longitude!==''&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
+  $('flowAuto').innerHTML=autoObjects.length?autoObjects.map((o,i)=>{
+   const coord=Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))?Number(o.latitude)+','+Number(o.longitude):'';
+   const map=coord?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coord):'';
+   return '<div class="flex items-start gap-2 border-b border-slate-100 py-2"><b class="text-sky-800">'+(i+1)+'.</b><div class="min-w-0 flex-1"><b>'+esc(o.type||'Objek')+' • '+esc(o.code||'Tanpa ID')+'</b><div class="text-xs text-slate-500">'+esc(o.location||'Lokasi belum dicatat')+'</div>'+(coord?'<a class="text-xs font-semibold text-sky-700" target="_blank" rel="noopener" href="'+map+'">Lihat titik GPS ↗</a>':'<span class="text-xs text-amber-700">Koordinat belum tersedia</span>')+'</div></div>';
+  }).join(''):'<span class="text-sm text-amber-700">Belum ada data objek pada laporan WhatsApp.</span>';
+  $('routeAuto').innerHTML='';
+  if(geo.length>=2){
+   const coords=geo.map(o=>Number(o.latitude)+','+Number(o.longitude));
+   const url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(coords[0])+'&destination='+encodeURIComponent(coords[coords.length-1])+(coords.length>2?'&waypoints='+encodeURIComponent(coords.slice(1,-1).join('|')):'')+'&travelmode=driving';
+   const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.className='btn bg-sky-800 text-white';link.textContent='Buka Jalur Google Maps ('+geo.length+' titik)';$('routeAuto').appendChild(link);
+  }else $('routeAuto').textContent='Jalur Google Maps belum tersedia: minimal dua koordinat GPS diperlukan.';
+  $('oldRouteInfo').textContent='Jalur lama: '+(p.jalur_lama||'Belum dicatat')+'. Jalur survey baru: '+(p.jalur_baru||'Belum dicatat')+'.';
+  // Add WhatsApp objects to inventory only when no saved As-Built inventory exists.
+  if(!(a.data||[]).length&&autoObjects.length){
+   items=autoObjects.map(o=>({key:crypto.randomUUID(),jenis_item:o.type||'Lainnya',kode_item:o.code||'',lokasi:o.location||'',latitude:o.latitude||'',longitude:o.longitude||'',keterangan:(o.activities||[]).join('; '),kondisi_akhir:'Baik',status_verifikasi:'Belum Diverifikasi'}));
+   renderItems();
+  }
+  $('status').textContent='Form Tahap 4 siap digunakan. Flow '+autoObjects.length+' objek dimuat.';
+ }catch(flowError){
+  $('flowAuto').innerHTML='<span class="text-sm text-amber-700">Flow otomatis belum dapat dimuat: '+esc(flowError.message||String(flowError))+'. Form As-Built dan Data Core tetap bisa digunakan.</span>';
+  $('oldRouteInfo').textContent='Jalur lama: '+(p.jalur_lama||'Belum dicatat')+'. Jalur survey baru: '+(p.jalur_baru||'Belum dicatat')+'.';
+  $('status').textContent='Form Tahap 4 siap digunakan; data flow WhatsApp perlu diperiksa.';
+ }
+}
 $('save').onclick=async()=>{const btn=$('save');btn.disabled=true;try{
 const summary={tanggal_penyelesaian:$('finishDate').value||null,jalur_asbuilt:$('route').value||null,catatan_verifikasi_asbuilt:$('notes').value||null,status_verifikasi_asbuilt:$('verifyStatus').value,updated_at:new Date().toISOString()};
 const {error:pe}=await sb.from('trx_pm_ugc_reports').update(summary).eq('id',id);if(pe)throw pe;
