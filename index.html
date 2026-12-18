@@ -2512,6 +2512,9 @@ async function loadUgcDashboard(){
     if(!duplicate)list.push(o);
    });
    const updates=dailyUpdates.filter(u=>u.report_id===r.id);
+   const isCutoverUpdate=u=>{let p=u.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}const stage=String(p.tahap||p.stage||'').toLowerCase().replace(/[\\s_-]/g,'');const job=String(p.job||p.summary?.pekerjaan||'').toLowerCase();return stage==='cutover'||job.includes('cut over')||job.includes('cutover')};
+   const cutoverUpdates=updates.filter(isCutoverUpdate);
+   const regularUpdates=updates.filter(u=>!isCutoverUpdate(u));
    const updatePoints=[];
    updates.slice().sort((a,b)=>String(a.tanggal_update||'').localeCompare(String(b.tanggal_update||''))).forEach(u=>{
     let payload=u.ringkasan||{};
@@ -2526,10 +2529,13 @@ async function loadUgcDashboard(){
    });
    const article=document.createElement('article');article.className='rounded-xl border border-slate-200';article.style.cssText='padding:8px 10px;margin-bottom:8px;border-radius:12px;';
    article.dataset.reportSearch=[r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
-   const updateDates=updates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
+   const updateDates=regularUpdates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
+   const cutoverDates=cutoverUpdates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
+   const latestCutover=cutoverUpdates.slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')))[0];
+   let latestCutoverPercent='';if(latestCutover){let cp=latestCutover.ringkasan||{};if(typeof cp==='string'){try{cp=JSON.parse(cp)}catch(e){cp={}}}latestCutoverPercent=cp.summary?.cut_over||'';}
    const projectTitle=String(r.nama_project||r.catatan_umum||'Project tanpa judul').trim();
    const title=document.createElement('h3');title.className='text-sm sm:text-base font-extrabold leading-snug text-slate-900';title.style.cssText='font-size:14px;font-weight:800;line-height:1.35;color:#0f172a;margin:0 0 5px;';title.textContent=projectTitle;article.appendChild(title);
-   const projectIncidents=incidentImpacts.filter(x=>x.report_id===r.id);const meta=document.createElement('div');meta.className='text-xs text-slate-500';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(updates.length?' • '+updates.length+' update ('+updateDates+')':'')+(projectIncidents.length?' • '+projectIncidents.length+' incident ICRM':'')+' • Cut Over: '+(r.status_cutover||'Belum Dimulai');article.appendChild(meta);
+   const projectIncidents=incidentImpacts.filter(x=>x.report_id===r.id);const effectiveCutoverStatus=String(r.status_cutover||'').toLowerCase()==='selesai'?'Selesai':(cutoverUpdates.length?'Dalam Proses':(r.status_cutover||'Belum Dimulai'));const meta=document.createElement('div');meta.className='text-xs text-slate-500';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(regularUpdates.length?' • '+regularUpdates.length+' update harian ('+updateDates+')':'')+(cutoverUpdates.length?' • '+cutoverUpdates.length+' proses cutover ('+cutoverDates+(latestCutoverPercent?' • '+latestCutoverPercent:'')+')':'')+(projectIncidents.length?' • '+projectIncidents.length+' incident ICRM':'')+' • Cut Over: '+effectiveCutoverStatus;article.appendChild(meta);
    if(r.catatan_umum&&r.nama_project&&String(r.catatan_umum).trim()!==String(r.nama_project).trim()){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2 line-clamp-2';note.textContent=r.catatan_umum;article.appendChild(note);}
    if(list.length){
     const objectBox=document.createElement('div');objectBox.style.cssText='margin-top:7px;display:flex;flex-direction:column;gap:6px;';
