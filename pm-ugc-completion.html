@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SIPOP • Tahap 4 As-Built UGC</title>
-<script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px}
@@ -40,7 +40,7 @@
 <section class="card space-y-3"><div><h2 class="font-extrabold">Flow Before & After Relokasi</h2><p class="text-xs text-slate-500 mt-1">Jalur Before menggambarkan kondisi eksisting. Jalur After disusun dari titik JB/FAT hasil laporan harian.</p></div><div class="grid2"><div class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2"><b class="text-amber-900">BEFORE • Jalur Eksisting</b><label><span class="label">Deskripsi jalur lama</span><textarea id="beforeRoute" rows="3" class="field" placeholder="Jalur eksisting sebelum relokasi"></textarea></label><div id="beforeFlow" class="text-xs text-slate-700"></div><div id="beforeMap"></div></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">AFTER • Jalur Relokasi</b><label><span class="label">Deskripsi jalur baru</span><textarea id="afterRoute" rows="3" class="field" placeholder="Jalur baru hasil relokasi"></textarea></label><div id="afterFlow" class="text-xs text-slate-700"></div><div id="afterMap"></div></div></div></section>
 <section class="card space-y-3"><div class="flex flex-wrap justify-between items-center gap-2"><div><h2 class="font-extrabold">Data Core & Mapping Before–After</h2><p class="text-xs text-slate-500">Upload JPEG mapping core AFTER saja. Data BEFORE bersifat tidak tersedia karena fisik jalur lama sudah tidak ada.</p></div><button id="addCore" type="button" class="btn bg-sky-800 text-white">+ Tambah Mapping</button></div>
 <div class="grid2">
- <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">Mapping Core AFTER</b><label class="btn border border-emerald-300 bg-white text-emerald-900 w-full" for="coreAfterFile">Upload JPEG After</label><input id="coreAfterFile" type="file" accept="image/jpeg,image/png" multiple class="hidden"><div id="coreAfterPreview" class="text-xs text-slate-600">Belum ada gambar After.</div></div>
+ <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">Mapping Core AFTER</b><label class="btn border border-emerald-300 bg-white text-emerald-900 w-full" for="coreAfterFile">Upload JPEG After</label><input id="coreAfterFile" type="file" accept="image/jpeg,image/png" multiple class="hidden"><div id="coreAfterPreview" class="text-xs text-slate-600">Belum ada gambar After.</div></div><div class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-2"><b class="text-sky-900">Dokumentasi Pekerjaan</b><label class="btn border bg-white text-sky-900 w-full" for="workPhotoFile">Upload Dokumentasi</label><input id="workPhotoFile" type="file" accept="image/*" multiple class="hidden"><div id="workPhotoPreview" class="text-xs text-slate-600">Belum ada dokumentasi.</div></div>
 </div>
 <div class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-2"><b class="text-sm text-sky-900">Diagram Digital Mapping Core AFTER</b><p class="text-xs text-slate-600">Dibentuk otomatis dari JPEG yang sudah tersimpan. Tidak perlu upload ulang.</p><div id="digitalCoreDiagram" class="space-y-2 text-sm">Menyiapkan gambar digital dari arsip JPEG...</div></div>
 <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2"><b class="text-sm">Hasil Baca Data Core (OCR)</b><p class="text-xs text-slate-500">Teks dari beberapa JPEG akan dibaca otomatis dan ditampilkan sebagai draft untuk pemeriksaan sebelum masuk ke PDF.</p><div class="text-xs text-amber-800">BEFORE: Tidak perlu upload. Jalur/fisik lama sudah tidak tersedia.</div><div id="ocrAfter" class="text-xs whitespace-pre-wrap text-slate-700">Belum ada hasil OCR After.</div></div><div id="cores" class="space-y-3"></div><p id="coreEmpty" class="hidden text-sm text-slate-500">Belum ada mapping core tersimpan.</p><div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><b class="text-sm">Preview Flow Data Core</b><div id="corePreview" class="mt-2 space-y-2 text-xs text-slate-600">Belum ada mapping.</div></div></section>
@@ -97,32 +97,15 @@ function bindCollection(container,list,deleted,kind){
 }
 $('addCore').onclick=()=>addCore();
 async function renderStoredCoreDigital(rows){
- const box=$('digitalCoreDiagram'),ocrBox=$('ocrAfter');
- if(!rows.length){box.innerHTML='<p class="text-slate-500">Belum ada JPEG Mapping Core After tersimpan.</p>';ocrBox.textContent='Belum ada hasil OCR After.';return;}
- if(!window.Tesseract){box.textContent='Mesin OCR belum termuat. Gambar tetap tersimpan aman.';return;}
- box.innerHTML='<p class="text-sky-800 font-semibold">Memproses '+rows.length+' gambar arsip...</p>';
- const pageResults=[];
- for(let i=0;i<rows.length;i++){
-  const row=rows[i];
-  setStatus('OCR arsip Mapping Core '+(i+1)+'/'+rows.length+'...');
-  const signed=await timeout(sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(row.storage_path,3600),'Buka JPEG arsip');
-  if(signed.error)throw signed.error;
-  const url=signed.data?.signedUrl;
-  if(!url){pageResults.push({caption:row.caption,text:'Gambar tersimpan, URL sementara tidak tersedia.'});continue;}
-  try{
-   const result=await timeout(Tesseract.recognize(url,'eng',{logger:m=>{if(m.status==='recognizing text')setStatus('OCR '+(i+1)+'/'+rows.length+' • '+Math.round((m.progress||0)*100)+'%')}}),'OCR gambar '+(i+1),90000);
-   pageResults.push({caption:row.caption||('Halaman '+(i+1)),text:(result.data.text||'').trim()});
-  }catch(e){pageResults.push({caption:row.caption||('Halaman '+(i+1)),text:'OCR belum berhasil: '+(e.message||e)});}
- }
- const meaningful=pageResults.map(p=>({ ...p,lines:p.text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>1)}));
- box.innerHTML='<div class="text-xs text-slate-500 mb-2">'+rows.length+' JPEG arsip • hasil visual digital dari teks yang terbaca</div>'+meaningful.map((p,i)=>{
-  const lines=p.lines.filter(x=>!/^ocr belum berhasil|^gambar tersimpan/i.test(x));
-  return '<div class="core-digital-page"><div class="flex items-center justify-between gap-2 mb-2"><b class="text-sky-900">LEMBAR MAPPING '+(i+1)+'</b><span class="text-[10px] text-slate-500">'+esc(p.caption)+'</span></div>'+(lines.length?'<div class="space-y-0">'+lines.slice(0,45).map((line,j)=>'<div class="core-digital-node"><small>Baris '+(j+1)+' • hasil OCR</small><div class="font-semibold text-slate-800">'+esc(line)+'</div></div>'+(j<Math.min(lines.length,45)-1?'<div class="core-digital-arrow">↓</div>':'')).join('')+'</div>':'<p class="text-amber-700 text-xs">Tulisan pada gambar ini belum terbaca jelas. Perlu pemeriksaan visual.</p>')+'</div>';
- }).join('');
- ocrBox.innerHTML=meaningful.map((p,i)=>'<div class="mb-3"><b>'+esc(p.caption||('JPEG '+(i+1)))+'</b><div class="core-digital-text">'+esc(p.text||'Tidak ada teks yang terbaca.')+'</div></div>').join('');
- setStatus('Diagram digital selesai dibuat dari '+rows.length+' JPEG tersimpan.');
+ const box=$('digitalCoreDiagram');
+ if(!rows.length){box.innerHTML='<p class="text-slate-500">Belum ada JPEG Data Core After tersimpan.</p>';return;}
+ const imgs=[];
+ for(const row of rows){const q=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(row.storage_path,3600);if(q.data&&q.data.signedUrl)imgs.push('<a target="_blank" rel="noopener" href="'+q.data.signedUrl+'"><img class="w-full rounded-lg border object-contain bg-white" style="max-height:190px" src="'+q.data.signedUrl+'" alt="Foto Data Core After"></a>');}
+ box.innerHTML='<p class="text-xs text-slate-600 mb-2">'+rows.length+' foto asli tersimpan. OCR otomatis dinonaktifkan karena tulisan pada foto tidak terbaca akurat; nomor core tidak akan ditebak.</p><div class="grid grid-cols-2 gap-2">'+imgs.join('')+'</div>';
+ $('ocrAfter').textContent='OCR otomatis dinonaktifkan. Gunakan foto asli sebagai acuan agar nomor core dan koneksi tidak salah.';
 }
-async function readCoreOCR(file){
+
+async function readCoreOCR(file){return '';/* OCR dinonaktifkan karena hasil tidak akurat. */
  if(!window.Tesseract)throw new Error('Mesin OCR belum termuat. Periksa koneksi internet lalu coba lagi.');
  const result=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status==='recognizing text')setStatus('Membaca teks '+file.name+' • '+Math.round((m.progress||0)*100)+'%')}});
  return (result.data.text||'').trim();
@@ -152,6 +135,7 @@ async function loadCoreImages(category,files,previewId,ocrId){
  setStatus(all.length+' gambar '+category.toUpperCase()+' berhasil diunggah. Periksa hasil OCR sebelum export PDF.');
 }
 $('coreAfterFile').addEventListener('change',async e=>{try{await loadCoreImages('after',e.target.files,'coreAfterPreview','ocrAfter')}catch(err){showError('Upload JPEG After gagal',err,'Upload Mapping Core After')}});
+$('workPhotoFile')?.addEventListener('change',async e=>{try{const files=Array.from(e.target.files||[]),out=[];for(let i=0;i<files.length;i++){const file=files[i],path=projectId+'/dokumentasi-pekerjaan/'+Date.now()+'-'+i+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await sb.storage.from('pm-ugc-dokumentasi').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;const ins=await sb.from('trx_pm_ugc_completion_evidence').insert({report_id:projectId,kategori:'Lainnya',storage_path:path,caption:'Dokumentasi Pekerjaan • '+file.name,mime_type:file.type,file_size_bytes:file.size,uploaded_by_email:user?.email||null});if(ins.error)throw ins.error;const q=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(path,3600);if(q.data?.signedUrl)out.push('<img class="w-full rounded border object-contain" style="max-height:160px" src="'+q.data.signedUrl+'">');}$('workPhotoPreview').innerHTML='<b>'+out.length+' foto tersimpan</b><div class="grid grid-cols-2 gap-2">'+out.join('')+'</div>';setStatus('Dokumentasi pekerjaan tersimpan.');}catch(err){showError('Upload dokumentasi gagal',err,'Dokumentasi Pekerjaan');}});
 
 
 function n(v){return v===''||v==null?null:Number(v)}
