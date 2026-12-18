@@ -127,11 +127,13 @@ function persistLocalDraft(){
  if(!user||!id)return;
  try{localStorage.setItem(draftKey(),JSON.stringify(readFormDraft()));$('draftNotice').classList.remove('hidden');$('draftNotice').textContent='Draft lokal tersimpan otomatis di perangkat ini. Draft belum dikirim ke Supabase.';}catch(e){$('draftNotice').classList.remove('hidden');$('draftNotice').textContent='Peringatan: draft lokal gagal disimpan di browser ('+(e.message||e)+'). Jangan tutup halaman sebelum berhasil menyimpan.';}
 }
-function restoreLocalDraft(d){
- Object.entries(d.values||{}).forEach(([k,v])=>{if($(k))$(k).value=v;});
+function restoreLocalDraft(d,serverRecord){
+ const identityFields=['projectName','area','requester','letterNo','requestDate','targetDate','projectStatus','planDate','reason','oldRoute'];
+ const serverValues={projectName:serverRecord.nama_project||'',area:serverRecord.area||'',requester:serverRecord.instansi_pemohon||'',letterNo:serverRecord.nomor_surat_permintaan||'',requestDate:serverRecord.tanggal_permintaan||'',targetDate:serverRecord.target_selesai||'',projectStatus:serverRecord.status_project||'Perencanaan',planDate:serverRecord.tanggal_pelaksanaan||'',reason:serverRecord.alasan_relocasi||'',oldRoute:serverRecord.jalur_lama||''};
+ Object.entries(d.values||{}).forEach(([k,v])=>{if($(k)){const keepServer=identityFields.includes(k)&&String(v??'').trim()===''&&String(serverValues[k]??'').trim()!=='';$(k).value=keepServer?serverValues[k]:v;}});
  items=(d.items||[]).map(x=>({id:x.id,jenis_item:x.jenis_item==='Lainnya'?x.custom_kind:x.jenis_item,kode_item:x.kode_item,lokasi:x.lokasi,latitude:x.latitude===''?null:Number(x.latitude),longitude:x.longitude===''?null:Number(x.longitude),panjang_kabel_m:x.panjang_kabel_m===''?null:Number(x.panjang_kabel_m),kapasitas_core:x.kapasitas_core,konstruksi_kabel:x.konstruksi_kabel,status:x.status,keterangan:x.keterangan}));
  routes=d.routes||[];render();renderKmzRoutes();renderMap();
- $('draftNotice').classList.remove('hidden');$('draftNotice').textContent='Draft lokal dipulihkan dari '+new Date(d.saved_at).toLocaleString('id-ID')+'. Periksa data, lalu simpan ke Supabase.';
+ $('draftNotice').classList.remove('hidden');$('draftNotice').textContent='Draft lokal yang lebih baru dipulihkan dari '+new Date(d.saved_at).toLocaleString('id-ID')+'. Identitas project tetap mempertahankan data induk Supabase yang sudah terisi.';
 }
 function attachDraftAutosave(){
  document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('main'))persistLocalDraft();});
@@ -150,8 +152,8 @@ async function init(){
  $('projectName').value=r.nama_project||'';$('area').value=r.area||'';$('requester').value=r.instansi_pemohon||'';$('letterNo').value=r.nomor_surat_permintaan||'';$('requestDate').value=r.tanggal_permintaan||'';$('targetDate').value=r.target_selesai||'';$('projectStatus').value=r.status_project||'Perencanaan';$('planDate').value=r.tanggal_pelaksanaan||'';$('reason').value=r.alasan_relocasi||'';$('oldRoute').value=r.jalur_lama||'';
  $('surveyDate').value=r.tanggal_survey||new Date().toISOString().slice(0,10);$('surveyTeam').value=r.nama_pelaksana||'';$('surveyStatus').value=r.status_survey||'Draft';$('totalLength').value=r.estimasi_panjang_kabel_m??'';$('surveyNotes').value=r.catatan_survey||'';
  const {data:d,error:de}=await sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan');if(de)throw de;items=d||[];const {data:rr,error:rre}=await sb.from('trx_pm_ugc_survey_routes').select('*').eq('report_id',id).order('urutan');if(rre)throw rre;routes=(rr||[]).map(r=>({id:r.id,nama_jalur:r.nama_jalur,kapasitas:r.kapasitas,coordinates:r.coordinates||[],sumber:r.sumber||'KMZ'}));render();renderKmzRoutes();renderMap();
- const saved=localStorage.getItem(draftKey());if(saved){try{const d=JSON.parse(saved);if(d.report_id===id&&confirm('Ditemukan draft lokal Tahap 1 dari '+new Date(d.saved_at).toLocaleString('id-ID')+'. Pulihkan draft yang belum tersimpan?'))restoreLocalDraft(d);}catch(e){console.warn('Draft lokal tidak dapat dibaca',e);}}
- attachDraftAutosave();$('status').textContent='Terhubung • Tahap 1 siap diedit';
+ const saved=localStorage.getItem(draftKey());if(saved){try{const d=JSON.parse(saved);if(d.report_id===id){const localTime=Date.parse(d.saved_at||'');const serverTime=Date.parse(r.updated_at||r.created_at||'');if(Number.isFinite(localTime)&&localTime>serverTime){if(confirm('Ditemukan draft lokal yang lebih baru dari data project di Supabase ('+new Date(d.saved_at).toLocaleString('id-ID')+'). Pulihkan perubahan lokal? Identitas project yang sudah terisi di server tidak akan dikosongkan.'))restoreLocalDraft(d,r);}else{localStorage.removeItem(draftKey());$('draftNotice').classList.add('hidden');}}}catch(e){console.warn('Draft lokal tidak dapat dibaca',e);}}
+ attachDraftAutosave();$('status').textContent='Terhubung • Identitas project berhasil dimuat • Tahap 1 siap diedit';
 }
 $('add').onclick=()=>{items.push({jenis_item:'JB',status:'Rencana'});render();persistLocalDraft();};
 $('importKmz').onclick=async()=>{
@@ -222,8 +224,9 @@ $('save').addEventListener('click',async(ev)=>{
 });
 init().catch(e=>{
  const msg=$('message'),status=$('status');
- if(status)status.textContent='Tidak terhubung';
- if(msg)msg.textContent='INISIALISASI GAGAL: '+(e.message||String(e))+' Tombol import KMZ tetap dapat digunakan jika library KMZ tersedia.';
+ if(status)status.textContent='Gagal memuat project';
+ if(msg)msg.textContent='IDENTITAS PROJECT BELUM DAPAT DIMUAT: '+(e.message||String(e))+' • Periksa sesi login dan akses project. Data di Supabase tidak diubah.';
+ const projectLabel=$('project');if(projectLabel)projectLabel.textContent='Gagal memuat data project: '+(e.message||String(e));
  const notice=$('draftNotice');if(notice){notice.classList.remove('hidden');notice.textContent='Data draft lokal tidak dihapus. Koneksi layanan belum siap.';}
 });
 window.addEventListener('error',e=>{
