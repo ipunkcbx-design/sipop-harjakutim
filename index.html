@@ -2492,8 +2492,8 @@ async function loadUgcDashboard(){
   const ids=(reports||[]).map(r=>r.id);let objects=[],progressRows=[],actions=[],cables=[],dailyUpdates=[],surveyItems=[],incidentImpacts=[];
   if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('*').in('report_id',ids).order('created_at',{ascending:true});if(q.error)throw q.error;objects=q.data||[];const objIds=objects.map(o=>o.id);const [p,a,c,u,v,ii]=await Promise.all([sb.from('trx_pm_ugc_progress').select('*').in('report_id',ids),objIds.length?sb.from('trx_pm_ugc_actions').select('*').in('object_id',objIds):Promise.resolve({data:[],error:null}),objIds.length?sb.from('trx_pm_ugc_cables').select('*').in('object_id',objIds).eq('is_active',true):Promise.resolve({data:[],error:null}),sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan,created_at').in('report_id',ids).order('tanggal_update',{ascending:false}),sb.from('trx_pm_ugc_survey_items').select('*').in('report_id',ids).order('urutan',{ascending:true}),sb.from('trx_pm_ugc_incident_impacts').select('id,report_id,incident_id,status_tiket,sumber').in('report_id',ids).order('created_at',{ascending:false})]);if(p.error)throw p.error;if(a.error)throw a.error;if(c.error)throw c.error;if(u.error)throw u.error;if(v.error)throw v.error;if(ii.error)throw ii.error;progressRows=p.data||[];actions=a.data||[];cables=c.data||[];dailyUpdates=u.data||[];surveyItems=v.data||[];incidentImpacts=ii.data||[];}
   const normalizeProjectStatus=v=>String(v||'').trim().toLowerCase();
-  const isClosed=r=>normalizeProjectStatus(r.status_penyelesaian)==='selesai'||normalizeProjectStatus(r.status_project)==='selesai';
-  // Project Closed hanya jika status Cutover bernilai Selesai; selain itu tetap aktif.
+  const isClosed=r=>normalizeProjectStatus(r.status_project)==='closed';
+  // Tahap selesai tidak otomatis berarti project sudah ditutup.
   const isActive=r=>!isClosed(r);
   document.getElementById('ugcDashReports').textContent=reports.length;
   document.getElementById('ugcDashActive').textContent=reports.filter(isActive).length;
@@ -2636,6 +2636,30 @@ async function loadUgcDashboard(){
    const actionButtons=document.createElement('div');actionButtons.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
    const editLink=document.createElement('a');editLink.href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(r.id);editLink.style.cssText='display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid #bae6fd;background:#f0f9ff;color:#075985;padding:8px 11px;font-size:12px;line-height:1.25;font-weight:700;text-decoration:none;';editLink.textContent='Edit Project';actionButtons.appendChild(editLink);
    const pdfButton=document.createElement('button');pdfButton.type='button';pdfButton.style.cssText='display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:#075985;color:white;padding:8px 11px;font-size:12px;line-height:1.25;font-weight:700;';pdfButton.textContent='Report PDF Harian';pdfButton.onclick=()=>{const reportProgress=progressRows.find(p=>p.report_id===r.id)||{};const reportUpdates=dailyUpdates.filter(u=>u.report_id===r.id);exportUgcDailyPdf(r,list,reportProgress,objects,actions.filter(a=>list.some(o=>o.id===a.object_id)),cables.filter(x=>list.some(o=>o.id===x.object_id)),reportUpdates);};actionButtons.appendChild(pdfButton);
+   const ugcRole=appState.authSession?.role;
+   const canOperateUgc=['admin','technician'].includes(ugcRole);
+   if(canOperateUgc){
+    const closeButton=document.createElement('button');closeButton.type='button';
+    closeButton.style.cssText='display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid #a7f3d0;background:#ecfdf5;color:#047857;padding:8px 11px;font-size:12px;line-height:1.25;font-weight:700;';
+    const requiredStages=['status_perencanaan','status_proses','status_cutover','status_penyelesaian'];
+    const allStagesDone=requiredStages.every(k=>String(r[k]||'').trim().toLowerCase()==='selesai');
+    const alreadyClosed=normalizeProjectStatus(r.status_project)==='closed';
+    closeButton.textContent=alreadyClosed?'Project Closed ✓':'Closed Project';
+    closeButton.disabled=alreadyClosed||!allStagesDone;
+    closeButton.title=alreadyClosed?'Project sudah ditutup.':allStagesDone?'Tutup project ini.':'Selesaikan seluruh empat tahap terlebih dahulu.';
+    if(!allStagesDone&&!alreadyClosed){closeButton.style.opacity='.5';closeButton.style.cursor='not-allowed';}
+    closeButton.onclick=async()=>{
+     if(!confirm('Tutup project '+(r.nama_project||r.judul||'ini')+'? Project akan berubah menjadi Closed.'))return;
+     closeButton.disabled=true;closeButton.textContent='Menutup...';
+     try{
+      const result=await sb.from('trx_pm_ugc_reports').update({status_project:'Closed',status:'Submitted',updated_at:new Date().toISOString()}).eq('id',r.id).select('id,status_project').maybeSingle();
+      if(result.error)throw result.error;
+      if(!result.data||String(result.data.status_project).toLowerCase()!=='closed')throw new Error('Database belum mengonfirmasi status Closed.');
+      showToast('Project berhasil ditutup.');location.reload();
+     }catch(err){closeButton.disabled=false;closeButton.textContent='Closed Project';alert('Gagal menutup project: '+(err.message||err));}
+    };
+    actionButtons.appendChild(closeButton);
+   }
    if(typeof pmIsGoogleAdmin==='function'&&pmIsGoogleAdmin()){
     const del=document.createElement('button');del.type='button';del.style.cssText='display:inline-flex;align-items:center;gap:5px;border-radius:9px;border:1px solid #fecdd3;background:#fff1f2;color:#be123c;padding:8px 11px;font-size:12px;line-height:1.25;font-weight:700;';del.textContent='Hapus Project';del.onclick=()=>deleteUgcReport(r.id,del);actionButtons.appendChild(del);
    }
