@@ -93,7 +93,7 @@ function n(v){return v===''||v==null?null:Number(v)}
 async function load(){
  step='Validasi project';if(!projectId)throw new Error('ID project tidak ditemukan pada URL.');
  $('projectIdText').textContent='ID Project: '+projectId;
- $('back').href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(projectId);
+ $('back').href='index.html?view=pmugc';
  $('evidence').onclick=()=>{if(user)$('evidenceFiles').click();else setStatus('Sesi belum siap. Tunggu halaman selesai dimuat.');};
  step='Memeriksa sesi login';setStatus('Memeriksa sesi login...');
  const auth=await timeout(sb.auth.getSession(),'Sesi login');
