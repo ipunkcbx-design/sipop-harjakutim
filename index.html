@@ -2435,7 +2435,7 @@ async function loadUgcDashboard(){
    const addText=(parent,label,value)=>{if(value===null||value===undefined||value==='')return;const p=document.createElement('p');p.style.cssText='font-size:12px;color:#475569;line-height:1.5;margin:3px 0;';p.textContent=label+': '+value;parent.appendChild(p);};
    addHeading(full,'Identitas & Rencana Project');
    [['Nama Project',r.nama_project],['Area',r.area],['Tanggal Pelaksanaan',r.tanggal_pelaksanaan],['Pelaksana',r.nama_pelaksana],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],['Tanggal Permintaan',r.tanggal_permintaan],['Target Selesai',r.target_selesai],['Status Project',r.status_project],['Tahap Aktif',r.tahap_aktif],['Alasan Relokasi',r.alasan_relocasi],['Jalur Lama',r.jalur_lama],['Jalur Baru',r.jalur_baru],['Estimasi Panjang Kabel',r.estimasi_panjang_kabel_m!=null?r.estimasi_panjang_kabel_m+' m':null],['Catatan Umum',r.catatan_umum],['Catatan Survei',r.catatan_survey]].forEach(x=>addText(full,x[0],x[1]));
-   const flowItems=surveyItems.length?surveyItems:list;
+   const flowItems=projectSurveyItems.length?projectSurveyItems:list;
    addHeading(full,'Flow Jalur UGC • Urutan Objek');
    const flowWrap=document.createElement('div');flowWrap.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:10px 0 14px;';
    flowItems.forEach((o,i)=>{
@@ -2448,7 +2448,7 @@ async function loadUgcDashboard(){
    });
    if(!flowItems.length){const p=document.createElement('p');p.style.cssText='font-size:12px;color:#64748b;';p.textContent='Belum ada data objek atau titik survei untuk membentuk flow jalur.';flowWrap.appendChild(p);}
    full.appendChild(flowWrap);
-   const coordCandidates=[...surveyItems,...list];
+   const coordCandidates=[...projectSurveyItems,...list];
    const seenCoords=new Set();
    const routePoints=coordCandidates.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))).filter(o=>{const k=Number(o.latitude)+','+Number(o.longitude);if(seenCoords.has(k))return false;seenCoords.add(k);return true;}).map(o=>({lat:Number(o.latitude),lng:Number(o.longitude),label:[o.kode_item||o.kode_objek||o.code||o.jenis_item||o.jenis_objek,o.lokasi||o.location].filter(Boolean).join(' • ')}));
    addHeading(full,'Peta Lokasi Objek ('+routePoints.length+' titik)');
