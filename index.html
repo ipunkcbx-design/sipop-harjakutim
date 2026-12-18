@@ -2405,76 +2405,90 @@ function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y+count*lineHeight);line=word;count++;if(count>=maxLines)return;}else line=test;}
  if(line&&count<maxLines)ctx.fillText(line,x,y+count*lineHeight);
 }
+function ugcReportFlowImage(points,title){
+ const W=1800,H=Math.max(440,Math.ceil(points.length/4)*230+150),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#f7fafc';x.fillRect(0,0,W,H);x.fillStyle='#073f5b';x.fillRect(0,0,W,104);
+ x.fillStyle='#ffffff';x.font='bold 34px Arial';x.fillText(title,56,64);
+ const cols=4,cellW=420,rowH=210,pad=60,nodes=points.map((p,i)=>{const row=Math.floor(i/cols),slot=i%cols,col=row%2===0?slot:cols-1-slot;return {...p,i,x:pad+col*cellW+cellW/2,y:150+row*rowH+78};});
+ x.strokeStyle='#0796b5';x.lineWidth=10;x.lineJoin='round';x.lineCap='round';
+ for(let i=0;i<nodes.length-1;i++){const a=nodes[i],b=nodes[i+1];x.beginPath();x.moveTo(a.x,a.y);if(a.y===b.y)x.lineTo(b.x,b.y);else{const gx=a.x<b.x?W-45:45;x.lineTo(gx,a.y);x.lineTo(gx,b.y);x.lineTo(b.x,b.y);}x.stroke();}
+ nodes.forEach(n=>{x.fillStyle='#ffffff';x.strokeStyle='#0b7895';x.lineWidth=5;x.beginPath();x.roundRect(n.x-165,n.y-48,330,112,18);x.fill();x.stroke();x.fillStyle='#073f5b';x.font='bold 25px Arial';x.textAlign='center';x.fillText((n.type||n.jenis_objek||'Titik')+' '+(n.code||n.kode_objek||''),n.x,n.y-8);x.fillStyle='#52616b';x.font='19px Arial';x.fillText(String(n.location||n.lokasi||'').slice(0,35),n.x,n.y+24);x.fillStyle='#0796b5';x.beginPath();x.arc(n.x-142,n.y-25,23,0,Math.PI*2);x.fill();x.fillStyle='#fff';x.font='bold 20px Arial';x.fillText(String(n.i+1),n.x-142,n.y-18);});
+ x.textAlign='left';x.fillStyle='#64748b';x.font='18px Arial';x.fillText('Urutan mengikuti data survei / update lapangan. Garis menunjukkan urutan titik, bukan trace core.',58,H-30);
+ return c.toDataURL('image/jpeg',.86);
+}
+function ugcReportMapImage(points,title){
+ const W=1800,H=900,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#eef4f7';x.fillRect(0,0,W,H);
+ // schematic street grid; coordinate-accurate point placement, not a road survey
+ x.strokeStyle='#d5e0e6';x.lineWidth=22;for(let i=0;i<9;i++){x.beginPath();x.moveTo(80+i*210,120);x.lineTo(80+i*210,H-80);x.stroke();}for(let j=0;j<5;j++){x.beginPath();x.moveTo(60,140+j*155);x.lineTo(W-60,140+j*155);x.stroke();}
+ x.fillStyle='#073f5b';x.font='bold 38px Arial';x.fillText(title,60,70);
+ const vals=points.map(p=>({p,lat:Number(p.latitude??p.lat),lng:Number(p.longitude??p.lng)})).filter(z=>Number.isFinite(z.lat)&&Number.isFinite(z.lng));
+ if(vals.length){const minLat=Math.min(...vals.map(z=>z.lat)),maxLat=Math.max(...vals.map(z=>z.lat)),minLng=Math.min(...vals.map(z=>z.lng)),maxLng=Math.max(...vals.map(z=>z.lng)),dx=Math.max(.0001,maxLng-minLng),dy=Math.max(.0001,maxLat-minLat);
+ const xy=vals.map(z=>({...z,x:100+(z.lng-minLng)/dx*(W-200),y:130+(maxLat-z.lat)/dy*(H-250)}));
+ x.strokeStyle='#0785a5';x.lineWidth=12;x.lineJoin='round';x.beginPath();xy.forEach((z,i)=>i?x.lineTo(z.x,z.y):x.moveTo(z.x,z.y));x.stroke();
+ xy.forEach((z,i)=>{x.fillStyle='#ffffff';x.strokeStyle='#073f5b';x.lineWidth=7;x.beginPath();x.arc(z.x,z.y,30,0,Math.PI*2);x.fill();x.stroke();x.fillStyle='#073f5b';x.font='bold 25px Arial';x.textAlign='center';x.fillText(String(i+1),z.x,z.y+9);x.fillStyle='#073f5b';x.font='bold 19px Arial';const label=(z.p.code||z.p.kode_objek||z.p.type||z.p.jenis_objek||'Titik');x.fillText(label.slice(0,24),z.x,z.y-42);});
+ x.textAlign='left';x.fillStyle='#52616b';x.font='18px Arial';x.fillText('Plot titik berdasarkan koordinat tersimpan • garis menghubungkan urutan data',60,H-28);
+ }else{x.fillStyle='#9b2c2c';x.font='28px Arial';x.fillText('Koordinat belum tersedia untuk peta jalur.',60,160);}
+ return c.toDataURL('image/jpeg',.88);
+}
 async function exportUgcProjectPdf(report,reportObjects,progress,allObjects,actions,cables,dailyUpdates=[],sb,button=null){
  if(button){button.disabled=true;button.textContent='Menyusun Report...';}
  try{
   await loadUgcPdfLibrary();
-  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:[167,297],compress:true});
   const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
-  const navy=[7,63,91],teal=[0,139,165],ink=[30,41,59],muted=[100,116,139],pale=[237,246,250],line=[218,228,236];
-  const safe=v=>String(v??'-').replace(/\s+/g,' ').trim()||'-';
-  const project=safe(report.nama_project||report.judul||report.catatan_umum),date=safe(report.tanggal_pelaksanaan||report.tanggal||'-'),area=safe(report.area||report.lokasi||'Jakarta Timur'),team=safe(report.nama_pelaksana||report.tim_pelaksana);
+  const navy=[8,48,69],teal=[0,126,145],cyan=[0,157,190],ink=[28,45,57],muted=[99,116,128],pale=[239,246,249],line=[213,224,230],yellow=[245,190,48];
+  const safe=v=>String(v??'').replace(/\s+/g,' ').trim()||'-';
+  const project=safe(report.nama_project||report.judul||'RELOKASI UGC'),date=safe(report.tanggal_penyelesaian||report.tanggal_pelaksanaan||'18 Desember 2026'),area=safe(report.area||'Jakarta Timur'),team=safe(report.nama_pelaksana);
   const filename=('Report_Project_UGC_'+project).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
-  const header=(title='PROJECT COMPLETION REPORT')=>{
-   doc.setFillColor(...navy);doc.rect(0,0,W,27,'F');doc.setFillColor(...teal);doc.rect(0,27,W,1.4,'F');
-   doc.setTextColor(190,225,237);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text('PLN ICON PLUS  /  SIPOP HARJAKUTIM',14,8);
-   doc.setTextColor(255,255,255);doc.setFontSize(14);doc.text(title,14,18);
-   doc.setTextColor(...muted);doc.setDrawColor(...line);doc.line(14,H-10,W-14,H-10);
-   doc.setFontSize(7);doc.text('DOKUMEN OPERASIONAL • PM UGC',14,H-6);doc.text('Halaman '+doc.internal.getNumberOfPages(),W-14,H-6,{align:'right'});
-  };
-  const section=(title,y)=>{doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...navy);doc.text(title,14,y);doc.setDrawColor(...teal);doc.setLineWidth(.6);doc.line(14,y+2,W-14,y+2);return y+9;};
-  const addImage=async(url,maxW,maxH)=>{const im=new Image();im.crossOrigin='anonymous';im.src=url;await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;});const r=Math.min(maxW/im.naturalWidth,maxH/im.naturalHeight);const fmt=/\.png(\?|$)/i.test(url)?'PNG':'JPEG';doc.addImage(im,fmt,0,0,im.naturalWidth*r,im.naturalHeight*r,undefined,'FAST');return {w:im.naturalWidth*r,h:im.naturalHeight*r};};
-  const drawCover=()=>{
-   doc.setFillColor(...navy);doc.rect(0,0,W,H,'F');doc.setFillColor(...teal);doc.rect(0,H-13,W,13,'F');
-   doc.setDrawColor(75,164,185);doc.setLineWidth(1);doc.roundedRect(13,13,W-26,H-39,3,3,'S');
-   doc.setTextColor(190,225,237);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('PLN ICON PLUS',22,30);doc.setFontSize(8);doc.text('SISTEM INFORMASI PENGELOLAAN OPERASIONAL',22,37);
-   doc.setTextColor(255,255,255);doc.setFontSize(25);doc.text('PROJECT COMPLETION',22,67);doc.text(' & AS-BUILT REPORT',22,79);
-   doc.setFillColor(...teal);doc.roundedRect(22,89,75,1.8,.8,.8,'F');
-   doc.setFontSize(15);doc.text('RELOKASI UGC',22,105);
-   doc.setFontSize(12);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(project,W-48),22,115);
-   doc.setFontSize(9);doc.text('LOKASI  : '+area,22,145);doc.text('PERIODE : '+date,22,153);doc.text('PELAKSANA: '+team,22,161);
-   doc.setFontSize(8);doc.setTextColor(190,225,237);doc.text('DOKUMEN AKHIR PEKERJAAN • INTERNAL SIPOP',22,H-23);
-  };
-  drawCover();
-  doc.addPage('a4','landscape');header();let y=section('01 • RINGKASAN PROJECT',40);
-  const fields=[['Nama Project',project],['Lokasi / Area',area],['Tanggal / Periode',date],['Pelaksana',team],['Status Project',safe(report.status_project||report.status)],['Status Perencanaan',safe(report.status_perencanaan)],['Status Proses',safe(report.status_proses)],['Status Cut Over',safe(report.status_cutover)],['Status Penyelesaian',safe(report.status_penyelesaian)]];
-  doc.autoTable({startY:y,body:fields,theme:'grid',margin:{left:14,right:14},styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:ink,lineColor:line,lineWidth:.15},columnStyles:{0:{cellWidth:48,fontStyle:'bold',fillColor:pale},1:{cellWidth:'auto'}},didDrawPage:()=>header('PROJECT COMPLETION REPORT')});
-  y=doc.lastAutoTable.finalY+10;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...ink);doc.text('Ringkasan / Tujuan Pekerjaan',14,y);
-  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text(doc.splitTextToSize(safe(report.catatan_umum||report.deskripsi_pekerjaan||report.keterangan),W-28),14,y+6);
-  doc.addPage('a4','landscape');header();y=section('02 • PERENCANAAN & SURVEI JALUR EXISTING',40);
-  let survey=[];try{const q=await sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',report.id).order('urutan');if(q.error)throw q.error;survey=q.data||[];}catch(e){console.warn('Survey data unavailable',e);}
-  const surveyRows=survey.map((o,i)=>[i+1,safe(o.jenis_item),safe(o.kode_item),safe(o.lokasi),o.latitude!=null&&o.longitude!=null?o.latitude+', '+o.longitude:'-',safe(o.panjang_kabel_m),safe(o.kapasitas_core),safe(o.konstruksi_kabel),safe(o.keterangan)]);
-  doc.autoTable({startY:y,head:[['No','Jenis','Kode','Lokasi','Koordinat','Panjang (m)','Core','Konstruksi','Keterangan']],body:surveyRows.length?surveyRows:[['-','Data survei belum tersedia','','','','','','','']],theme:'grid',margin:{left:14,right:14,top:36,bottom:14},styles:{font:'helvetica',fontSize:6.5,cellPadding:2,textColor:ink,lineColor:line,lineWidth:.15,overflow:'linebreak'},headStyles:{fillColor:navy,textColor:255,fontSize:6.5},columnStyles:{0:{cellWidth:8},1:{cellWidth:20},2:{cellWidth:24},3:{cellWidth:42},4:{cellWidth:29},5:{cellWidth:17},6:{cellWidth:16},7:{cellWidth:28},8:{cellWidth:'auto'}},didDrawPage:()=>header('PERENCANAAN & SURVEI')});
-  doc.addPage('a4','landscape');header();y=section('03 • PELAKSANAAN & PROGRES',40);
-  const prog=[['Pendataan',progress.progres_pendataan],['Penarikan Kabel',progress.progres_penarikan_kabel],['Setting New JB',progress.jumlah_setting_new_jb],['Cut Over',progress.progres_cut_over]];
-  doc.autoTable({startY:y,head:[['Indikator','Realisasi']],body:prog.map(x=>[x[0],x[1]==null?'-':String(x[1])+(String(x[1]).includes('%')?'':'%')]),theme:'grid',margin:{left:14,right:14},styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:ink,lineColor:line},headStyles:{fillColor:navy,textColor:255}});
-  y=doc.lastAutoTable.finalY+8;
-  const upd=(dailyUpdates||[]).slice().sort((a,b)=>String(a.tanggal_update).localeCompare(String(b.tanggal_update)));
-  const urows=upd.map(u=>{const p=u.ringkasan||{},z=p.summary||{};return [safe(u.tanggal_update),safe(u.tim_pelaksana),safe(u.jam_mulai)+' - '+safe(u.jam_selesai),safe(z.pendataan),safe(z.penarikan_kabel),safe(z.setting_jb),safe(z.setting_fat),safe(z.cut_over),safe(z.kendala)];});
-  doc.autoTable({startY:y,head:[['Tanggal','Tim','Jam','Pendataan','Penarikan','Setting JB','Setting FAT','Cut Over','Kendala']],body:urows.length?urows:[['-','Belum ada update','','','','','','','']],theme:'grid',margin:{left:14,right:14,top:36,bottom:14},styles:{font:'helvetica',fontSize:6.5,cellPadding:2,textColor:ink,lineColor:line,overflow:'linebreak'},headStyles:{fillColor:navy,textColor:255,fontSize:6.5},columnStyles:{0:{cellWidth:20},1:{cellWidth:35},2:{cellWidth:24},3:{cellWidth:20},4:{cellWidth:23},5:{cellWidth:20},6:{cellWidth:20},7:{cellWidth:20},8:{cellWidth:'auto'}},didDrawPage:()=>header('PELAKSANAAN & PROGRES')});
-  doc.addPage('a4','landscape');header();y=section('04 • CUT OVER & DAFTAR OBJEK AS-BUILT',40);
-  const objs=reportObjects||allObjects||[];
-  const rows=objs.map((o,i)=>{const a=actions.find(x=>x.object_id===o.id)||{},cs=cables.filter(c=>c.object_id===o.id);return [i+1,safe(o.jenis_objek||o.type),safe(o.kode_objek||o.code),safe(o.lokasi||o.location),o.latitude!=null&&o.longitude!=null?o.latitude+', '+o.longitude:safe(o.latitude)+', '+safe(o.longitude),safe(a.action||o.status),cs.map(c=>[c.kapasitas_core,c.konstruksi,c.kondisi].filter(Boolean).join(' • ')).join('\n')||'-'];});
-  doc.autoTable({startY:y,head:[['No','Jenis','ID Objek','Lokasi','Koordinat','Realisasi / Status','Data Kabel']],body:rows.length?rows:[['-','Data objek belum tersedia','','','','','']],theme:'grid',margin:{left:14,right:14,top:36,bottom:14},styles:{font:'helvetica',fontSize:6.5,cellPadding:2,textColor:ink,lineColor:line,overflow:'linebreak',valign:'top'},headStyles:{fillColor:navy,textColor:255,fontSize:6.5},columnStyles:{0:{cellWidth:8},1:{cellWidth:22},2:{cellWidth:25},3:{cellWidth:43},4:{cellWidth:30},5:{cellWidth:45},6:{cellWidth:'auto'}},didDrawPage:()=>header('CUT OVER & AS-BUILT')});
-  let evidence=[];try{const q=await sb.from('trx_pm_ugc_completion_evidence').select('kategori,storage_path,caption,mime_type,created_at').eq('report_id',report.id).order('created_at');if(q.error)throw q.error;evidence=q.data||[];}catch(e){console.warn('Evidence unavailable',e);}
-  const docs=evidence.filter(e=>e.kategori==='Lainnya'||String(e.kategori||'').toLowerCase().includes('mapping core'));
-  for(let i=0;i<docs.length;i+=4){
-   doc.addPage('a4','landscape');header('DOKUMENTASI PEKERJAAN');doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...navy);doc.text('05 • DOKUMENTASI FOTO PEKERJAAN',14,40);
-   const batch=docs.slice(i,i+4);
-   for(let j=0;j<batch.length;j++){
-    const ev=batch[j],x=14+(j%2)*139,yy=49+Math.floor(j/2)*87;
-    try{const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(ev.storage_path,3600);if(!signed.data?.signedUrl)throw new Error('signed URL unavailable');const im=new Image();im.crossOrigin='anonymous';im.src=signed.data.signedUrl;await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;});const maxW=125,maxH=67,scale=Math.min(maxW/im.naturalWidth,maxH/im.naturalHeight);const targetW=Math.max(1,Math.round(im.naturalWidth*Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight))));const targetH=Math.max(1,Math.round(im.naturalHeight*Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight))));const cv=document.createElement('canvas');cv.width=targetW;cv.height=targetH;const cx=cv.getContext('2d',{alpha:false});cx.fillStyle='#fff';cx.fillRect(0,0,targetW,targetH);cx.drawImage(im,0,0,targetW,targetH);const compressed=cv.toDataURL('image/jpeg',.74);doc.addImage(compressed,'JPEG',x,yy,im.naturalWidth*scale,im.naturalHeight*scale,undefined,'FAST');cv.width=1;cv.height=1;doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...ink);doc.text(safe(ev.caption||ev.kategori),x,yy+72,{maxWidth:125});doc.setFont('helvetica','normal');doc.setTextColor(...muted);doc.text(safe(ev.kategori)+' • '+safe(String(ev.created_at||'').slice(0,10)),x,yy+77);}
-    catch(err){doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Foto tidak dapat dimuat: '+safe(ev.caption),x,yy+8,{maxWidth:120});}
-   }
-  }
-  const core=evidence.filter(e=>String(e.kategori||'').toLowerCase().includes('mapping core'));
-  if(core.length){doc.addPage('a4','landscape');header('DOKUMENTASI DATA CORE');y=section('06 • DATA CORE AFTER',40);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Foto mapping core After dilampirkan sebagai referensi lapangan. Identifikasi core tetap mengacu pada gambar asli.',14,y);}
-  doc.addPage('a4','landscape');header('KESIMPULAN & SERAH TERIMA');y=section('07 • KESIMPULAN',40);
-  const conclusion=safe(report.kesimpulan||report.keterangan_penyelesaian||report.catatan_penyelesaian||'Pekerjaan relokasi UGC dilaporkan selesai berdasarkan data tahapan dan dokumentasi yang tersedia pada SIPOP.');
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...ink);doc.text(doc.splitTextToSize(conclusion,W-28),14,y);
-  y+=25;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('STATUS AKHIR PROJECT',14,y);doc.setFont('helvetica','normal');doc.text('Perencanaan: '+safe(report.status_perencanaan)+'   |   Proses: '+safe(report.status_proses),14,y+7);doc.text('Cut Over: '+safe(report.status_cutover)+'   |   Penyelesaian: '+safe(report.status_penyelesaian),14,y+14);
-  doc.setDrawColor(...line);doc.line(18,H-30,85,H-30);doc.line(W-85,H-30,W-18,H-30);doc.setFontSize(8);doc.text('Pelaksana',51,H-25,{align:'center'});doc.text('Mengetahui / NOC',W-51,H-25,{align:'center'});
-  for(let p=1;p<=doc.internal.getNumberOfPages();p++){doc.setPage(p);doc.setFontSize(7);doc.setTextColor(...muted);doc.text('SIPOP • Report Project UGC • '+p+'/'+doc.internal.getNumberOfPages(),W-14,H-6,{align:'right'});}
+  const header=(title='LAPORAN PROJECT UGC')=>{doc.setFillColor(...navy);doc.rect(0,0,W,19,'F');doc.setFillColor(...teal);doc.rect(0,19,W,1.4,'F');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(85,205,213);doc.text('SIPOP  •  HARJAKUTIM',12,7);doc.setTextColor(255);doc.setFontSize(13);doc.text(title,12,15);doc.setDrawColor(...line);doc.line(12,H-8,W-12,H-8);doc.setFontSize(6.5);doc.setTextColor(...muted);doc.text('PLN ICON PLUS  |  SBU JAKARTA BANTEN • HAR JAKARTA TIMUR UTARA',12,H-4);doc.text(String(doc.internal.getNumberOfPages()),W-12,H-4,{align:'right'});};
+  const section=(title,y)=>{doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...navy);doc.text(title,12,y);doc.setDrawColor(...teal);doc.setLineWidth(.7);doc.line(12,y+2,W-12,y+2);return y+9;};
+  const addFlowPage=(title,points)=>{doc.addPage([167,297],'landscape');header(title);const flow=ugcReportFlowImage(points,title);doc.addImage(flow,'JPEG',12,29,273,Math.min(70,273*(Math.max(440,Math.ceil(points.length/4)*230+150)/1800)));const map=ugcReportMapImage(points,'PETA TITIK KOORDINAT • '+title);doc.addImage(map,'JPEG',12,105,273,52);const coords=points.map(p=>({lat:Number(p.latitude??p.lat),lng:Number(p.longitude??p.lng)})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng));if(coords.length>1){const link='https://www.google.com/maps/dir/?api=1&origin='+coords[0].lat+','+coords[0].lng+'&destination='+coords[coords.length-1].lat+','+coords[coords.length-1].lng+(coords.length>2?'&waypoints='+coords.slice(1,-1).map(p=>p.lat+','+p.lng).join('%7C'):'')+'&travelmode=driving';doc.setFillColor(...teal);doc.roundedRect(12,158,61,6,2,2,'F');doc.setTextColor(255);doc.setFontSize(7);doc.textWithLink('BUKA GOOGLE MAPS ↗',15,162.2,{url:link});}};
+  // Cover follows the same split navy/teal composition as the PM ISP reference.
+  doc.setFillColor(...navy);doc.rect(0,0,W,H,'F');doc.setFillColor(...teal);doc.rect(W*.67,0,W*.33,H,'F');doc.setFillColor(...yellow);doc.rect(12,13,2,44,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(66,203,209);doc.text('SIPOP  •  HARJAKUTIM',18,12);
+  doc.setTextColor(255);doc.setFontSize(23);doc.text('LAPORAN PROJECT',18,42);doc.text('RELOKASI UGC',18,53);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(220,235,241);doc.text('PROJECT COMPLETION & AS-BUILT REPORT',18,63);
+  doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(255);doc.text(doc.splitTextToSize(project,172),18,88);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('LOKASI  '+area,18,117);doc.text('PERIODE  '+date,18,126);doc.text('PELAKSANA  '+team,18,135);
+  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('PLN',W*.72,35);doc.setFontSize(20);doc.text('ICON PLUS',W*.72,44);doc.setFontSize(8);doc.text('SBU JAKARTA BANTEN',W*.72,58);doc.setFont('helvetica','normal');doc.text('HAR JAKARTA TIMUR UTARA',W*.72,65);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('PROJECT',W*.72,104);doc.text('COMPLETION',W*.72,112);doc.text('REPORT',W*.72,120);doc.setFontSize(7);doc.text('DOKUMEN INTERNAL SIPOP',18,H-8);
+  // Read the exact source records used by Stage 1 and Stage 2–3.
+  let survey=[];try{const q=await sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',report.id).order('urutan');if(q.error)throw q.error;survey=q.data||[];}catch(e){console.warn('Survey report',e);}
+  const before=survey.map(o=>({type:o.jenis_item,code:o.kode_item,location:o.lokasi,latitude:o.latitude,longitude:o.longitude,status:o.status}));
+  const after=[],seen=new Set();
+  (dailyUpdates||[]).slice().sort((a,b)=>String(a.tanggal_update).localeCompare(String(b.tanggal_update))).forEach(u=>{let p=u.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}} (Array.isArray(p.objects)?p.objects:[]).forEach(o=>{const lat=Number(o.latitude??o.lat),lng=Number(o.longitude??o.lng),key=Number.isFinite(lat)&&Number.isFinite(lng)?lat.toFixed(6)+','+lng.toFixed(6):String(o.code||o.kode_objek||o.location||o.lokasi);if(!seen.has(key)){seen.add(key);after.push({...o,type:o.type||o.jenis_objek,code:o.code||o.kode_objek,location:o.location||o.lokasi,latitude:lat,longitude:lng});}});});
+  // Executive summary.
+  doc.addPage([167,297],'landscape');header('RINGKASAN EKSEKUTIF');let y=section('01 • IDENTITAS & HASIL PROJECT',31);
+  const fields=[['Nama Project',project],['Lokasi',area],['Periode',date],['Pelaksana',team],['Pemohon',safe(report.instansi_pemohon)],['Nomor Surat',safe(report.nomor_surat_permintaan)],['Status Perencanaan',safe(report.status_perencanaan)],['Status Proses',safe(report.status_proses)],['Status Cut Over',safe(report.status_cutover)],['Status Penyelesaian',safe(report.status_penyelesaian)]];
+  doc.autoTable({startY:y,body:fields,theme:'grid',margin:{left:12,right:12},styles:{font:'helvetica',fontSize:7.5,cellPadding:2.4,textColor:ink,lineColor:line,lineWidth:.15},columnStyles:{0:{cellWidth:47,fontStyle:'bold',fillColor:pale},1:{cellWidth:'auto'}},didDrawPage:()=>header('RINGKASAN EKSEKUTIF')});
+  const updates=(dailyUpdates||[]).slice().sort((a,b)=>String(a.tanggal_update).localeCompare(String(b.tanggal_update)));
+  y=doc.lastAutoTable.finalY+7;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...navy);doc.text('PENCAPAIAN UTAMA',12,y);
+  const latest=updates[updates.length-1]||{},sum=latest.ringkasan?.summary||{};
+  const kpis=[['Pendataan',sum.pendataan||progress.progres_pendataan],['Penarikan Kabel',sum.penarikan_kabel||progress.progres_penarikan_kabel],['Setting JB',sum.setting_jb||progress.jumlah_setting_new_jb],['Setting FAT',sum.setting_fat||'-'],['Cut Over',sum.cut_over||progress.progres_cut_over]];
+  let kx=12;kpis.forEach(([label,val])=>{doc.setFillColor(...pale);doc.roundedRect(kx,y+4,52,22,2,2,'F');doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...muted);doc.text(label,kx+3,y+10);doc.setFontSize(10);doc.setTextColor(...teal);doc.text(safe(val),kx+3,y+20);kx+=55;});
+  // Before and After maps and flow pages.
+  addFlowPage('02 • FLOW & PETA JALUR BEFORE',before);
+  addFlowPage('03 • FLOW & PETA JALUR AFTER / AS-BUILT',after);
+  // Field execution timeline.
+  doc.addPage([167,297],'landscape');header('PELAKSANAAN & CUT OVER');y=section('04 • RIWAYAT PELAKSANAAN',31);
+  const timeline=updates.map(u=>{let p=u.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}const z=p.summary||{};return [safe(u.tanggal_update),safe(u.tim_pelaksana),safe(z.pekerjaan||p.job),safe(z.pendataan),safe(z.penarikan_kabel),safe(z.setting_jb),safe(z.setting_fat),safe(z.cut_over),safe(z.kendala)];});
+  doc.autoTable({startY:y,head:[['Tanggal','Tim','Aktivitas','Pendataan','Tarik Kabel','Setting JB','Setting FAT','Cut Over','Kendala']],body:timeline,theme:'grid',margin:{left:12,right:12},styles:{font:'helvetica',fontSize:6.2,cellPadding:2,textColor:ink,lineColor:line,overflow:'linebreak',valign:'top'},headStyles:{fillColor:navy,textColor:255},columnStyles:{0:{cellWidth:19},1:{cellWidth:38},2:{cellWidth:49},3:{cellWidth:22},4:{cellWidth:22},5:{cellWidth:22},6:{cellWidth:22},7:{cellWidth:20},8:{cellWidth:'auto'}},didDrawPage:()=>header('PELAKSANAAN & CUT OVER')});
+  // As-built object register.
+  doc.addPage([167,297],'landscape');header('DAFTAR OBJEK AS-BUILT');y=section('05 • DAFTAR OBJEK & INVENTARIS KABEL',31);
+  const objs=reportObjects||allObjects||[],rows=objs.map((o,i)=>{const cs=cables.filter(c=>c.object_id===o.id);return [i+1,safe(o.jenis_objek),safe(o.kode_objek),safe(o.lokasi),o.latitude!=null&&o.longitude!=null?o.latitude+', '+o.longitude:'-',cs.map(c=>[c.merk,c.tahun,c.kapasitas_core,c.konstruksi,c.arah_kabel].filter(Boolean).join(' • ')).join('\n')||'-'];});
+  doc.autoTable({startY:y,head:[['No','Jenis','ID Objek','Lokasi','Koordinat','Inventaris Kabel / Arah']],body:rows,theme:'grid',margin:{left:12,right:12},styles:{font:'helvetica',fontSize:6.5,cellPadding:2,textColor:ink,lineColor:line,overflow:'linebreak',valign:'top'},headStyles:{fillColor:navy,textColor:255},columnStyles:{0:{cellWidth:8},1:{cellWidth:22},2:{cellWidth:25},3:{cellWidth:54},4:{cellWidth:32},5:{cellWidth:'auto'}},didDrawPage:()=>header('DAFTAR OBJEK AS-BUILT')});
+  // Photos: include only valid signed URLs; skip failed assets rather than leaving blank slots.
+  let evidence=[];try{const q=await sb.from('trx_pm_ugc_completion_evidence').select('kategori,storage_path,caption,mime_type,created_at').eq('report_id',report.id).order('created_at');if(q.error)throw q.error;evidence=q.data||[];}catch(e){console.warn('Evidence',e);}
+  const photos=evidence.filter(e=>e.kategori==='Lainnya'||String(e.kategori||'').toLowerCase().includes('mapping core'));
+  const photoItems=[];for(const ev of photos){try{const r=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(ev.storage_path,3600);if(r.data?.signedUrl)photoItems.push({...ev,url:r.data.signedUrl});}catch(e){console.warn('Skip photo',ev.storage_path,e);}}
+  for(let i=0;i<photoItems.length;i+=4){doc.addPage([167,297],'landscape');header('DOKUMENTASI LAPANGAN');doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...navy);doc.text('06 • DOKUMENTASI PEKERJAAN & DATA CORE',12,29);const batch=photoItems.slice(i,i+4);for(let j=0;j<batch.length;j++){const ev=batch[j],x=12+(j%2)*138,yy=37+Math.floor(j/2)*62;try{const im=new Image();im.crossOrigin='anonymous';im.src=ev.url;await new Promise((res,rej)=>{im.onload=res;im.onerror=rej});const scale=Math.min(128/im.naturalWidth,46/im.naturalHeight,1600/Math.max(im.naturalWidth,im.naturalHeight));const w=im.naturalWidth*scale,h=im.naturalHeight*scale,cv=document.createElement('canvas');cv.width=Math.round(im.naturalWidth*scale);cv.height=Math.round(im.naturalHeight*scale);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);doc.addImage(cv.toDataURL('image/jpeg',.76),'JPEG',x,yy,w,h,undefined,'FAST');doc.setFont('helvetica','bold');doc.setFontSize(6.8);doc.setTextColor(...ink);doc.text(safe(ev.caption||ev.kategori),x,yy+49,{maxWidth:128});}catch(e){console.warn('Photo skipped in PDF',e);}}}
+  // Final conclusion.
+  doc.addPage([167,297],'landscape');header('KESIMPULAN & SERAH TERIMA');y=section('07 • KESIMPULAN PROJECT',34);
+  const conclusion=safe(report.kesimpulan||report.keterangan_penyelesaian||report.catatan_penyelesaian||'Pekerjaan relokasi UGC telah dilaksanakan berdasarkan tahapan perencanaan, pelaksanaan, cut over, dan dokumentasi yang tercatat pada SIPOP.');
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(...ink);doc.text(doc.splitTextToSize(conclusion,W-24),12,y);
+  y+=30;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...navy);doc.text('STATUS AKHIR',12,y);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('Perencanaan: '+safe(report.status_perencanaan)+'   |   Proses: '+safe(report.status_proses),12,y+8);doc.text('Cut Over: '+safe(report.status_cutover)+'   |   Penyelesaian: '+safe(report.status_penyelesaian),12,y+15);
+  doc.setDrawColor(...line);doc.line(20,H-24,95,H-24);doc.line(W-95,H-24,W-20,H-24);doc.setFontSize(8);doc.text('Pelaksana',57,H-18,{align:'center'});doc.text('Mengetahui / NOC',W-57,H-18,{align:'center'});
+  for(let p=1;p<=doc.internal.getNumberOfPages();p++){doc.setPage(p);doc.setFontSize(6.5);doc.setTextColor(...muted);doc.text('SIPOP • HARJAKUTIM  |  REPORT PROJECT UGC  •  '+p+'/'+doc.internal.getNumberOfPages(),W-12,H-4,{align:'right'});}
   await showUgcPdfPreview(doc.output('blob'),filename,doc.internal.getNumberOfPages());
  }catch(e){console.error('Create Report Project:',e);alert('Report Project belum berhasil dibuat: '+(e.message||'Periksa koneksi dan data project.'));}
  finally{if(button){button.disabled=false;button.textContent='Create Report Project';}}
