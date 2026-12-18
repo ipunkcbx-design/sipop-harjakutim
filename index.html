@@ -3073,7 +3073,7 @@ WHERE tanggal_open IS NULL;</pre>
 
     const appState = {
       authSession: JSON.parse(localStorage.getItem('sipop_auth_session_v5') || 'null'),
-      selectedLoginRole: 'user',
+      selectedLoginRole: 'admin',
       currentView: 'overview',
       searchQuery: '',
       categoryFilter: 'ALL',
@@ -3262,6 +3262,7 @@ WHERE tanggal_open IS NULL;</pre>
       document.getElementById('loginErrorBox').classList.add('hidden');
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
+      selectLoginRole('admin');
       showToast('Anda telah keluar dari sistem');
     }
 
@@ -6225,7 +6226,7 @@ WHERE tanggal_open IS NULL;</pre>
         // Sinkronkan indeks foto dari Image Bridge saat aplikasi dibuka.
         syncImageBridgeAll(false);
       } else {
-        selectLoginRole('user');
+        selectLoginRole('admin');
       }
     };
   
