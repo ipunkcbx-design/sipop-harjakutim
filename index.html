@@ -816,7 +816,10 @@
 
     /* Mobile viewport containment: isolate header, content and navigation from desktop sizing */
     @media (max-width: 1023px) {
-      #appShell { display:block; width:100%; max-width:100%; overflow-x:clip; }
+      #appShell { width:100%; max-width:100%; overflow-x:clip; }
+      /* Keep Tailwind hidden state authoritative: dashboard must stay hidden on login. */
+      #appShell.hidden { display:none !important; }
+      #appShell:not(.hidden) { display:block !important; }
       #appShell > .min-h-screen {
         display:flex !important; flex-direction:row !important;
         align-items:stretch !important; width:100% !important;
