@@ -70,6 +70,7 @@ function renderFlow(container,objects){
  container.appendChild(wrap);
 }
 function renderMap(container,objects){
+ if(!window.L){container.textContent='Peta tidak dapat dimuat karena layanan peta belum tersedia. Flow dan data koordinat tetap ditampilkan.';container.className+=' flex items-center justify-center text-sm text-slate-500 p-3';return;}
  const pts=objects.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
  if(!pts.length){container.textContent='Koordinat belum tersedia untuk update ini.';container.className+=' flex items-center justify-center text-sm text-slate-500';return;}
  const map=L.map(container,{scrollWheelZoom:false});container._leaflet_map=map;const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});tiles.addTo(map);
@@ -96,7 +97,10 @@ function renderGoogleMapsRoute(container,points){
 
 async function createProjectReport(r){
  const button=[...document.querySelectorAll('#actions button')].find(x=>x.textContent.includes('Create Report Project'));
- if(!window.html2pdf){alert('Library PDF belum termuat. Periksa koneksi lalu coba lagi.');return;}
+ if(!window.html2pdf){
+  try{await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('CDN PDF tidak dapat diakses'));document.head.appendChild(sc);});}catch(e){console.warn('PDF library tidak tersedia:',e);}
+ }
+ if(!window.html2pdf){alert('Fitur unduh otomatis tidak tersedia pada koneksi ini. Halaman cetak akan dibuka; pilih Simpan sebagai PDF.');window.print();return;}
  if(button){button.disabled=true;button.textContent='Menyiapkan PDF...';}
  let host=null;
  try{
@@ -258,15 +262,18 @@ async function load(){
 async function runDetailLoad(){
  el('title').textContent='Memuat...';
  el('status').textContent='Memuat data pekerjaan dari Supabase...';
- const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Halaman detail terlalu lama memuat data. Periksa koneksi dan sesi SIPOP, lalu tekan Coba Lagi.')),12000));
+ let timeoutId;
+ const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Pemuatan detail melewati 30 detik. Data tidak dihapus. Periksa koneksi lalu tekan Coba Lagi.')),30000)});
  try{
   await Promise.race([load(),timeout]);
+  clearTimeout(timeoutId);
   if(new URLSearchParams(location.search).get('export')==='pdf'){
    const status=el('status');status.textContent='Data project siap. Menyiapkan PDF...';
    await new Promise(resolve=>setTimeout(resolve,2200));
    await createProjectReport(window.ugcCurrentReport);
   }
  }catch(e){
+  clearTimeout(timeoutId);
   console.error('PM UGC detail load:',e);
   el('title').textContent='Detail pekerjaan belum dapat dibuka';
   el('subtitle').textContent='Data belum berhasil dimuat.';
