@@ -2405,78 +2405,79 @@ function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight,maxLines){
  for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y+count*lineHeight);line=word;count++;if(count>=maxLines)return;}else line=test;}
  if(line&&count<maxLines)ctx.fillText(line,x,y+count*lineHeight);
 }
-async function exportUgcDailyPdf(report,reportObjects,progress,allObjects,actions,cables,dailyUpdates=[]){
- const button=document.activeElement?.tagName==='BUTTON'?document.activeElement:null; if(button){button.disabled=true;button.textContent='Membuat PDF...';}
+async function exportUgcProjectPdf(report,reportObjects,progress,allObjects,actions,cables,dailyUpdates=[],sb,button=null){
+ if(button){button.disabled=true;button.textContent='Menyusun Report...';}
  try{
   await loadUgcPdfLibrary();
   const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
-  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),objects=reportObjects||[];
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
   const navy=[7,63,91],teal=[0,139,165],ink=[30,41,59],muted=[100,116,139],pale=[237,246,250],line=[218,228,236];
   const safe=v=>String(v??'-').replace(/\s+/g,' ').trim()||'-';
-  const date=safe(report.tanggal_pelaksanaan),area=safe(report.area),team=safe(report.nama_pelaksana);
-  const filename=('PM_UGC_'+date+'_'+area).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
-  const drawHeader=(pageNo)=>{
-   doc.setFillColor(...navy);doc.rect(0,0,W,31,'F');
-   doc.setFillColor(...teal);doc.rect(0,31,W,1.5,'F');
-   doc.setTextColor(190,225,237);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('PLN ICON PLUS  /  SIPOP HARJAKUTIM',14,9);
-   doc.setTextColor(255,255,255);doc.setFontSize(19);doc.text('DAILY PROGRESS REPORT',14,19);
-   doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text('PREVENTIVE MAINTENANCE UGC',14,25);
-   doc.setTextColor(...muted);doc.setFontSize(7);doc.text('DOKUMEN OPERASIONAL • SNAPSHOT PROGRES HARIAN',W-14,25,{align:'right'});
-   doc.setDrawColor(...line);doc.line(14,H-10,W-14,H-10);
-   doc.setFontSize(7);doc.setTextColor(...muted);doc.text('SIPOP • PM UGC',14,H-6);doc.text('Halaman '+pageNo,W-14,H-6,{align:'right'});
+  const project=safe(report.nama_project||report.judul||report.catatan_umum),date=safe(report.tanggal_pelaksanaan||report.tanggal||'-'),area=safe(report.area||report.lokasi||'Jakarta Timur'),team=safe(report.nama_pelaksana||report.tim_pelaksana);
+  const filename=('Report_Project_UGC_'+project).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
+  const header=(title='PROJECT COMPLETION REPORT')=>{
+   doc.setFillColor(...navy);doc.rect(0,0,W,27,'F');doc.setFillColor(...teal);doc.rect(0,27,W,1.4,'F');
+   doc.setTextColor(190,225,237);doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.text('PLN ICON PLUS  /  SIPOP HARJAKUTIM',14,8);
+   doc.setTextColor(255,255,255);doc.setFontSize(14);doc.text(title,14,18);
+   doc.setTextColor(...muted);doc.setDrawColor(...line);doc.line(14,H-10,W-14,H-10);
+   doc.setFontSize(7);doc.text('DOKUMEN OPERASIONAL • PM UGC',14,H-6);doc.text('Halaman '+doc.internal.getNumberOfPages(),W-14,H-6,{align:'right'});
   };
-  drawHeader(1);
-  let y=40;
-  doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('IDENTITAS PEKERJAAN',14,y);
-  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text('Tanggal: '+date,14,y+7);doc.text('Area: '+area,94,y+7);doc.text('Pelaksana: '+team,174,y+7);
-  doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Pekerjaan: '+safe(report.catatan_umum),14,y+14,{maxWidth:W-28});
-  y+=24;
-  const cards=[
-   ['PENDATAAN',(progress.progres_pendataan==null?'-':progress.progres_pendataan+'%')],
-   ['PENARIKAN KABEL',(progress.progres_penarikan_kabel==null?'-':progress.progres_penarikan_kabel+'%')],
-   ['SETTING NEW JB',safe(progress.jumlah_setting_new_jb??0)+' unit'],
-   ['CUT OVER',(progress.progres_cut_over==null?'-':progress.progres_cut_over+'%')]
-  ];
-  const gap=4,cw=(W-28-gap*3)/4;
-  cards.forEach((c,i)=>{const x=14+i*(cw+gap);doc.setFillColor(...pale);doc.roundedRect(x,y,cw,19,2,2,'F');doc.setTextColor(...muted);doc.setFontSize(7);doc.setFont('helvetica','bold');doc.text(c[0],x+4,y+6);doc.setTextColor(...navy);doc.setFontSize(14);doc.text(c[1],x+4,y+14);});
-  y+=25;
-  doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...ink);doc.text('RINGKASAN PELAKSANAAN',14,y);
-  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);
-  doc.text('Jam: '+safe(progress.jam_mulai)+' – '+safe(progress.jam_selesai)+'    |    Status lokasi: '+(progress.sudah_di_lokasi?'Sudah di lokasi':'Belum dicatat')+'    |    Balik kanan: '+(progress.balik_kanan?'Ya':'Tidak'),14,y+6);
-  doc.text('Kendala: '+safe(progress.kendala_umum),14,y+12,{maxWidth:W-28});
-  y+=20;
-  doc.addPage('a4','landscape');drawHeader(doc.internal.getNumberOfPages());
-  doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('LEMBAR FLOW JALUR & INVENTARIS KABEL',14,42);
-  const flowJpeg=buildUgcFlowJpeg(objects,cables,1);
-  const flowCanvas=document.createElement('img');flowCanvas.src=flowJpeg;
-  await new Promise((resolve,reject)=>{flowCanvas.onload=resolve;flowCanvas.onerror=reject;});
-  const flowW=W-28,flowH=H-62,ratio=Math.min(flowW/flowCanvas.naturalWidth,flowH/flowCanvas.naturalHeight);
-  doc.addImage(flowJpeg,'JPEG',14,49,flowCanvas.naturalWidth*ratio,flowCanvas.naturalHeight*ratio,undefined,'FAST');
-  doc.addPage('a4','landscape');drawHeader(doc.internal.getNumberOfPages());y=40;
-  const rows=objects.map((o,i)=>{
-   const a=actions.find(x=>x.object_id===o.id)||{},cs=cables.filter(c=>c.object_id===o.id);
-   const cableText=cs.length?cs.map(c=>[c.merk,c.tahun,c.kapasitas_core,c.konstruksi,c.arah_kabel,c.kondisi].filter(Boolean).join(' • ')).join('\n'):'-';
-   return [String(i+1),safe(o.jenis_objek)+(o.kode_objek?' / '+o.kode_objek:''),safe(o.lokasi),o.latitude!=null&&o.longitude!=null?o.latitude+', '+o.longitude:'-',safe(o.status||'Plan'),safe(a.plan),safe(a.action),safe(a.keterangan),cableText];
-  });
-  doc.autoTable({startY:y+2,head:[['No','Jenis / Kode','Lokasi','Koordinat','Status','Plan','Action / Realisasi','Keterangan','Inventaris Kabel']],body:rows,theme:'grid',margin:{left:14,right:14,top:38,bottom:14},styles:{font:'helvetica',fontSize:6.5,cellPadding:2.1,overflow:'linebreak',textColor:ink,lineColor:line,lineWidth:.15,valign:'top'},headStyles:{fillColor:navy,textColor:255,fontStyle:'bold',fontSize:6.5},alternateRowStyles:{fillColor:[248,251,253]},columnStyles:{0:{cellWidth:8},1:{cellWidth:24},2:{cellWidth:34},3:{cellWidth:25},4:{cellWidth:17},5:{cellWidth:36},6:{cellWidth:47},7:{cellWidth:36},8:{cellWidth:43}},didDrawPage:()=>drawHeader(doc.internal.getNumberOfPages())});
-  (dailyUpdates||[]).slice().sort((a,b)=>String(a.tanggal_update).localeCompare(String(b.tanggal_update))).forEach(u=>{
-   doc.addPage('a4','landscape');drawHeader(doc.internal.getNumberOfPages());let uy=40;
-   const payload=u.ringkasan||{},sum=payload.summary||{},updateObjects=payload.objects||[];
-   doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(12);
-   doc.text('RIWAYAT UPDATE HARIAN • '+new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}),14,uy);
-   uy+=9;doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);
-   doc.text('Tim: '+safe(u.tim_pelaksana)+'    |    Jam: '+safe(u.jam_mulai)+' – '+safe(u.jam_selesai),14,uy);
-   uy+=7;
-   const summaryText=['Pendataan: '+safe(sum.pendataan),'Penarikan kabel: '+safe(sum.penarikan_kabel),'Setting JB: '+safe(sum.setting_jb),'Setting FAT: '+safe(sum.setting_fat),'Cut Over: '+safe(sum.cut_over),'Kendala: '+safe(sum.kendala)].join('    |    ');
-   const summaryLines=doc.splitTextToSize(summaryText,W-28);doc.text(summaryLines,14,uy);uy+=summaryLines.length*4+4;
-   const updateRows=updateObjects.map((o,i)=>[String(i+1),safe(o.type)+(o.code?' / '+o.code:''),safe(o.location),safe(o.latitude)+', '+safe(o.longitude),(o.activities||[]).join('\\n')||'-']);
-   doc.autoTable({startY:uy,head:[['No','Objek / Kode','Lokasi','Koordinat','Detail Aktivitas']],body:updateRows,theme:'grid',margin:{left:14,right:14,top:38,bottom:14},styles:{font:'helvetica',fontSize:7,cellPadding:2.2,overflow:'linebreak',textColor:ink,lineColor:line,lineWidth:.15,valign:'top'},headStyles:{fillColor:navy,textColor:255,fontStyle:'bold',fontSize:7},alternateRowStyles:{fillColor:[248,251,253]},columnStyles:{0:{cellWidth:9},1:{cellWidth:35},2:{cellWidth:48},3:{cellWidth:31},4:{cellWidth:'auto'}},didDrawPage:()=>drawHeader(doc.internal.getNumberOfPages())});
-  });
-  const pages=doc.internal.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(7);doc.setTextColor(...muted);doc.text('Status laporan: '+safe(report.status||'Draft')+' • Dibuat dari SIPOP',14,H-6);}
-  const pdfBlob=doc.output('blob');
-  await showUgcPdfPreview(pdfBlob,filename,doc.internal.getNumberOfPages());
-  if(button){button.disabled=false;button.textContent='Create Report Project';}
- }catch(e){console.error('Export PDF PM UGC:',e);alert('PDF belum berhasil dibuat: '+(e.message||'Periksa koneksi internet.'));if(button){button.disabled=false;button.textContent='Create Report Project';}}
+  const section=(title,y)=>{doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...navy);doc.text(title,14,y);doc.setDrawColor(...teal);doc.setLineWidth(.6);doc.line(14,y+2,W-14,y+2);return y+9;};
+  const addImage=async(url,maxW,maxH)=>{const im=new Image();im.crossOrigin='anonymous';im.src=url;await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;});const r=Math.min(maxW/im.naturalWidth,maxH/im.naturalHeight);const fmt=/\.png(\?|$)/i.test(url)?'PNG':'JPEG';doc.addImage(im,fmt,0,0,im.naturalWidth*r,im.naturalHeight*r,undefined,'FAST');return {w:im.naturalWidth*r,h:im.naturalHeight*r};};
+  const drawCover=()=>{
+   doc.setFillColor(...navy);doc.rect(0,0,W,H,'F');doc.setFillColor(...teal);doc.rect(0,H-13,W,13,'F');
+   doc.setDrawColor(75,164,185);doc.setLineWidth(1);doc.roundedRect(13,13,W-26,H-39,3,3,'S');
+   doc.setTextColor(190,225,237);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text('PLN ICON PLUS',22,30);doc.setFontSize(8);doc.text('SISTEM INFORMASI PENGELOLAAN OPERASIONAL',22,37);
+   doc.setTextColor(255,255,255);doc.setFontSize(25);doc.text('PROJECT COMPLETION',22,67);doc.text(' & AS-BUILT REPORT',22,79);
+   doc.setFillColor(...teal);doc.roundedRect(22,89,75,1.8,.8,.8,'F');
+   doc.setFontSize(15);doc.text('RELOKASI UGC',22,105);
+   doc.setFontSize(12);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(project,W-48),22,115);
+   doc.setFontSize(9);doc.text('LOKASI  : '+area,22,145);doc.text('PERIODE : '+date,22,153);doc.text('PELAKSANA: '+team,22,161);
+   doc.setFontSize(8);doc.setTextColor(190,225,237);doc.text('DOKUMEN AKHIR PEKERJAAN • INTERNAL SIPOP',22,H-23);
+  };
+  drawCover();
+  doc.addPage('a4','landscape');header();let y=section('01 • RINGKASAN PROJECT',40);
+  const fields=[['Nama Project',project],['Lokasi / Area',area],['Tanggal / Periode',date],['Pelaksana',team],['Status Project',safe(report.status_project||report.status)],['Status Perencanaan',safe(report.status_perencanaan)],['Status Proses',safe(report.status_proses)],['Status Cut Over',safe(report.status_cutover)],['Status Penyelesaian',safe(report.status_penyelesaian)]];
+  doc.autoTable({startY:y,body:fields,theme:'grid',margin:{left:14,right:14},styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:ink,lineColor:line,lineWidth:.15},columnStyles:{0:{cellWidth:48,fontStyle:'bold',fillColor:pale},1:{cellWidth:'auto'}},didDrawPage:()=>header('PROJECT COMPLETION REPORT')});
+  y=doc.lastAutoTable.finalY+10;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...ink);doc.text('Ringkasan / Tujuan Pekerjaan',14,y);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text(doc.splitTextToSize(safe(report.catatan_umum||report.deskripsi_pekerjaan||report.keterangan),W-28),14,y+6);
+  doc.addPage('a4','landscape');header();y=section('02 • PERENCANAAN & SURVEI JALUR EXISTING',40);
+  let survey=[];try{const q=await sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',report.id).order('urutan');if(q.error)throw q.error;survey=q.data||[];}catch(e){console.warn('Survey data unavailable',e);}
+  const surveyRows=survey.map((o,i)=>[i+1,safe(o.jenis_item),safe(o.kode_item),safe(o.lokasi),o.latitude!=null&&o.longitude!=null?o.latitude+', '+o.longitude:'-',safe(o.panjang_kabel_m),safe(o.kapasitas_core),safe(o.konstruksi_kabel),safe(o.keterangan)]);
+  doc.autoTable({startY:y,head:[['No','Jenis','Kode','Lokasi','Koordinat','Panjang (m)','Core','Konstruksi','Keterangan']],body:surveyRows.length?surveyRows:[['-','Data survei belum tersedia','','','','','','','']],theme:'grid',margin:{left:14,right:14,top:36,bottom:14},styles:{font:'helvetica',fontSize:6.5,cellPadding:2,textColor:ink,lineColor:line,lineWidth:.15,overflow:'linebreak'},headStyles:{fillColor:navy,textColor:255,fontSize:6.5},columnStyles:{0:{cellWidth:8},1:{cellWidth:20},2:{cellWidth:24},3:{cellWidth:42},4:{cellWidth:29},5:{cellWidth:17},6:{cellWidth:16},7:{cellWidth:28},8:{cellWidth:'auto'}},didDrawPage:()=>header('PERENCANAAN & SURVEI')});
+  doc.addPage('a4','landscape');header();y=section('03 • PELAKSANAAN & PROGRES',40);
+  const prog=[['Pendataan',progress.progres_pendataan],['Penarikan Kabel',progress.progres_penarikan_kabel],['Setting New JB',progress.jumlah_setting_new_jb],['Cut Over',progress.progres_cut_over]];
+  doc.autoTable({startY:y,head:[['Indikator','Realisasi']],body:prog.map(x=>[x[0],x[1]==null?'-':String(x[1])+(String(x[1]).includes('%')?'':'%')]),theme:'grid',margin:{left:14,right:14},styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:ink,lineColor:line},headStyles:{fillColor:navy,textColor:255}});
+  y=doc.lastAutoTable.finalY+8;
+  const upd=(dailyUpdates||[]).slice().sort((a,b)=>String(a.tanggal_update).localeCompare(String(b.tanggal_update)));
+  const urows=upd.map(u=>{const p=u.ringkasan||{},z=p.summary||{};return [safe(u.tanggal_update),safe(u.tim_pelaksana),safe(u.jam_mulai)+' - '+safe(u.jam_selesai),safe(z.pendataan),safe(z.penarikan_kabel),safe(z.setting_jb),safe(z.setting_fat),safe(z.cut_over),safe(z.kendala)];});
+  doc.autoTable({startY:y,head:[['Tanggal','Tim','Jam','Pendataan','Penarikan','Setting JB','Setting FAT','Cut Over','Kendala']],body:urows.length?urows:[['-','Belum ada update','','','','','','','']],theme:'grid',margin:{left:14,right:14,top:36,bottom:14},styles:{font:'helvetica',fontSize:6.5,cellPadding:2,textColor:ink,lineColor:line,overflow:'linebreak'},headStyles:{fillColor:navy,textColor:255,fontSize:6.5},columnStyles:{0:{cellWidth:20},1:{cellWidth:35},2:{cellWidth:24},3:{cellWidth:20},4:{cellWidth:23},5:{cellWidth:20},6:{cellWidth:20},7:{cellWidth:20},8:{cellWidth:'auto'}},didDrawPage:()=>header('PELAKSANAAN & PROGRES')});
+  doc.addPage('a4','landscape');header();y=section('04 • CUT OVER & DAFTAR OBJEK AS-BUILT',40);
+  const objs=reportObjects||allObjects||[];
+  const rows=objs.map((o,i)=>{const a=actions.find(x=>x.object_id===o.id)||{},cs=cables.filter(c=>c.object_id===o.id);return [i+1,safe(o.jenis_objek||o.type),safe(o.kode_objek||o.code),safe(o.lokasi||o.location),o.latitude!=null&&o.longitude!=null?o.latitude+', '+o.longitude:safe(o.latitude)+', '+safe(o.longitude),safe(a.action||o.status),cs.map(c=>[c.kapasitas_core,c.konstruksi,c.kondisi].filter(Boolean).join(' • ')).join('\n')||'-'];});
+  doc.autoTable({startY:y,head:[['No','Jenis','ID Objek','Lokasi','Koordinat','Realisasi / Status','Data Kabel']],body:rows.length?rows:[['-','Data objek belum tersedia','','','','','']],theme:'grid',margin:{left:14,right:14,top:36,bottom:14},styles:{font:'helvetica',fontSize:6.5,cellPadding:2,textColor:ink,lineColor:line,overflow:'linebreak',valign:'top'},headStyles:{fillColor:navy,textColor:255,fontSize:6.5},columnStyles:{0:{cellWidth:8},1:{cellWidth:22},2:{cellWidth:25},3:{cellWidth:43},4:{cellWidth:30},5:{cellWidth:45},6:{cellWidth:'auto'}},didDrawPage:()=>header('CUT OVER & AS-BUILT')});
+  let evidence=[];try{const q=await sb.from('trx_pm_ugc_completion_evidence').select('kategori,storage_path,caption,mime_type,created_at').eq('report_id',report.id).order('created_at');if(q.error)throw q.error;evidence=q.data||[];}catch(e){console.warn('Evidence unavailable',e);}
+  const docs=evidence.filter(e=>e.kategori==='Lainnya'||String(e.kategori||'').toLowerCase().includes('mapping core'));
+  for(let i=0;i<docs.length;i+=4){
+   doc.addPage('a4','landscape');header('DOKUMENTASI PEKERJAAN');doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(...navy);doc.text('05 • DOKUMENTASI FOTO PEKERJAAN',14,40);
+   const batch=docs.slice(i,i+4);
+   for(let j=0;j<batch.length;j++){
+    const ev=batch[j],x=14+(j%2)*139,yy=49+Math.floor(j/2)*87;
+    try{const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(ev.storage_path,3600);if(!signed.data?.signedUrl)throw new Error('signed URL unavailable');const im=new Image();im.crossOrigin='anonymous';im.src=signed.data.signedUrl;await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;});const maxW=125,maxH=67,scale=Math.min(maxW/im.naturalWidth,maxH/im.naturalHeight);doc.addImage(im,'JPEG',x,yy,im.naturalWidth*scale,im.naturalHeight*scale,undefined,'FAST');doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(...ink);doc.text(safe(ev.caption||ev.kategori),x,yy+72,{maxWidth:125});doc.setFont('helvetica','normal');doc.setTextColor(...muted);doc.text(safe(ev.kategori)+' • '+safe(String(ev.created_at||'').slice(0,10)),x,yy+77);}
+    catch(err){doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Foto tidak dapat dimuat: '+safe(ev.caption),x,yy+8,{maxWidth:120});}
+   }
+  }
+  const core=evidence.filter(e=>String(e.kategori||'').toLowerCase().includes('mapping core'));
+  if(core.length){doc.addPage('a4','landscape');header('DOKUMENTASI DATA CORE');y=section('06 • DATA CORE AFTER',40);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Foto mapping core After dilampirkan sebagai referensi lapangan. Identifikasi core tetap mengacu pada gambar asli.',14,y);}
+  doc.addPage('a4','landscape');header('KESIMPULAN & SERAH TERIMA');y=section('07 • KESIMPULAN',40);
+  const conclusion=safe(report.kesimpulan||report.keterangan_penyelesaian||report.catatan_penyelesaian||'Pekerjaan relokasi UGC dilaporkan selesai berdasarkan data tahapan dan dokumentasi yang tersedia pada SIPOP.');
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...ink);doc.text(doc.splitTextToSize(conclusion,W-28),14,y);
+  y+=25;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('STATUS AKHIR PROJECT',14,y);doc.setFont('helvetica','normal');doc.text('Perencanaan: '+safe(report.status_perencanaan)+'   |   Proses: '+safe(report.status_proses),14,y+7);doc.text('Cut Over: '+safe(report.status_cutover)+'   |   Penyelesaian: '+safe(report.status_penyelesaian),14,y+14);
+  doc.setDrawColor(...line);doc.line(18,H-30,85,H-30);doc.line(W-85,H-30,W-18,H-30);doc.setFontSize(8);doc.text('Pelaksana',51,H-25,{align:'center'});doc.text('Mengetahui / NOC',W-51,H-25,{align:'center'});
+  for(let p=1;p<=doc.internal.getNumberOfPages();p++){doc.setPage(p);doc.setFontSize(7);doc.setTextColor(...muted);doc.text('SIPOP • Report Project UGC • '+p+'/'+doc.internal.getNumberOfPages(),W-14,H-6,{align:'right'});}
+  await showUgcPdfPreview(doc.output('blob'),filename,doc.internal.getNumberOfPages());
+ }catch(e){console.error('Create Report Project:',e);alert('Report Project belum berhasil dibuat: '+(e.message||'Periksa koneksi dan data project.'));}
+ finally{if(button){button.disabled=false;button.textContent='Create Report Project';}}
 }
 function ugcPdfEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
@@ -2635,7 +2636,7 @@ async function loadUgcDashboard(){
    if(progressRows.length){addHeading(full,'Progress Pekerjaan');progressRows.filter(p=>p.report_id===r.id).forEach(p=>Object.entries(p).forEach(([k,v])=>{if(v!==null&&v!==''&&!['id','report_id','created_at','updated_at'].includes(k)&&typeof v!=='object')addText(full,k.replace(/_/g,' '),v);}));}
    const actionButtons=document.createElement('div');actionButtons.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;';
    const editLink=document.createElement('a');editLink.href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(r.id);editLink.style.cssText='display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid #bae6fd;background:#f0f9ff;color:#075985;padding:8px 11px;font-size:12px;line-height:1.25;font-weight:700;text-decoration:none;';editLink.textContent='Edit Project';actionButtons.appendChild(editLink);
-   const pdfButton=document.createElement('button');pdfButton.type='button';pdfButton.style.cssText='display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:#075985;color:white;padding:8px 11px;font-size:12px;line-height:1.25;font-weight:700;';pdfButton.textContent='Create Report Project';pdfButton.onclick=()=>{const reportProgress=progressRows.find(p=>p.report_id===r.id)||{};const reportUpdates=dailyUpdates.filter(u=>u.report_id===r.id);exportUgcDailyPdf(r,list,reportProgress,objects,actions.filter(a=>list.some(o=>o.id===a.object_id)),cables.filter(x=>list.some(o=>o.id===x.object_id)),reportUpdates);};actionButtons.appendChild(pdfButton);
+   const pdfButton=document.createElement('button');pdfButton.type='button';pdfButton.style.cssText='display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:#075985;color:white;padding:8px 11px;font-size:12px;line-height:1.25;font-weight:700;';pdfButton.textContent='Create Report Project';pdfButton.onclick=()=>{const reportProgress=progressRows.find(p=>p.report_id===r.id)||{};const reportUpdates=dailyUpdates.filter(u=>u.report_id===r.id);exportUgcProjectPdf(r,list,reportProgress,objects,actions.filter(a=>list.some(o=>o.id===a.object_id)),cables.filter(x=>list.some(o=>o.id===x.object_id)),reportUpdates,sb,pdfButton);};actionButtons.appendChild(pdfButton);
    const ugcRole=appState.authSession?.role;
    const canOperateUgc=['admin','technician'].includes(ugcRole);
    if(canOperateUgc){
