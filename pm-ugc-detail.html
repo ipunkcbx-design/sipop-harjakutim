@@ -100,37 +100,28 @@ async function createProjectReport(r){
  if(button){button.disabled=true;button.textContent='Menyiapkan PDF...';}
  let host=null;
  try{
-  const source=document.getElementById('content');
-  if(!source)throw new Error('Konten laporan SIPOP tidak ditemukan.');
+  const source=document.getElementById('content');if(!source)throw new Error('Konten laporan SIPOP tidak ditemukan.');
   const maps=[...document.querySelectorAll('.map')].map(x=>x._leaflet_map).filter(Boolean);
   maps.forEach(m=>{try{m.invalidateSize({animate:false})}catch(e){}});
-  await new Promise(resolve=>setTimeout(resolve,1400));
+  await new Promise(resolve=>setTimeout(resolve,1800));
   maps.forEach(m=>{try{m.invalidateSize({animate:false})}catch(e){}});
   host=document.createElement('div');host.className='ugc-pdf-export';
   const cover=document.createElement('section');cover.className='ugc-pdf-cover';
   const art=document.createElement('img');art.src='assets/cover_gangguan_fot_repo_asset.jpg';art.alt='Cover laporan operasional SIPOP';cover.appendChild(art);
   const copy=document.createElement('div');copy.className='ugc-cover-copy';
-  copy.innerHTML='<div class="ugc-brand">DANANTARA INDONESIA&nbsp;&nbsp; | &nbsp;&nbsp;PLN ICON PLUS</div><div class="ugc-kicker">LAPORAN OPERASIONAL PROJECT</div><h1>PROJECT UGC</h1><div class="ugc-sub">Laporan pelaksanaan relokasi dan penataan jalur jaringan fiber optik</div>';
-  cover.appendChild(copy);
+  copy.innerHTML='<div class="ugc-brand">DANANTARA INDONESIA&nbsp;&nbsp; | &nbsp;&nbsp;PLN ICON PLUS</div><div class="ugc-kicker">LAPORAN OPERASIONAL PROJECT</div><h1>PROJECT UGC</h1><div class="ugc-sub">Laporan pelaksanaan relokasi dan penataan jalur jaringan fiber optik</div>';cover.appendChild(copy);
   const meta=document.createElement('div');meta.className='ugc-meta';
-  const items=[['NAMA PROJECT',r.nama_project||'-'],['AREA / LOKASI',r.area||'-'],['TANGGAL PELAKSANAAN',r.tanggal_pelaksanaan?new Date(r.tanggal_pelaksanaan+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-']];
-  items.forEach(([k,v])=>{const d=document.createElement('div'),b=document.createElement('b'),span=document.createElement('span');b.textContent=k;span.textContent=v;d.append(b,span);meta.appendChild(d)});
-  cover.appendChild(meta);const foot=document.createElement('div');foot.className='ugc-foot';foot.textContent='SIPOP • OPERASIONAL ISP  |  HAR JAKARTA TIMUR';cover.appendChild(foot);
-  const header=document.createElement('div');header.className='ugc-page-head';
+  [['NAMA PROJECT',r.nama_project||'-'],['AREA / LOKASI',r.area||'-'],['TANGGAL PELAKSANAAN',r.tanggal_pelaksanaan||'-']].forEach(([k,v])=>{const d=document.createElement('div'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=k;sp.textContent=v;d.append(b,sp);meta.appendChild(d)});cover.appendChild(meta);
+  const foot=document.createElement('div');foot.className='ugc-foot';foot.textContent='SIPOP • OPERASIONAL ISP | HAR JAKARTA TIMUR';cover.appendChild(foot);
   const clone=source.cloneNode(true);
   clone.querySelectorAll('#actions,#stagePanel,#status,.no-print').forEach(x=>x.remove());
-  host.append(cover,header,clone);
-  const footer=document.createElement('div');footer.className='ugc-page-foot';footer.textContent='PLN ICON PLUS • SIPOP HARJAKUTIM';host.appendChild(footer);
-  document.body.appendChild(host);
-  const filename=('Laporan Project UGC - '+(r.nama_project||r.area||'SIPOP')).replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
-  const options={margin:[8,8,10,8],filename,image:{type:'jpeg',quality:0.88},html2canvas:{scale:1.35,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:1122},jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy'],avoid:['.map','.node','.card h2']}};
-  await html2pdf().set(options).from(host).save();
-  if(button){button.textContent='Create Report Project';button.disabled=false;}
- }catch(e){
-  console.error('Create UGC PDF:',e);
-  alert('PDF belum berhasil dibuat: '+(e?.message||e));
-  if(button){button.textContent='Create Report Project';button.disabled=false;}
- }finally{if(host)host.remove();}
+  clone.querySelectorAll('.map').forEach((m,i)=>{const original=source.querySelectorAll('.map')[i];if(original){m.style.width=original.clientWidth+'px';m.style.height=original.clientHeight+'px';m.style.minHeight=original.clientHeight+'px';m.style.overflow='hidden';}});
+  host.append(cover,clone);document.body.appendChild(host);
+  const images=[...host.querySelectorAll('img')];await Promise.all(images.map(im=>im.complete?Promise.resolve():new Promise(resolve=>{im.onload=resolve;im.onerror=resolve})));
+  const filename=('Report_Project_UGC_'+(r.nama_project||'SIPOP')).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
+  await html2pdf().set({margin:[8,8,10,8],filename,image:{type:'jpeg',quality:.9},html2canvas:{scale:1.55,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1122},jsPDF:{unit:'mm',format:'a4',orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy'],avoid:['.map','.node','.rounded-xl']}}).from(host).save();
+ }catch(e){console.error('Create UGC PDF:',e);alert('PDF belum berhasil dibuat: '+(e?.message||e));}
+ finally{if(host)host.remove();if(button){button.textContent='Create Report Project';button.disabled=false;}}
 }
 async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
@@ -262,6 +253,7 @@ async function load(){
  const coreNote=document.createElement('p');coreNote.className='text-xs text-slate-500 mt-2';coreNote.textContent='Foto Data Core ditampilkan pada setiap objek JB/MH/FAT/FDT di Tahap 3.';stage4.appendChild(coreNote);
  const editCompletion=document.createElement('a');editCompletion.href='pm-ugc-completion.html?id='+encodeURIComponent(id);editCompletion.className='inline-block rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white mt-2';editCompletion.textContent='Input / Edit As-Built & Mapping Core';stage4.appendChild(editCompletion);el('content').appendChild(stage4);
  el('status').textContent='Data pekerjaan berhasil dimuat.';
+ if(new URLSearchParams(location.search).get('export')==='pdf'){const trigger=document.querySelector('#actions button');setTimeout(()=>createProjectReport(r),1800);}
 }
 async function runDetailLoad(){
  el('title').textContent='Memuat...';
