@@ -285,8 +285,7 @@ el('closeCutover').onclick=async()=>{
    const latest=(updatesRes.data||[]).filter(isCutover).sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')))[0];
    if(!latest)throw Error('Belum ada laporan pelaksanaan Cut Over dari WhatsApp.');
    let payload=latest.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}
-   const progress=String(payload.summary?.cut_over||'').match(/(\d+(?:[.,]\d+)?)\s*%/);
-   if(!progress||Number(progress[1].replace(',','.'))<100)throw Error('Progres Cut Over belum 100%. Progres terakhir: '+(payload.summary?.cut_over||'belum terbaca')+'.');
+   const summary=payload.summary||{};const progressSources=[summary.cut_over,...(Array.isArray(summary.aktivitas_harian)?summary.aktivitas_harian:[])];const progressText=progressSources.map(x=>String(x||'')).join(' | ');const numericProgress=[...progressText.matchAll(/cut\s*over[^|]*?(\d+(?:[.,]\d+)?)\s*%/ig)].map(m=>Number(m[1].replace(',','.')));const progress100=numericProgress.some(v=>v>=100)||(/cut\s*over/i.test(progressText)&&/100\s*%/.test(progressText))||(/cut\s*over/i.test(progressText)&&/✅/.test(String(summary.cut_over||''))&&numericProgress.length===0&&/100\s*%/.test((summary.aktivitas_harian||[]).join(' ')));if(!progress100)throw Error('Progres Cut Over belum terbaca 100%. Data terakhir: '+(summary.cut_over||'belum terbaca')+'. Periksa ringkasan laporan WhatsApp.');
    const incidents=incidentsRes.data||[];
    const pendingIncidents=incidents.filter(x=>!['normal','closed'].includes(String(x.status_tiket||'').trim().toLowerCase()));
    if(pendingIncidents.length)throw Error(pendingIncidents.length+' tiket ICRM belum Normal/Closed. Perbarui status tiket terlebih dahulu.');
