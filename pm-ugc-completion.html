@@ -3,7 +3,7 @@
 <title>SIPOP • Penyelesaian UGC</title><script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:15px}.field{width:100%;min-height:44px;border:1px solid #d8e0eb;border-radius:11px;padding:10px 12px;background:white;font-size:14px}.label{display:block;font-size:11px;font-weight:700;color:#526176;margin-bottom:5px}.btn{border-radius:11px;padding:10px 14px;font-size:12px;font-weight:800}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.grid2{grid-template-columns:1fr}}</style></head>
 <body><main class="max-w-4xl mx-auto p-3 sm:p-5 space-y-4">
-<div class="flex flex-wrap justify-between items-center gap-3"><a id="back" class="text-sm font-bold text-sky-800">← Kembali ke Detail Project</a><span id="status" class="text-xs text-slate-500">Memuat...</span></div><section class="card space-y-2"><label class="block"><span class="label">Project Induk Tahap 4</span><select id="projectPicker" class="field"><option value="">Memuat daftar project...</option></select></label><p id="projectIdentity" class="text-xs text-slate-500">Pastikan project induk yang dipilih benar sebelum mengisi data core dan As-Built.</p></section>
+<div class="flex flex-wrap justify-between items-center gap-3"><a id="back" class="text-sm font-bold text-sky-800">← Kembali ke Detail Project</a><span id="status" class="text-xs text-slate-500">Memuat...</span></div><section class="card space-y-2"><label class="block"><span class="label">Project Induk Tahap 4</span><select id="projectPicker" class="field"><option value="45ed1a32-2bca-4017-bf00-c389a6e8d71d" selected>RELOKASI UGC JL. PONDOK GEDE – LUBANG BUAYA</option></select><button type="button" id="openProject" class="btn bg-sky-800 text-white w-full">Gunakan Project Ini</button></label><p id="projectIdentity" class="text-xs text-slate-500">Pastikan project induk yang dipilih benar sebelum mengisi data core dan As-Built.</p></section>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Tahap 4 • Penyelesaian</div><h1 class="text-xl font-extrabold mt-1">As-Built & Mapping Core</h1><p id="project" class="text-sm text-sky-100 mt-2">Inventaris akhir dan pemetaan core hasil relokasi.</p></header>
 <section class="card space-y-3"><h2 class="font-extrabold">Ringkasan Penyelesaian</h2><div class="grid2">
 <label><span class="label">Tanggal Penyelesaian</span><input id="finishDate" type="date" class="field"></label>
@@ -19,7 +19,7 @@
 <script>
 const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const params=new URLSearchParams(location.search);let id=params.get('id')||params.get('report_id')||params.get('project_id');const $=x=>document.getElementById(x);
+const params=new URLSearchParams(location.search);const ACTIVE_UGC_PROJECT_ID='45ed1a32-2bca-4017-bf00-c389a6e8d71d';let id=params.get('id')||params.get('report_id')||params.get('project_id')||ACTIVE_UGC_PROJECT_ID;const $=x=>document.getElementById(x);
 let items=[],cores=[],deletedItems=[],deletedCores=[],sessionUser=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function addItem(v={}){items.push({key:crypto.randomUUID(),jenis_item:'MH',kondisi_akhir:'Baik',status_verifikasi:'Belum Diverifikasi',...v});renderItems()}
@@ -143,25 +143,12 @@ if(mp.length){const {error}=await sb.from('trx_pm_ugc_core_mappings').upsert(mp)
 $('status').textContent='Data penyelesaian berhasil disimpan.';await load();
 }catch(e){$('status').textContent='Gagal menyimpan: '+e.message}finally{btn.disabled=false}};
 async function initProjectPicker(){
- const {data:{session},error:sessionError}=await sb.auth.getSession();
- if(sessionError)throw sessionError;
- if(!session)throw Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
  const picker=$('projectPicker');
- let data=[],queryError=null;
- const result=await sb.from('trx_pm_ugc_reports').select('id,nama_project,area,tanggal_pelaksanaan').order('created_at',{ascending:false}).limit(100);
- data=result.data||[];queryError=result.error;
- // Fallback for the active Pondok Gede project if RLS/list access prevents populating the selector.
- const known={id:'45ed1a32-2bca-4017-bf00-c389a6e8d71d',nama_project:'RELOKASI UGC JL. PONDOK GEDE - LUBANG BUAYA',area:'Jakarta Timur',tanggal_pelaksanaan:'2026-12-18'};
- if(!data.some(p=>p.id===known.id)&&(!data.length||queryError)&&(!id||id===known.id))data=[known,...data];
- picker.innerHTML='<option value="">Pilih project UGC...</option>'+data.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===id?'selected':'')+'>'+esc(p.nama_project||p.area||'Project UGC')+' • '+esc(p.tanggal_pelaksanaan||'')+'</option>').join('');
- picker.disabled=!data.length;
- picker.onchange=()=>{if(picker.value){$('status').textContent='Membuka project terpilih...';location.href='pm-ugc-completion.html?id='+encodeURIComponent(picker.value)}};
- if(queryError)$('projectIdentity').textContent='Daftar project menggunakan project aktif yang tersedia. Detail akses: '+queryError.message;
- if(id&&data.some(p=>p.id===id)){await load();return;}
- if(id&&!data.some(p=>p.id===id))throw Error('Project pada tautan tidak ditemukan. Pilih project dari daftar.');
- $('flowAuto').textContent='Pilih project induk di atas untuk memuat flow, inventaris, dan Data Core.';
- $('project').textContent='Belum ada project dipilih';
- $('status').textContent=data.length?'Silakan pilih project induk':'Tidak ada project yang dapat dipilih';
+ picker.value=id;
+ $('projectIdentity').textContent='Project induk aktif: RELOKASI UGC JL. PONDOK GEDE – LUBANG BUAYA. ID: '+id;
+ $('openProject').onclick=async()=>{id=picker.value||ACTIVE_UGC_PROJECT_ID;params.set('id',id);history.replaceState(null,'',location.pathname+'?'+params.toString());$('status').textContent='Memuat project terpilih...';try{await load()}catch(e){$('status').textContent='Gagal memuat: '+(e.message||e);$('flowAuto').textContent='Flow belum dapat dimuat: '+(e.message||e)}};
+ // Only one UGC parent project currently exists in the database; load it directly instead of waiting for a project-list query.
+ await load();
 }
 initProjectPicker().catch(e=>{$('flowAuto').textContent='Flow belum dimuat: '+e.message;$('status').textContent=e.message;$('projectIdentity').textContent='Tidak ada data yang akan disimpan sebelum project induk terpilih.'});
 </script></body></html>
