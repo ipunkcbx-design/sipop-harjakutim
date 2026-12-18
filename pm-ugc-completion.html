@@ -127,6 +127,13 @@ async function load(){
  const cr=await timeout(sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',projectId).order('urutan'),'Data Mapping Core');
  if(cr.error)throw cr.error;
  cores.splice(0,cores.length,...(cr.data||[]).map(x=>({...x,key:crypto.randomUUID()})));renderCores();renderCorePreview();
+ const evidenceRows=await timeout(sb.from('trx_pm_ugc_completion_evidence').select('kategori,storage_path,caption').eq('report_id',projectId).in('kategori',['mapping_core_before','mapping_core_after']).order('created_at',{ascending:false}),'Dokumentasi Mapping Core');
+ if(evidenceRows.error)throw evidenceRows.error;
+ for(const category of ['before','after']){
+  const row=(evidenceRows.data||[]).find(x=>x.kategori==='mapping_core_'+category);
+  const target=$('core'+(category==='before'?'Before':'After')+'Preview');
+  if(row){const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(row.storage_path,3600);target.innerHTML='<b>'+esc(row.caption||('Mapping Core '+category))+'</b>'+(signed.data?.signedUrl?'<img class="mt-2 w-full rounded-lg border" src="'+signed.data.signedUrl+'" alt="Mapping Core '+category+'">':'<span>Gambar tersimpan.</span>');}
+ }
  step='Membaca flow dari laporan WhatsApp Tahap 1–3';setStatus('Menyusun flow objek...');
  const ur=await timeout(sb.from('trx_pm_ugc_daily_updates').select('tanggal_update,ringkasan').eq('report_id',projectId).order('tanggal_update',{ascending:true}),'Riwayat WhatsApp');
  if(ur.error)throw ur.error;
@@ -154,7 +161,6 @@ $('save').onclick=async()=>{
  const up=await timeout(sb.from('trx_pm_ugc_reports').update(summary).eq('id',projectId),'Simpan ringkasan');if(up.error)throw up.error;
  if(deletedCores.length){const d=await timeout(sb.from('trx_pm_ugc_core_mappings').delete().in('id',deletedCores),'Hapus mapping yang dipilih');if(d.error)throw d.error;deletedCores=[];}
  const mp=cores.map((x,i)=>({...(x.id?{id:x.id}:{}),report_id:projectId,urutan:i+1,nama_kabel:x.nama_kabel||null,titik_objek:x.titik_objek||null,jenis_kabel:x.jenis_kabel||null,arah_koneksi:x.arah_koneksi||null,sumber_data:x.sumber_data||'Input Manual',kapasitas_core:x.kapasitas_core||null,core_lama:x.core_lama||'Belum dicatat',tujuan_lama:x.tujuan_lama||null,core_baru:x.core_baru||'Belum dicatat',tujuan_baru:x.tujuan_baru||null,status_core:x.status_core||'Aktif',keterangan:x.keterangan||null,created_by_email:user.email||null,updated_at:new Date().toISOString()}));
- if(inv.length){step='Menyimpan inventaris As-Built';const x=await timeout(sb.from('trx_pm_ugc_asbuilt_items').upsert(inv,{onConflict:'id'}),'Simpan inventaris');if(x.error)throw x.error;}
  if(mp.length){step='Menyimpan mapping core';const x=await timeout(sb.from('trx_pm_ugc_core_mappings').upsert(mp,{onConflict:'id'}),'Simpan mapping core');if(x.error)throw x.error;}
  setStatus('Penyelesaian berhasil disimpan.');$('errorPanel').classList.add('hidden');await load();
  }catch(e){setStatus('Gagal menyimpan: '+(e.message||e));showError('Gagal menyimpan data Tahap 4',e,step);}finally{btn.disabled=false;}
