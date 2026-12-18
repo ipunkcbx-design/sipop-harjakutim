@@ -18,6 +18,12 @@
 .flow-node small{display:block;color:#64748b;font-size:11px;margin-top:3px}
 .flow-arrow{height:24px;display:flex;align-items:center;padding-left:25px;color:#0f766e;font-size:18px;font-weight:900}
 .flow-step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e0f2fe;color:#075985;font-size:11px;font-weight:900;margin-right:6px}
+.core-digital-page{border:1px solid #cbd5e1;border-radius:14px;background:linear-gradient(180deg,#f8fafc,#eef6ff);padding:12px;margin-top:10px}
+.core-digital-node{background:white;border:1px solid #93c5fd;border-left:5px solid #0284c7;border-radius:10px;padding:10px 12px;box-shadow:0 1px 2px #0f172a10}
+.core-digital-node small{display:block;color:#64748b;font-size:10px;font-weight:700;text-transform:uppercase}
+.core-digital-arrow{text-align:center;color:#0284c7;font-weight:900;font-size:18px;height:22px}
+.core-digital-text{font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#334155;background:#fff;border:1px dashed #cbd5e1;border-radius:9px;padding:9px}
+
 </style></head>
 <body><main class="page max-w-4xl mx-auto p-5 space-y-4">
 <div class="flex flex-wrap justify-between items-center gap-2"><a id="back" class="text-sm font-bold text-sky-800" href="#">← Kembali ke Detail Project</a><span id="status" class="text-xs font-semibold text-slate-600">Menyiapkan Tahap 4...</span></div>
@@ -36,6 +42,7 @@
 <div class="grid2">
  <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">Mapping Core AFTER</b><label class="btn border border-emerald-300 bg-white text-emerald-900 w-full" for="coreAfterFile">Upload JPEG After</label><input id="coreAfterFile" type="file" accept="image/jpeg,image/png" multiple class="hidden"><div id="coreAfterPreview" class="text-xs text-slate-600">Belum ada gambar After.</div></div>
 </div>
+<div class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-2"><b class="text-sm text-sky-900">Diagram Digital Mapping Core AFTER</b><p class="text-xs text-slate-600">Dibentuk otomatis dari JPEG yang sudah tersimpan. Tidak perlu upload ulang.</p><div id="digitalCoreDiagram" class="space-y-2 text-sm">Menyiapkan gambar digital dari arsip JPEG...</div></div>
 <div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2"><b class="text-sm">Hasil Baca Data Core (OCR)</b><p class="text-xs text-slate-500">Teks dari beberapa JPEG akan dibaca otomatis dan ditampilkan sebagai draft untuk pemeriksaan sebelum masuk ke PDF.</p><div class="text-xs text-amber-800">BEFORE: Tidak perlu upload. Jalur/fisik lama sudah tidak tersedia.</div><div id="ocrAfter" class="text-xs whitespace-pre-wrap text-slate-700">Belum ada hasil OCR After.</div></div><div id="cores" class="space-y-3"></div><p id="coreEmpty" class="hidden text-sm text-slate-500">Belum ada mapping core tersimpan.</p><div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><b class="text-sm">Preview Flow Data Core</b><div id="corePreview" class="mt-2 space-y-2 text-xs text-slate-600">Belum ada mapping.</div></div></section>
 <div class="flex flex-wrap gap-2"><button id="save" type="button" class="btn bg-emerald-700 text-white">Simpan Penyelesaian</button><a id="evidence" class="btn border border-sky-200 bg-sky-50 text-sky-800" href="#">Dokumentasi Foto Akhir</a></div>
 <p class="text-xs text-slate-500">Data Tahap 1–3 tidak diubah. Tahap 4 menyimpan ringkasan penyelesaian, mapping core, dan dokumentasi JPEG Before–After.</p>
@@ -89,6 +96,32 @@ function bindCollection(container,list,deleted,kind){
  $(container).addEventListener('click',e=>{const key=e.target.getAttribute(kind==='item'?'data-remove-item':'data-remove-core');if(!key)return;const row=list.find(x=>x.key===key);if(row?.id)deleted.push(row.id);const idx=list.findIndex(x=>x.key===key);if(idx>=0)list.splice(idx,1);kind==='item'?renderItems():renderCores();if(kind==='core')renderCorePreview()});
 }
 $('addCore').onclick=()=>addCore();
+async function renderStoredCoreDigital(rows){
+ const box=$('digitalCoreDiagram'),ocrBox=$('ocrAfter');
+ if(!rows.length){box.innerHTML='<p class="text-slate-500">Belum ada JPEG Mapping Core After tersimpan.</p>';ocrBox.textContent='Belum ada hasil OCR After.';return;}
+ if(!window.Tesseract){box.textContent='Mesin OCR belum termuat. Gambar tetap tersimpan aman.';return;}
+ box.innerHTML='<p class="text-sky-800 font-semibold">Memproses '+rows.length+' gambar arsip...</p>';
+ const pageResults=[];
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i];
+  setStatus('OCR arsip Mapping Core '+(i+1)+'/'+rows.length+'...');
+  const signed=await timeout(sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(row.storage_path,3600),'Buka JPEG arsip');
+  if(signed.error)throw signed.error;
+  const url=signed.data?.signedUrl;
+  if(!url){pageResults.push({caption:row.caption,text:'Gambar tersimpan, URL sementara tidak tersedia.'});continue;}
+  try{
+   const result=await timeout(Tesseract.recognize(url,'eng',{logger:m=>{if(m.status==='recognizing text')setStatus('OCR '+(i+1)+'/'+rows.length+' • '+Math.round((m.progress||0)*100)+'%')}}),'OCR gambar '+(i+1),90000);
+   pageResults.push({caption:row.caption||('Halaman '+(i+1)),text:(result.data.text||'').trim()});
+  }catch(e){pageResults.push({caption:row.caption||('Halaman '+(i+1)),text:'OCR belum berhasil: '+(e.message||e)});}
+ }
+ const meaningful=pageResults.map(p=>({ ...p,lines:p.text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>1)}));
+ box.innerHTML='<div class="text-xs text-slate-500 mb-2">'+rows.length+' JPEG arsip • hasil visual digital dari teks yang terbaca</div>'+meaningful.map((p,i)=>{
+  const lines=p.lines.filter(x=>!/^ocr belum berhasil|^gambar tersimpan/i.test(x));
+  return '<div class="core-digital-page"><div class="flex items-center justify-between gap-2 mb-2"><b class="text-sky-900">LEMBAR MAPPING '+(i+1)+'</b><span class="text-[10px] text-slate-500">'+esc(p.caption)+'</span></div>'+(lines.length?'<div class="space-y-0">'+lines.slice(0,45).map((line,j)=>'<div class="core-digital-node"><small>Baris '+(j+1)+' • hasil OCR</small><div class="font-semibold text-slate-800">'+esc(line)+'</div></div>'+(j<Math.min(lines.length,45)-1?'<div class="core-digital-arrow">↓</div>':'')).join('')+'</div>':'<p class="text-amber-700 text-xs">Tulisan pada gambar ini belum terbaca jelas. Perlu pemeriksaan visual.</p>')+'</div>';
+ }).join('');
+ ocrBox.innerHTML=meaningful.map((p,i)=>'<div class="mb-3"><b>'+esc(p.caption||('JPEG '+(i+1)))+'</b><div class="core-digital-text">'+esc(p.text||'Tidak ada teks yang terbaca.')+'</div></div>').join('');
+ setStatus('Diagram digital selesai dibuat dari '+rows.length+' JPEG tersimpan.');
+}
 async function readCoreOCR(file){
  if(!window.Tesseract)throw new Error('Mesin OCR belum termuat. Periksa koneksi internet lalu coba lagi.');
  const result=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status==='recognizing text')setStatus('Membaca teks '+file.name+' • '+Math.round((m.progress||0)*100)+'%')}});
@@ -142,11 +175,10 @@ async function load(){
  cores.splice(0,cores.length,...(cr.data||[]).map(x=>({...x,key:crypto.randomUUID()})));renderCores();renderCorePreview();
  const evidenceRows=await timeout(sb.from('trx_pm_ugc_completion_evidence').select('kategori,storage_path,caption').eq('report_id',projectId).in('kategori',['Mapping Core Lama','Mapping Core Baru']).order('created_at',{ascending:false}),'Dokumentasi Mapping Core');
  if(evidenceRows.error)throw evidenceRows.error;
- for(const category of ['before','after']){
-  const row=(evidenceRows.data||[]).find(x=>x.kategori===(category==='before'?'Mapping Core Lama':'Mapping Core Baru'));
-  const target=$('core'+(category==='before'?'Before':'After')+'Preview');
-  if(row){const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(row.storage_path,3600);target.innerHTML='<b>'+esc(row.caption||('Mapping Core '+category))+'</b>'+(signed.data?.signedUrl?'<img class="mt-2 w-full rounded-lg border" src="'+signed.data.signedUrl+'" alt="Mapping Core '+category+'">':'<span>Gambar tersimpan.</span>');}
- }
+ const afterRows=(evidenceRows.data||[]).filter(x=>x.kategori==='Mapping Core Baru');
+ $('coreBeforePreview').textContent='Tidak perlu upload: fisik jalur lama sudah tidak ada.';
+ $('coreAfterPreview').innerHTML=afterRows.length?'<b>'+afterRows.length+' gambar JPEG tersimpan</b><div class="text-emerald-700 text-xs">Semua gambar akan diproses otomatis di bawah.</div>':'Belum ada gambar After tersimpan.';
+ await renderStoredCoreDigital(afterRows);
  step='Membaca flow dari laporan WhatsApp Tahap 1–3';setStatus('Menyusun flow objek...');
  const ur=await timeout(sb.from('trx_pm_ugc_daily_updates').select('tanggal_update,ringkasan').eq('report_id',projectId).order('tanggal_update',{ascending:true}),'Riwayat WhatsApp');
  if(ur.error)throw ur.error;
