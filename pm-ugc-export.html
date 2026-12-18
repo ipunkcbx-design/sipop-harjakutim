@@ -123,15 +123,30 @@ async function createProjectReport(r){
 }
 async function downloadProjectPdf(){
  if(!ugcPdfHost)throw new Error('Preview PDF belum siap.');
- const button=el('downloadPdfButton');button.disabled=true;button.textContent='Menyiapkan PDF...';let root=null;
+ const button=el('downloadPdfButton');button.disabled=true;button.textContent='Menyusun halaman...';
  try{
-  if(!window.html2pdf)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';x.onload=ok;x.onerror=()=>no(Error('Library PDF gagal dimuat'));document.head.appendChild(x)});
-  root=ugcPdfHost.cloneNode(true);root.style.cssText='position:absolute;left:-12000px;top:0;width:1040px;transform:none;margin:0;padding:0;box-shadow:none';document.body.appendChild(root);
-  await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
-  await html2pdf().set({margin:0,filename:('Report_Project_UGC_'+(window.ugcCurrentReport?.nama_project||'SIPOP')).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf',image:{type:'jpeg',quality:.97},html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#fff',windowWidth:1040,scrollX:0,scrollY:0},jsPDF:{unit:'px',format:[1040,736],orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy']}}).from(root).save();
-  el('status').textContent='PDF berhasil diunduh • laporan visual 4 halaman.';
- }catch(e){console.error(e);el('status').textContent='PDF gagal: '+e.message;alert('PDF gagal dibuat: '+e.message)}
- finally{root?.remove();button.disabled=false;button.textContent='Export PDF'}
+  if(!window.html2canvas||!(window.jspdf?.jsPDF||window.jsPDF)){
+   if(!window.html2pdf)await new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';x.onload=ok;x.onerror=()=>no(Error('Library PDF tidak dapat dimuat'));document.head.appendChild(x)});
+  }
+  const capture=window.html2canvas;
+  const PDF=window.jspdf?.jsPDF||window.jsPDF;
+  if(!capture||!PDF)throw new Error('Komponen PDF belum siap. Muat ulang halaman dan coba lagi.');
+  const pages=[...ugcPdfHost.querySelectorAll(':scope > .ugc-cover, :scope > .ugc-infopage')];
+  if(pages.length!==4)throw new Error('Preview belum lengkap: ditemukan '+pages.length+' dari 4 halaman.');
+  const pdf=new PDF({orientation:'landscape',unit:'mm',format:'a4',compress:true});
+  for(let i=0;i<pages.length;i++){
+   button.textContent='Menyusun halaman '+(i+1)+'/'+pages.length+'...';
+   const canvas=await capture(pages[i],{scale:1.7,useCORS:true,backgroundColor:'#ffffff',logging:false,width:1040,height:736,windowWidth:1040,windowHeight:736,scrollX:0,scrollY:0});
+   if(!canvas.width||!canvas.height)throw new Error('Halaman '+(i+1)+' gagal dirender.');
+   if(i>0)pdf.addPage('a4','landscape');
+   pdf.addImage(canvas.toDataURL('image/jpeg',.94),'JPEG',0,0,297,210,undefined,'FAST');
+   canvas.width=1;canvas.height=1;
+  }
+  const filename=('Report_Project_UGC_'+(window.ugcCurrentReport?.nama_project||'SIPOP')).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
+  pdf.save(filename);
+  el('status').textContent='PDF berhasil dibuat • 4 halaman visual A4 landscape.';
+ }catch(e){console.error('UGC PDF export:',e);el('status').textContent='PDF gagal dibuat: '+(e?.message||e);alert('PDF belum berhasil dibuat: '+(e?.message||e));}
+ finally{button.disabled=false;button.textContent='Export PDF';}
 }
 async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
