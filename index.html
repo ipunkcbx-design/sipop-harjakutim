@@ -1430,7 +1430,7 @@
         <div>
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Pilih Jenis Akses Masuk</label>
           <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
-            <button type="button" id="tabRoleUser" onclick="window.selectLoginRole('user')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-600 shadow-2xs cursor-pointer">
+            <button type="button" id="tabRoleUser" onclick="window.selectLoginRole('user')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
               <span>NOC</span>
             </button>
@@ -1438,17 +1438,17 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a4 4 0 00-5.4 5.4l-5.6 5.6a2 2 0 102.8 2.8l5.6-5.6a4 4 0 005.4-5.4l-2.2 2.2-2.8-2.8 2.2-2.2z"/></svg>
               <span>Teknisi</span>
             </button>
-            <button type="button" id="tabRoleAdmin" onclick="window.selectLoginRole('admin')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 cursor-pointer">
+            <button type="button" id="tabRoleAdmin" onclick="window.selectLoginRole('admin')" class="py-2.5 px-1.5 rounded-xl text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 bg-white text-indigo-600 shadow-2xs cursor-pointer">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
               <span>Admin ISP</span>
             </button>
           </div>
           <p id="roleHintText" class="text-[11px] text-slate-500 mt-2">
-            Akses <strong>NOC / Viewer</strong>: masuk menggunakan akun NOC untuk memantau dashboard dan laporan PDF.
+            Akses <strong>Admin ISP</strong>: masuk menggunakan akun Google Admin yang sudah terdaftar.
           </p>
         </div>
 
-        <form onsubmit="handleLoginSubmit(event)" autocomplete="off" class="space-y-4">
+        <form onsubmit="handleLoginSubmit(event)" autocomplete="off" class="space-y-4 hidden">
           <div>
             <label for="loginUsername" class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
             <input id="loginUsername" name="sipop_login_id" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Masukkan username NOC" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition-all" />
@@ -1468,7 +1468,7 @@
             Masuk sebagai NOC / Viewer
           </button>
         </form>
-        <div id="adminGoogleLoginPanel" class="hidden mt-4">
+        <div id="adminGoogleLoginPanel" class="mt-4">
           <button type="button" onclick="handleGoogleAdminLogin()" class="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-bold text-slate-700 shadow-sm">
             <svg class="w-5 h-5" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.1 13.22l7.98 6.19C13 13.72 18.03 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.91c-.58 2.96-2.25 5.48-4.73 7.18l7.64 5.93c4.46-4.12 7.16-10.18 7.16-17.58z"/><path fill="#FBBC05" d="M10.08 28.59A14.4 14.4 0 0 1 9.3 24c0-1.59.27-3.13.76-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.58 10.78l7.5-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.64-5.93c-2.12 1.42-4.84 2.27-8.26 2.27-5.97 0-11-4.22-12.92-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
             Masuk dengan Google
