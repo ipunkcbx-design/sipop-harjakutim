@@ -264,7 +264,7 @@ async function loadProject(reportId){
 }
 async function connect(){
  if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
- sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ /* Reuse the already initialized Supabase client; URL/KEY are the configured constants above. */
  const {data,error}=await sb.auth.getSession();if(error)throw error;
  if(!data.session)throw new Error('Sesi SIPOP tidak ditemukan. Login melalui website utama terlebih dahulu.');
  user=data.session.user;
