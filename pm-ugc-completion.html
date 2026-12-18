@@ -105,7 +105,7 @@ async function loadCoreImages(category,files,previewId,ocrId){
   if(file.size>15*1024*1024)throw new Error(file.name+': ukuran maksimal 15 MB.');
   preview.innerHTML='Mengunggah '+(i+1)+'/'+all.length+' • '+esc(file.name)+'...';
   const ext=file.type==='image/png'?'png':'jpg';
-  const path=projectId+'/mapping-core-'+category+'-'+Date.now()+'-'+i+'.'+ext;
+  const path=projectId+'/mapping-core/'+category+'-'+Date.now()+'-'+i+'.'+ext;
   const up=await timeout(sb.storage.from('pm-ugc-dokumentasi').upload(path,file,{contentType:file.type,upsert:false}),'Upload JPEG '+category);
   if(up.error)throw up.error;
   const ins=await timeout(sb.from('trx_pm_ugc_completion_evidence').insert({report_id:projectId,kategori:'mapping_core_'+category,storage_path:path,caption:'Mapping Core '+category.toUpperCase()+' • '+file.name,mime_type:file.type,file_size_bytes:file.size,uploaded_by_email:user?.email||null}),'Simpan referensi JPEG');
