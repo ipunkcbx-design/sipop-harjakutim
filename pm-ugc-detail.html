@@ -14,7 +14,7 @@ const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRef
 const id=new URLSearchParams(location.search).get('id');
 const stageNames=['Perencanaan','Proses Pekerjaan','Cut Over','Penyelesaian'];
 const stageFields=['status_perencanaan','status_proses','status_cutover','status_penyelesaian'];
-const stageUrls=['pm-ugc-survey.html?v=18&id=','pm-ugc-update.html?id=','pm-ugc-cutover.html?id=','pm-ugc-completion.html?id='];
+const stageUrls=['pm-ugc-survey.html?v=19&id=','pm-ugc-update.html?id=','pm-ugc-cutover.html?id=','pm-ugc-completion.html?id='];
 const stageLabels=['Edit identitas project, jalur existing, survey, objek JB/MH/FAT/FDT, dan rencana kabel.','Edit update harian, tim, aktivitas lapangan, penarikan kabel, dan progres pekerjaan.','Edit dampak pelanggan, waktu gangguan, koordinasi, dan pemulihan layanan.','Edit jalur as-built, inventaris akhir, mapping core before–after, dan verifikasi.'];
 function renderStageChooser(record=null){
  const panel=el('stagePanel');if(!panel)return;panel.replaceChildren();
@@ -94,7 +94,7 @@ async function load(){
  el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
  const actionLink=(href,label,classes)=>{const a=document.createElement('a');a.href=href;a.className=classes;a.textContent=label;return a;};
  const actionClass='rounded-lg border px-3 py-2 text-xs font-bold';
- const edit=actionLink('pm-ugc-survey.html?v=18&id='+encodeURIComponent(id),'Edit Tahap 1 • Identitas & Survey',actionClass+' border-sky-200 bg-sky-50 text-sky-800');
+ const edit=actionLink('pm-ugc-survey.html?v=19&id='+encodeURIComponent(id),'Edit Tahap 1 • Identitas & Survey',actionClass+' border-sky-200 bg-sky-50 text-sky-800');
  const daily=actionLink('pm-ugc-update.html?id='+encodeURIComponent(id),'Edit Tahap 2 • Proses Pekerjaan',actionClass+' border-emerald-200 bg-emerald-50 text-emerald-800');
  const cutover=actionLink('pm-ugc-cutover.html?id='+encodeURIComponent(id),'Edit Tahap 3 • Cut Over',actionClass+' border-violet-200 bg-violet-50 text-violet-800');
  const completion=actionLink('pm-ugc-completion.html?id='+encodeURIComponent(id),'Edit Tahap 4 • Penyelesaian',actionClass+' border-amber-200 bg-amber-50 text-amber-800');
