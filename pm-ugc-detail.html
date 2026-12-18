@@ -12,7 +12,96 @@
 const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const id=new URLSearchParams(location.search).get('id');
-renderStageChooser(r);
+const stageNames=['Perencanaan','Proses Pekerjaan','Cut Over','Penyelesaian'];
+const stageFields=['status_perencanaan','status_proses','status_cutover','status_penyelesaian'];
+const stageUrls=['pm-ugc-survey.html?v=18&id=','pm-ugc-update.html?id=','pm-ugc-cutover.html?id=','pm-ugc-completion.html?id='];
+const stageLabels=['Edit identitas project, jalur existing, survey, objek JB/MH/FAT/FDT, dan rencana kabel.','Edit update harian, tim, aktivitas lapangan, penarikan kabel, dan progres pekerjaan.','Edit dampak pelanggan, waktu gangguan, koordinasi, dan pemulihan layanan.','Edit jalur as-built, inventaris akhir, mapping core before–after, dan verifikasi.'];
+function renderStageChooser(record=null){
+ const panel=el('stagePanel');if(!panel)return;panel.replaceChildren();
+ const heading=document.createElement('div');
+ heading.innerHTML='<h2 class="font-extrabold">Pilih Tahap yang Ingin Diedit • 4 Tahap</h2><p class="text-xs text-slate-500 mt-1">Pilih salah satu tahap. Semua perubahan tetap tersimpan pada project induk dan ID yang sama.</p>';
+ const cards=document.createElement('div');cards.className='grid grid-cols-1 sm:grid-cols-2 gap-2';
+ stageNames.forEach((name,i)=>{
+  const c=document.createElement('a');c.href=stageUrls[i]+encodeURIComponent(id||'');
+  c.className='rounded-xl border p-3 transition hover:shadow-sm '+(record?.tahap_aktif===name?'border-sky-400 bg-sky-50':'border-slate-200 bg-white');
+  const status=record?(record[stageFields[i]]||'Belum Dimulai'):'Status akan dimuat';
+  const top=document.createElement('div');top.className='flex justify-between gap-2 items-center';
+  const title=document.createElement('b');title.className='text-sm';title.textContent=(i+1)+'. '+name;
+  const badge=document.createElement('span');badge.className='text-[10px] font-bold text-sky-800';badge.textContent=status;
+  const desc=document.createElement('p');desc.className='text-xs text-slate-500 mt-1';desc.textContent=stageLabels[i];
+  const action=document.createElement('div');action.className='mt-2 text-xs font-extrabold text-sky-800';action.textContent='Buka / Edit Tahap '+(i+1)+' →';
+  top.append(title,badge);c.append(top,desc,action);cards.appendChild(c);
+ });
+ panel.append(heading,cards);
+}
+const el=x=>document.getElementById(x);
+const dateFmt=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderFlow(container,objects){
+ const wrap=document.createElement('div');wrap.className='mt-3 flex flex-wrap items-center justify-center gap-2';
+ objects.forEach((o,i)=>{if(i){const a=document.createElement('span');a.className='arrow';a.textContent='→';wrap.appendChild(a)}
+ const n=document.createElement('div');n.className='node';n.innerHTML='<div class="font-extrabold text-sky-900">'+(i+1)+'. '+safe(o.jenis_objek||o.jenis_item||o.type||'Objek')+'</div><div class="font-bold mt-1">'+safe(o.kode_objek||o.kode_item||o.code||'')+'</div><div class="text-slate-600 mt-1">'+safe(o.lokasi||o.location||'')+'</div>';wrap.appendChild(n);});
+ container.appendChild(wrap);
+}
+function renderMap(container,objects){
+ const pts=objects.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
+ if(!pts.length){container.textContent='Koordinat belum tersedia untuk update ini.';container.className+=' flex items-center justify-center text-sm text-slate-500';return;}
+ const map=L.map(container,{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+ const ll=pts.map(o=>[Number(o.latitude),Number(o.longitude)]);
+ pts.forEach((o,i)=>L.marker(ll[i]).addTo(map).bindPopup('<b>'+(i+1)+'. '+safe(o.kode_objek||o.code||o.jenis_objek||o.type)+'</b><br>'+safe(o.lokasi||o.location||'')+'<br>'+ll[i].join(', ')));
+ if(ll.length>1)L.polyline(ll,{color:'#087ca5',weight:4}).addTo(map);map.fitBounds(ll,{padding:[24,24]});
+}
+function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
+function renderGoogleMapsRoute(container,points){
+ const valid=(points||[]).filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)));
+ const box=document.createElement('div');box.className='mt-2 flex flex-wrap gap-2';
+ if(!valid.length){const note=document.createElement('p');note.className='text-xs text-slate-500';note.textContent='Link Google Maps belum tersedia karena koordinat titik belum diisi.';container.appendChild(note);return;}
+ valid.forEach((p,i)=>{
+  const lat=Number(p.latitude),lng=Number(p.longitude),name=p.kode_objek||p.kode_item||p.lokasi||p.jenis_objek||p.jenis_item||('Titik '+(i+1));
+  const a=document.createElement('a');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lng);a.target='_blank';a.rel='noopener noreferrer';a.className='inline-flex items-center rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';a.textContent='Buka '+name+' di Google Maps ↗';box.appendChild(a);
+ });
+ const route=document.createElement('a');
+ const coords=valid.map(p=>Number(p.latitude)+','+Number(p.longitude));
+ const params=new URLSearchParams({api:'1',origin:coords[0],destination:coords[coords.length-1],travelmode:'driving'});
+ if(coords.length>2)params.set('waypoints',coords.slice(1,-1).join('|'));
+ route.href='https://www.google.com/maps/dir/?'+params.toString();route.target='_blank';route.rel='noopener noreferrer';route.className='inline-flex items-center rounded-lg bg-sky-800 px-3 py-2 text-xs font-bold text-white';route.textContent='Buka Jalur '+valid.length+' Titik di Google Maps ↗';box.appendChild(route);
+ container.appendChild(box);
+}
+
+async function load(){
+ if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
+ const {data:session}=await sb.auth.getSession();if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
+ const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw new Error('Gagal membaca project: '+error.message);
+ el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
+ el('subtitle').textContent='Project ditemukan. Memuat objek dan riwayat pekerjaan...';
+ const [objectsResult,updatesResult]=await Promise.all([
+  sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
+  sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false})
+ ]);
+ if(objectsResult.error)throw new Error('Gagal membaca objek pekerjaan: '+objectsResult.error.message);
+ if(updatesResult.error)throw new Error('Gagal membaca update harian: '+updatesResult.error.message);
+ const objects=objectsResult.data||[],updates=updatesResult.data||[];
+ const optionalResults=await Promise.allSettled([
+  sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_asbuilt_items').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_incident_impacts').select('*').eq('report_id',id).order('created_at',{ascending:true})
+ ]);
+ const optionalData=optionalResults.map((x,i)=>{if(x.status==='fulfilled'&&!x.value.error)return x.value.data||[];console.warn('PM UGC detail: bagian tambahan '+(i+1)+' belum tersedia',x.reason||x.value?.error);return []});
+ const [surveyItems,impacts,asbuiltItems,coreMappings,incidentImpacts]=optionalData;
+ el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
+ el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
+ const actionLink=(href,label,classes)=>{const a=document.createElement('a');a.href=href;a.className=classes;a.textContent=label;return a;};
+ const actionClass='rounded-lg border px-3 py-2 text-xs font-bold';
+ const edit=actionLink('pm-ugc-survey.html?v=18&id='+encodeURIComponent(id),'Edit Tahap 1 • Identitas & Survey',actionClass+' border-sky-200 bg-sky-50 text-sky-800');
+ const daily=actionLink('pm-ugc-update.html?id='+encodeURIComponent(id),'Edit Tahap 2 • Proses Pekerjaan',actionClass+' border-emerald-200 bg-emerald-50 text-emerald-800');
+ const cutover=actionLink('pm-ugc-cutover.html?id='+encodeURIComponent(id),'Edit Tahap 3 • Cut Over',actionClass+' border-violet-200 bg-violet-50 text-violet-800');
+ const completion=actionLink('pm-ugc-completion.html?id='+encodeURIComponent(id),'Edit Tahap 4 • Penyelesaian',actionClass+' border-amber-200 bg-amber-50 text-amber-800');
+ const evidence=actionLink('pm-ugc-completion-evidence.html?id='+encodeURIComponent(id),'Dokumentasi Foto Akhir',actionClass+' border-emerald-200 bg-emerald-50 text-emerald-800');
+ const pdf=actionLink('index.html#pmugc','Kembali ke Dashboard',actionClass+' border-slate-200 bg-white text-slate-700');
+ el('actions').append(edit,daily,cutover,completion,evidence,pdf);
+ renderStageChooser(r);
  const controls=document.createElement('div');controls.className='grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-slate-100 pt-3';
  const activeWrap=document.createElement('label');activeWrap.innerHTML='<span class="label text-xs font-bold">Tahap Aktif Project</span>';const active=document.createElement('select');active.className='field';stageNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;active.appendChild(o)});active.value=r.tahap_aktif||'Perencanaan';activeWrap.appendChild(active);controls.appendChild(activeWrap);
  stageNames.forEach((n,i)=>{const w=document.createElement('label');w.innerHTML='<span class="label text-xs font-bold">Status '+n+'</span>';const sel=document.createElement('select');sel.className='field';['Belum Dimulai','Berjalan','Selesai','Pending'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});sel.value=r[stageFields[i]]||'Belum Dimulai';sel.dataset.field=stageFields[i];w.appendChild(sel);controls.appendChild(w)});
