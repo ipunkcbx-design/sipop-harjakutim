@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Detail Pekerjaan PM UGC • SIPOP</title>
+<html lang="id"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SIPOP • Laporan Project UGC</title>
 <script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>body{background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:14px}.map{height:260px;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden}.node{min-width:125px;max-width:180px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;padding:10px;text-align:center;font-size:12px}.arrow{font-size:20px;color:#0284c7;font-weight:bold;align-self:center}@media print{body{background:#fff!important}#actions,#stagePanel,#status{display:none!important}main{max-width:none!important;padding:0!important}.card,header{break-inside:avoid;box-shadow:none!important}.map{height:230px!important}} </style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<style id="ugc-project-pdf-style">
+<style id="ugc-project-pdf-style">body{margin:0;background:#eaf0f6;color:#17324d;font-family:Arial,sans-serif}.ugc-toolbar{position:sticky;top:0;z-index:50;background:#08385f;color:white;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}.ugc-toolbar button{padding:11px 18px;background:#f4d33c;color:#111827;border:0;border-radius:10px;font-weight:800}.ugc-status{max-width:1040px;margin:16px auto;padding:14px 18px;background:#fff;border-radius:10px;color:#334155}.ugc-preview-viewport{width:100%;overflow:hidden;padding-bottom:28px}.ugc-preview-scale{width:1040px;transform-origin:top left;margin:0 auto 0 0}.ugc-preview-scale .ugc-pdf-export{box-shadow:0 2px 12px #0f172a18}
 .ugc-pdf-cover{width:1040px;height:736px;position:relative;overflow:hidden;background:#06315f;color:#fff;page-break-after:always;break-after:page}
 .ugc-pdf-cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ugc-pdf-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,38,73,.78),rgba(4,38,73,.28) 72%,rgba(4,38,73,.08))}
@@ -26,10 +26,10 @@
 
 #actions,#stagePanel{display:none!important}
 </style></head>
-<body><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
-<div class="flex items-center justify-between"><a href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke PM UGC</a><span class="text-[10px] font-bold text-slate-400">SIPOP • PM UGC</span></div>
-<header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Export PDF Project</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
-<div id="actions" class="hidden"></div><section id="stagePanel" class="hidden"></section><div id="content" class="space-y-4"></div><div id="exportToolbar" class="hidden sticky top-2 z-20 rounded-xl border bg-white p-3 shadow flex flex-wrap gap-2"><button id="downloadPdfButton" type="button" onclick="downloadProjectPdf()" class="rounded-lg bg-sky-800 px-4 py-3 text-sm font-bold text-white">Unduh PDF</button><span class="self-center text-xs text-slate-500">Periksa preview di bawah sebelum mengunduh.</span></div><div id="previewArea" class="overflow-x-auto"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
+<body><div class="ugc-toolbar"><div><b>SIPOP • HARJAKUTIM</b><div style="font-size:12px">Laporan Project UGC</div></div><div class="flex items-center gap-2"><a href="index.html?view=pmugc" class="text-xs font-bold text-white px-2">← PM UGC</a><button id="downloadPdfButton" type="button" onclick="downloadProjectPdf()">Export PDF</button></div></div>
+
+<div id="status" class="ugc-status">Memuat laporan project dari Supabase...</div><h1 id="title" class="hidden">Memuat...</h1><p id="subtitle" class="hidden"></p>
+<div id="actions" class="hidden"></div><section id="stagePanel" class="hidden"></section><div id="content" class="hidden"></div><div id="previewArea" class="ugc-preview-viewport"></div><div id="exportToolbar" class="hidden"></div>
 </main>
 <script>
 const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
@@ -105,7 +105,7 @@ async function createProjectReport(r){
  maps.forEach(m=>{try{m.invalidateSize({animate:false})}catch(e){}});
  await new Promise(resolve=>setTimeout(resolve,900));
  if(ugcPdfHost)ugcPdfHost.remove();
- const host=document.createElement('div');host.className='ugc-pdf-export';host.id='ugcPdfPreview';
+ const viewport=document.createElement('div');viewport.className='ugc-preview-scale';const host=document.createElement('div');host.className='ugc-pdf-export';host.id='ugcPdfPreview';
  const cover=document.createElement('section');cover.className='ugc-pdf-cover';
  const art=document.createElement('img');art.src='assets/cover_gangguan_fot_repo_asset.jpg';art.alt='Cover laporan operasional SIPOP';cover.appendChild(art);
  const copy=document.createElement('div');copy.className='ugc-cover-copy';
