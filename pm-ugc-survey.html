@@ -170,8 +170,8 @@ $('importWhatsapp').onclick=()=>{
  try{
   const parsed=parseWhatsAppObjects($('whatsappInput').value);
   if(items.length&&!confirm('Ganti daftar objek yang sedang tampil dengan '+parsed.length+' objek hasil import? Data server belum berubah sampai tombol Simpan Tahap 1 ditekan.'))return;
-  items=parsed;render();renderMap();
-  $('importMessage').textContent=parsed.length+' objek berhasil dibaca. Periksa dan edit daftar di bawah sebelum menyimpan.';
+  items=parsed;render();renderMap();persistLocalDraft();
+  $('importMessage').textContent=parsed.length+' objek berhasil dibaca dan draft lokal otomatis disimpan. Periksa dan edit daftar di bawah sebelum menyimpan ke Supabase.';
   $('message').textContent='Hasil import masih berupa draft di halaman ini.';
   document.getElementById('items').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){$('importMessage').textContent=e.message||String(e);}
