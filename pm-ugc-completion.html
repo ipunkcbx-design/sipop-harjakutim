@@ -3,7 +3,13 @@
 <title>SIPOP • Penyelesaian UGC</title><script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:15px}.field{width:100%;min-height:44px;border:1px solid #d8e0eb;border-radius:11px;padding:10px 12px;background:white;font-size:14px}.label{display:block;font-size:11px;font-weight:700;color:#526176;margin-bottom:5px}.btn{border-radius:11px;padding:10px 14px;font-size:12px;font-weight:800}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.grid2{grid-template-columns:1fr}}</style></head>
 <body><main class="max-w-4xl mx-auto p-3 sm:p-5 space-y-4">
-<div class="flex flex-wrap justify-between items-center gap-3"><a id="back" class="text-sm font-bold text-sky-800">← Kembali ke Detail Project</a><span id="status" class="text-xs text-slate-500">Memuat...</span></div><section class="card space-y-2"><div><label for="projectPicker" class="label">Project Induk Tahap 4</label><select id="projectPicker" class="field"><option value="45ed1a32-2bca-4017-bf00-c389a6e8d71d" selected>RELOKASI UGC JL. PONDOK GEDE – LUBANG BUAYA</option></select><button type="button" id="openProject" class="btn bg-sky-800 text-white w-full mt-2">Gunakan Project Ini</button></div><p id="projectIdentity" class="text-xs text-slate-500">Pastikan project induk yang dipilih benar sebelum mengisi data core dan As-Built.</p></section>
+<div class="flex flex-wrap justify-between items-center gap-3"><a id="back" class="text-sm font-bold text-sky-800">← Kembali ke Detail Project</a><span id="status" class="text-xs text-slate-500">Memuat...</span></div>
+<section id="errorPanel" class="hidden rounded-xl border border-rose-300 bg-rose-50 p-3 space-y-2" role="alert">
+ <div class="flex items-center justify-between gap-2"><b class="text-sm text-rose-800">Diagnostik Error Tahap 4</b><button type="button" id="copyError" class="btn bg-rose-800 text-white">Salin Detail Error</button></div>
+ <p id="errorSummary" class="text-sm font-bold text-rose-900"></p><p id="errorStep" class="text-xs text-rose-800"></p>
+ <pre id="errorDetails" class="text-xs text-rose-900 whitespace-pre-wrap break-words max-h-56 overflow-auto"></pre>
+ <p class="text-xs text-rose-700">Kirim detail ini ke Mas ChatGPT. Jangan kirim password atau kode OTP.</p>
+</section><section class="card space-y-2"><div><label for="projectPicker" class="label">Project Induk Tahap 4</label><select id="projectPicker" class="field"><option value="45ed1a32-2bca-4017-bf00-c389a6e8d71d" selected>RELOKASI UGC JL. PONDOK GEDE – LUBANG BUAYA</option></select><button type="button" id="openProject" class="btn bg-sky-800 text-white w-full mt-2">Gunakan Project Ini</button></div><p id="projectIdentity" class="text-xs text-slate-500">Pastikan project induk yang dipilih benar sebelum mengisi data core dan As-Built.</p></section>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Tahap 4 • Penyelesaian</div><h1 class="text-xl font-extrabold mt-1">As-Built & Mapping Core</h1><p id="project" class="text-sm text-sky-100 mt-2">Inventaris akhir dan pemetaan core hasil relokasi.</p></header>
 <section class="card space-y-3"><h2 class="font-extrabold">Ringkasan Penyelesaian</h2><div class="grid2">
 <label><span class="label">Tanggal Penyelesaian</span><input id="finishDate" type="date" class="field"></label>
@@ -21,6 +27,19 @@ const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWP
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const params=new URLSearchParams(location.search);const ACTIVE_UGC_PROJECT_ID='45ed1a32-2bca-4017-bf00-c389a6e8d71d';let id=params.get('id')||params.get('report_id')||params.get('project_id')||ACTIVE_UGC_PROJECT_ID;const $=x=>document.getElementById(x);
 let items=[],cores=[],deletedItems=[],deletedCores=[],sessionUser=null;
+let diagnosticStep='Inisialisasi halaman';
+function showError(title,error,step=diagnosticStep){
+ const msg=error?.message||error?.details||error?.hint||String(error||'Unknown error');
+ const details=[error?.code?'Kode: '+error.code:'',error?.details?'Detail: '+error.details:'',error?.hint?'Petunjuk: '+error.hint:'',error?.stack?'Stack: '+error.stack:''].filter(Boolean).join('\n');
+ $('errorPanel').classList.remove('hidden');$('errorSummary').textContent=title+': '+msg;
+ $('errorStep').textContent='Tahap proses: '+step+' | Project ID: '+id;
+ $('errorDetails').textContent=details||'Tidak ada detail teknis tambahan. Periksa koneksi internet dan sesi login Chrome.';
+ window.__SIPOP_LAST_ERROR__={title,message:msg,step,project_id:id,code:error?.code||null,details:error?.details||null,hint:error?.hint||null,stack:error?.stack||null,user_agent:navigator.userAgent,at:new Date().toISOString()};
+}
+window.addEventListener('error',e=>showError('JavaScript Error',e.error||e.message,'Kesalahan JavaScript halaman'));
+window.addEventListener('unhandledrejection',e=>showError('Async Error',e.reason,'Proses asynchronous'));
+$('copyError').onclick=async()=>{const txt=JSON.stringify(window.__SIPOP_LAST_ERROR__||{},null,2);try{await navigator.clipboard.writeText(txt);$('copyError').textContent='Tersalin';}catch(e){$('errorDetails').textContent+='\n\nSalin manual: '+txt;}};
+
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function addItem(v={}){items.push({key:crypto.randomUUID(),jenis_item:'MH',kondisi_akhir:'Baik',status_verifikasi:'Belum Diverifikasi',...v});renderItems()}
 function renderItems(){$('items').innerHTML='';items.forEach((r,i)=>{const d=document.createElement('div');d.className='rounded-xl border border-slate-200 p-3 space-y-2';d.dataset.key=r.key;d.innerHTML=`
@@ -63,14 +82,14 @@ function nullableNum(v){return v===''||v==null?null:Number(v)}
 function waitLimit(promise,label,ms=12000){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' tidak merespons dalam '+(ms/1000)+' detik. Coba muat ulang halaman; data tersimpan tidak dihapus.')),ms))] )}
 async function load(){
  if(!id){$('flowAuto').textContent='Pilih project induk terlebih dahulu untuk memuat flow.';throw Error('Project induk belum dipilih. Pilih project pada daftar Project Induk Tahap 4.');}
- $('status').textContent='Memuat data project...';
+ diagnosticStep='Memeriksa sesi login';$('status').textContent='Memuat data project...';
  $('status').textContent='Memeriksa sesi login...';
  const authResult=await waitLimit(sb.auth.getSession(),'Pemeriksaan sesi login',12000);
  const {data:{session},error:sessionError}=authResult;
  if(sessionError)throw sessionError;
  if(!session)throw Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
  sessionUser=session.user;
- $('status').textContent='Memuat identitas project...';
+ diagnosticStep='Membaca data induk project';$('status').textContent='Memuat identitas project...';
  const {data:p,error:pe}=await waitLimit(sb.from('trx_pm_ugc_reports').select('nama_project,area,tanggal_pelaksanaan,tanggal_penyelesaian,jalur_lama,jalur_baru,jalur_asbuilt,catatan_verifikasi_asbuilt,status_verifikasi_asbuilt').eq('id',id).single(),'Data project',15000);
  if(pe)throw pe;
  $('project').textContent=(p.nama_project||p.area||'Project UGC')+' • '+(p.tanggal_pelaksanaan||'');$('projectPicker').innerHTML='<option value="'+esc(id)+'">'+esc(p.nama_project||p.area||'Project UGC')+' • '+esc(id)+'</option>';$('projectIdentity').textContent='Project aktif: '+(p.nama_project||p.area||'Project UGC')+' | ID: '+id;
@@ -82,7 +101,7 @@ async function load(){
  $('notes').value=p.catatan_verifikasi_asbuilt||'';
  $('verifyStatus').value=p.status_verifikasi_asbuilt||'Belum Diverifikasi';
  $('flowAuto').textContent='Memuat daftar objek dan koordinat...';
- $('status').textContent='Memuat inventaris dan mapping core...';
+ diagnosticStep='Membaca tabel As-Built dan Mapping Core';$('status').textContent='Memuat inventaris dan mapping core...';
  const [a,b]=await waitLimit(Promise.all([
   sb.from('trx_pm_ugc_asbuilt_items').select('*').eq('report_id',id).order('urutan'),
   sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan')
@@ -95,7 +114,7 @@ async function load(){
  if(!items.length)addItem();else renderItems();
  if(!cores.length)addCore();else renderCores();
  renderCoreFlow();
- $('status').textContent='Form Tahap 4 siap digunakan. Memuat flow WhatsApp...';
+ diagnosticStep='Memuat riwayat WhatsApp Tahap 1–3';$('status').textContent='Form Tahap 4 siap digunakan. Memuat flow WhatsApp...';
  try{
   const {data:u,error:ue}=await waitLimit(sb.from('trx_pm_ugc_daily_updates').select('tanggal_update,ringkasan').eq('report_id',id).order('tanggal_update',{ascending:true}),'Riwayat WhatsApp Tahap 1–3',12000);
   if(ue)throw ue;
@@ -146,14 +165,14 @@ const mp=cores.map((x,i)=>({...(x.id?{id:x.id}:{}),report_id:id,urutan:i+1,nama_
 if(inv.length){const {error}=await sb.from('trx_pm_ugc_asbuilt_items').upsert(inv);if(error)throw error}
 if(mp.length){const {error}=await sb.from('trx_pm_ugc_core_mappings').upsert(mp);if(error)throw error}
 $('status').textContent='Data penyelesaian berhasil disimpan.';await load();
-}catch(e){$('status').textContent='Gagal menyimpan: '+e.message}finally{btn.disabled=false}};
+}catch(e){$('status').textContent='Gagal menyimpan: '+(e.message||e);showError('Gagal menyimpan penyelesaian',e,'Menyimpan ringkasan, inventaris, atau mapping core')}finally{btn.disabled=false}};
 async function initProjectPicker(){
  const picker=$('projectPicker');
  picker.value=id;
  $('projectIdentity').textContent='Project induk aktif: RELOKASI UGC JL. PONDOK GEDE – LUBANG BUAYA. ID: '+id;
- $('openProject').onclick=async()=>{id=picker.value||ACTIVE_UGC_PROJECT_ID;params.set('id',id);history.replaceState(null,'',location.pathname+'?'+params.toString());$('status').textContent='Memuat project terpilih...';try{await load()}catch(e){$('status').textContent='Gagal memuat: '+(e.message||e);$('flowAuto').textContent='Flow belum dapat dimuat: '+(e.message||e)}};
+ $('openProject').onclick=async()=>{id=picker.value||ACTIVE_UGC_PROJECT_ID;params.set('id',id);history.replaceState(null,'',location.pathname+'?'+params.toString());$('status').textContent='Memuat project terpilih...';try{await load();$('errorPanel').classList.add('hidden')}catch(e){$('status').textContent='Gagal memuat: '+(e.message||e);$('flowAuto').textContent='Flow belum dapat dimuat: '+(e.message||e);showError('Gagal memuat project',e,'Tombol Gunakan Project Ini')}};
  // Only one UGC parent project currently exists in the database; load it directly instead of waiting for a project-list query.
  await load();
 }
-initProjectPicker().catch(e=>{const msg=e?.message||String(e);$('flowAuto').textContent='Flow belum dimuat: '+msg;$('status').textContent='Gagal memuat Tahap 4: '+msg;$('projectIdentity').textContent='Project ID: '+id+'. Data lama tetap aman; silakan tekan Gunakan Project Ini untuk mencoba kembali.';});
+initProjectPicker().catch(e=>{const msg=e?.message||String(e);$('flowAuto').textContent='Flow belum dimuat: '+msg;$('status').textContent='Gagal memuat Tahap 4: '+msg;$('projectIdentity').textContent='Project ID: '+id+'. Data lama tetap aman; silakan tekan Gunakan Project Ini untuk mencoba kembali.';showError('Tahap 4 gagal dibuka',e,'Memulai halaman / memuat project pertama kali');});
 </script></body></html>
