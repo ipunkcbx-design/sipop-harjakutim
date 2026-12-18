@@ -64,7 +64,6 @@ function renderItems(){
  field('Latitude','latitude',x.latitude,'-6.xxxx','number')+field('Longitude','longitude',x.longitude,'106.xxxx','number')+
  field('Panjang Kabel (meter)','panjang_kabel_m',x.panjang_kabel_m,'','number')+field('Kapasitas Core','kapasitas_core',x.kapasitas_core,'Contoh: 24 Core')+field('Konstruksi Kabel','konstruksi_kabel',x.konstruksi_kabel,'ADSS / Fig.8 / Duct')+
  '<label><span class="label">Kondisi Akhir</span><select class="field" data-field="kondisi_akhir">'+['Baik','Perlu Perbaikan','Tidak Digunakan','Lainnya'].map(v=>'<option '+(x.kondisi_akhir===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
- '<label><span class="label">Status Verifikasi</span><select class="field" data-field="status_verifikasi">'+['Belum Diverifikasi','Terverifikasi','Perlu Revisi'].map(v=>'<option '+(x.status_verifikasi===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
  '<label class="col-span-full"><span class="label">Keterangan / Jointing / Pengukuran</span><textarea class="field" rows="2" data-field="keterangan">'+esc(x.keterangan)+'</textarea></label></div>';
  $('items').appendChild(d)});
 }
