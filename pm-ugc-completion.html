@@ -176,7 +176,7 @@ async function load(){
  const evidenceRows=await timeout(sb.from('trx_pm_ugc_completion_evidence').select('kategori,storage_path,caption').eq('report_id',projectId).in('kategori',['Mapping Core Lama','Mapping Core Baru']).order('created_at',{ascending:false}),'Dokumentasi Mapping Core');
  if(evidenceRows.error)throw evidenceRows.error;
  const afterRows=(evidenceRows.data||[]).filter(x=>x.kategori==='Mapping Core Baru');
- $('coreBeforePreview').textContent='Tidak perlu upload: fisik jalur lama sudah tidak ada.';
+ // Before upload is intentionally disabled; no DOM target is rendered.
  $('coreAfterPreview').innerHTML=afterRows.length?'<b>'+afterRows.length+' gambar JPEG tersimpan</b><div class="text-emerald-700 text-xs">Semua gambar akan diproses otomatis di bawah.</div>':'Belum ada gambar After tersimpan.';
  await renderStoredCoreDigital(afterRows);
  step='Membaca flow dari laporan WhatsApp Tahap 1–3';setStatus('Menyusun flow objek...');
