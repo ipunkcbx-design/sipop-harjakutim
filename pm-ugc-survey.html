@@ -36,12 +36,14 @@
 <p id="message" class="text-xs text-slate-600" aria-live="polite"></p>
 </main>
 <script>
-const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co';
+const SUPABASE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const id=new URLSearchParams(location.search).get('id');
 let sb=null;
 function ensureSupabase(){
  if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('Library Supabase belum berhasil dimuat. Periksa koneksi/CDN, lalu muat ulang halaman.');
- if(!sb)sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ if(!/^https:\/\/[^/]+\.supabase\.co$/i.test(SUPABASE_URL))throw new Error('Konfigurasi URL Supabase tidak valid: '+SUPABASE_URL);
+ if(!sb)sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  return sb;
 }
 
