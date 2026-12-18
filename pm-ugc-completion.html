@@ -11,6 +11,13 @@
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:640px){.grid2{grid-template-columns:1fr}.page{padding:12px}.card{padding:13px}}
 .err{white-space:pre-wrap;overflow-wrap:anywhere}
+.flow-chain{display:flex;flex-direction:column;gap:0;margin-top:10px}
+.flow-node{position:relative;border:1px solid #dbe3ec;background:#fff;border-radius:12px;padding:10px 12px;margin-left:8px}
+.flow-node:before{content:"";position:absolute;left:-9px;top:17px;width:8px;height:2px;background:#94a3b8}
+.flow-node b{display:block;color:#172033;font-size:13px}
+.flow-node small{display:block;color:#64748b;font-size:11px;margin-top:3px}
+.flow-arrow{height:24px;display:flex;align-items:center;padding-left:25px;color:#0f766e;font-size:18px;font-weight:900}
+.flow-step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e0f2fe;color:#075985;font-size:11px;font-weight:900;margin-right:6px}
 </style></head>
 <body><main class="page max-w-4xl mx-auto p-5 space-y-4">
 <div class="flex flex-wrap justify-between items-center gap-2"><a id="back" class="text-sm font-bold text-sky-800" href="#">← Kembali ke Detail Project</a><span id="status" class="text-xs font-semibold text-slate-600">Menyiapkan Tahap 4...</span></div>
@@ -126,10 +133,10 @@ async function load(){
  const beforeResult=await timeout(sb.from('trx_pm_ugc_survey_items').select('urutan,jenis_item,kode_item,lokasi,latitude,longitude,keterangan').eq('report_id',projectId).order('urutan',{ascending:true}),'Titik survey Tahap 1');
  if(beforeResult.error)throw beforeResult.error;
  const beforePoints=(beforeResult.data||[]).filter(o=>o.latitude!==null&&o.longitude!==null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
- $('beforeFlow').innerHTML=beforeResult.data?.length?'<b>Flow Tahap 1 • '+beforeResult.data.length+' titik survey</b><div class="mt-2 space-y-1">'+beforeResult.data.map((o,i)=>'<div class="flex gap-2"><b>'+(o.urutan||i+1)+'.</b><span><b>'+esc(o.jenis_item||'Objek')+' '+esc(o.kode_item||'')+'</b> — '+esc(o.lokasi||'Lokasi tidak dicatat')+'</span></div>').join('')+'</div>':'Data titik Tahap 1 belum ditemukan.';
+ $('beforeFlow').innerHTML=beforeResult.data?.length?'<b>Flow Before • '+beforeResult.data.length+' titik survey Tahap 1</b><div class="flow-chain">'+beforeResult.data.map((o,i)=>'<div class="flow-node"><b><span class="flow-step">'+(o.urutan||i+1)+'</span>'+esc(o.jenis_item||'Objek')+' '+esc(o.kode_item||'')+'</b><small>'+esc(o.lokasi||'Lokasi tidak dicatat')+'</small></div>'+(i<beforeResult.data.length-1?'<div class="flow-arrow">↓</div>':'')).join('')+'</div>':'Data titik Tahap 1 belum ditemukan.';
  $('beforeMap').innerHTML=beforePoints.length>=2?'<a class="btn border border-amber-300 bg-white text-amber-900" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(beforePoints[0].latitude+','+beforePoints[0].longitude)+'&destination='+encodeURIComponent(beforePoints[beforePoints.length-1].latitude+','+beforePoints[beforePoints.length-1].longitude)+(beforePoints.length>2?'&waypoints='+encodeURIComponent(beforePoints.slice(1,-1).map(o=>o.latitude+','+o.longitude).join('|')):'')+'&travelmode=driving">Buka Peta Before ('+beforePoints.length+' titik GPS) ↗</a><p class="text-xs text-amber-800 mt-1">Rute Before mengikuti urutan 9 titik survey Tahap 1.</p>':'<span class="text-xs text-amber-800">Koordinat Tahap 1 belum cukup untuk membuat rute.</span>';
  const afterText=$('afterRoute').value.trim();
- $('afterFlow').textContent=afterText||('Jalur baru berdasarkan '+objects.length+' objek laporan harian.');
+ $('afterFlow').innerHTML=objects.length?'<b>Flow After • '+objects.length+' objek laporan harian</b><div class="flow-chain">'+objects.map((o,i)=>'<div class="flow-node"><b><span class="flow-step">'+(i+1)+'</span>'+esc(o.type||'Objek')+' '+esc(o.code||'Tanpa ID')+'</b><small>'+esc(o.location||'Lokasi belum dicatat')+'</small></div>'+(i<objects.length-1?'<div class="flow-arrow">↓</div>':'')).join('')+'</div>':(afterText||'Objek jalur relokasi belum tersedia.');
  const geo=objects.filter(o=>o.latitude!==''&&o.longitude!==''&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
  $('afterMap').innerHTML=geo.length>=2?'<a class="btn bg-emerald-800 text-white" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(geo[0].latitude+','+geo[0].longitude)+'&destination='+encodeURIComponent(geo[geo.length-1].latitude+','+geo[geo.length-1].longitude)+(geo.length>2?'&waypoints='+encodeURIComponent(geo.slice(1,-1).map(o=>o.latitude+','+o.longitude).join('|')):'')+'&travelmode=driving">Buka Peta After ('+geo.length+' titik) ↗</a>':'<span class="text-xs text-emerald-800">Minimal dua titik GPS diperlukan untuk garis rute After.</span>';
  if(!items.length&&objects.length){items.splice(0,items.length,...objects.map(o=>({key:crypto.randomUUID(),jenis_item:o.type||'Lainnya',kode_item:o.code||'',lokasi:o.location||'',latitude:o.latitude||'',longitude:o.longitude||'',keterangan:Array.isArray(o.activities)?o.activities.join('; '):'',kondisi_akhir:'Baik' })));renderItems();}
