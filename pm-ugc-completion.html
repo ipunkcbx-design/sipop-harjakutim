@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SIPOP • Tahap 4 As-Built UGC</title>
-<script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px}
@@ -34,10 +34,10 @@
 <section class="card space-y-3"><div><h2 class="font-extrabold">Flow Before & After Relokasi</h2><p class="text-xs text-slate-500 mt-1">Jalur Before menggambarkan kondisi eksisting. Jalur After disusun dari titik JB/FAT hasil laporan harian.</p></div><div class="grid2"><div class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2"><b class="text-amber-900">BEFORE • Jalur Eksisting</b><label><span class="label">Deskripsi jalur lama</span><textarea id="beforeRoute" rows="3" class="field" placeholder="Jalur eksisting sebelum relokasi"></textarea></label><div id="beforeFlow" class="text-xs text-slate-700"></div><div id="beforeMap"></div></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">AFTER • Jalur Relokasi</b><label><span class="label">Deskripsi jalur baru</span><textarea id="afterRoute" rows="3" class="field" placeholder="Jalur baru hasil relokasi"></textarea></label><div id="afterFlow" class="text-xs text-slate-700"></div><div id="afterMap"></div></div></div></section>
 <section class="card space-y-3"><div class="flex flex-wrap justify-between items-center gap-2"><div><h2 class="font-extrabold">Data Core & Mapping Before–After</h2><p class="text-xs text-slate-500">Upload gambar JPEG mapping core existing dan hasil relokasi secara terpisah.</p></div><button id="addCore" type="button" class="btn bg-sky-800 text-white">+ Tambah Mapping</button></div>
 <div class="grid2">
- <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2"><b class="text-amber-900">Mapping Core BEFORE</b><label class="btn border border-amber-300 bg-white text-amber-900 w-full" for="coreBeforeFile">Upload JPEG Before</label><input id="coreBeforeFile" type="file" accept="image/jpeg,image/png" class="hidden"><div id="coreBeforePreview" class="text-xs text-slate-600">Belum ada gambar Before.</div></div>
- <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">Mapping Core AFTER</b><label class="btn border border-emerald-300 bg-white text-emerald-900 w-full" for="coreAfterFile">Upload JPEG After</label><input id="coreAfterFile" type="file" accept="image/jpeg,image/png" class="hidden"><div id="coreAfterPreview" class="text-xs text-slate-600">Belum ada gambar After.</div></div>
+ <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2"><b class="text-amber-900">Mapping Core BEFORE</b><label class="btn border border-amber-300 bg-white text-amber-900 w-full" for="coreBeforeFile">Upload JPEG Before</label><input id="coreBeforeFile" type="file" accept="image/jpeg,image/png" multiple class="hidden"><div id="coreBeforePreview" class="text-xs text-slate-600">Belum ada gambar Before.</div></div>
+ <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">Mapping Core AFTER</b><label class="btn border border-emerald-300 bg-white text-emerald-900 w-full" for="coreAfterFile">Upload JPEG After</label><input id="coreAfterFile" type="file" accept="image/jpeg,image/png" multiple class="hidden"><div id="coreAfterPreview" class="text-xs text-slate-600">Belum ada gambar After.</div></div>
 </div>
-<p class="text-xs text-slate-500">Gambar disimpan sebagai dokumentasi project. Data core dari gambar akan ditranskripsikan ke tabel mapping setelah isi gambar diperiksa.</p><div id="cores" class="space-y-3"></div><p id="coreEmpty" class="hidden text-sm text-slate-500">Belum ada mapping core tersimpan.</p><div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><b class="text-sm">Preview Flow Data Core</b><div id="corePreview" class="mt-2 space-y-2 text-xs text-slate-600">Belum ada mapping.</div></div></section>
+<div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2"><b class="text-sm">Hasil Baca Data Core (OCR)</b><p class="text-xs text-slate-500">Teks dari beberapa JPEG akan dibaca otomatis dan ditampilkan sebagai draft untuk pemeriksaan sebelum masuk ke PDF.</p><div id="ocrBefore" class="text-xs whitespace-pre-wrap text-slate-700">Belum ada hasil OCR Before.</div><div id="ocrAfter" class="text-xs whitespace-pre-wrap text-slate-700">Belum ada hasil OCR After.</div></div><div id="cores" class="space-y-3"></div><p id="coreEmpty" class="hidden text-sm text-slate-500">Belum ada mapping core tersimpan.</p><div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><b class="text-sm">Preview Flow Data Core</b><div id="corePreview" class="mt-2 space-y-2 text-xs text-slate-600">Belum ada mapping.</div></div></section>
 <div class="flex flex-wrap gap-2"><button id="save" type="button" class="btn bg-emerald-700 text-white">Simpan Penyelesaian</button><a id="evidence" class="btn border border-sky-200 bg-sky-50 text-sky-800" href="#">Dokumentasi Foto Akhir</a></div>
 <p class="text-xs text-slate-500">Data Tahap 1–3 tidak diubah. Tahap 4 menyimpan ringkasan penyelesaian, mapping core, dan dokumentasi JPEG Before–After.</p>
 </main>
@@ -90,23 +90,38 @@ function bindCollection(container,list,deleted,kind){
  $(container).addEventListener('click',e=>{const key=e.target.getAttribute(kind==='item'?'data-remove-item':'data-remove-core');if(!key)return;const row=list.find(x=>x.key===key);if(row?.id)deleted.push(row.id);const idx=list.findIndex(x=>x.key===key);if(idx>=0)list.splice(idx,1);kind==='item'?renderItems():renderCores();if(kind==='core')renderCorePreview()});
 }
 $('addCore').onclick=()=>addCore();
-async function loadCoreImage(category,file,previewId){
- if(!file)return;
- if(!/^image\/(jpeg|png)$/.test(file.type))throw new Error('Pilih file JPEG atau PNG.');
- if(file.size>15*1024*1024)throw new Error('Ukuran gambar maksimal 15 MB.');
- const ext=file.type==='image/png'?'png':'jpg';
- const path=projectId+'/mapping-core-'+category+'-'+Date.now()+'.'+ext;
- const preview=$(previewId);preview.innerHTML='<span class="text-xs">Mengunggah '+esc(file.name)+'...</span>';
- const up=await timeout(sb.storage.from('pm-ugc-dokumentasi').upload(path,file,{contentType:file.type,upsert:false}),'Upload JPEG '+category);
- if(up.error)throw up.error;
- const ins=await timeout(sb.from('trx_pm_ugc_completion_evidence').insert({report_id:projectId,kategori:'mapping_core_'+category,storage_path:path,caption:'Mapping Core '+category.toUpperCase()+' • '+file.name,mime_type:file.type,file_size_bytes:file.size,uploaded_by_email:user?.email||null}),'Simpan referensi JPEG');
- if(ins.error)throw ins.error;
- const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(path,3600);
- const url=signed.data?.signedUrl;
- preview.innerHTML='<b>'+esc(file.name)+'</b><div class="text-emerald-700">Berhasil diunggah.</div>'+(url?'<img class="mt-2 w-full rounded-lg border" src="'+url+'" alt="Mapping Core '+category+'">':'');
+async function readCoreOCR(file){
+ if(!window.Tesseract)throw new Error('Mesin OCR belum termuat. Periksa koneksi internet lalu coba lagi.');
+ const result=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status==='recognizing text')setStatus('Membaca teks '+file.name+' • '+Math.round((m.progress||0)*100)+'%')}});
+ return (result.data.text||'').trim();
 }
-$('coreBeforeFile').addEventListener('change',async e=>{try{await loadCoreImage('before',e.target.files?.[0], 'coreBeforePreview')}catch(err){showError('Upload JPEG Before gagal',err,'Upload Mapping Core Before')}});
-$('coreAfterFile').addEventListener('change',async e=>{try{await loadCoreImage('after',e.target.files?.[0], 'coreAfterPreview')}catch(err){showError('Upload JPEG After gagal',err,'Upload Mapping Core After')}});
+async function loadCoreImages(category,files,previewId,ocrId){
+ if(!files?.length)return;
+ const preview=$(previewId),ocrBox=$(ocrId),all=Array.from(files);
+ const html=[],texts=[];
+ for(let i=0;i<all.length;i++){
+  const file=all[i];
+  if(!/^image\/(jpeg|png)$/.test(file.type))throw new Error(file.name+': pilih JPEG atau PNG.');
+  if(file.size>15*1024*1024)throw new Error(file.name+': ukuran maksimal 15 MB.');
+  preview.innerHTML='Mengunggah '+(i+1)+'/'+all.length+' • '+esc(file.name)+'...';
+  const ext=file.type==='image/png'?'png':'jpg';
+  const path=projectId+'/mapping-core-'+category+'-'+Date.now()+'-'+i+'.'+ext;
+  const up=await timeout(sb.storage.from('pm-ugc-dokumentasi').upload(path,file,{contentType:file.type,upsert:false}),'Upload JPEG '+category);
+  if(up.error)throw up.error;
+  const ins=await timeout(sb.from('trx_pm_ugc_completion_evidence').insert({report_id:projectId,kategori:'mapping_core_'+category,storage_path:path,caption:'Mapping Core '+category.toUpperCase()+' • '+file.name,mime_type:file.type,file_size_bytes:file.size,uploaded_by_email:user?.email||null}),'Simpan referensi JPEG');
+  if(ins.error)throw ins.error;
+  const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(path,3600);
+  html.push('<div class="rounded-lg border p-2"><b>'+esc(file.name)+'</b><div class="text-emerald-700">Berhasil diunggah</div>'+(signed.data?.signedUrl?'<img class="mt-2 w-full rounded-lg border" src="'+signed.data.signedUrl+'" alt="Mapping Core '+category+'">':'')+'</div>');
+  try{texts.push('--- '+file.name+' ---\\n'+await readCoreOCR(file));}
+  catch(err){texts.push('--- '+file.name+' ---\\nOCR belum berhasil: '+(err.message||err));}
+  preview.innerHTML=html.join('');
+  ocrBox.textContent=texts.join('\\n\\n')||'Tidak ada teks yang terbaca.';
+ }
+ setStatus(all.length+' gambar '+category.toUpperCase()+' berhasil diunggah. Periksa hasil OCR sebelum export PDF.');
+}
+$('coreBeforeFile').addEventListener('change',async e=>{try{await loadCoreImages('before',e.target.files,'coreBeforePreview','ocrBefore')}catch(err){showError('Upload JPEG Before gagal',err,'Upload Mapping Core Before')}});
+$('coreAfterFile').addEventListener('change',async e=>{try{await loadCoreImages('after',e.target.files,'coreAfterPreview','ocrAfter')}catch(err){showError('Upload JPEG After gagal',err,'Upload Mapping Core After')}});
+
 
 function n(v){return v===''||v==null?null:Number(v)}
 async function load(){
