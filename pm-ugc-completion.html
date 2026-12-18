@@ -38,14 +38,9 @@
 <label class="col-span-full"><span class="label">Deskripsi Jalur As-Built Aktual</span><textarea id="route" rows="3" class="field" placeholder="Jelaskan jalur aktual setelah relokasi"></textarea></label>
  </div></section>
 <section class="card space-y-3"><div><h2 class="font-extrabold">Flow Before & After Relokasi</h2><p class="text-xs text-slate-500 mt-1">Jalur Before menggambarkan kondisi eksisting. Jalur After disusun dari titik JB/FAT hasil laporan harian.</p></div><div class="grid2"><div class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2"><b class="text-amber-900">BEFORE • Jalur Eksisting</b><label><span class="label">Deskripsi jalur lama</span><textarea id="beforeRoute" rows="3" class="field" placeholder="Jalur eksisting sebelum relokasi"></textarea></label><div id="beforeFlow" class="text-xs text-slate-700"></div><div id="beforeMap"></div></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">AFTER • Jalur Relokasi</b><label><span class="label">Deskripsi jalur baru</span><textarea id="afterRoute" rows="3" class="field" placeholder="Jalur baru hasil relokasi"></textarea></label><div id="afterFlow" class="text-xs text-slate-700"></div><div id="afterMap"></div></div></div></section>
-<section class="card space-y-3"><div class="flex flex-wrap justify-between items-center gap-2"><div><h2 class="font-extrabold">Data Core & Mapping Before–After</h2><p class="text-xs text-slate-500">Upload JPEG mapping core AFTER saja. Data BEFORE bersifat tidak tersedia karena fisik jalur lama sudah tidak ada.</p></div><button id="addCore" type="button" class="btn bg-sky-800 text-white">+ Tambah Mapping</button></div>
-<div class="grid2">
- <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">Mapping Core AFTER</b><label class="btn border border-emerald-300 bg-white text-emerald-900 w-full" for="coreAfterFile">Upload JPEG After</label><input id="coreAfterFile" type="file" accept="image/jpeg,image/png" multiple class="hidden"><div id="coreAfterPreview" class="text-xs text-slate-600">Belum ada gambar After.</div></div><div class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-2"><b class="text-sky-900">Dokumentasi Pekerjaan</b><label class="btn border bg-white text-sky-900 w-full" for="workPhotoFile">Upload Dokumentasi</label><input id="workPhotoFile" type="file" accept="image/*" multiple class="hidden"><div id="workPhotoPreview" class="text-xs text-slate-600">Belum ada dokumentasi.</div></div>
-</div>
-<div class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-2"><b class="text-sm text-sky-900">Diagram Digital Mapping Core AFTER</b><p class="text-xs text-slate-600">Dibentuk otomatis dari JPEG yang sudah tersimpan. Tidak perlu upload ulang.</p><div id="digitalCoreDiagram" class="space-y-2 text-sm">Menyiapkan gambar digital dari arsip JPEG...</div><div class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-2"><b class="text-sm text-sky-900">Editor Diagram Digital</b><p class="text-xs text-slate-600">Tambahkan objek dan hubungkan secara manual berdasarkan foto Data Core After. Klik objek untuk mengubah namanya.</p><div class="flex flex-wrap gap-2"><button id="addDiagramNode" type="button" class="btn bg-sky-800 text-white">+ Objek</button><button id="connectDiagramNodes" type="button" class="btn border bg-white">Hubungkan 2 Objek</button><button id="exportDiagramSvg" type="button" class="btn bg-emerald-700 text-white">Ekspor SVG</button></div><svg id="coreDiagramSvg" viewBox="0 0 900 360" style="width:100%;min-height:260px;background:#fff;border:1px solid #cbd5e1;border-radius:12px"><g id="coreDiagramEdges"></g><g id="coreDiagramNodes"></g></svg><div id="coreDiagramEdit" class="text-xs text-slate-600">Pilih objek untuk mengedit label.</div></div></div>
-<div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2"><b class="text-sm">Hasil Baca Data Core (OCR)</b><p class="text-xs text-slate-500">Teks dari beberapa JPEG akan dibaca otomatis dan ditampilkan sebagai draft untuk pemeriksaan sebelum masuk ke PDF.</p><div class="text-xs text-amber-800">BEFORE: Tidak perlu upload. Jalur/fisik lama sudah tidak tersedia.</div><div id="ocrAfter" class="text-xs whitespace-pre-wrap text-slate-700">Belum ada hasil OCR After.</div></div><div id="cores" class="space-y-3"></div><p id="coreEmpty" class="hidden text-sm text-slate-500">Belum ada mapping core tersimpan.</p><div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><b class="text-sm">Preview Flow Data Core</b><div id="corePreview" class="mt-2 space-y-2 text-xs text-slate-600">Belum ada mapping.</div></div></section>
+<section class="card space-y-2"><h2 class="font-extrabold">Dokumentasi Data Core</h2><p class="text-sm text-slate-600">Foto Data Core sekarang dikelola per objek JB/MH/FAT/FDT pada Tahap 3. Buka Detail Project untuk melihat dokumentasi pada masing-masing objek.</p></section>
 <div class="flex flex-wrap gap-2"><button id="save" type="button" class="btn bg-emerald-700 text-white">Simpan Penyelesaian</button><a id="evidence" class="btn border border-sky-200 bg-sky-50 text-sky-800" href="#">Dokumentasi Foto Akhir</a></div>
-<p class="text-xs text-slate-500">Data Tahap 1–3 tidak diubah. Tahap 4 menyimpan ringkasan penyelesaian, mapping core, dan dokumentasi JPEG Before–After.</p>
+<p class="text-xs text-slate-500">Data Tahap 1–3 tidak diubah. Tahap 4 menyimpan ringkasan penyelesaian, dokumentasi pekerjaan dan foto Data Core per objek Tahap 3.</p>
 </main>
 <script>
 'use strict';
@@ -57,7 +52,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params=new URLSearchParams(location.search);
 const projectId=params.get('id')||params.get('report_id')||params.get('project_id')||PROJECT_ID;
-let user=null,cores=[],deletedCores=[],step='Inisialisasi';
+let user=null,step='Inisialisasi';
 const timeout=(p,label,ms=15000)=>Promise.race([p,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timeout ('+(ms/1000)+' detik). Periksa koneksi Chrome dan coba muat ulang.')),ms))]);
 function showError(title,e,at=step){
  const message=e?.message||String(e||'Unknown error');
@@ -69,82 +64,6 @@ window.addEventListener('error',e=>showError('JavaScript Error',e.error||e.messa
 window.addEventListener('unhandledrejection',e=>showError('Async Error',e.reason,'Proses asynchronous'));
 $('copyError').onclick=async()=>{const t=JSON.stringify(window.lastSipopError||{},null,2);try{await navigator.clipboard.writeText(t);$('copyError').textContent='Detail Tersalin';}catch(e){$('errorDetails').textContent+='\n\nSalin manual:\n'+t;}};
 function setStatus(t){$('status').textContent=t}
-function addCore(v={}){cores.push({key:crypto.randomUUID(),status_core:'Aktif',sumber_data:'Input Manual',...v});renderCores();renderCorePreview()}
-function field(label,key,value,placeholder='',type='text'){return '<label><span class="label">'+label+'</span><input class="field" data-field="'+key+'" type="'+type+'" value="'+esc(value??'')+'" placeholder="'+esc(placeholder)+'"></label>'}
-function renderCores(){
- $('cores').innerHTML='';$('coreEmpty').classList.toggle('hidden',cores.length>0);
- cores.forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-xl border border-slate-200 p-3 space-y-3';d.dataset.key=x.key;
- d.innerHTML='<div class="flex justify-between items-center"><b class="text-sm">Mapping Core #'+(i+1)+'</b><button type="button" data-remove-core="'+x.key+'" class="text-xs font-bold text-rose-700">Hapus</button></div><div class="grid2">'+
- field('Titik JB / FAT / MH','titik_objek',x.titik_objek,'ID dan nama objek')+
- '<label><span class="label">Jenis Kabel</span><select class="field" data-field="jenis_kabel">'+['Voksel','SKI','FOC','FOT','ADSS','Duct','Lainnya'].map(v=>'<option '+(x.jenis_kabel===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
- field('Nama / ID Kabel','nama_kabel',x.nama_kabel,'Merk, tahun, tipe kabel')+field('Kapasitas Kabel','kapasitas_core',x.kapasitas_core,'Contoh: 24 Core')+
- field('Core Lama / Existing','core_lama',x.core_lama,'Contoh: 1/2, 5/6')+field('Asal / Tujuan Lama','tujuan_lama',x.tujuan_lama,'Koneksi existing')+
- field('Core Baru / Hasil Relokasi','core_baru',x.core_baru,'Nomor core hasil relokasi')+field('Tujuan Baru / Perangkat','tujuan_baru',x.tujuan_baru,'JB / FAT / POP tujuan')+
- field('Arah Koneksi / Jalur','arah_koneksi',x.arah_koneksi,'JB A → FAT B')+
- '<label><span class="label">Sumber Data</span><select class="field" data-field="sumber_data">'+['Hasil Konversi Sketsa JPEG','Survey Lapangan','As-Built Existing','Input Manual'].map(v=>'<option '+(x.sumber_data===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
- '<label><span class="label">Status Core</span><select class="field" data-field="status_core">'+['Aktif','Cadangan','Tidak Digunakan','Putus/Rusak'].map(v=>'<option '+(x.status_core===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
- '<label class="col-span-full"><span class="label">Keterangan</span><textarea class="field" rows="2" data-field="keterangan">'+esc(x.keterangan)+'</textarea></label></div>';
- $('cores').appendChild(d)});
-}
-function renderCorePreview(){
- const rows=cores.filter(x=>x.core_lama||x.core_baru||x.tujuan_lama||x.tujuan_baru);
- $('corePreview').innerHTML=rows.length?rows.map((x,i)=>'<div class="rounded-lg border border-slate-200 bg-white p-2"><b>'+(i+1)+'. '+esc(x.titik_objek||'Titik belum diisi')+'</b><div>'+esc(x.tujuan_lama||'Asal belum diisi')+' <b class="text-sky-800">['+esc(x.core_lama||'?')+'] → ['+esc(x.core_baru||'?')+']</b> '+esc(x.tujuan_baru||'Tujuan belum diisi')+'</div><div class="text-slate-400">'+esc(x.nama_kabel||'Kabel belum diisi')+' • '+esc(x.kapasitas_core||'Kapasitas belum diisi')+'</div></div>').join(''):'Belum ada mapping core.';
-}
-function bindCollection(container,list,deleted,kind){
- $(container).addEventListener('input',e=>{const card=e.target.closest('[data-key]');if(!card||!e.target.dataset.field)return;const row=list.find(x=>x.key===card.dataset.key);if(row)row[e.target.dataset.field]=e.target.value;if(kind==='core')renderCorePreview()});
- $(container).addEventListener('change',e=>{const card=e.target.closest('[data-key]');if(!card||!e.target.dataset.field)return;const row=list.find(x=>x.key===card.dataset.key);if(row)row[e.target.dataset.field]=e.target.value;if(kind==='core')renderCorePreview()});
- $(container).addEventListener('click',e=>{const key=e.target.getAttribute(kind==='item'?'data-remove-item':'data-remove-core');if(!key)return;const row=list.find(x=>x.key===key);if(row?.id)deleted.push(row.id);const idx=list.findIndex(x=>x.key===key);if(idx>=0)list.splice(idx,1);kind==='item'?renderItems():renderCores();if(kind==='core')renderCorePreview()});
-}
-$('addCore').onclick=()=>addCore();
-async function renderStoredCoreDigital(rows){
- const box=$('digitalCoreDiagram');
- if(!rows.length){box.innerHTML='<p class="text-slate-500">Belum ada JPEG Data Core After tersimpan.</p>';return;}
- const imgs=[];
- for(const row of rows){const q=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(row.storage_path,3600);if(q.data&&q.data.signedUrl)imgs.push('<a target="_blank" rel="noopener" href="'+q.data.signedUrl+'"><img class="w-full rounded-lg border object-contain bg-white" style="max-height:190px" src="'+q.data.signedUrl+'" alt="Foto Data Core After"></a>');}
- box.innerHTML='<p class="text-xs text-slate-600 mb-2">'+rows.length+' foto asli tersimpan. OCR otomatis dinonaktifkan karena tulisan pada foto tidak terbaca akurat; nomor core tidak akan ditebak.</p><div class="grid grid-cols-2 gap-2">'+imgs.join('')+'</div>';
- $('ocrAfter').textContent='OCR otomatis dinonaktifkan. Gunakan foto asli sebagai acuan agar nomor core dan koneksi tidak salah.';
-}
-
-async function readCoreOCR(file){return '';/* OCR dinonaktifkan karena hasil tidak akurat. */
- if(!window.Tesseract)throw new Error('Mesin OCR belum termuat. Periksa koneksi internet lalu coba lagi.');
- const result=await Tesseract.recognize(file,'eng',{logger:m=>{if(m.status==='recognizing text')setStatus('Membaca teks '+file.name+' • '+Math.round((m.progress||0)*100)+'%')}});
- return (result.data.text||'').trim();
-}
-async function loadCoreImages(category,files,previewId,ocrId){
- if(!files?.length)return;
- const preview=$(previewId),ocrBox=$(ocrId),all=Array.from(files);
- const html=[],texts=[];
- for(let i=0;i<all.length;i++){
-  const file=all[i];
-  if(!/^image\/(jpeg|png)$/.test(file.type))throw new Error(file.name+': pilih JPEG atau PNG.');
-  if(file.size>15*1024*1024)throw new Error(file.name+': ukuran maksimal 15 MB.');
-  preview.innerHTML='Mengunggah '+(i+1)+'/'+all.length+' • '+esc(file.name)+'...';
-  const ext=file.type==='image/png'?'png':'jpg';
-  const path=projectId+'/mapping-core/'+category+'-'+Date.now()+'-'+i+'.'+ext;
-  const up=await timeout(sb.storage.from('pm-ugc-dokumentasi').upload(path,file,{contentType:file.type,upsert:false}),'Upload JPEG '+category);
-  if(up.error)throw up.error;
-  const ins=await timeout(sb.from('trx_pm_ugc_completion_evidence').insert({report_id:projectId,kategori:(category==='before'?'Mapping Core Lama':'Mapping Core Baru'),storage_path:path,caption:'Mapping Core '+category.toUpperCase()+' • '+file.name,mime_type:file.type,file_size_bytes:file.size,uploaded_by_email:user?.email||null}),'Simpan referensi JPEG');
-  if(ins.error)throw ins.error;
-  const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(path,3600);
-  html.push('<div class="rounded-lg border p-2"><b>'+esc(file.name)+'</b><div class="text-emerald-700">Berhasil diunggah</div>'+(signed.data?.signedUrl?'<img class="mt-2 w-full rounded-lg border" src="'+signed.data.signedUrl+'" alt="Mapping Core '+category+'">':'')+'</div>');
-  try{texts.push('--- '+file.name+' ---\\n'+await readCoreOCR(file));}
-  catch(err){texts.push('--- '+file.name+' ---\\nOCR belum berhasil: '+(err.message||err));}
-  preview.innerHTML=html.join('');
-  ocrBox.textContent=texts.join('\\n\\n')||'Tidak ada teks yang terbaca.';
- }
- setStatus(all.length+' gambar '+category.toUpperCase()+' berhasil diunggah. Periksa hasil OCR sebelum export PDF.');
-}
-$('coreAfterFile').addEventListener('change',async e=>{try{await loadCoreImages('after',e.target.files,'coreAfterPreview','ocrAfter')}catch(err){showError('Upload JPEG After gagal',err,'Upload Mapping Core After')}});
-$('workPhotoFile')?.addEventListener('change',async e=>{try{const files=Array.from(e.target.files||[]),out=[];for(let i=0;i<files.length;i++){const file=files[i],path=projectId+'/dokumentasi-pekerjaan/'+Date.now()+'-'+i+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const up=await sb.storage.from('pm-ugc-dokumentasi').upload(path,file,{contentType:file.type,upsert:false});if(up.error)throw up.error;const ins=await sb.from('trx_pm_ugc_completion_evidence').insert({report_id:projectId,kategori:'Lainnya',storage_path:path,caption:'Dokumentasi Pekerjaan • '+file.name,mime_type:file.type,file_size_bytes:file.size,uploaded_by_email:user?.email||null});if(ins.error)throw ins.error;const q=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(path,3600);if(q.data?.signedUrl)out.push('<img class="w-full rounded border object-contain" style="max-height:160px" src="'+q.data.signedUrl+'">');}$('workPhotoPreview').innerHTML='<b>'+out.length+' foto tersimpan</b><div class="grid grid-cols-2 gap-2">'+out.join('')+'</div>';setStatus('Dokumentasi pekerjaan tersimpan.');}catch(err){showError('Upload dokumentasi gagal',err,'Dokumentasi Pekerjaan');}});
-
-
-
-let cdNodes=[{id:'a',x:40,y:70,label:'JB / MH Asal'},{id:'b',x:370,y:70,label:'Titik Sambungan'},{id:'c',x:700,y:70,label:'JB / FAT Tujuan'}],cdEdges=[['a','b'],['b','c']],cdSelected=[];
-function drawCoreDiagram(){const ng=$('coreDiagramNodes'),eg=$('coreDiagramEdges');if(!ng||!eg)return;eg.innerHTML=cdEdges.map(e=>{const a=cdNodes.find(n=>n.id===e[0]),b=cdNodes.find(n=>n.id===e[1]);return a&&b?'<path d="M '+(a.x+65)+' '+(a.y+25)+' L '+(b.x+65)+' '+(b.y+25)+'" stroke="#0f766e" stroke-width="3" fill="none"/>':''}).join('');ng.innerHTML=cdNodes.map(n=>'<g data-cdnode="'+n.id+'" transform="translate('+n.x+' '+n.y+')" style="cursor:pointer"><rect width="150" height="54" rx="9" fill="'+(cdSelected.includes(n.id)?'#ffedd5':'#eff6ff')+'" stroke="#0284c7" stroke-width="2"/><text x="75" y="31" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">'+esc(n.label.slice(0,22))+'</text></g>').join('');$('coreDiagramEdit').innerHTML=cdSelected.length===1?'<label><span class="label">Label objek</span><input id="coreDiagramLabel" class="field" value="'+esc(cdNodes.find(n=>n.id===cdSelected[0]).label)+'"></label>':'Pilih objek untuk mengedit label. Klik dua objek untuk memilih koneksi.';$('coreDiagramLabel')?.addEventListener('change',e=>{cdNodes.find(n=>n.id===cdSelected[0]).label=e.target.value;drawCoreDiagram();});}
-$('addDiagramNode').onclick=()=>{const id='n'+Date.now();cdNodes.push({id,x:60+(cdNodes.length%3)*270,y:190,label:'Objek Baru'});cdSelected=[id];drawCoreDiagram();};
-$('connectDiagramNodes').onclick=()=>{if(cdSelected.length!==2){alert('Pilih dua objek terlebih dahulu.');return;}cdEdges.push([...cdSelected]);cdSelected=[];drawCoreDiagram();};
-$('coreDiagramSvg').addEventListener('click',e=>{const n=e.target.closest('[data-cdnode]');if(!n)return;cdSelected=cdSelected.includes(n.dataset.cdnode)?cdSelected.filter(x=>x!==n.dataset.cdnode):[...cdSelected,n.dataset.cdnode].slice(-2);drawCoreDiagram();});
-$('exportDiagramSvg').onclick=()=>{const svg=$('coreDiagramSvg').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');const u=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=u;a.download='Data-Core-As-Built-'+projectId+'.svg';a.click();URL.revokeObjectURL(u);setStatus('Diagram SVG berhasil diekspor.');};drawCoreDiagram();
 function n(v){return v===''||v==null?null:Number(v)}
 async function load(){
  step='Validasi project';if(!projectId)throw new Error('ID project tidak ditemukan pada URL.');
