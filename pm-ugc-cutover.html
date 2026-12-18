@@ -156,7 +156,7 @@ el('saveWork').onclick=async()=>{
   if(sessionError)throw sessionError;
   if(!session)throw new Error('Sesi SIPOP tidak aktif. Silakan login kembali.');
   const payload={tahap:'cutover',stage:'cutover',date:parsedWork.date,team:parsedWork.team,job:parsedWork.job,objects:parsedWork.objects,summary:parsedWork.summary};
-  const row={report_id:reportId,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:payload,raw_whatsapp:el('workRaw').value,created_by_email:(session.user.email||'').toLowerCase(),updated_at:new Date().toISOString()};
+  const row={report_id:reportId,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:payload,raw_whatsapp:el('workRaw').value,created_by_email:(session.user.email||'').toLowerCase()};
   const result=editUpdateId?await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId):await sb.from('trx_pm_ugc_daily_updates').insert(row);
   if(result.error)throw result.error;
   el('workSaveStatus').innerHTML=(editUpdateId?'Perubahan Cut Over berhasil diperbarui.':'Pelaksanaan Cut Over berhasil disimpan ke project induk.')+' <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(reportId)+'#stage-cutover">Lihat Flow Diagram & Jalur Google Maps ↗</a>';
