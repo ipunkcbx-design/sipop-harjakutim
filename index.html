@@ -1324,7 +1324,17 @@
       #sidebar nav .sipop-icon-12::before {content:"⚙️"}
     }
 
-    /* SIPOP mobile menu: compact grid; section rows must size to content. */
+    
+    /* Larger native menu glyphs; keep the existing reliable icon set. */
+    @media (max-width:1023px) {
+      #sidebar nav .sipop-image-icon {
+        width:58px!important;height:58px!important;min-width:58px!important;flex:0 0 58px!important;
+        font-size:40px!important;line-height:1!important;
+      }
+      #sidebar nav ul > li > button[data-nav] {height:92px!important;min-height:92px!important;padding-top:3px!important;gap:1px!important}
+      #sidebar nav ul > li {height:92px!important}
+    }
+/* SIPOP mobile menu: compact grid; section rows must size to content. */
     @media (max-width:1023px) {
       #sidebar {width:min(94vw,560px)!important;height:88dvh!important;max-height:88dvh!important}
       #sidebar nav {display:flex!important;flex-direction:column!important;gap:7px!important;padding:10px 14px 20px!important;overflow-y:auto!important}
