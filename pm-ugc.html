@@ -49,6 +49,7 @@
   <div class="flex items-center justify-between gap-3"><div><h2 class="font-extrabold">Objek Pekerjaan UGC</h2><p class="text-xs text-slate-500 mt-1">Tambahkan objek satu per satu.</p></div><button id="addObject" class="btn bg-sky-800 text-white">＋ Tambah Objek</button></div>
   <div id="objects" class="space-y-3"></div>
  </section>
+ <p id="saveFeedback" role="status" aria-live="polite" class="hidden rounded-xl border p-3 text-sm font-semibold"></p>
  <section class="flex flex-col sm:flex-row gap-2">
   <button id="saveDraft" class="btn bg-emerald-600 text-white flex-1">Simpan Draft ke Supabase</button>
   <button id="resetForm" class="btn border border-slate-300 bg-white text-slate-700">Bersihkan Form</button>
@@ -147,7 +148,7 @@ function importWhatsapp(){
   $('draftStatus').textContent='Hasil import belum disimpan';window.scrollTo({top:0,behavior:'smooth'});
  }catch(e){$('importStatus').textContent=e.message;console.error('Import WhatsApp PM UGC:',e)}
 }
-$('processWhatsapp').onclick=importWhatsapp;
+if($('processWhatsapp'))$('processWhatsapp').onclick=importWhatsapp; // Legacy WhatsApp import control is optional on the new project form.
 function collect(){return {id:activeId||('ugc-'+Date.now()),serverId:activeServerId||undefined,date:$('date').value,area:$('area').value,team:[...document.querySelectorAll('input[name="teamMember"]:checked')].map(x=>x.value),notes:$('notes').value,projectName:$('projectName').value,requester:$('requester').value,requestLetter:$('requestLetter').value,requestDate:$('requestDate').value,targetDate:$('targetDate').value,projectStatus:$('projectStatus').value,relocationReason:$('relocationReason').value,oldRoute:$('oldRoute').value,updatedAt:new Date().toISOString(),objects:[...$('objects').children].map(n=>({objectId:n.dataset.objectId,serverObjectId:n.dataset.serverObjectId||undefined,actionId:n.dataset.actionId||undefined,type:n.querySelector('.type').value,code:n.querySelector('.code').value,location:n.querySelector('.location').value,lat:parseCoordinates(n.querySelector('.coordinates').value).lat,lng:parseCoordinates(n.querySelector('.coordinates').value).lng,status:n.querySelector('.status').value,plan:n.querySelector('.plan').value,action:n.querySelector('.action').value,remark:n.querySelector('.remark').value,cables:[...n.querySelectorAll('.cable-row')].map(r=>({cableId:r.dataset.cableId,brand:r.querySelector('.cable-brand').value,year:r.querySelector('.cable-year').value,core:r.querySelector('.cable-core').value,construction:r.querySelector('.cable-type').value,direction:r.querySelector('.cable-direction').value,condition:r.querySelector('.cable-condition').value})),captionBefore:n.querySelector('.caption-before').value,captionProcess:n.querySelector('.caption-process').value,captionAfter:n.querySelector('.caption-after').value}))}}
 const ACTIVE_KEY='sipop_pm_ugc_active_v1',DB_NAME='sipop_pm_ugc_media_v1',DB_STORE='photos';let autosaveTimer=null,dbPromise=null;
 function photoDB(){if(!('indexedDB' in window))return Promise.reject(new Error('IndexedDB tidak tersedia'));if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,2);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE,{keyPath:'key'});if(!db.objectStoreNames.contains('outbox'))db.createObjectStore('outbox',{keyPath:'draftId'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return dbPromise}
@@ -349,7 +350,34 @@ async function renderProjectHistoryEditor(reportId){
  renderProjectHistoryEditor(reportId);
  $('saveDraft').textContent='Simpan Perubahan ke Supabase';window.scrollTo({top:0,behavior:'smooth'});
 }
-$('addObject').onclick=()=>addObject();$('saveDraft').onclick=async()=>{const r=collect();if(!activeId)activeId=r.id='ugc-'+crypto.randomUUID();try{persistDraft(r);$('draftStatus').textContent='Mengirim draft ke Supabase...';if(!await initUgcConnection())throw new Error('Login SIPOP belum tervalidasi.');if(!r.date)r.date=new Date().toISOString().slice(0,10);await syncOneDraft(r,'Draft');r.serverId=activeServerId;persistDraft(r);$('draftStatus').textContent='Tersimpan di Supabase';updateWorkflowLinks();alert('Project berhasil disimpan ke Supabase. Silakan lanjutkan Tahap 1 – Perencanaan & Survey Jalur UGC melalui kartu Tahap 1.')}catch(e){$('draftStatus').textContent='Gagal menyimpan ke server';alert('Draft belum tersimpan di Supabase: '+(e.message||'periksa koneksi.'));console.error(e)}};
+$('addObject').onclick=()=>addObject();
+$('saveDraft').onclick=async()=>{
+ const btn=$('saveDraft'),feedback=$('saveFeedback');
+ const show=(message,ok=false)=>{if(feedback){feedback.textContent=message;feedback.classList.remove('hidden');feedback.className='rounded-xl border p-3 text-sm font-semibold '+(ok?'border-emerald-200 bg-emerald-50 text-emerald-800':'border-rose-200 bg-rose-50 text-rose-800')}};
+ btn.disabled=true;btn.textContent='Menyimpan project...';show('Menyimpan identitas project ke Supabase. Mohon tunggu.');
+ try{
+  const r=collect();
+  if(!r.projectName.trim())throw new Error('Nama project wajib diisi.');
+  if(!r.requester.trim())throw new Error('Instansi pemohon wajib diisi.');
+  if(!r.requestDate)throw new Error('Tanggal permintaan wajib diisi.');
+  if(!r.targetDate)throw new Error('Target penyelesaian wajib diisi.');
+  if(!r.projectStatus)throw new Error('Status project wajib dipilih.');
+  if(!activeId)activeId=r.id='ugc-'+crypto.randomUUID();
+  r.date=r.date||new Date().toISOString().slice(0,10);
+  r.area=r.area||'Jakarta Timur';
+  persistDraft(r);
+  if(!await initUgcConnection())throw new Error('Sesi login SIPOP belum tervalidasi. Pastikan login Google masih aktif, lalu muat ulang halaman PM UGC.');
+  await syncOneDraft(r,'Draft');
+  r.serverId=activeServerId;persistDraft(r);
+  $('draftStatus').textContent='Tersimpan di Supabase';
+  updateWorkflowLinks();
+  show('Project berhasil disimpan ke Supabase. Lanjutkan ke Tahap 1 – Perencanaan & Survey.',true);
+ }catch(e){
+  $('draftStatus').textContent='Gagal menyimpan ke server';
+  show('Project belum tersimpan: '+(e?.message||'Periksa koneksi Supabase dan akses akun.'));
+  console.error('Simpan Project PM UGC:',e);
+ }finally{btn.disabled=false;btn.textContent=activeServerId?'Simpan Perubahan ke Supabase':'Simpan Draft ke Supabase'}
+};
 $('resetForm').onclick=()=>{if(!confirm('Bersihkan form yang sedang dibuka? Draft tersimpan tidak dihapus.'))return;if(autosaveTimer)clearTimeout(autosaveTimer);activeId=null;activeServerId=null;localStorage.removeItem(ACTIVE_KEY);['date','area','projectName','requester','requestLetter','requestDate','targetDate','relocationReason','oldRoute'].forEach(id=>{if($(id))$(id).value=''});document.querySelectorAll('input[name="teamMember"]').forEach(x=>x.checked=false);$('notes').value='Pendataan Kabel/JB/Core Connection/FAT/FDT Relokasi UGC Jl. Pemuda Jakarta Timur';$('objects').innerHTML='';$('importedProjectFields').classList.add('hidden');$('whatsappImport').value='';$('importStatus').textContent='';$('draftStatus').textContent='Menunggu import WhatsApp'};
 refresh();updateOutboxBadge();updateWorkflowLinks();const editId=new URLSearchParams(location.search).get('edit');if(editId){loadServerReportForEdit(editId).catch(e=>{console.error('Buka edit PM UGC:',e);alert('Gagal membuka laporan: '+(e.message||'periksa koneksi.'))})}const syncButton=$('syncNow');if(syncButton)syncButton.onclick=syncAllDrafts;const refreshButton=$('refreshServer');if(refreshButton)refreshButton.onclick=()=>initUgcConnection();initUgcConnection();
 document.querySelector('main').addEventListener('input',e=>{if(e.target.matches('.coordinates'))updateObjectMapLink(e.target.closest('.object-card'));if(e.target.matches('input:not([type=file]),textarea,select')&&e.target.id!=='whatsappImport'&&!$('importedProjectFields').classList.contains('hidden'))queueAutosave()});
