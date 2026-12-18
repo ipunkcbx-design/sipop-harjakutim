@@ -806,6 +806,22 @@
       #view-pm #pmPdfReport > :nth-child(8) > div:last-child { max-height: 620px; overflow: auto; }
     }
 
+
+    /* Login gate must occupy its own screen; never render dashboard beneath it. */
+    #loginScreen:not(.hidden) {
+      display:flex !important;
+      min-height:100vh !important;
+      min-height:100svh !important;
+      width:100% !important;
+      position:relative !important;
+      z-index:2 !important;
+    }
+    #loginScreen:not(.hidden) ~ #appShell {
+      display:none !important;
+    }
+    #loginScreen.hidden { display:none !important; }
+    #appShell.hidden { display:none !important; }
+
     /* Master Lokasi: keep summary counters horizontal on phones */
     #view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important}
     #view-masterlokasi > .grid.grid-cols-1.sm\\:grid-cols-3 > div{min-width:0 !important;padding:10px 9px !important;border-radius:16px !important}
