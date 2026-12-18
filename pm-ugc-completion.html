@@ -3,7 +3,7 @@
 <title>SIPOP • Penyelesaian UGC</title><script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:15px}.field{width:100%;min-height:44px;border:1px solid #d8e0eb;border-radius:11px;padding:10px 12px;background:white;font-size:14px}.label{display:block;font-size:11px;font-weight:700;color:#526176;margin-bottom:5px}.btn{border-radius:11px;padding:10px 14px;font-size:12px;font-weight:800}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.grid2{grid-template-columns:1fr}}</style></head>
 <body><main class="max-w-4xl mx-auto p-3 sm:p-5 space-y-4">
-<div class="flex justify-between items-center gap-3"><a id="back" class="text-sm font-bold text-sky-800">← Kembali ke Detail Project</a><span id="status" class="text-xs text-slate-500">Memuat...</span></div>
+<div class="flex flex-wrap justify-between items-center gap-3"><a id="back" class="text-sm font-bold text-sky-800">← Kembali ke Detail Project</a><span id="status" class="text-xs text-slate-500">Memuat...</span></div><section class="card space-y-2"><label class="block"><span class="label">Project Induk Tahap 4</span><select id="projectPicker" class="field"><option value="">Memuat daftar project...</option></select></label><p id="projectIdentity" class="text-xs text-slate-500">Pastikan project induk yang dipilih benar sebelum mengisi data core dan As-Built.</p></section>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Tahap 4 • Penyelesaian</div><h1 class="text-xl font-extrabold mt-1">As-Built & Mapping Core</h1><p id="project" class="text-sm text-sky-100 mt-2">Inventaris akhir dan pemetaan core hasil relokasi.</p></header>
 <section class="card space-y-3"><h2 class="font-extrabold">Ringkasan Penyelesaian</h2><div class="grid2">
 <label><span class="label">Tanggal Penyelesaian</span><input id="finishDate" type="date" class="field"></label>
@@ -19,7 +19,7 @@
 <script>
 const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const id=new URLSearchParams(location.search).get('id'),$=x=>document.getElementById(x);
+const params=new URLSearchParams(location.search);let id=params.get('id')||params.get('report_id')||params.get('project_id');const $=x=>document.getElementById(x);
 let items=[],cores=[],deletedItems=[],deletedCores=[],sessionUser=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function addItem(v={}){items.push({key:crypto.randomUUID(),jenis_item:'MH',kondisi_akhir:'Baik',status_verifikasi:'Belum Diverifikasi',...v});renderItems()}
@@ -61,7 +61,7 @@ bindRows('items',items,deletedItems,'data-del-item');bindRows('cores',cores,dele
 $('addItem').onclick=()=>addItem();$('addCore').onclick=()=>{addCore();renderCoreFlow()};
 function nullableNum(v){return v===''||v==null?null:Number(v)}
 async function load(){
- if(!id)throw Error('ID project tidak ditemukan.');
+ if(!id){$('flowAuto').textContent='Pilih project induk terlebih dahulu untuk memuat flow.';throw Error('Project induk belum dipilih. Pilih project pada daftar Project Induk Tahap 4.');}
  $('status').textContent='Memuat data project...';
  const {data:{session},error:sessionError}=await sb.auth.getSession();
  if(sessionError)throw sessionError;
@@ -69,7 +69,7 @@ async function load(){
  sessionUser=session.user;
  const {data:p,error:pe}=await sb.from('trx_pm_ugc_reports').select('nama_project,area,tanggal_pelaksanaan,tanggal_penyelesaian,jalur_lama,jalur_baru,jalur_asbuilt,catatan_verifikasi_asbuilt,status_verifikasi_asbuilt').eq('id',id).single();
  if(pe)throw pe;
- $('project').textContent=(p.nama_project||p.area||'Project UGC')+' • '+(p.tanggal_pelaksanaan||'');
+ $('project').textContent=(p.nama_project||p.area||'Project UGC')+' • '+(p.tanggal_pelaksanaan||'');$('projectPicker').innerHTML='<option value="'+esc(id)+'">'+esc(p.nama_project||p.area||'Project UGC')+' • '+esc(id)+'</option>';$('projectIdentity').textContent='Project aktif: '+(p.nama_project||p.area||'Project UGC')+' | ID: '+id;
  $('back').href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(id);
  $('detail').href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(id);
  $('evidence').href='pm-ugc-completion-evidence.html?id='+encodeURIComponent(id);
@@ -142,5 +142,6 @@ if(inv.length){const {error}=await sb.from('trx_pm_ugc_asbuilt_items').upsert(in
 if(mp.length){const {error}=await sb.from('trx_pm_ugc_core_mappings').upsert(mp);if(error)throw error}
 $('status').textContent='Data penyelesaian berhasil disimpan.';await load();
 }catch(e){$('status').textContent='Gagal menyimpan: '+e.message}finally{btn.disabled=false}};
-load().catch(e=>$('status').textContent=e.message);
+async function initProjectPicker(){const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,nama_project,area,tanggal_pelaksanaan').order('created_at',{ascending:false}).limit(100);if(error)throw error;const picker=$('projectPicker');picker.innerHTML='<option value="">Pilih project UGC...</option>'+(data||[]).map(p=>'<option value="'+esc(p.id)+'" '+(p.id===id?'selected':'')+'>' +esc(p.nama_project||p.area||'Project UGC')+' • '+esc(p.tanggal_pelaksanaan||'')+'</option>').join('');picker.onchange=()=>{if(picker.value)location.href='pm-ugc-completion.html?id='+encodeURIComponent(picker.value)};if(id&&!(data||[]).some(p=>p.id===id))throw Error('Project ID pada tautan tidak ditemukan/ tidak dapat diakses. Pilih project yang benar dari daftar.');if(!id){$('flowAuto').textContent='Silakan pilih project induk di atas. Flow dan data core akan dimuat setelah project dipilih.';$('project').textContent='Belum ada project dipilih';$('status').textContent='Menunggu pilihan project';return;}await load();}
+initProjectPicker().catch(e=>{$('flowAuto').textContent='Flow belum dimuat: '+e.message;$('status').textContent=e.message;$('projectIdentity').textContent='Tidak ada data yang akan disimpan sebelum project induk terpilih.'});
 </script></body></html>
