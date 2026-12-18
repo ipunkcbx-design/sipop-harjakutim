@@ -13,8 +13,8 @@
 </div></section>
 <section class="card space-y-3"><h2 class="font-extrabold">Flow & Jalur Google Maps Otomatis</h2><p class="text-xs text-slate-500">Disusun dari objek dan koordinat GPS pada laporan WhatsApp Tahap 1–3. Periksa urutan jalur sebelum dijadikan as-built final.</p><div id="flowAuto" class="space-y-2 text-sm"><span class="text-slate-500">Memuat flow objek...</span></div><div id="routeAuto" class="flex flex-wrap gap-2"></div><p id="oldRouteInfo" class="text-xs text-slate-500"></p></section>
 <section class="card space-y-3"><div class="flex justify-between items-center gap-2"><div><h2 class="font-extrabold">Inventaris Infrastruktur As-Built</h2><p class="text-xs text-slate-500 mt-1">Isi kondisi akhir MH, JB, FAT, FDT, kabel, dan titik jalur.</p></div><button id="addItem" class="btn bg-sky-800 text-white">+ Tambah Item</button></div><div id="items" class="space-y-3"></div></section>
-<section class="card space-y-3"><div class="flex justify-between items-center gap-2"><div><h2 class="font-extrabold">Mapping Core Before–After</h2><p class="text-xs text-slate-500 mt-1">Mapping lama dan baru disimpan berdampingan; data mapping lama tidak ditimpa.</p></div><button id="addCore" class="btn bg-sky-800 text-white">+ Tambah Mapping</button></div><div id="cores" class="space-y-3"></div></section>
-<div class="flex flex-wrap gap-2"><button id="save" class="btn bg-emerald-700 text-white">Simpan Penyelesaian</button><a id="detail" class="btn border border-slate-200 bg-white text-slate-700">Lihat Detail Project</a><a id="evidence" class="btn border border-sky-200 bg-sky-50 text-sky-800">Dokumentasi Foto Akhir</a></div>
+<section class="card space-y-3"><div class="flex justify-between items-center gap-2"><div><h2 class="font-extrabold">Input Data Core & Mapping Before–After</h2><p class="text-xs text-slate-500 mt-1">Input per kabel/per JB atau FAT. Catat identitas kabel, kapasitas, nomor core lama, nomor core hasil relokasi, dan tujuan koneksi.</p></div><button id="addCore" class="btn bg-sky-800 text-white">+ Tambah Mapping</button></div><div id="cores" class="space-y-3"></div></section>
+<div class="flex flex-wrap gap-2"><button id="save" class="btn bg-emerald-700 text-white">Simpan Penyelesaian</button><a id="detail" class="btn border border-slate-200 bg-white text-slate-700">Lihat Detail Project</a><a id="evidence" class="btn border border-sky-200 bg-sky-50 text-sky-800">Input Dokumentasi Pekerjaan</a></div>
 </main>
 <script>
 const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
@@ -36,18 +36,18 @@ function renderItems(){$('items').innerHTML='';items.forEach((r,i)=>{const d=doc
 <label><span class="label">Konstruksi Kabel</span><input class="field" data-f="konstruksi_kabel" value="${esc(r.konstruksi_kabel)}"></label>
 <label><span class="label">Kondisi Akhir</span><select class="field" data-f="kondisi_akhir">${['Baik','Perlu Perbaikan','Tidak Digunakan','Lainnya'].map(x=>'<option '+(r.kondisi_akhir===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>
 <label><span class="label">Verifikasi</span><select class="field" data-f="status_verifikasi">${['Belum Diverifikasi','Terverifikasi','Perlu Revisi'].map(x=>'<option '+(r.status_verifikasi===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>
-<label class="col-span-full"><span class="label">Keterangan</span><textarea class="field" rows="2" data-f="keterangan">${esc(r.keterangan)}</textarea></label>
+<label class="col-span-full"><span class="label">Keterangan Jointing / Port / Hasil Pengukuran</span><textarea class="field" rows="2" data-f="keterangan" placeholder="Catatan sambungan, core tidak terpakai, hasil OTDR/power meter, dll.">${esc(r.keterangan)}</textarea></label>
 </div>`;$('items').appendChild(d)})}
 function addCore(v={}){cores.push({key:crypto.randomUUID(),status_core:'Aktif',...v});renderCores()}
 function renderCores(){$('cores').innerHTML='';cores.forEach((r,i)=>{const d=document.createElement('div');d.className='rounded-xl border border-slate-200 p-3 space-y-2';d.dataset.key=r.key;d.innerHTML=`
 <div class="flex justify-between"><b class="text-sm">Mapping Core #${i+1}</b><button type="button" data-del-core="${r.key}" class="text-xs font-bold text-rose-600">Hapus</button></div>
 <div class="grid2">
-<label><span class="label">Nama / ID Kabel</span><input class="field" data-f="nama_kabel" value="${esc(r.nama_kabel)}"></label>
+<label><span class="label">Nama / ID Kabel (Merk, Tahun, Tipe)</span><input class="field" data-f="nama_kabel" value="${esc(r.nama_kabel)}" placeholder="Contoh: Voksel 2022 24C ADSS"></label>
 <label><span class="label">Kapasitas Kabel</span><input class="field" data-f="kapasitas_core" value="${esc(r.kapasitas_core)}" placeholder="Contoh: 24 Core"></label>
-<label><span class="label">Mapping Lama – Core</span><input required class="field" data-f="core_lama" value="${esc(r.core_lama)}" placeholder="Contoh: Core 01–02"></label>
-<label><span class="label">Mapping Lama – Tujuan</span><input class="field" data-f="tujuan_lama" value="${esc(r.tujuan_lama)}" placeholder="ODF/port/perangkat tujuan"></label>
-<label><span class="label">Mapping Baru – Core</span><input required class="field" data-f="core_baru" value="${esc(r.core_baru)}" placeholder="Core setelah relokasi"></label>
-<label><span class="label">Mapping Baru – Tujuan</span><input class="field" data-f="tujuan_baru" value="${esc(r.tujuan_baru)}" placeholder="ODF/port/perangkat tujuan baru"></label>
+<label><span class="label">Core Lama / Existing</span><input required class="field" data-f="core_lama" value="${esc(r.core_lama)}" placeholder="Contoh: 1/2, 5/6, 11/12"></label>
+<label><span class="label">Asal / Tujuan Lama</span><input class="field" data-f="tujuan_lama" value="${esc(r.tujuan_lama)}" placeholder="Contoh: Taman Mini / FAT BNI"></label>
+<label><span class="label">Core Baru / Hasil Relokasi</span><input required class="field" data-f="core_baru" value="${esc(r.core_baru)}" placeholder="Nomor core setelah relokasi"></label>
+<label><span class="label">Tujuan Baru / Perangkat</span><input class="field" data-f="tujuan_baru" value="${esc(r.tujuan_baru)}" placeholder="Contoh: Pondok Gede / FAT / JB"></label>
 <label><span class="label">Status Core</span><select class="field" data-f="status_core">${['Aktif','Cadangan','Tidak Digunakan','Putus/Rusak'].map(x=>'<option '+(r.status_core===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>
 <label class="col-span-full"><span class="label">Keterangan</span><textarea class="field" rows="2" data-f="keterangan">${esc(r.keterangan)}</textarea></label>
 </div>`;$('cores').appendChild(d)})}
