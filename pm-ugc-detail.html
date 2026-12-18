@@ -30,11 +30,11 @@
 <div id="actions" class="flex flex-wrap gap-2"></div><section id="stagePanel" class="card space-y-3"></section><div id="content" class="space-y-4"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
 </main>
 <script>
-const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 let sb=null;
 function ensureSupabase(){
  if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat. Periksa koneksi internet/CDN, lalu tekan Coba Muat Ulang.');
- if(!sb)sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ if(!sb)sb=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  return sb;
 }
 const id=new URLSearchParams(location.search).get('id');
