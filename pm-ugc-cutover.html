@@ -158,7 +158,7 @@ el('saveWork').onclick=async()=>{
   const row={report_id:reportId,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:payload,raw_whatsapp:el('workRaw').value,created_by_email:(session.user.email||'').toLowerCase(),updated_at:new Date().toISOString()};
   const result=editUpdateId?await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId):await sb.from('trx_pm_ugc_daily_updates').insert(row);
   if(result.error)throw result.error;
-  el('workSaveStatus').innerHTML=(editUpdateId?'Perubahan Cut Over berhasil diperbarui.':'Pelaksanaan Cut Over berhasil disimpan ke project induk.')+' <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?id='+encodeURIComponent(reportId)+'#stage-cutover">Lihat Flow Diagram & Jalur Google Maps ↗</a>';
+  el('workSaveStatus').innerHTML=(editUpdateId?'Perubahan Cut Over berhasil diperbarui.':'Pelaksanaan Cut Over berhasil disimpan ke project induk.')+' <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(reportId)+'#stage-cutover">Lihat Flow Diagram & Jalur Google Maps ↗</a>';
   if(!editUpdateId){el('workRaw').value='';parsedWork=null;el('workPreview').classList.add('hidden');el('workParseStatus').textContent='';}
  }catch(e){el('workSaveStatus').textContent='Gagal menyimpan: '+(e.message||'Periksa koneksi dan akses SIPOP.');}
  finally{btn.disabled=false;btn.textContent='Simpan Update Harian';}
@@ -254,7 +254,7 @@ async function loadProject(reportId){
  workParent=p;el('workTeam').value=p.nama_pelaksana||'';el('workDate').value=new Date().toISOString().slice(0,10);
  el('project').textContent=(p.nama_project||p.catatan_umum||p.area||'Project UGC')+' • '+(p.area||'Area belum diatur')+' • '+(p.tanggal_pelaksanaan||'');
  el('parentDetail').textContent=(p.nama_project||p.catatan_umum||'Project UGC')+' • '+(p.area||'Area belum diatur')+' • Pelaksana: '+(p.nama_pelaksana||'Belum dicatat')+' • Status: '+(p.status_project||p.status||'Belum diatur');
- el('back').href='pm-ugc-detail.html?id='+encodeURIComponent(id);
+ el('back').href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(id);
  const {data,error}=await sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan');if(error)throw error;
  rows=(data||[]).map(x=>({key:crypto.randomUUID(),...x,waktu_mulai:x.waktu_mulai||'',waktu_selesai:x.waktu_selesai||'',waktu_normal:x.waktu_normal||''}));
  if(!rows.length)addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});else render();
