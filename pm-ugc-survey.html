@@ -49,7 +49,7 @@ function ensureSupabase(){
 
 const $=x=>document.getElementById(x);let user=null,items=[],routes=[],map=null,markers=[];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const kinds=['Titik Jalur','MH','JB','FAT','FDT','Kabel UGC','Lainnya'];
+const kinds=['Titik Jalur','MH','JB','JB + MH','FAT','FDT','Kabel UGC','Lainnya'];
 function itemHtml(x,i){
  const known=kinds.includes(x.jenis_item),kind=known?x.jenis_item:'Lainnya',custom=known?'':x.jenis_item;
  return '<article class="item space-y-2" data-id="'+esc(x.id||'')+'"><div class="flex justify-between items-center"><b class="text-xs text-sky-900">Objek '+(i+1)+'</b><button type="button" class="remove text-xs font-bold text-rose-600">Hapus</button></div><div class="grid2"><label><span class="label">Jenis Objek *</span><select class="field kind">'+kinds.map(v=>'<option value="'+esc(v)+'" '+(kind===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label><label><span class="label">Jenis Lainnya</span><input class="field custom-kind" value="'+esc(custom)+'" placeholder="Isi jenis objek jika pilih Lainnya" '+(kind==='Lainnya'?'':'disabled')+'></label><label><span class="label">Kode / ID Objek</span><input class="field code" value="'+esc(x.kode_item)+'" placeholder="Kode MH/JB/FAT/FDT"></label><label><span class="label">Nama Lokasi *</span><input class="field loc" value="'+esc(x.lokasi)+'" placeholder="Patokan lokasi"></label><label><span class="label">Latitude</span><input class="field lat" type="number" step="any" value="'+esc(x.latitude)+'" placeholder="-6.2"></label><label><span class="label">Longitude</span><input class="field lng" type="number" step="any" value="'+esc(x.longitude)+'" placeholder="106.9"></label><label><span class="label">Panjang Kabel (meter)</span><input class="field length" type="number" min="0" step="0.1" value="'+esc(x.panjang_kabel_m)+'"></label><label><span class="label">Kapasitas Core</span><input class="field core" value="'+esc(x.kapasitas_core)+'" placeholder="24C / 48C / 144C"></label><label><span class="label">Konstruksi Kabel</span><input class="field construct" value="'+esc(x.konstruksi_kabel)+'" placeholder="ADSS / Duct / Fig.8"></label><label><span class="label">Status Objek</span><select class="field state">'+['Rencana','Disurvey','Disetujui','Direvisi','Tidak digunakan'].map(v=>'<option '+((x.status||'Rencana')===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="col-span-full"><span class="label">Keterangan</span><textarea class="field note" rows="2">'+esc(x.keterangan)+'</textarea></label></div></article>';
@@ -64,8 +64,8 @@ function parseWhatsAppObjects(raw){
    if(!coord)continue;
    const desc=body.slice(0,coord.index).replace(/[,:;\-\s]+$/,'').trim();
    let type='Titik Jalur';
-   const prefix=desc.match(/^\s*(JB|MH|FAT|FDT)\b/i)?.[1]?.toUpperCase();
-   if(prefix)type=prefix;else if(/\bkabel\b/i.test(desc))type='Kabel UGC';else if(/\bJB\b/i.test(desc))type='JB';else if(/\bMH\b/i.test(desc))type='MH';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';
+   const prefix=desc.match(/^\s*(JB\s*\+\s*MH|MH\s*\+\s*JB|JB|MH|FAT|FDT)\b/i)?.[1]?.toUpperCase().replace(/\s+/g,' ').replace(/\s*\+\s*/g,' + ');
+   if(prefix)type=prefix==='MH + JB'?'JB + MH':prefix;else if(/\bkabel\b/i.test(desc))type='Kabel UGC';else if(/\bJB\b/i.test(desc))type='JB';else if(/\bMH\b/i.test(desc))type='MH';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';
    const codeMatch=desc.match(/\b(?:CKGJ|TNAJ)\s*\d+\b|\b(?:MH|JB|FAT|FDT)[-_][A-Z0-9-]+\b/i);
    const code=codeMatch?codeMatch[0].replace(/\s+/g,' ').toUpperCase():'';
    const location=desc.replace(codeMatch?codeMatch[0]:'','').replace(/^(?:pendataan|lokasi|objek)\s+/i,'').trim()||desc;
