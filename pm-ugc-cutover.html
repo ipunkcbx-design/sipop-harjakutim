@@ -263,16 +263,31 @@ async function loadProject(reportId){
  await loadIncidents();
 }
 async function connect(){
- if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
- /* Reuse the already initialized Supabase client; URL/KEY are the configured constants above. */
- const {data,error}=await sb.auth.getSession();if(error)throw error;
- if(!data.session)throw new Error('Sesi SIPOP tidak ditemukan. Login melalui website utama terlebih dahulu.');
- user=data.session.user;
- const {data:access,error:ae}=await sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(user.email||'').toLowerCase()).eq('is_active',true).maybeSingle();if(ae)throw ae;
- if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak aktif atau bukan Admin/Teknisi SIPOP.');
- role=String(access.role).toLowerCase();
- el('connectionStatus').textContent='Terhubung sebagai '+role+' • '+user.email;
- await loadReports();
+ const stage=(message)=>{el('status').textContent=message;el('connectionStatus').textContent=message;};
+ const timed=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timeout (>15 detik). Periksa jaringan/API Supabase.')),15000))]);
+ try{
+  stage('Memeriksa library Supabase...');
+  if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat. Periksa koneksi CDN.');
+  if(!sb)throw new Error('Client Supabase belum berhasil dibuat.');
+  stage('Memeriksa sesi login...');
+  const {data,error}=await timed(sb.auth.getSession(),'Pemeriksaan sesi');
+  if(error)throw error;
+  if(!data.session)throw new Error('Sesi SIPOP tidak ditemukan. Login melalui website utama terlebih dahulu.');
+  user=data.session.user;
+  stage('Memeriksa akses akun SIPOP...');
+  const {data:access,error:ae}=await timed(sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(user.email||'').toLowerCase()).eq('is_active',true).maybeSingle(),'Baca tabel sipop_user_access');
+  if(ae)throw new Error('Tabel sipop_user_access: '+ae.message);
+  if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun '+(user.email||'')+' tidak ditemukan/aktif pada sipop_user_access atau role tidak sesuai.');
+  role=String(access.role).toLowerCase();
+  el('connectionStatus').textContent='Terhubung sebagai '+role+' • '+user.email;
+  stage('Memuat daftar project UGC...');
+  await timed(loadReports(),'Baca tabel project UGC / objek UGC');
+ }catch(e){
+  const message='Gagal: '+(e?.message||String(e));
+  el('status').textContent=message;el('status').className='text-xs text-rose-700';
+  el('connectionStatus').textContent=message;el('connectionStatus').className='text-xs text-rose-700';
+  console.error('SIPOP Tahap 3 connection error:',e);
+ }
 }
 async function loadReports(){
  el('status').textContent='Memuat daftar project UGC...';
