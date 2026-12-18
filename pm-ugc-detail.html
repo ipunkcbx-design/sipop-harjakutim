@@ -253,7 +253,7 @@ async function load(){
  const coreNote=document.createElement('p');coreNote.className='text-xs text-slate-500 mt-2';coreNote.textContent='Foto Data Core ditampilkan pada setiap objek JB/MH/FAT/FDT di Tahap 3.';stage4.appendChild(coreNote);
  const editCompletion=document.createElement('a');editCompletion.href='pm-ugc-completion.html?id='+encodeURIComponent(id);editCompletion.className='inline-block rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white mt-2';editCompletion.textContent='Input / Edit As-Built & Mapping Core';stage4.appendChild(editCompletion);el('content').appendChild(stage4);
  el('status').textContent='Data pekerjaan berhasil dimuat.';
- if(new URLSearchParams(location.search).get('export')==='pdf'){const trigger=document.querySelector('#actions button');setTimeout(()=>createProjectReport(r),1800);}
+ window.ugcCurrentReport=r;
 }
 async function runDetailLoad(){
  el('title').textContent='Memuat...';
@@ -261,6 +261,11 @@ async function runDetailLoad(){
  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error('Halaman detail terlalu lama memuat data. Periksa koneksi dan sesi SIPOP, lalu tekan Coba Lagi.')),12000));
  try{
   await Promise.race([load(),timeout]);
+  if(new URLSearchParams(location.search).get('export')==='pdf'){
+   const status=el('status');status.textContent='Data project siap. Menyiapkan PDF...';
+   await new Promise(resolve=>setTimeout(resolve,2200));
+   await createProjectReport(window.ugcCurrentReport);
+  }
  }catch(e){
   console.error('PM UGC detail load:',e);
   el('title').textContent='Detail pekerjaan belum dapat dibuka';
