@@ -158,7 +158,7 @@ async function load(){
  stage3.id='stage-cutover';stage3.className+=' scroll-mt-4';
  const c3=document.createElement('p');c3.className='text-sm text-slate-600';c3.textContent='Catatan dampak layanan dan pemulihan saat cut over. Data ini terhubung ke project induk.';stage3.appendChild(c3);
  const cutList=document.createElement('div');cutList.className='space-y-2';
- (impacts||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.link_id||'Link tanpa ID')+' • '+safe(x.nama_pelanggan||x.lokasi_layanan||'')+'</b><div class="text-xs text-slate-500 mt-1">Dampak: '+safe(x.jenis_dampak)+' • Status: '+safe(x.status_layanan)+'</div><div class="text-xs text-slate-500">Mulai: '+safe(x.waktu_mulai?new Date(x.waktu_mulai).toLocaleString('id-ID'):'-')+' • Selesai: '+safe(x.waktu_selesai?new Date(x.waktu_selesai).toLocaleString('id-ID'):'-')+'</div><div class="text-xs text-slate-500">Normal: '+safe(x.waktu_normal?new Date(x.waktu_normal).toLocaleString('id-ID'):'-')+'</div><div class="text-xs text-slate-600 mt-1">'+safe(x.catatan||'')+'</div>';cutList.appendChild(d)});
+ (impacts||[]).filter(x=>[x.link_id,x.nama_pelanggan,x.lokasi_layanan,x.waktu_mulai,x.waktu_selesai,x.waktu_normal,x.catatan].some(v=>String(v??'').trim()!=='')).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.link_id||'Link tanpa ID')+' • '+safe(x.nama_pelanggan||x.lokasi_layanan||'')+'</b><div class="text-xs text-slate-500 mt-1">Dampak: '+safe(x.jenis_dampak)+' • Status: '+safe(x.status_layanan)+'</div><div class="text-xs text-slate-500">Mulai: '+safe(x.waktu_mulai?new Date(x.waktu_mulai).toLocaleString('id-ID'):'-')+' • Selesai: '+safe(x.waktu_selesai?new Date(x.waktu_selesai).toLocaleString('id-ID'):'-')+'</div><div class="text-xs text-slate-500">Normal: '+safe(x.waktu_normal?new Date(x.waktu_normal).toLocaleString('id-ID'):'-')+'</div><div class="text-xs text-slate-600 mt-1">'+safe(x.catatan||'')+'</div>';cutList.appendChild(d)});
  if(cutList.childElementCount)stage3.appendChild(cutList);else{const empty=document.createElement('p');empty.className='text-sm text-slate-500';empty.textContent='Belum ada catatan link/layanan terdampak.';stage3.appendChild(empty)}
  const incidentBox=document.createElement('div');incidentBox.className='mt-4 space-y-2';
  const incidentTitle=document.createElement('h3');incidentTitle.className='font-extrabold text-sm';incidentTitle.textContent='Incident Impact • WhatsApp / ICRM ('+(incidentImpacts||[]).length+' tiket)';incidentBox.appendChild(incidentTitle);
@@ -168,7 +168,8 @@ async function load(){
   const p=u.ringkasan||{},s=p.summary||{};
   const stage=String(p.tahap||p.stage||'').toLowerCase().replaceAll(' ','').replaceAll('_','').replaceAll('-','');
   const job=String(p.job||s.pekerjaan||'').toLowerCase();
-  return stage==='cutover'||job.includes('cut over')||job.includes('cutover');
+  const activityLines=Array.isArray(s.aktivitas_harian)?s.aktivitas_harian.join(' '):'';
+  return stage==='cutover'||job.includes('cut over')||job.includes('cutover')||/cut\s*over\s*[:：]\s*\d+\s*%/i.test(activityLines)||/cut\s*over\s*[:：]\s*\d+\s*%/i.test(String(u.raw_whatsapp||''));
  });
  const workTitle=document.createElement('h3');workTitle.className='font-extrabold text-sm mt-4';workTitle.textContent='Pelaksanaan Cut Over dari WhatsApp ('+cutoverUpdates.length+' update)';stage3.appendChild(workTitle);
  if(cutoverUpdates.length){cutoverUpdates.forEach(u=>{
