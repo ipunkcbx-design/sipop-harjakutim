@@ -290,7 +290,7 @@ async function createProjectReport(r){
       img.crossOrigin='anonymous';img.src=signed.signedUrl;
       await new Promise((resolve)=>{if(img.complete&&img.naturalWidth){resolve();return;}img.onload=()=>resolve();img.onerror=()=>resolve();setTimeout(resolve,12000)});
       let pptxPhotoData=null;try{pptxPhotoData=await imageUrlAsData(signed.signedUrl)}catch(photoFetchError){console.warn('Foto tetap tampil di PDF, tetapi tidak dapat disematkan ke PPTX:',photo.storage_path,photoFetchError)}
-      window.ugcPptxPhotos.push({kategori:photo.kategori,caption:photo.caption,url:signed.signedUrl,data:pptxPhotoData});
+      window.ugcPptxPhotos.push({kategori:photo.kategori,caption:photo.caption,url:signed.signedUrl,data:pptxPhotoData,width:img.naturalWidth||0,height:img.naturalHeight||0});
       if(img.naturalWidth&&img.naturalHeight){img.style.width='100%';img.style.height='auto';img.style.maxHeight='250px';img.dataset.originalRatio=(img.naturalWidth/img.naturalHeight).toFixed(5);}
       if(!img.naturalWidth){img.removeAttribute('src');img.alt='Foto gagal dimuat: '+(photo.caption||photo.storage_path);const msg=document.createElement('span');msg.className='ugc-photo-missing';msg.textContent='Foto tidak dapat dimuat';card.insertBefore(msg,cap);}
      }catch(photoError){console.warn('Foto dokumentasi tidak termuat:',photo.storage_path,photoError);const msg=document.createElement('span');msg.className='ugc-photo-missing';msg.textContent='Foto tidak dapat dimuat';card.insertBefore(msg,cap);}
@@ -395,7 +395,7 @@ async function downloadProjectPptx(){
     const slide=pptxBase(pptx,'DOKUMENTASI LAPANGAN','FOTO ASLI • '+(i+1)+'–'+Math.min(i+2,photos.length)+' DARI '+photos.length);
     for(let j=0;j<2&&photos[i+j];j++){
      const ph=photos[i+j],x=.7+j*6.25;
-     if(ph.data){slide.addImage({data:ph.data,x,y:1.45,w:5.8,h:4.65,sizingContain:true});}
+     if(ph.data){const maxW=5.8,maxH=4.65,ratio=(ph.width>0&&ph.height>0)?ph.width/ph.height:(4/3);let iw=maxW,ih=iw/ratio;if(ih>maxH){ih=maxH;iw=ih*ratio;}slide.addImage({data:ph.data,x:x+(maxW-iw)/2,y:1.45+(maxH-ih)/2,w:iw,h:ih});}
      pptxText(slide,ph.kategori||'Dokumentasi',x,6.2,5.8,.2,{fontSize:10,bold:true});
      pptxText(slide,ph.caption||'',x,6.43,5.8,.35,{fontSize:8,color:'52677D'});
      if(ph.url)pptxText(slide,'BUKA FOTO ASLI ↗',x,6.79,3,.18,{fontSize:8,bold:true,color:'0875A9',hyperlink:{url:ph.url}});
