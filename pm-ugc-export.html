@@ -111,7 +111,7 @@ body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justi
 <body><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
 <div class="flex items-center justify-between"><a href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke PM UGC</a><span class="text-[10px] font-bold text-slate-400">SIPOP • PM UGC</span></div>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Export PDF Project</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
-<div id="actions" class="hidden"></div><section id="stagePanel" class="hidden"></section><div id="content" class="space-y-4"></div><div id="exportToolbar" class="hidden sticky top-2 z-20 rounded-xl border bg-white p-3 shadow flex flex-wrap gap-2"><button id="downloadPdfButton" type="button" onclick="downloadProjectPdf()" class="rounded-lg bg-sky-800 px-4 py-3 text-sm font-bold text-white">Unduh PDF</button><span class="self-center text-xs text-slate-500">Periksa preview di bawah sebelum mengunduh.</span></div><div id="previewArea" class="overflow-x-auto"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
+<div id="actions" class="hidden"></div><section id="stagePanel" class="hidden"></section><div id="content" class="space-y-4"></div><div id="exportToolbar" class="hidden sticky top-2 z-20 rounded-xl border bg-white p-3 shadow flex flex-wrap gap-2"><button id="downloadPdfButton" type="button" onclick="downloadProjectPdf()" class="rounded-lg bg-sky-800 px-4 py-3 text-sm font-bold text-white">Unduh PDF</button><button id="downloadPptxButton" type="button" onclick="downloadProjectPptx()" class="rounded-lg bg-emerald-700 px-4 py-3 text-sm font-bold text-white">Unduh PPTX Interaktif</button><span class="self-center text-xs text-slate-500">PPTX memuat navigasi, flow klik, tautan Maps, dan foto asli.</span></div><div id="previewArea" class="overflow-x-auto"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
 </main>
 <script>
 const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
@@ -270,7 +270,7 @@ async function createProjectReport(r){
  try{
   const {data:photos,error}=await sb.from('trx_pm_ugc_completion_evidence').select('id,kategori,storage_path,caption,created_at').eq('report_id',id).order('created_at',{ascending:true}).limit(500);
   if(error)throw error;
-  const photoRows=photos||[],perPage=6;
+  const photoRows=photos||[],perPage=6;window.ugcPptxPhotos=[];
   if(!photoRows.length){
    const p=pdfPage('DOKUMENTASI PEKERJAAN');pdfHeading(p.body,'Dokumentasi Lapangan','Belum ada foto pada project ini');
    const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Dokumentasi foto belum tersedia.';p.body.appendChild(note);host.appendChild(p.page);
@@ -289,6 +289,8 @@ async function createProjectReport(r){
       if(se||!signed?.signedUrl)throw se||new Error('URL foto tidak tersedia');
       img.crossOrigin='anonymous';img.src=signed.signedUrl;
       await new Promise((resolve)=>{if(img.complete&&img.naturalWidth){resolve();return;}img.onload=()=>resolve();img.onerror=()=>resolve();setTimeout(resolve,12000)});
+      let pptxPhotoData=null;try{pptxPhotoData=await imageUrlAsData(signed.signedUrl)}catch(photoFetchError){console.warn('Foto tetap tampil di PDF, tetapi tidak dapat disematkan ke PPTX:',photo.storage_path,photoFetchError)}
+      window.ugcPptxPhotos.push({kategori:photo.kategori,caption:photo.caption,url:signed.signedUrl,data:pptxPhotoData});
       if(img.naturalWidth&&img.naturalHeight){img.style.width='100%';img.style.height='auto';img.style.maxHeight='250px';img.dataset.originalRatio=(img.naturalWidth/img.naturalHeight).toFixed(5);}
       if(!img.naturalWidth){img.removeAttribute('src');img.alt='Foto gagal dimuat: '+(photo.caption||photo.storage_path);const msg=document.createElement('span');msg.className='ugc-photo-missing';msg.textContent='Foto tidak dapat dimuat';card.insertBefore(msg,cap);}
      }catch(photoError){console.warn('Foto dokumentasi tidak termuat:',photo.storage_path,photoError);const msg=document.createElement('span');msg.className='ugc-photo-missing';msg.textContent='Foto tidak dapat dimuat';card.insertBefore(msg,cap);}
@@ -305,6 +307,110 @@ async function createProjectReport(r){
  toolbar.classList.remove('hidden');
  el('status').textContent='Preview laporan siap • flow, peta, dan seluruh dokumentasi dimuat.';
 }
+
+async function ensurePptxGen(){
+ if(window.PptxGenJS)return;
+ await new Promise((resolve,reject)=>{
+  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
+  sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PowerPoint tidak dapat dimuat. Periksa koneksi internet.'));document.head.appendChild(sc);
+ });
+ if(!window.PptxGenJS)throw new Error('Library PowerPoint belum siap.');
+}
+function pptxText(slide,text,x,y,w,h,opts={}){
+ slide.addText(String(text??'-'),{x,y,w,h,fontFace:'Aptos',fontSize:opts.fontSize||12,color:opts.color||'173B5D',margin:0.05,breakLine:false,fit:'shrink',valign:opts.valign||'mid',bold:!!opts.bold,hyperlink:opts.hyperlink,bullet:opts.bullet,paraSpaceAfterPt:4});
+}
+function pptxBase(pptx,title,subtitle='SIPOP • PROJECT UGC'){
+ const slide=pptx.addSlide();slide.background={color:'F5F8FC'};
+ slide.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.333,h:.16,fill:{color:'0795C5'},line:{color:'0795C5'}});
+ pptxText(slide,subtitle,.48,.28,8,.22,{fontSize:9,bold:true,color:'0875A9'});
+ pptxText(slide,title,.48,.62,12.3,.48,{fontSize:23,bold:true,color:'0B3157'});
+ slide.addShape(pptx.ShapeType.line,{x:.48,y:7.08,w:12.35,h:0,line:{color:'0B8FBD',width:1}});
+ pptxText(slide,'DOKUMEN OPERASIONAL INTERNAL • SIPOP HAR JAKARTA TIMUR',.5,7.12,9,.16,{fontSize:7,color:'718096'});
+ pptxText(slide,'SIPOP',11.7,7.1,1,.18,{fontSize:8,bold:true,color:'0875A9'});
+ return slide;
+}
+function pptxRouteSlide(pptx,title,points){
+ const slide=pptxBase(pptx,title,'FLOW TEKNIS • NODE DAN LINK GOOGLE MAPS');
+ const valid=(points||[]).filter(p=>p&&((p.kode_objek||p.kode_item||p.code||p.jenis_objek||p.type||p.lokasi||p.location)));
+ if(!valid.length){pptxText(slide,'Data titik belum tersedia.',.7,1.4,10,.5,{fontSize:15});return;}
+ const maxPerRow=4,boxW=2.65,boxH=1.18,gap=.42,startX=.55,startY=1.55,rowGap=.68;
+ valid.forEach((o,i)=>{
+  const row=Math.floor(i/maxPerRow),col=i%maxPerRow;
+  const x=startX+col*(boxW+gap),y=startY+row*(boxH+rowGap);
+  const code=o.kode_objek||o.kode_item||o.code||('Titik '+(i+1));
+  const kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK';
+  const loc=o.lokasi||o.location||'Lokasi belum diisi';
+  const url=pointMapsUrl(o);
+  slide.addShape(pptx.ShapeType.roundRect,{x,y,w:boxW,h:boxH,rectRadius:.08,fill:{color:'FFFFFF'},line:{color:'0877C5',width:1.5},hyperlink:{url}});
+  pptxText(slide,kind.toUpperCase(),x+.12,y+.10,boxW-.24,.17,{fontSize:8,bold:true,color:'0877B7',hyperlink:{url}});
+  pptxText(slide,code,x+.12,y+.32,boxW-.24,.28,{fontSize:14,bold:true,color:'0C3154',hyperlink:{url}});
+  pptxText(slide,loc,x+.12,y+.64,boxW-.24,.27,{fontSize:8,color:'536A80',hyperlink:{url}});
+  pptxText(slide,'BUKA GOOGLE MAPS ↗',x+.12,y+.96,boxW-.24,.13,{fontSize:7,bold:true,color:'0877B7',hyperlink:{url}});
+  if(i<valid.length-1){
+   const nextRow=Math.floor((i+1)/maxPerRow);
+   if(nextRow===row){
+    const ax=x+boxW,ay=y+.55;
+    slide.addShape(pptx.ShapeType.line,{x:ax,y:ay,w:gap,h:0,line:{color:'0877C5',width:2,beginArrowType:'none',endArrowType:'triangle'}});
+   }
+  }
+ });
+ const coords=valid.map(p=>pointCoords(p)).filter(Boolean);
+ if(coords.length){
+  const route='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(coords[0].lat+','+coords[0].lng)+'&destination='+encodeURIComponent(coords[coords.length-1].lat+','+coords[coords.length-1].lng)+(coords.length>2?'&waypoints='+encodeURIComponent(coords.slice(1,-1).map(c=>c.lat+','+c.lng).join('|')):'');
+  pptxText(slide,'BUKA RUTE LENGKAP DI GOOGLE MAPS ↗',.65,6.45,5,.28,{fontSize:10,bold:true,color:'0875A9',hyperlink:{url:route}});
+ }
+}
+async function imageUrlAsData(url){
+ const response=await fetch(url,{mode:'cors',credentials:'omit'});if(!response.ok)throw new Error('Foto tidak dapat diunduh untuk PPTX');
+ const blob=await response.blob();
+ return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)});
+}
+async function downloadProjectPptx(){
+ const button=el('downloadPptxButton');button.disabled=true;button.textContent='Menyiapkan PPTX...';
+ try{
+  await ensurePptxGen();
+  const d=window.ugcPdfData||{},r=d.report||window.ugcCurrentReport||{};
+  const pptx=new window.PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.author='SIPOP HAR JAKARTA TIMUR';pptx.subject='Laporan Project UGC';pptx.title='Report Project UGC - '+(r.nama_project||'SIPOP');pptx.company='PLN Icon Plus';pptx.lang='id-ID';pptx.theme={headFontFace:'Aptos Display',bodyFontFace:'Aptos',lang:'id-ID'};
+  const cover=pptx.addSlide();cover.background={color:'06315F'};
+  cover.addShape(pptx.ShapeType.rect,{x:0,y:5.8,w:13.333,h:1.7,fill:{color:'075C91',transparency:8},line:{color:'075C91',transparency:100}});
+  pptxText(cover,'DANANTARA INDONESIA  |  PLN ICON PLUS',.8,.7,8,.4,{fontSize:16,bold:true,color:'0875A9'});
+  pptxText(cover,'LAPORAN OPERASIONAL PROJECT',.8,2.0,7,.35,{fontSize:13,bold:true,color:'FFDF36'});
+  pptxText(cover,'PROJECT UGC',.8,2.45,9,1.0,{fontSize:38,bold:true,color:'FFFFFF'});
+  pptxText(cover,'Relokasi dan penataan jalur jaringan fiber optik',.8,3.55,8,.5,{fontSize:18,bold:true,color:'FFFFFF'});
+  [['NAMA PROJECT',r.nama_project],['AREA / LOKASI',r.area],['TANGGAL',r.tanggal_pelaksanaan]].forEach((v,i)=>{const x=.8+i*4.15;pptxText(cover,v[0],x,6.05,3.8,.2,{fontSize:8,bold:true,color:'FFDF36'});pptxText(cover,v[1]||'-',x,6.35,3.8,.55,{fontSize:13,bold:true,color:'FFFFFF'});});
+  const summary=pptxBase(pptx,'IDENTITAS PROJECT','RINGKASAN PEKERJAAN');
+  const fields=[['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],['Area / Lokasi',r.area],['Tanggal Permintaan',r.tanggal_permintaan],['Tanggal Pelaksanaan',r.tanggal_pelaksanaan],['Target Selesai',r.target_selesai],['Pelaksana',r.nama_pelaksana],['Status Project',r.status_project],['Jalur Lama',r.jalur_lama],['Alasan Relokasi',r.alasan_relocasi]].filter(x=>x[1]);
+  fields.forEach((f,i)=>{const col=i%3,row=Math.floor(i/3),x=.65+col*4.15,y=1.45+row*.92;summary.addShape(pptx.ShapeType.roundRect,{x,y,w:3.85,h:.72,rectRadius:.05,fill:{color:'EFF6FB'},line:{color:'D9E5EF',width:.5}});pptxText(summary,f[0].toUpperCase(),x+.12,y+.08,3.6,.16,{fontSize:7,bold:true,color:'60778C'});pptxText(summary,f[1],x+.12,y+.29,3.6,.32,{fontSize:11,bold:true,color:'143A5E'});});
+  if(r.catatan_umum)pptxText(summary,'Catatan: '+r.catatan_umum,.7,5.85,11.8,.55,{fontSize:10,color:'52677D'});
+  pptxRouteSlide(pptx,'TAHAP 1 • FLOW SURVEY EXISTING',d.surveyItems||[]);
+  const nonCut=(d.updates||[]).filter(u=>{const p=u.ringkasan||{},sum=p.summary||{},st=String(p.tahap||p.stage||'').toLowerCase().replace(/[ _-]/g,''),job=String(p.job||sum.pekerjaan||'').toLowerCase();return st!=='cutover'&&!job.includes('cut over')&&!job.includes('cutover');});
+  nonCut.forEach((u,i)=>{const p=u.ringkasan||{},list=p.objects||[];pptxRouteSlide(pptx,'TAHAP 2 • UPDATE '+(u.tanggal_update||('HARI '+(i+1))),list.map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m})));});
+  const cuts=(d.updates||[]).filter(u=>{const p=u.ringkasan||{},sum=p.summary||{},st=String(p.tahap||p.stage||'').toLowerCase().replace(/[ _-]/g,''),job=String(p.job||sum.pekerjaan||'').toLowerCase(),acts=Array.isArray(sum.aktivitas_harian)?sum.aktivitas_harian.join(' '):'';return st==='cutover'||job.includes('cut over')||job.includes('cutover')||/cut\s*over\s*[:：]\s*\d+\s*%/i.test(acts);});
+  const cutPoints=cuts.flatMap(u=>(u.ringkasan?.objects||[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status})));
+  pptxRouteSlide(pptx,'TAHAP 3 • FLOW CUT OVER',cutPoints.length?cutPoints:(d.objects||[]));
+  pptxRouteSlide(pptx,'TAHAP 4 • FLOW AS-BUILT',d.asbuiltItems?.length?d.asbuiltItems:(d.objects||[]));
+  const photos=window.ugcPptxPhotos||[];
+  if(photos.length){
+   for(let i=0;i<photos.length;i+=2){
+    const slide=pptxBase(pptx,'DOKUMENTASI LAPANGAN','FOTO ASLI • '+(i+1)+'–'+Math.min(i+2,photos.length)+' DARI '+photos.length);
+    for(let j=0;j<2&&photos[i+j];j++){
+     const ph=photos[i+j],x=.7+j*6.25;
+     if(ph.data){slide.addImage({data:ph.data,x,y:1.45,w:5.8,h:4.65,sizingContain:true});}
+     pptxText(slide,ph.kategori||'Dokumentasi',x,6.2,5.8,.2,{fontSize:10,bold:true});
+     pptxText(slide,ph.caption||'',x,6.43,5.8,.35,{fontSize:8,color:'52677D'});
+     if(ph.url)pptxText(slide,'BUKA FOTO ASLI ↗',x,6.79,3,.18,{fontSize:8,bold:true,color:'0875A9',hyperlink:{url:ph.url}});
+    }
+   }
+  }else{
+   const p=pptxBase(pptx,'DOKUMENTASI LAPANGAN','FOTO ASLI');pptxText(p,'Foto dokumentasi belum berhasil dimuat untuk file PPTX. Buka Web Preview untuk melihat dokumentasi lengkap.',.8,1.5,11,.8,{fontSize:13});
+  }
+  const file=('Report_Project_UGC_'+(r.nama_project||'SIPOP')).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pptx';
+  await pptx.writeFile({fileName:file});
+  el('status').textContent='PPTX berhasil dibuat. Hyperlink node dan rute Google Maps sudah disertakan.';
+ }catch(e){console.error('Create UGC PPTX:',e);el('status').textContent='PPTX gagal dibuat: '+(e?.message||e);alert('PPTX belum berhasil dibuat: '+(e?.message||e));}
+ finally{button.disabled=false;button.textContent='Unduh PPTX Interaktif';}
+}
+
 async function downloadProjectPdf(){
  if(!ugcPdfHost)throw new Error('Preview PDF belum siap.');
  if(!window.html2pdf)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PDF tidak dapat dimuat.'));document.head.appendChild(sc);});
