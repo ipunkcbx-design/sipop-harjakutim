@@ -1631,6 +1631,152 @@
     font-size:11px!important;line-height:1.15!important;
   }
 }
+
+    
+    /* Desktop/laptop sidebar correction only. Mobile navigation and login remain unchanged. */
+    @media (min-width: 1024px) {
+      #sidebar {
+        width: 260px !important;
+        max-width: 260px !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        overflow: hidden !important;
+      }
+      #sidebar > div:first-child {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        flex-direction: column !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+      #sidebar > div:first-child > div:first-child {
+        flex: 0 0 auto !important;
+        padding: 16px 14px !important;
+      }
+      #sidebar nav {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        padding: 14px 10px 18px !important;
+      }
+      #sidebar nav > div + div { margin-top: 16px !important; }
+      #sidebar nav > div > div:first-child {
+        margin: 0 0 7px !important;
+        padding: 0 10px !important;
+        font-size: 10px !important;
+        letter-spacing: .09em !important;
+      }
+      #sidebar nav ul {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 3px !important;
+      }
+      #sidebar nav ul > li { width: 100% !important; min-width: 0 !important; }
+      #sidebar nav ul > li > button[data-nav] {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 11px !important;
+        width: 100% !important;
+        min-height: 42px !important;
+        height: auto !important;
+        padding: 6px 10px !important;
+        border: 1px solid transparent !important;
+        border-radius: 10px !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        color: #475569 !important;
+        text-align: left !important;
+        white-space: normal !important;
+      }
+      #sidebar nav ul > li > button[data-nav] .sipop-app-art,
+      #sidebar nav ul > li > button[data-nav] .sipop-image-icon {
+        display: block !important;
+        position: relative !important;
+        flex: 0 0 34px !important;
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        min-height: 34px !important;
+        max-width: 34px !important;
+        max-height: 34px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background-size: contain !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      #sidebar nav ul > li > button[data-nav] > span:not(.sipop-app-art):not(.sipop-image-icon) {
+        display: inline-flex !important;
+        flex: 1 1 auto !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        color: inherit !important;
+        font-size: 12px !important;
+        font-weight: 650 !important;
+        line-height: 1.25 !important;
+        text-align: left !important;
+        overflow-wrap: anywhere !important;
+      }
+      #sidebar nav ul > li > button[data-nav] > span.flex {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-width: 0 !important;
+      }
+      #sidebar nav ul > li > button[data-nav] > span[id] {
+        position: static !important;
+        flex: 0 0 auto !important;
+        margin-left: auto !important;
+        transform: none !important;
+      }
+      #sidebar nav ul > li > button[data-nav]:hover {
+        background: #f1f5f9 !important;
+        border-color: #e2e8f0 !important;
+      }
+      #sidebar nav ul > li > button[data-nav].nav-mobile-active,
+      #sidebar nav ul > li > button[data-nav].active,
+      #sidebar nav ul > li > button[data-nav][aria-current="page"] {
+        background: #eef4ff !important;
+        border-color: #d8e6fb !important;
+        color: #174f91 !important;
+      }
+      #sidebar > div:last-child {
+        flex: 0 0 auto !important;
+        padding: 10px 12px 14px !important;
+      }
+      #sidebar + .flex-1 {
+        padding-left: 276px !important;
+      }
+    }
+
+
+    /* Desktop preference: text-only navigation; mobile illustrated icons stay intact. */
+    @media (min-width: 1024px) {
+      #sidebar nav ul > li > button[data-nav] .sipop-app-art,
+      #sidebar nav ul > li > button[data-nav] .sipop-image-icon {
+        display: none !important;
+      }
+      #sidebar nav ul > li > button[data-nav] {
+        gap: 0 !important;
+        min-height: 40px !important;
+        padding: 7px 12px !important;
+      }
+    }
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
