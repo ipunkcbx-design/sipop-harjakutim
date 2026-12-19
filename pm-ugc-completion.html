@@ -38,7 +38,12 @@
 <label class="col-span-full"><span class="label">Deskripsi Jalur As-Built Aktual</span><textarea id="route" rows="3" class="field" placeholder="Jelaskan jalur aktual setelah relokasi"></textarea></label>
  </div></section>
 <section class="card space-y-3"><div><h2 class="font-extrabold">Flow Before & After Relokasi</h2><p class="text-xs text-slate-500 mt-1">Jalur Before menggambarkan kondisi eksisting. Jalur After disusun dari titik JB/FAT hasil laporan harian.</p></div><div class="grid2"><div class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2"><b class="text-amber-900">BEFORE • Jalur Eksisting</b><label><span class="label">Deskripsi jalur lama</span><textarea id="beforeRoute" rows="3" class="field" placeholder="Jalur eksisting sebelum relokasi"></textarea></label><div id="beforeFlow" class="text-xs text-slate-700"></div><div id="beforeMap"></div></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">AFTER • Jalur Relokasi</b><label><span class="label">Deskripsi jalur baru</span><textarea id="afterRoute" rows="3" class="field" placeholder="Jalur baru hasil relokasi"></textarea></label><div id="afterFlow" class="text-xs text-slate-700"></div><div id="afterMap"></div></div></div></section>
-<section class="card space-y-2"><h2 class="font-extrabold">Dokumentasi Data Core</h2><p class="text-sm text-slate-600">Foto Data Core sekarang dikelola per objek JB/MH/FAT/FDT pada Tahap 3. Buka Detail Project untuk melihat dokumentasi pada masing-masing objek.</p></section>
+<section class="card space-y-3">
+ <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-extrabold">Mapping Core FO</h2><p class="text-xs text-slate-500 mt-1">Input mapping core lama ke core baru. Data tersimpan per project dan ditampilkan pada PDF Tahap 4.</p></div><button id="addCoreRow" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800">+ Tambah Mapping</button></div>
+ <div id="coreMappingRows" class="space-y-3"><p class="text-sm text-slate-500">Memuat data mapping...</p></div>
+ <div class="flex flex-wrap items-center gap-3"><button id="saveCoreMapping" type="button" class="btn bg-sky-800 text-white">Simpan Mapping Core</button><span id="coreMappingStatus" class="text-xs text-slate-500">Belum ada perubahan.</span></div>
+ </section>
+ <section class="card space-y-2"><h2 class="font-extrabold">Dokumentasi Data Core</h2><p class="text-sm text-slate-600">Foto Data Core dikelola per objek JB/MH/FAT/FDT pada Tahap 3. Buka Detail Project untuk melihat dokumentasi pada masing-masing objek.</p></section>
 <div class="flex flex-wrap gap-2"><button id="save" type="button" class="btn bg-emerald-700 text-white">Simpan Penyelesaian</button><button id="evidence" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800">Dokumentasi Foto Akhir</button><input id="evidenceFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><span id="evidenceUploadStatus" class="text-xs text-slate-500 self-center">Pilih beberapa foto sekaligus langsung dari perangkat.</span></div>
 <div id="saveFeedback" class="hidden rounded-xl border p-3 text-sm font-semibold" role="status" aria-live="polite"></div>
 <p class="text-xs text-slate-500">Data Tahap 1–3 tidak diubah. Tahap 4 menyimpan ringkasan penyelesaian, dokumentasi pekerjaan dan foto Data Core per objek Tahap 3.</p>
@@ -89,6 +94,69 @@ $('evidenceFiles').addEventListener('change',async e=>{
  finally{btn.disabled=false;e.target.value='';}
 });
 
+
+let coreMappingDeleted=[];
+const coreFields=[
+ ['titik_objek','Titik Objek'],['nama_kabel','Nama Kabel'],['jenis_kabel','Jenis Kabel'],['kapasitas_core','Kapasitas Core'],
+ ['core_lama','Core Lama'],['tujuan_lama','Tujuan Lama'],['core_baru','Core Baru'],['tujuan_baru','Tujuan Baru'],
+ ['arah_koneksi','Arah Koneksi'],['status_core','Status Core'],['keterangan','Keterangan']
+];
+function addCoreMappingRow(row={}){
+ const wrap=document.createElement('div');wrap.className='rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3';wrap.dataset.id=row.id||crypto.randomUUID();
+ const head=document.createElement('div');head.className='flex items-center justify-between gap-2';
+ const title=document.createElement('b');title.className='text-sm text-slate-700';title.textContent='Mapping #'+($('coreMappingRows').children.length+1);
+ const del=document.createElement('button');del.type='button';del.className='text-xs font-bold text-rose-700 px-2 py-1';del.textContent='Hapus baris';
+ del.onclick=()=>{if(row.id)coreMappingDeleted.push(row.id);wrap.remove();$('coreMappingStatus').textContent='Ada perubahan yang belum disimpan.';};
+ head.append(title,del);wrap.append(head);
+ const grid=document.createElement('div');grid.className='grid grid-cols-1 sm:grid-cols-2 gap-2';
+ coreFields.forEach(([key,label])=>{
+  const box=document.createElement('label');box.className='block min-w-0';
+  const lab=document.createElement('span');lab.className='label';lab.textContent=label;
+  const input=document.createElement(key==='keterangan'?'textarea':'input');
+  input.className='field';input.dataset.field=key;
+  if(key==='keterangan')input.rows=2;else input.type='text';
+  input.value=row[key]??'';input.placeholder=label;
+  box.append(lab,input);grid.append(box);
+ });
+ wrap.append(grid);$('coreMappingRows').append(wrap);
+}
+async function loadCoreMappings(){
+ step='Memuat Mapping Core FO';
+ const res=await timeout(sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',projectId).order('urutan',{ascending:true}),'Data Mapping Core');
+ if(res.error)throw res.error;
+ $('coreMappingRows').innerHTML='';coreMappingDeleted=[];
+ (res.data||[]).forEach(r=>addCoreMappingRow(r));
+ if(!(res.data||[]).length)addCoreMappingRow();
+ $('coreMappingStatus').textContent=(res.data||[]).length+' mapping dimuat.';
+}
+$('addCoreRow').onclick=()=>{addCoreMappingRow();$('coreMappingStatus').textContent='Ada baris baru yang belum disimpan.';};
+$('saveCoreMapping').onclick=async()=>{
+ const btn=$('saveCoreMapping');btn.disabled=true;step='Menyimpan Mapping Core FO';
+ try{
+  if(!user){const a=await timeout(sb.auth.getSession(),'Sesi login');if(a.error)throw a.error;if(!a.data.session)throw new Error('Sesi login berakhir. Login ulang sebelum menyimpan.');user=a.data.session.user;}
+  const rows=Array.from($('coreMappingRows').children).map((el,i)=>{
+   const r={id:el.dataset.id,report_id:projectId,urutan:i+1,created_by_email:user?.email||null,updated_at:new Date().toISOString()};
+   el.querySelectorAll('[data-field]').forEach(input=>r[input.dataset.field]=input.value.trim()||null);
+   return r;
+  }).filter(r=>coreFields.some(([key])=>r[key]));
+  if(rows.length){
+   const up=await timeout(sb.from('trx_pm_ugc_core_mappings').upsert(rows,{onConflict:'id'}).select('id'),'Simpan Mapping Core');
+   if(up.error)throw up.error;
+  }
+  if(coreMappingDeleted.length){
+   if(!window.confirm('Hapus '+coreMappingDeleted.length+' baris mapping yang ditandai dari database?')){coreMappingDeleted=[];}
+   else{
+    const del=await timeout(sb.from('trx_pm_ugc_core_mappings').delete().eq('report_id',projectId).in('id',coreMappingDeleted),'Hapus Mapping Core');
+    if(del.error)throw del.error;coreMappingDeleted=[];
+   }
+  }
+  await loadCoreMappings();
+  $('coreMappingStatus').textContent=rows.length+' mapping berhasil disimpan.';
+  setStatus('Mapping Core FO tersimpan.');
+ }catch(e){$('coreMappingStatus').textContent='Gagal menyimpan: '+(e.message||e);showError('Gagal menyimpan Mapping Core FO',e,step);}
+ finally{btn.disabled=false;}
+};
+
 function n(v){return v===''||v==null?null:Number(v)}
 async function load(){
  step='Validasi project';if(!projectId)throw new Error('ID project tidak ditemukan pada URL.');
@@ -120,6 +188,7 @@ async function load(){
  $('afterFlow').innerHTML=objects.length?'<b>Flow After • '+objects.length+' objek laporan harian</b><div class="flow-chain">'+objects.map((o,i)=>'<div class="flow-node"><b><span class="flow-step">'+(i+1)+'</span>'+esc(o.type||'Objek')+' '+esc(o.code||'Tanpa ID')+'</b><small>'+esc(o.location||'Lokasi belum dicatat')+'</small></div>'+(i<objects.length-1?'<div class="flow-arrow">↓</div>':'')).join('')+'</div>':(afterText||'Objek jalur relokasi belum tersedia.');
  const geo=objects.filter(o=>o.latitude!==''&&o.longitude!==''&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
  $('afterMap').innerHTML=geo.length>=2?'<a class="btn bg-emerald-800 text-white" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(geo[0].latitude+','+geo[0].longitude)+'&destination='+encodeURIComponent(geo[geo.length-1].latitude+','+geo[geo.length-1].longitude)+(geo.length>2?'&waypoints='+encodeURIComponent(geo.slice(1,-1).map(o=>o.latitude+','+o.longitude).join('|')):'')+'&travelmode=driving">Buka Peta After ('+geo.length+' titik) ↗</a>':'<span class="text-xs text-emerald-800">Minimal dua titik GPS diperlukan untuk garis rute After.</span>';
+ await loadCoreMappings();
  $('errorPanel').classList.add('hidden');setStatus('Tahap 4 siap digunakan • '+objects.length+' objek dari laporan WhatsApp.');
 }
 $('save').onclick=async()=>{
