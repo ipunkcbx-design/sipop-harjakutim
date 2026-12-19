@@ -95,12 +95,14 @@ $('evidenceFiles').addEventListener('change',async e=>{
 });
 
 
-let coreMappingDeleted=[];
-const coreFields=[
- ['titik_objek','Titik Objek'],['nama_kabel','Nama Kabel'],['jenis_kabel','Jenis Kabel'],['kapasitas_core','Kapasitas Core'],
- ['core_lama','Core Lama'],['tujuan_lama','Tujuan Lama'],['core_baru','Core Baru'],['tujuan_baru','Tujuan Baru'],
- ['arah_koneksi','Arah Koneksi'],['status_core','Status Core'],['keterangan','Keterangan']
-];
+
+let coreMappingDeleted=[],ugcObjectCatalog=[],ugcCableCatalog=[];
+const coreFields=[['core_lama','Core Lama'],['tujuan_lama','Tujuan Lama'],['core_baru','Core Baru'],['tujuan_baru','Tujuan Baru'],['arah_koneksi','Arah Koneksi'],['status_core','Status Core'],['keterangan','Keterangan']];
+function normText(v){return String(v||'').trim().toLowerCase().replace(/\\s+/g,' ')}
+function extractCableLines(text){
+ return String(text||'').split(/\\r?\\n/).map(x=>x.trim().replace(/^[•▪\\-]+\\s*/, '')).filter(x=>/(?:\\b\\d{1,3}\\s*C\\b|\\b\\d{1,3}\\s*core\\b)/i.test(x)&&!/^proses/i.test(x));
+}
+function objectKey(o){return [o.type||o.jenis_item||'',o.code||o.kode_item||'',o.location||o.lokasi||''].join('|')}
 function addCoreMappingRow(row={}){
  const wrap=document.createElement('div');wrap.className='rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3';wrap.dataset.id=row.id||crypto.randomUUID();
  const head=document.createElement('div');head.className='flex items-center justify-between gap-2';
@@ -109,25 +111,65 @@ function addCoreMappingRow(row={}){
  del.onclick=()=>{if(row.id)coreMappingDeleted.push(row.id);wrap.remove();$('coreMappingStatus').textContent='Ada perubahan yang belum disimpan.';};
  head.append(title,del);wrap.append(head);
  const grid=document.createElement('div');grid.className='grid grid-cols-1 sm:grid-cols-2 gap-2';
- coreFields.forEach(([key,label])=>{
-  const box=document.createElement('label');box.className='block min-w-0';
-  const lab=document.createElement('span');lab.className='label';lab.textContent=label;
-  const input=document.createElement(key==='keterangan'?'textarea':'input');
-  input.className='field';input.dataset.field=key;
-  if(key==='keterangan')input.rows=2;else input.type='text';
-  input.value=row[key]??'';input.placeholder=label;
-  box.append(lab,input);grid.append(box);
- });
+ function field(label,key,el){const box=document.createElement('label');box.className='block min-w-0';const lab=document.createElement('span');lab.className='label';lab.textContent=label;el.className='field';el.dataset.field=key;box.append(lab,el);grid.append(box);return el;}
+ const obj=document.createElement('select');obj.innerHTML='<option value="">Pilih titik objek Tahap 1–3</option>';
+ ugcObjectCatalog.forEach(o=>{const op=document.createElement('option');op.value=o.key;op.textContent=o.label;obj.append(op);});
+ const cable=document.createElement('select');cable.innerHTML='<option value="">Pilih jenis kabel dari data Tahap 1–3</option>';
+ const capacity=document.createElement('input');capacity.type='text';capacity.placeholder='Otomatis dari jenis kabel';capacity.readOnly=true;
+ const cableName=document.createElement('input');cableName.type='text';cableName.placeholder='Terisi otomatis dari jenis kabel';cableName.readOnly=true;
+ const savedObject=ugcObjectCatalog.find(o=>o.key===row.titik_objek||o.label===row.titik_objek);
+ const savedCable=row.jenis_kabel||'';
+ function setCableOptions(selectedObject,selectedCable){
+  cable.innerHTML='<option value="">Pilih jenis kabel</option>';
+  const found=ugcCableCatalog.filter(x=>!selectedObject||x.objectKey===selectedObject.key);
+  const uniq=[...new Map(found.map(x=>[normText(x.name),x])).values()];
+  uniq.forEach(x=>{const op=document.createElement('option');op.value=x.name;op.textContent=x.name;cable.append(op);});
+  if(selectedCable&&!uniq.some(x=>normText(x.name)===normText(selectedCable))){const op=document.createElement('option');op.value=selectedCable;op.textContent=selectedCable+' • tersimpan';cable.append(op);}
+  if(selectedCable)cable.value=selectedCable;
+  else if(uniq.length===1)cable.value=uniq[0].name;
+  const chosen=uniq.find(x=>normText(x.name)===normText(cable.value));
+  cableName.value=cable.value||'';capacity.value=(chosen&&chosen.capacity)||((cable.value.match(/(\\d{1,3})\\s*C\\b/i)||[])[1]?(cable.value.match(/(\\d{1,3})\\s*C\\b/i)[1]+' Core'):'');
+ }
+ obj.addEventListener('change',()=>{const selected=ugcObjectCatalog.find(o=>o.key===obj.value);setCableOptions(selected,'');});
+ cable.addEventListener('change',()=>setCableOptions(ugcObjectCatalog.find(o=>o.key===obj.value),cable.value));
+ field('Titik Objek • otomatis Tahap 1–3','titik_objek',obj);
+ field('Nama Kabel • otomatis','nama_kabel',cableName);
+ field('Jenis Kabel • pilihan dari Tahap 1–3','jenis_kabel',cable);
+ field('Kapasitas Core • otomatis','kapasitas_core',capacity);
+ const selected=savedObject||ugcObjectCatalog.find(o=>o.key===row.titik_objek);
+ if(selected)obj.value=selected.key;
+ setCableOptions(selected,savedCable);
+ coreFields.forEach(([key,label])=>{const el=document.createElement(key==='keterangan'?'textarea':'input');if(key==='keterangan')el.rows=2;else el.type='text';el.value=row[key]??'';el.placeholder=label;field(label,key,el);});
  wrap.append(grid);$('coreMappingRows').append(wrap);
 }
 async function loadCoreMappings(){
- step='Memuat Mapping Core FO';
- const res=await timeout(sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',projectId).order('urutan',{ascending:true}),'Data Mapping Core');
- if(res.error)throw res.error;
+ step='Memuat pilihan objek dan kabel Tahap 1–3';
+ const [survey,updates,existing]=await Promise.all([
+  timeout(sb.from('trx_pm_ugc_survey_items').select('urutan,jenis_item,kode_item,lokasi,keterangan').eq('report_id',projectId).order('urutan',{ascending:true}),'Pilihan objek survey'),
+  timeout(sb.from('trx_pm_ugc_daily_updates').select('ringkasan').eq('report_id',projectId),'Pilihan objek laporan harian'),
+  timeout(sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',projectId).order('urutan',{ascending:true}),'Data Mapping Core')
+ ]);
+ if(survey.error)throw survey.error;if(updates.error)throw updates.error;if(existing.error)throw existing.error;
+ const objects=new Map(),cables=[];
+ (survey.data||[]).forEach(o=>{
+  const item={type:o.jenis_item,code:o.kode_item||'',location:o.lokasi||''};const key=objectKey(item);
+  objects.set(key,{key,label:[item.type,item.code,item.location].filter(Boolean).join(' • '),...item});
+  extractCableLines(o.keterangan).forEach(name=>cables.push({objectKey:key,name,capacity:((name.match(/(\\d{1,3})\\s*C\\b/i)||[])[1]||'')}));
+ });
+ (updates.data||[]).forEach(u=>{
+  let p=u.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(_){p={}}}
+  (Array.isArray(p.objects)?p.objects:[]).forEach(o=>{
+   const item={type:o.type,code:o.code||'',location:o.location||''};const key=objectKey(item);
+   objects.set(key,{key,label:[item.type,item.code,item.location].filter(Boolean).join(' • '),...item});
+   (Array.isArray(o.activities)?o.activities:[]).forEach(line=>extractCableLines(line).forEach(name=>cables.push({objectKey:key,name,capacity:((name.match(/(\\d{1,3})\\s*C\\b/i)||[])[1]||'')})));
+  });
+ });
+ ugcObjectCatalog=[...objects.values()].sort((a,b)=>a.label.localeCompare(b.label,'id'));
+ ugcCableCatalog=[...new Map(cables.map(x=>[x.objectKey+'|'+normText(x.name),x])).values()];
  $('coreMappingRows').innerHTML='';coreMappingDeleted=[];
- (res.data||[]).forEach(r=>addCoreMappingRow(r));
- if(!(res.data||[]).length)addCoreMappingRow();
- $('coreMappingStatus').textContent=(res.data||[]).length+' mapping dimuat.';
+ (existing.data||[]).forEach(r=>addCoreMappingRow(r));
+ if(!(existing.data||[]).length)addCoreMappingRow();
+ $('coreMappingStatus').textContent=ugcObjectCatalog.length+' titik objek dan '+ugcCableCatalog.length+' referensi kabel dimuat dari Tahap 1–3.';
 }
 $('addCoreRow').onclick=()=>{addCoreMappingRow();$('coreMappingStatus').textContent='Ada baris baru yang belum disimpan.';};
 $('saveCoreMapping').onclick=async()=>{
@@ -138,21 +180,13 @@ $('saveCoreMapping').onclick=async()=>{
    const r={id:el.dataset.id,report_id:projectId,urutan:i+1,created_by_email:user?.email||null,updated_at:new Date().toISOString()};
    el.querySelectorAll('[data-field]').forEach(input=>r[input.dataset.field]=input.value.trim()||null);
    return r;
-  }).filter(r=>coreFields.some(([key])=>r[key]));
-  if(rows.length){
-   const up=await timeout(sb.from('trx_pm_ugc_core_mappings').upsert(rows,{onConflict:'id'}).select('id'),'Simpan Mapping Core');
-   if(up.error)throw up.error;
+  }).filter(r=>r.titik_objek||r.jenis_kabel||r.core_lama||r.core_baru);
+  if(rows.some(r=>!r.titik_objek||!r.jenis_kabel))throw new Error('Pilih Titik Objek dan Jenis Kabel untuk setiap mapping yang diisi.');
+  if(rows.length){const up=await timeout(sb.from('trx_pm_ugc_core_mappings').upsert(rows,{onConflict:'id'}).select('id'),'Simpan Mapping Core');if(up.error)throw up.error;}
+  if(coreMappingDeleted.length&&window.confirm('Hapus '+coreMappingDeleted.length+' baris mapping dari database?')){
+   const del=await timeout(sb.from('trx_pm_ugc_core_mappings').delete().eq('report_id',projectId).in('id',coreMappingDeleted),'Hapus Mapping Core');if(del.error)throw del.error;
   }
-  if(coreMappingDeleted.length){
-   if(!window.confirm('Hapus '+coreMappingDeleted.length+' baris mapping yang ditandai dari database?')){coreMappingDeleted=[];}
-   else{
-    const del=await timeout(sb.from('trx_pm_ugc_core_mappings').delete().eq('report_id',projectId).in('id',coreMappingDeleted),'Hapus Mapping Core');
-    if(del.error)throw del.error;coreMappingDeleted=[];
-   }
-  }
-  await loadCoreMappings();
-  $('coreMappingStatus').textContent=rows.length+' mapping berhasil disimpan.';
-  setStatus('Mapping Core FO tersimpan.');
+  await loadCoreMappings();$('coreMappingStatus').textContent=rows.length+' mapping berhasil disimpan.';setStatus('Mapping Core FO tersimpan.');
  }catch(e){$('coreMappingStatus').textContent='Gagal menyimpan: '+(e.message||e);showError('Gagal menyimpan Mapping Core FO',e,step);}
  finally{btn.disabled=false;}
 };
