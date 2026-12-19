@@ -302,12 +302,40 @@ async function createProjectReport(r){
  pdfRoutePanel(p5.body,'FLOW JALUR FINAL & PETA AS-BUILT',finalPoints);
  if(asbuilt.length){const detail=document.createElement('div');detail.className='ugc-slide-note';detail.innerHTML='<b>Rincian Objek As-Built</b>'+asbuilt.map((o,i)=>'<div style="margin-top:5px"><b>'+(i+1)+'. '+safe(o.jenis_item||'Objek')+' • '+safe(o.kode_item||'Tanpa kode')+'</b><br>'+safe(o.lokasi||'-')+'<br>Kabel: '+safe(o.konstruksi_kabel||'-')+' • Kapasitas: '+safe(o.kapasitas_core||'-')+' • Panjang: '+safe(o.panjang_kabel_m??'-')+' m<br>Kondisi: '+safe(o.kondisi_akhir||'-')+' • Verifikasi: '+safe(o.status_verifikasi||'Belum diverifikasi')+(o.keterangan?'<br>Catatan: '+safe(o.keterangan):'')+'</div>').join('');p5.body.appendChild(detail);}
  host.appendChild(p5.page);
- // 6. Core mapping records are shown separately for traceability.
- const coreRows=d.coreMappings||[];
- const corePage=pdfPage('TAHAP 4 • MAPPING CORE');
- pdfHeading(corePage.body,'Mapping Core FO','Pemetaan core jalur lama ke jalur baru / tujuan akhir');
- if(coreRows.length){const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';table.style.fontSize='9px';const headers=['No','Titik Objek','Kabel','Kapasitas','Core Lama','Tujuan Lama','Core Baru','Tujuan Baru','Status'];const thead=document.createElement('thead'),trh=document.createElement('tr');headers.forEach(v=>{const th=document.createElement('th');th.textContent=v;th.style.cssText='border:1px solid #cbd5e1;padding:5px;background:#eaf2f8;text-align:left';trh.appendChild(th)});thead.appendChild(trh);table.appendChild(thead);const tbody=document.createElement('tbody');coreRows.forEach((x,i)=>{const tr=document.createElement('tr');[i+1,x.titik_objek||'-',x.nama_kabel||x.jenis_kabel||'-',x.kapasitas_core||'-',x.core_lama||'-',x.tujuan_lama||'-',x.core_baru||'-',x.tujuan_baru||'-',x.status_core||'-'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);td.style.cssText='border:1px solid #cbd5e1;padding:5px;vertical-align:top';tr.appendChild(td)});tbody.appendChild(tr)});table.appendChild(tbody);corePage.body.appendChild(table);}else{const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Data mapping core belum diinput pada project ini. Silakan lengkapi melalui menu Input / Edit As-Built & Mapping Core.';corePage.body.appendChild(note);}
- host.appendChild(corePage.page);
+
+ // 6. Daftar SID/layanan terdampak cutover dan status pemulihan.
+ const impactPage=pdfPage('TAHAP 3 • SID PELANGGAN TERDAMPAK');
+ pdfHeading(impactPage.body,'SID / Layanan Terdampak Cut Over','Daftar insiden yang tercatat selama relokasi UGC dan status normalisasi layanan');
+ const incidentRows=d.incidentImpacts||[];
+ const serviceRows=d.impacts||[];
+ if(incidentRows.length){
+  const table=document.createElement('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:9px;table-layout:fixed';
+  const headers=['No','SID / ID Layanan','ID Incident','Layanan / Perangkat Terdampak','Status','Waktu Normal (WIB)'];
+  const thead=document.createElement('thead'),trh=document.createElement('tr');
+  headers.forEach(v=>{const th=document.createElement('th');th.textContent=v;th.style.cssText='border:1px solid #cbd5e1;padding:6px;background:#eaf2f8;text-align:left';trh.appendChild(th)});
+  thead.appendChild(trh);table.appendChild(thead);
+  const tbody=document.createElement('tbody');
+  incidentRows.forEach((x,i)=>{
+   const desc=String(x.deskripsi||'');
+   const sid=(desc.match(/\\b(?:A\\d{7}|[A-Z0-9]{8})\\b/)||[])[0]||'Tidak tercantum';
+   const service=desc.replace(/^[^:]+:\\s*/,'').slice(0,230);
+   const normal=x.waktu_normal?new Date(x.waktu_normal).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'short'}):'-';
+   const values=[i+1,sid,x.incident_id||'-',service,x.status_tiket||'Belum ada status',normal];
+   const tr=document.createElement('tr');
+   values.forEach((v,j)=>{const td=document.createElement('td');td.textContent=String(v);td.style.cssText='border:1px solid #cbd5e1;padding:6px;vertical-align:top;overflow-wrap:anywhere';if(j===4&&/normal/i.test(String(v)))td.style.cssText+=';color:#047857;font-weight:700';tr.appendChild(td)});
+   tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);impactPage.body.appendChild(table);
+  const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Sumber: data insiden ICRM yang dilampirkan pada project. Status dan waktu normal mengikuti data tiket. “Tidak tercantum” berarti SID tidak tersedia pada deskripsi insiden.';impactPage.body.appendChild(note);
+ }else if(serviceRows.length){
+  const table=document.createElement('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:9px';
+  const headers=['No','SID / Link ID','Nama Pelanggan','Lokasi Layanan','Jenis Dampak','Status Layanan','Waktu Normal'];
+  const thead=document.createElement('thead'),trh=document.createElement('tr');headers.forEach(v=>{const th=document.createElement('th');th.textContent=v;th.style.cssText='border:1px solid #cbd5e1;padding:5px;background:#eaf2f8;text-align:left';trh.appendChild(th)});thead.appendChild(trh);table.appendChild(thead);
+  const tbody=document.createElement('tbody');serviceRows.forEach((x,i)=>{const tr=document.createElement('tr');[i+1,x.link_id||'-',x.nama_pelanggan||'-',x.lokasi_layanan||'-',x.jenis_dampak||'-',x.status_layanan||'-',x.waktu_normal?new Date(x.waktu_normal).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);td.style.cssText='border:1px solid #cbd5e1;padding:5px;vertical-align:top';tr.appendChild(td)});tbody.appendChild(tr)});table.appendChild(tbody);impactPage.body.appendChild(table);
+ }else{
+  const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Belum ada daftar SID pelanggan pada tabel dampak layanan project ini. Tambahkan data SID di Tahap 3 agar dapat ditampilkan di PDF.';impactPage.body.appendChild(note);
+ }
+ host.appendChild(impactPage.page);
  // 7. Include every documentation photo; paginate without cropping.
  try{
   const {data:photos,error}=await sb.from('trx_pm_ugc_completion_evidence').select('id,kategori,storage_path,caption,created_at').eq('report_id',id).order('created_at',{ascending:true}).limit(500);
