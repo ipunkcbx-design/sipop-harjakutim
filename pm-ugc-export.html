@@ -111,7 +111,7 @@ body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justi
 </style></head>
 <body><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
 <div class="flex items-center justify-between"><a href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke PM UGC</a><span class="text-[10px] font-bold text-slate-400">SIPOP • PM UGC</span></div>
-<header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Export PDF Project</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
+<header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Preview PDF Project</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
 <div id="actions" class="hidden"></div><section id="stagePanel" class="hidden"></section><div id="content" class="space-y-4"></div><div id="exportToolbar" class="hidden sticky top-2 z-20 rounded-xl border bg-white p-3 shadow flex flex-wrap gap-2"><button id="downloadPdfButton" type="button" onclick="downloadProjectPdf()" class="rounded-lg bg-sky-800 px-4 py-3 text-sm font-bold text-white">Unduh PDF</button></div><div id="previewArea" class="overflow-x-auto"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
 </main>
 <script>
@@ -198,7 +198,7 @@ function renderGoogleMapsRoute(container,points){
 let ugcPdfHost=null;
 window.ugcPdfData=null;
 let ugcPdfLoadingOverlay=null;
-function showPdfLoading(message='CREATING PDF',detail='Mohon tunggu, laporan sedang disiapkan...'){
+function showPdfLoading(message='MENYIAPKAN PREVIEW PDF',detail='Mohon tunggu, laporan sedang disiapkan...'){
  if(!ugcPdfLoadingOverlay){
   ugcPdfLoadingOverlay=document.createElement('div');ugcPdfLoadingOverlay.id='ugcPdfLoadingOverlay';ugcPdfLoadingOverlay.className='ugc-pdf-loading-overlay';
   ugcPdfLoadingOverlay.innerHTML='<div class="ugc-pdf-loading-card"><div class="ugc-pdf-spinner"></div><div class="ugc-pdf-loading-title"></div><div class="ugc-pdf-loading-detail"></div></div>';
@@ -596,11 +596,9 @@ async function runDetailLoad(){
  try{
   await Promise.race([load(),timeout]);
   clearTimeout(timeoutId);
-  if(true){
-   const status=el('status');status.textContent='Data project siap. Menyiapkan PDF...';
-   await new Promise(resolve=>setTimeout(resolve,2200));
-   await createProjectReport(window.ugcCurrentReport);
-  }
+  const status=el('status');status.textContent='Data project siap. Menyiapkan preview PDF...';
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  await createProjectReport(window.ugcCurrentReport);
  }catch(e){
   clearTimeout(timeoutId);
   console.error('PM UGC detail load:',e);
