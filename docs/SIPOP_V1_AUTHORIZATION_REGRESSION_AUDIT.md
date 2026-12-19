@@ -194,3 +194,16 @@ This verifies the deployed policy definition, not an end-to-end impersonation te
 
 ### Remaining lifecycle caveat
 Admin-only DELETE does not solve the previously documented Storage orphan risk. Parent deletion can cascade child metadata while physical Storage objects remain. Admin project deletion should remain operationally restricted until a coordinated archive/soft-delete or Storage cleanup-and-recovery workflow is approved and tested. No Storage objects were deleted or modified by this migration.
+
+
+### Post-remediation Technician UGC smoke check — 2026-12-19
+
+The user reported that after the Admin-only DELETE policy change, SIPOP was refreshed and the Technician workflow remained as expected (“Oke sudah sesuai.. aman”).
+
+| Check | Result | Evidence / note |
+|---|---|---|
+| Technician UGC UI/operational workflow after policy migration | PASS (user-reported) | User confirmed the application remained normal and aligned after refresh. |
+| Technician DELETE denied by database under an authenticated Technician JWT | NOT RUN | No direct authenticated DELETE attempt or backend denial response was captured. |
+| Admin DELETE permitted by database | NOT RUN | No live deletion test was performed; real project deletion is intentionally avoided due to Storage lifecycle risk. |
+
+No project data or Storage object was deleted during this smoke check. Keep destructive project deletion restricted to Admin and operationally controlled until the coordinated archive/Storage recovery process is defined.
