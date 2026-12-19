@@ -78,7 +78,7 @@
 .ugc-flow-arrow{font-size:22px;color:#0874cf;font-weight:900}
 .ugc-slide-flow .ugc-flow-track{height:100%;align-content:center;overflow:auto}
 .ugc-slide-flow .ugc-flow-node{min-width:120px!important;max-width:155px!important}
-.ugc-slide-map{background:#e6edf2}
+.ugc-slide-map{background:#e6edf2}.ugc-closing-page{position:relative!important;overflow:hidden!important;background:linear-gradient(135deg,#062b50 0%,#075987 65%,#0a789c 100%)!important;color:#fff!important}.ugc-closing-page .ugc-slide-top,.ugc-closing-page .ugc-slide-foot{color:#d8edf8!important;border-color:#5ab5d0!important}.ugc-closing-page .ugc-slide-top b,.ugc-closing-page .ugc-slide-top span,.ugc-closing-page .ugc-slide-foot{color:#e5f4fb!important}.ugc-closing-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px 12%;box-sizing:border-box}.ugc-closing-rule{width:86px;height:6px;background:#ffdc35;border-radius:8px;margin-bottom:26px}.ugc-closing-content h1{font-size:42px;line-height:1.1;letter-spacing:3px;font-weight:900;color:#fff;margin:0 0 18px}.ugc-closing-content p{max-width:760px;font-size:17px;line-height:1.6;color:#e5f4fb;margin:0 0 30px}.ugc-closing-content b{font-size:16px;letter-spacing:1.2px;color:#ffdf45;margin-bottom:8px}.ugc-closing-content span{font-size:12px;letter-spacing:2px;color:#d5eaf5}
 
 /* Preview mode: show only the actual report, not the raw record/detail page */
 body.ugc-preview-only>main{max-width:none!important;width:100%!important;padding:10px!important;margin:0!important;display:block!important}
@@ -297,6 +297,16 @@ async function createProjectReport(r){
    }
   }
  }catch(e){console.warn('UGC documentation:',e);const p=pdfPage('DOKUMENTASI PEKERJAAN');pdfHeading(p.body,'Dokumentasi Lapangan','Gagal membaca daftar dokumentasi');const note=document.createElement('p');note.className='ugc-slide-note';note.textContent=e.message||'Dokumentasi tidak dapat dimuat.';p.body.appendChild(note);host.appendChild(p.page)}
+ // Halaman penutup laporan.
+ const closing=pdfPage('PENUTUP','SIPOP • PROJECT UGC');
+ closing.page.classList.add('ugc-closing-page');
+ const closingBody=document.createElement('div');closingBody.className='ugc-closing-content';
+ const closingRule=document.createElement('div');closingRule.className='ugc-closing-rule';
+ const closingTitle=document.createElement('h1');closingTitle.textContent='TERIMA KASIH';
+ const closingText=document.createElement('p');closingText.textContent='Atas dukungan dan kerja sama seluruh pihak dalam pelaksanaan pekerjaan relokasi dan penataan jalur jaringan fiber optik.';
+ const closingProject=document.createElement('b');closingProject.textContent=r.nama_project||'PROJECT UGC';
+ const closingArea=document.createElement('span');closingArea.textContent=r.area||'HAR JAKARTA TIMUR';
+ closingBody.append(closingRule,closingTitle,closingText,closingProject,closingArea);closing.page.appendChild(closingBody);host.appendChild(closing.page);
  document.body.classList.add('ugc-preview-only');
  area.replaceChildren(host);ugcPdfHost=host;
  // Ensure all Leaflet maps are measured after the preview is visible.
@@ -390,6 +400,15 @@ async function downloadProjectPptx(){
   }else{
    const p=pptxBase(pptx,'DOKUMENTASI LAPANGAN','FOTO ASLI');pptxText(p,'Foto dokumentasi belum berhasil dimuat untuk file PPTX. Buka Web Preview untuk melihat dokumentasi lengkap.',.8,1.5,11,.8,{fontSize:13});
   }
+  const closing=pptx.addSlide();closing.background={color:'06315F'};
+  closing.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.333,h:.16,fill:{color:'FFDF36'},line:{color:'FFDF36'}});
+  closing.addShape(pptx.ShapeType.rect,{x:0,y:6.82,w:13.333,h:.68,fill:{color:'075C91',transparency:5},line:{color:'075C91',transparency:100}});
+  closing.addShape(pptx.ShapeType.line,{x:5.95,y:2.05,w:1.4,h:0,line:{color:'FFDF36',width:4}});
+  pptxText(closing,'TERIMA KASIH',1.1,2.45,11.1,.95,{fontSize:38,bold:true,color:'FFFFFF',valign:'mid'});
+  pptxText(closing,'Atas dukungan dan kerja sama seluruh pihak dalam pelaksanaan pekerjaan relokasi dan penataan jalur jaringan fiber optik.',2.1,3.55,9.1,.8,{fontSize:15,color:'E5F4FB',valign:'mid'});
+  pptxText(closing,r.nama_project||'PROJECT UGC',2.1,4.65,9.1,.35,{fontSize:14,bold:true,color:'FFDF36'});
+  pptxText(closing,r.area||'HAR JAKARTA TIMUR',2.1,5.05,9.1,.25,{fontSize:10,bold:true,color:'D5EAF5'});
+  pptxText(closing,'SIPOP • OPERASIONAL ISP | HAR JAKARTA TIMUR',.7,7.08,8,.16,{fontSize:7,color:'D5EAF5'});
   const file=('Report_Project_UGC_'+(r.nama_project||'SIPOP')).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pptx';
   await pptx.writeFile({fileName:file});
   el('status').textContent='PPTX berhasil dibuat. Hyperlink node dan rute Google Maps sudah disertakan.';
