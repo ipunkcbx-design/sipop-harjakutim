@@ -1810,6 +1810,8 @@
                 <li><button onclick="navigate('temuan')" data-nav="temuan" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-8" aria-hidden="true"></span><span class="pm-app-label">Temuan &amp; TL</span><span id="navTemuanBadge" class="pm-app-badge pm-app-badge-soft">64</span></button></li>
                 <li class="pm-app-section"><div>Operasional lainnya</div></li>
                 <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-9" aria-hidden="true"></span><span class="pm-app-label">PM UGC</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('pmosp')" data-nav="pmosp" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-10" aria-hidden="true"></span><span class="pm-app-label">PM OSP Backbone</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('pmritel')" data-nav="pmritel" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-11" aria-hidden="true"></span><span class="pm-app-label">PM Ritel</span><span class="pm-app-badge-slot"></span></button></li>
                 <li><button onclick="navigate('harian')" data-nav="harian" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-10" aria-hidden="true"></span><span class="pm-app-label">Report Harian</span><span class="pm-app-badge-slot"></span></button></li>
                 <li><button onclick="navigate('galeri')" data-nav="galeri" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-11" aria-hidden="true"></span><span class="pm-app-label">Dokumentasi POP</span><span id="navGaleriBadge" class="pm-app-badge pm-app-badge-soft">0</span></button></li>
               </ul>
@@ -2306,6 +2308,68 @@
                 </table>
               </div>
             </div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW: PM OSP                                                   -->
+          <!-- =============================================================== -->
+          <section id="view-pmosp" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Preventive Maintenance OSP</h1>
+                <p class="text-sm text-slate-500 mt-1">Pemeriksaan Backbone FO dan layanan Corporate.</p>
+              </div>
+              <span class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">Tahap persiapan modul</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs font-semibold text-slate-500">Objek Backbone / Corporate</div><div class="mt-2 text-2xl font-extrabold text-slate-900">—</div><p class="mt-1 text-xs text-slate-400">Menunggu master objek jaringan</p></div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs font-semibold text-slate-500">Tiket PM Aktif</div><div class="mt-2 text-2xl font-extrabold text-slate-900">—</div><p class="mt-1 text-xs text-slate-400">Menunggu tabel tiket PM OSP</p></div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs font-semibold text-slate-500">Tindak Lanjut Terbuka</div><div class="mt-2 text-2xl font-extrabold text-slate-900">—</div><p class="mt-1 text-xs text-slate-400">Menunggu alur inspeksi dan TL</p></div>
+            </div>
+            <div class="rounded-2xl border border-sky-200 bg-sky-50/70 p-4 sm:p-5">
+              <div class="flex items-start gap-3"><span class="text-2xl" aria-hidden="true">🛠️</span><div><h2 class="font-bold text-sky-950">Ruang lingkup PM OSP</h2><p class="mt-1 text-sm text-sky-900">Inspeksi kondisi kabel Backbone FO, closure/joint, jalur dan titik rawan, gangguan berulang Backbone maupun Corporate, pengukuran/catatan teknis, dokumentasi sebelum–sesudah, serta rekomendasi dan tindak lanjut.</p></div></div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+              <h2 class="font-bold text-slate-900">Komponen modul</h2>
+              <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-slate-50 p-3"><div class="text-sm font-bold text-slate-800">Master objek jaringan</div><p class="mt-1 text-xs text-slate-500">Rute Backbone, titik closure/joint, POP, dan objek layanan Corporate.</p></div>
+                <div class="rounded-xl bg-slate-50 p-3"><div class="text-sm font-bold text-slate-800">Tiket dan penugasan</div><p class="mt-1 text-xs text-slate-500">Admin membuat jadwal dan menugaskan teknisi; teknisi melihat tiket miliknya.</p></div>
+                <div class="rounded-xl bg-slate-50 p-3"><div class="text-sm font-bold text-slate-800">Form inspeksi</div><p class="mt-1 text-xs text-slate-500">Checklist kondisi fisik, temuan, titik rawan, pengukuran, dan foto.</p></div>
+                <div class="rounded-xl bg-slate-50 p-3"><div class="text-sm font-bold text-slate-800">Riwayat gangguan &amp; tindak lanjut</div><p class="mt-1 text-xs text-slate-500">Kaitkan insiden FOC/FOT ke objek jaringan tanpa mengubah laporan lama.</p></div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><strong>Catatan pengembangan:</strong> halaman ini masih kerangka UI. Belum membaca atau menyimpan data operasional. Integrasi baru diaktifkan setelah master objek, tabel PM Network, RLS, dan alur foto selesai diuji.</div>
+          </section>
+
+          <!-- =============================================================== -->
+          <!-- VIEW: PM RITEL                                                 -->
+          <!-- =============================================================== -->
+          <section id="view-pmritel" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Preventive Maintenance Ritel</h1>
+                <p class="text-sm text-slate-500 mt-1">Pemeriksaan jalur distribusi User – FAT – FDT – OLT dan kualitas layanan.</p>
+              </div>
+              <span class="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">Tahap persiapan modul</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs font-semibold text-slate-500">Objek Distribusi Ritel</div><div class="mt-2 text-2xl font-extrabold text-slate-900">—</div><p class="mt-1 text-xs text-slate-400">Menunggu master FAT/FDT/OLT/User</p></div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs font-semibold text-slate-500">Tiket PM Aktif</div><div class="mt-2 text-2xl font-extrabold text-slate-900">—</div><p class="mt-1 text-xs text-slate-400">Menunggu tabel tiket PM Ritel</p></div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4"><div class="text-xs font-semibold text-slate-500">Tindak Lanjut Terbuka</div><div class="mt-2 text-2xl font-extrabold text-slate-900">—</div><p class="mt-1 text-xs text-slate-400">Menunggu alur inspeksi dan TL</p></div>
+            </div>
+            <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 sm:p-5">
+              <div class="flex items-start gap-3"><span class="text-2xl" aria-hidden="true">📡</span><div><h2 class="font-bold text-indigo-950">Ruang lingkup PM Ritel</h2><p class="mt-1 text-sm text-indigo-900">Pemeriksaan jalur User–FAT–FDT–OLT, kondisi FAT/FDT dan port OLT, pengukuran redaman optik, kualitas layanan, gangguan pelanggan berulang, dokumentasi, rekomendasi, dan tindak lanjut.</p></div></div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+              <h2 class="font-bold text-slate-900">Komponen modul</h2>
+              <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-slate-50 p-3"><div class="text-sm font-bold text-slate-800">Master jalur distribusi</div><p class="mt-1 text-xs text-slate-500">Relasi OLT, FDT, FAT, dan titik pelanggan dengan kode serta koordinat.</p></div>
+                <div class="rounded-xl bg-slate-50 p-3"><div class="text-sm font-bold text-slate-800">Tiket dan penugasan</div><p class="mt-1 text-xs text-slate-500">Penjadwalan Admin dan daftar pekerjaan teknisi berdasarkan penugasan.</p></div>
+                <div class="rounded-xl bg-slate-50 p-3"><div class="text-sm font-bold text-slate-800">Form inspeksi redaman</div><p class="mt-1 text-xs text-slate-500">Catatan pengukuran per jalur/titik, kondisi perangkat, dan foto lapangan.</p></div>
+                <div class="rounded-xl bg-slate-50 p-3"><div class="text-sm font-bold text-slate-800">Riwayat gangguan pelanggan</div><p class="mt-1 text-xs text-slate-500">Identifikasi titik yang sering bermasalah dan tindak lanjut per objek.</p></div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900"><strong>Catatan pengembangan:</strong> halaman ini masih kerangka UI. Belum membaca atau menyimpan data operasional. Integrasi baru diaktifkan setelah master objek, tabel PM Network, RLS, dan alur foto selesai diuji.</div>
           </section>
 
           <!-- =============================================================== -->
