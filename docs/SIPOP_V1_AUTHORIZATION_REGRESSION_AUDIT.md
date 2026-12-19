@@ -145,3 +145,14 @@ The user reported that Google Admin login succeeded and the dashboard appeared n
 | AUTH-02 | Admin Google login | PASS (user-reported) | User confirmed: “login admin berhasil dan normal”. |
 
 Scope limitation: this report supports the Admin login path and normal dashboard appearance for the user's test session only. It does not establish Technician login, inactive-account denial, refresh/deep-link persistence, logout/browser-back protection, or full role-to-RLS agreement. Those tests remain NOT RUN.
+
+
+### Technician login result — 2026-12-19
+
+The user reported that Technician login also completed successfully (“Login teknisi juga lancar”).
+
+| Test ID | Test | Result | Evidence / note |
+|---|---|---|---|
+| AUTH-03 | Technician Google login | PASS (user-reported) | User confirmed Technician login was successful. No screenshot, account identifier, or device/build details were supplied. |
+
+Scope limitation: this confirms the reported Technician login path only. It does not yet confirm the complete Technician menu/role restrictions, backend denial for unassigned tickets, inactive-account denial, refresh/deep-link persistence, or logout/browser-back behavior. Those remain NOT RUN.
