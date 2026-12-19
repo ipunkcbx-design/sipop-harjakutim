@@ -5034,7 +5034,7 @@ WHERE tanggal_open IS NULL;</pre>
         const rectInfo = r.rectifier_baterai || (rectV !== null ? `Rectifier ${rectV} Vdc` : 'Detail teknis tersedia');
         const rowId = String(r.id ?? index);
         const linkedTicket=(appState.data.pm_schedule||[]).find(t=>String(t.id||'')===String(r.ticket_id||''));
-        const reportStatus=linkedTicket?(String(linkedTicket.ticket_status||'').toUpperCase()==='SUBMITTED'?'SUDAH DILAPORKAN':(String(linkedTicket.ticket_status||'').toUpperCase()==='IN_PROGRESS'?'SEDANG DIKERJAKAN':'DITUGASKAN')):'ARSIP / TIDAK TERKAIT TIKET';
+        const reportStatus=linkedTicket?(String(linkedTicket.ticket_status||'').toUpperCase()==='SUBMITTED'?'SUDAH DILAPORKAN':(String(linkedTicket.ticket_status||'').toUpperCase()==='IN_PROGRESS'?'SEDANG DIKERJAKAN':'DITUGASKAN')):'ARSIP LAMA • TIKET TIDAK TERCATAT';
         const reportStatusClass=linkedTicket&&String(linkedTicket.ticket_status||'').toUpperCase()==='SUBMITTED'?'bg-emerald-50 text-emerald-700':(linkedTicket?'bg-blue-50 text-blue-700':'bg-slate-100 text-slate-500');
         return `
           <tr class="hover:bg-slate-50/80 transition-colors">
@@ -5056,7 +5056,7 @@ WHERE tanggal_open IS NULL;</pre>
           const rectInfo = r.rectifier_baterai || (rectV !== null ? `Rectifier ${rectV} Vdc` : 'Detail teknis tersedia');
           const rowId = String(r.id ?? index);
           const linkedTicket=(appState.data.pm_schedule||[]).find(t=>String(t.id||'')===String(r.ticket_id||''));
-          const reportStatus=linkedTicket?(String(linkedTicket.ticket_status||'').toUpperCase()==='SUBMITTED'?'SUDAH DILAPORKAN':(String(linkedTicket.ticket_status||'').toUpperCase()==='IN_PROGRESS'?'SEDANG DIKERJAKAN':'DITUGASKAN')):'ARSIP / TIDAK TERKAIT TIKET';
+          const reportStatus=linkedTicket?(String(linkedTicket.ticket_status||'').toUpperCase()==='SUBMITTED'?'SUDAH DILAPORKAN':(String(linkedTicket.ticket_status||'').toUpperCase()==='IN_PROGRESS'?'SEDANG DIKERJAKAN':'DITUGASKAN')):'ARSIP LAMA • TIKET TIDAK TERCATAT';
           const reportStatusClass=linkedTicket&&String(linkedTicket.ticket_status||'').toUpperCase()==='SUBMITTED'?'bg-emerald-50 text-emerald-700':(linkedTicket?'bg-blue-50 text-blue-700':'bg-slate-100 text-slate-500');
           return `
             <article class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
