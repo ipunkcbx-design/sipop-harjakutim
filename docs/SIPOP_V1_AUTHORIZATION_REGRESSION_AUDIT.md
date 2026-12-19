@@ -156,3 +156,15 @@ The user reported that Technician login also completed successfully (“Login te
 | AUTH-03 | Technician Google login | PASS (user-reported) | User confirmed Technician login was successful. No screenshot, account identifier, or device/build details were supplied. |
 
 Scope limitation: this confirms the reported Technician login path only. It does not yet confirm the complete Technician menu/role restrictions, backend denial for unassigned tickets, inactive-account denial, refresh/deep-link persistence, or logout/browser-back behavior. Those remain NOT RUN.
+
+
+### Role-based UGC delete control — 2026-12-19
+
+The user reported that the Technician interface does not allow deleting a PM UGC project. Record this as a UI-level result only:
+
+| Test ID | Test | Result | Evidence / note |
+|---|---|---|---|
+| UI-ROLE-UGC-DELETE | Technician cannot see/use the project delete action in the UI | PASS (user-reported) | User confirmed Technician cannot delete a UGC project from the interface. |
+| RLS-UGC-DELETE-TECH | Database rejects Technician DELETE on `trx_pm_ugc_reports` | FAIL / SECURITY GAP | Read-only inspection on 2026-12-19 found permissive policy `pm_ugc_reports_delete_admin_technician` for active Admin OR Technician. The database policy therefore authorizes Technician DELETE. |
+
+**Important:** UI hiding/disablement does not enforce database authorization. The UI observation must not be treated as proof that UGC project deletion is Admin-only. Because parent deletion cascades child metadata and may leave Storage objects orphaned, do not test this by deleting a real project. This discrepancy requires a separately approved security fix: change the parent DELETE policy to Admin-only (or approved soft-delete design), then verify cascade and Storage lifecycle with isolated test fixtures before production deployment. No policy or data was changed during this audit.
