@@ -62,3 +62,17 @@ button,input,select,textarea { font:inherit; }
   .sipop-card-body { padding:16px; }
   .sipop-btn { min-height:42px; }
 }
+
+/* Shared operational page shell */
+body.sipop-ops-page{min-height:100vh;background:var(--sipop-canvas);color:var(--sipop-ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body.sipop-ops-page>main{width:min(100% - 32px,1100px);max-width:1100px;margin-inline:auto;padding:22px 0}
+body.sipop-ops-page>main>header:first-of-type,body.sipop-ops-page>main>section.sipop-page-hero{background:linear-gradient(120deg,var(--sipop-brand-950),var(--sipop-brand-800))!important;border:1px solid rgba(255,255,255,.12);border-radius:var(--sipop-radius-lg)!important;padding:22px 24px!important;box-shadow:var(--sipop-shadow-card)}
+body.sipop-ops-page>main>header:first-of-type h1,body.sipop-ops-page>main>section.sipop-page-hero h1{color:#fff;letter-spacing:-.025em}
+body.sipop-ops-page>main>header:first-of-type p,body.sipop-ops-page>main>section.sipop-page-hero p{color:#d9edfb}
+body.sipop-ops-page>main a[id=back],body.sipop-ops-page>main>div:first-child>a{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #d6e4ef;border-radius:10px;background:#fff;color:var(--sipop-brand-800)!important;font-size:12px;font-weight:750;text-decoration:none}
+body.sipop-ops-page>main a[id=back]:hover,body.sipop-ops-page>main>div:first-child>a:hover{background:var(--sipop-brand-50);border-color:#b8d2e5}
+body.sipop-ops-page .card{border:1px solid var(--sipop-line);border-radius:var(--sipop-radius-lg);background:#fff;padding:18px;box-shadow:var(--sipop-shadow-card)}
+body.sipop-ops-page .btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:750}
+body.sipop-ops-page .field{width:100%;min-height:42px;border:1px solid #cbd7e1;border-radius:10px;background:#fff;padding:10px 12px;color:var(--sipop-ink);font-size:14px}
+body.sipop-ops-page .label{display:block;margin-bottom:6px;color:#42576a;font-size:12px;font-weight:750}
+@media(max-width:640px){body.sipop-ops-page>main{width:calc(100% - 24px);padding:14px 0 24px}body.sipop-ops-page>main>header:first-of-type,body.sipop-ops-page>main>section.sipop-page-hero{padding:18px!important}body.sipop-ops-page .card{padding:15px;border-radius:15px}}
