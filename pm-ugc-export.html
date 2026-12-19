@@ -86,6 +86,7 @@ body.ugc-preview-only>main{max-width:none!important;width:100%!important;padding
 body.ugc-preview-only>main>div:first-child,body.ugc-preview-only>main>header,body.ugc-preview-only #actions,body.ugc-preview-only #stagePanel,body.ugc-preview-only #content,body.ugc-preview-only #status{display:none!important}
 body.ugc-preview-only #exportToolbar{position:sticky;top:0;margin:0 auto 10px;max-width:1280px}
 body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justify-content:center}
+#previewArea .ugc-preview-frame{position:relative;flex:0 0 auto;margin:0 auto;overflow:visible}#previewArea .ugc-preview-frame>.ugc-pdf-export{position:absolute;top:0;left:0;transform-origin:top left;will-change:transform}@media(max-width:767px){body.ugc-preview-only>main{padding:6px 0!important}body.ugc-preview-only #exportToolbar{margin:0 6px 8px!important}body.ugc-preview-only #previewArea{width:100%;overflow-x:hidden!important;display:block!important}}
 .ugc-technical-flow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:92px;gap:0;width:100%;padding:0;box-sizing:border-box}.ugc-flow-connectors{position:absolute!important;inset:0;width:100%;height:100%;z-index:2!important;overflow:visible;pointer-events:none}.ugc-flow-html-connectors{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.ugc-flow-html-line{position:absolute;box-sizing:border-box;border-color:#172b3b!important;border-style:solid!important;border-width:0}.ugc-flow-html-line.horizontal{height:0;border-top-width:4px!important}.ugc-flow-html-line.vertical{width:0;border-left-width:4px!important}.ugc-technical-flow .ugc-technical-node{z-index:1;justify-self:center;align-self:start;width:94%;min-width:0;max-width:245px;min-height:0;height:88px;padding:0 3px;gap:1px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden}
 .ugc-technical-flow .ugc-technical-node{flex:0 1 145px;min-width:118px;max-width:165px;min-height:88px}
 .ugc-technical-flow .ugc-technical-arrow{flex:0 0 auto;min-width:18px}
@@ -339,9 +340,22 @@ async function createProjectReport(r){
  const closingArea=document.createElement('span');closingArea.textContent=r.area||'HAR JAKARTA TIMUR';
  closingBody.append(closingRule,closingTitle,closingText,closingProject,closingArea);closing.page.appendChild(closingBody);host.appendChild(closing.page);
  document.body.classList.add('ugc-preview-only');
- area.replaceChildren(host);ugcPdfHost=host;
+ const frame=document.createElement('div');frame.className='ugc-preview-frame';frame.appendChild(host);
+ area.replaceChildren(frame);ugcPdfHost=host;
+ function fitUgcPreview(){
+  const available=Math.max(280,Math.min(window.innerWidth-12,1280));
+  const scale=Math.min(1,available/1280);
+  host.style.transform='scale('+scale+')';
+  frame.style.width=(1280*scale)+'px';
+  frame.style.height=(host.scrollHeight*scale)+'px';
+ }
+ fitUgcPreview();
+ if(window.ugcPreviewResizeHandler)window.removeEventListener('resize',window.ugcPreviewResizeHandler);
+ window.ugcPreviewResizeHandler=fitUgcPreview;
+ window.addEventListener('resize',fitUgcPreview,{passive:true});
  // Ensure all Leaflet maps are measured after the preview is visible.
  await new Promise(resolve=>setTimeout(resolve,500));
+ fitUgcPreview();
  [...host.querySelectorAll('.ugc-slide-map')].forEach(m=>{if(m._leaflet_map){try{const map=m._leaflet_map;map.invalidateSize({animate:false});if(m._ugc_map_bounds&&m._ugc_map_bounds.isValid())map.fitBounds(m._ugc_map_bounds,{paddingTopLeft:[64,64],paddingBottomRight:[64,64],maxZoom:16,animate:false});}catch(e){console.warn('Peta gagal menyesuaikan seluruh titik:',e)}}});
  toolbar.classList.remove('hidden');
  el('status').textContent='Preview laporan siap • flow, peta, dan seluruh dokumentasi dimuat.';
@@ -458,9 +472,13 @@ async function downloadProjectPdf(){
  try{
   if(!window.html2pdf)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PDF tidak dapat dimuat.'));document.head.appendChild(sc);});
   const filename=('Report_Project_UGC_'+(window.ugcCurrentReport?.nama_project||'SIPOP')).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
-  // Wait for every original photo to finish decoding before rasterizing the preview.
+  // Render at the original 1280px report width; mobile preview scaling must not shrink the exported PDF.
   await Promise.all([...ugcPdfHost.querySelectorAll('.ugc-photo-card img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
-  await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:1},html2canvas:{scale:1.5,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[381,214.3125],orientation:'landscape',compress:true},pagebreak:{mode:['css'],avoid:['.ugc-slide-map','.ugc-photo-card']}}).from(ugcPdfHost).save();
+  const previewFrame=ugcPdfHost.parentElement,oldTransform=ugcPdfHost.style.transform,oldFrameHeight=previewFrame?.style.height,oldFrameWidth=previewFrame?.style.width;
+  ugcPdfHost.style.transform='none';if(previewFrame){previewFrame.style.width='1280px';previewFrame.style.height=ugcPdfHost.scrollHeight+'px';}
+  try{
+   await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:1},html2canvas:{scale:1.5,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[381,214.3125],orientation:'landscape',compress:true},pagebreak:{mode:['css'],avoid:['.ugc-slide-map','.ugc-photo-card']}}).from(ugcPdfHost).save();
+  }finally{ugcPdfHost.style.transform=oldTransform;if(previewFrame){previewFrame.style.width=oldFrameWidth;previewFrame.style.height=oldFrameHeight;}}
   el('status').textContent='PDF berhasil dibuat.';
  }catch(e){console.error('Create UGC PDF:',e);el('status').textContent='PDF gagal dibuat: '+(e?.message||e);alert('PDF belum berhasil dibuat: '+(e?.message||e));}
  finally{hidePdfLoading();button.disabled=false;button.textContent='Unduh PDF';}
