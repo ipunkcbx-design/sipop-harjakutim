@@ -2036,7 +2036,7 @@
                 <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Nomor WO</th><th class="p-2">Kode POP</th><th class="p-2">Jumlah Record</th><th class="p-2">Tanggal Pelaksanaan</th><th class="p-2">Keterangan</th></tr></thead><tbody id="pmWoAnomalyRows" class="divide-y"></tbody></table></div>
                 <p class="text-[11px] text-slate-500">Status anomali hanya untuk pemeriksaan admin. SIPOP tidak otomatis menghapus, menggabungkan, atau mengubah laporan Form BB.</p>
               </div>
-              <div class="bg-white border rounded-2xl p-4"><div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3"><div><h2 class="font-bold">Detail Histori / Jadwal PM</h2><span id="pmDetailCount" class="text-xs text-slate-500"></span></div><label class="flex items-center gap-2 text-xs font-semibold text-slate-600">Bulan Plan PM<select id="pmDetailMonthFilter" onchange="renderPmDetailRows()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="ALL">Semua Bulan</option><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></label></div><div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Plan PM</th><th class="p-2">Nomor WO</th><th class="p-2">Nama POP</th><th class="p-2">Area</th><th class="p-2">Real PM</th><th class="p-2">Status</th><th class="p-2">Laporan</th><th class="p-2 pm-admin-action-col">Aksi</th></tr></thead><tbody id="pmDetailRows" class="divide-y"></tbody></table></div></div>
+              <div class="bg-white border rounded-2xl p-4"><div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3"><div><h2 class="font-bold">Detail Histori / Jadwal PM</h2><span id="pmDetailCount" class="text-xs text-slate-500"></span></div><label class="flex items-center gap-2 text-xs font-semibold text-slate-600">Bulan Plan PM<select id="pmDetailMonthFilter" onchange="renderPmDetailRows()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="ALL">Semua Bulan</option><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></label></div><div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Plan PM</th><th class="p-2">Nomor WO</th><th class="p-2">Nama POP</th><th class="p-2">Area</th><th class="p-2">Real PM</th><th class="p-2">Status Pekerjaan</th><th class="p-2">Laporan</th><th class="p-2 pm-admin-action-col">Aksi</th></tr></thead><tbody id="pmDetailRows" class="divide-y"></tbody></table></div></div>
             </div>
           </section>
           <!-- =============================================================== -->
@@ -2290,7 +2290,8 @@
                       <th class="py-3.5 px-4">Site POP</th>
                       <th class="py-3.5 px-4">Pelaksana</th>
                       <th class="py-3.5 px-4">Rectifier &amp; Baterai</th>
-                      <th class="py-3.5 px-4">Status</th>
+                      <th class="py-3.5 px-4">Kondisi Perangkat</th>
+                      <th class="py-3.5 px-4">Status Pelaporan</th>
                       <th class="py-3.5 px-4">Temuan</th>
                       <th class="py-3.5 px-4 text-right">Aksi</th>
                     </tr>
@@ -4818,7 +4819,7 @@ WHERE tanggal_open IS NULL;</pre>
         const historyActions=admin&&year===2026
           ? (pmIsDone(x)?'':'<button type="button" onclick="closePmHistoryRecord(&quot;'+pmEsc(x.pm_history_id)+'&quot;)" class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100">Selesaikan</button> <button type="button" onclick="reschedulePmHistoryRecord(&quot;'+pmEsc(x.pm_history_id)+'&quot;)" class="inline-flex items-center rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-100">Ubah Jadwal</button>')
           : '';
-        const statusLabel=pmIsDone(x)?'DONE':(pmIsMissed(x)?'MISSED':(pmIsCancelled(x)?'CANCELLED':(pmIsOverdue(x)?'OVERDUE':'PLANNED')));
+        const statusLabel=pmIsDone(x)?'SELESAI':(pmIsMissed(x)?'TERLEWAT':(pmIsCancelled(x)?'DIBATALKAN':(pmIsOverdue(x)?'TERLAMBAT':'TERJADWAL')));
         return '<tr><td class="p-2">'+pmEsc(pmPlanDate(x))+'</td><td class="p-2">'+pmEsc(pmWoForHistory(x))+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi||'-')+'</td><td class="p-2 font-semibold">'+statusLabel+'</td><td class="p-2 '+reportClass+'">'+reportLabel+'</td>' +(admin?'<td class="p-2 min-w-[190px]"><div class="flex flex-wrap items-center gap-2">'+linkAction+editAction+historyActions+'</div></td>':'<td class="p-2"><div class="flex flex-wrap items-center gap-2">'+linkAction+'</div></td>')+'</tr>';
       }).join('')||'<tr><td colspan="8" class="p-4 text-center text-slate-400">Tidak ada data sesuai filter</td></tr>';
       const count=document.getElementById('pmDetailCount');
@@ -5058,13 +5059,17 @@ WHERE tanggal_open IS NULL;</pre>
         const rectV = r.tegangan_rectifier ?? null;
         const rectInfo = r.rectifier_baterai || (rectV !== null ? `Rectifier ${rectV} Vdc` : 'Detail teknis tersedia');
         const rowId = String(r.id ?? index);
+        const linkedTicket=(appState.data.pm_schedule||[]).find(t=>String(t.id||'')===String(r.ticket_id||''));
+        const reportStatus=linkedTicket?(String(linkedTicket.ticket_status||'').toUpperCase()==='SUBMITTED'?'SUDAH DILAPORKAN':(String(linkedTicket.ticket_status||'').toUpperCase()==='IN_PROGRESS'?'SEDANG DIKERJAKAN':'DITUGASKAN')):'ARSIP / TIDAK TERKAIT TIKET';
+        const reportStatusClass=linkedTicket&&String(linkedTicket.ticket_status||'').toUpperCase()==='SUBMITTED'?'bg-emerald-50 text-emerald-700':(linkedTicket?'bg-blue-50 text-blue-700':'bg-slate-100 text-slate-500');
         return `
           <tr class="hover:bg-slate-50/80 transition-colors">
             <td class="py-3.5 px-4 tabular-nums"><div class="font-bold text-slate-900 text-xs">${escapeMasterLokasi(formatDateID(r.tanggal_pelaksanaan))}</div><div class="text-[11px] text-slate-400">${escapeMasterLokasi(r.no_wo || '-')}</div></td>
             <td class="py-3.5 px-4"><div class="font-semibold text-slate-800 text-xs">${escapeMasterLokasi(r.nama_pop || '-')}</div><div class="text-[11px] text-slate-400">${escapeMasterLokasi(r.kode_pop || '-')}</div></td>
             <td class="py-3.5 px-4 text-slate-600 text-xs font-medium">${escapeMasterLokasi(r.nama_pelaksana || '-')}</td>
             <td class="py-3.5 px-4 text-xs text-slate-700">${escapeMasterLokasi(rectInfo)}</td>
-            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${hasTemuan ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">${escapeMasterLokasi(r.status_pm || (hasTemuan ? 'Selesai (Ada Temuan)' : 'Selesai'))}</span></td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${hasTemuan ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">${escapeMasterLokasi(r.status_pm || (hasTemuan ? 'Ada Temuan' : 'Nihil'))}</span></td>
+            <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${reportStatusClass}">${reportStatus}</span></td>
             <td class="py-3.5 px-4 text-xs max-w-xs">${hasTemuan ? `<div class="font-semibold text-amber-700">${escapeMasterLokasi(temuanTxt)}</div>` : '<span class="text-slate-400">Nihil / belum ada catatan</span>'}</td>
             <td class="py-3.5 px-4 text-right"><button onclick="openFormBbDetail('${escapeMasterLokasi(rowId)}')" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer whitespace-nowrap">Detail Laporan ↗</button></td>
           </tr>`;
@@ -5087,6 +5092,7 @@ WHERE tanggal_open IS NULL;</pre>
                 <div><div class="text-[10px] uppercase tracking-wide text-slate-400 font-bold">Pelaksana</div><div class="mt-1 text-xs font-semibold text-slate-700 break-words">${escapeMasterLokasi(r.nama_pelaksana || '-')}</div></div>
                 <div><div class="text-[10px] uppercase tracking-wide text-slate-400 font-bold">Rectifier / Baterai</div><div class="mt-1 text-xs font-semibold text-slate-700 break-words">${escapeMasterLokasi(rectInfo)}</div></div>
               </div>
+              <div><div class="text-[10px] uppercase tracking-wide text-slate-400 font-bold">Status Pelaporan</div><div class="mt-1"><span class="rounded-full px-2.5 py-1 text-[10px] font-bold ${reportStatusClass}">${reportStatus}</span></div></div>
               <div><div class="text-[10px] uppercase tracking-wide text-slate-400 font-bold">Temuan</div><div class="mt-1 text-xs ${hasTemuan ? 'font-semibold text-amber-700' : 'text-slate-500'}">${hasTemuan ? escapeMasterLokasi(temuanTxt) : 'Nihil / belum ada catatan'}</div></div>
               <button onclick="openFormBbDetail('${escapeMasterLokasi(rowId)}')" class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2.5 text-xs font-bold">Detail Laporan ↗</button>
             </article>`;
