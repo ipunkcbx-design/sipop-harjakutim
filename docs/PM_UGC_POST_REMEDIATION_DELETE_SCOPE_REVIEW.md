@@ -41,14 +41,17 @@ No child-table policies or Storage policies were changed in this follow-up. No r
 
 The user's prior approval covered Admin-only deletion of the PM UGC parent project. It did not explicitly authorize restricting deletion of every child record or evidence object.
 
-## 5. Decision required before further security changes
+## 5. User decision — preserve technician work correction
 
-Confirm the intended policy for Technician destructive actions:
+On 2026-12-19, the user clarified that technicians are the people performing field work and must retain the ability to edit/correct their work data. Therefore:
 
-- **Option A — Keep team-level detail correction:** Technician can delete selected detail records (objects, as-built, core mapping, service impacts, survey items, survey routes) when needed to correct their work; parent project deletion remains Admin-only. Storage deletion remains team-level.
-- **Option B — Admin-only destructive actions:** Only Admin can delete any UGC project, child/detail record, evidence metadata, or Storage object. Technicians can still insert/update permitted work data but cannot delete it. This requires a coordinated policy change and UI review across all UGC tables and Storage.
+- Keep the parent-project DELETE restriction: only active Admin may delete a row from `trx_pm_ugc_reports`.
+- Do not impose a blanket Admin-only rule on all UGC detail tables or Storage objects.
+- Preserve the existing Technician INSERT/UPDATE permissions needed for assigned field work.
+- Existing child-table DELETE policies are mixed: some already permit Admin/Technician, while others are Admin-only. Do not broaden or tighten them automatically; review each against the correction workflow before changing it.
+- Keep the existing team-level Storage deletion policy unchanged for now; confirm that it matches the photo correction workflow during regression testing.
 
-Do not infer Option B from the approval to restrict parent-project deletion. Confirm with the user before changing these policies.
+This decision authorizes preserving technician editing/correction capability. It does not authorize deleting parent projects, nor does it authorize a blanket new DELETE grant on every child table.
 
 ## 6. Separate project-level security advisor findings
 
