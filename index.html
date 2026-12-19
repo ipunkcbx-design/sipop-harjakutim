@@ -1865,10 +1865,13 @@
                 <span class="hidden sm:inline">Sync Data</span>
               </button>
               <div id="headerAccountControls" class="flex items-center gap-1.5 min-w-0">
-                <span id="headerRoleBadge" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 min-w-0">
-                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
-                  <span id="headerRoleLabel" class="truncate">Admin</span>
-                </span>
+                <div class="min-w-0 flex flex-col items-end justify-center gap-0.5">
+                  <span id="headerRoleBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80 min-w-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>
+                    <span id="headerRoleLabel" class="truncate">Admin ISP</span>
+                  </span>
+                  <span id="headerUserIdentity" class="block max-w-[42vw] sm:max-w-[260px] truncate text-[10px] leading-tight font-medium text-slate-500" title="ID akun SIPOP">ID akun</span>
+                </div>
                 <button onclick="logoutUser()" title="Keluar dari akun" aria-label="Keluar dari akun" class="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/80 text-xs font-semibold transition-colors cursor-pointer shrink-0">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                   <span class="hidden md:inline ml-1">Keluar</span>
@@ -3550,6 +3553,11 @@ WHERE tanggal_open IS NULL;</pre>
       const sidebarCta = document.getElementById('sidebarAdminCta');
       const badge = document.getElementById('headerRoleBadge');
       const label = document.getElementById('headerRoleLabel');
+      const identity = document.getElementById('headerUserIdentity');
+      if (identity) {
+        identity.textContent = session.username || session.displayName || 'Akun SIPOP';
+        identity.title = 'ID akun SIPOP: ' + (session.username || '-');
+      }
       const harianCreateBtn = document.getElementById('harianCreateBtn');
       if (harianCreateBtn) harianCreateBtn.classList.toggle('hidden', !['admin', 'technician'].includes(session.role));
 
@@ -3557,12 +3565,12 @@ WHERE tanggal_open IS NULL;</pre>
         adminMenu.classList.remove('hidden');
         sidebarCta.classList.remove('hidden');
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80';
-        label.textContent = `Admin ISP • ID: ${session.username}`;
+        label.textContent = 'Admin ISP';
       } else {
         adminMenu.classList.add('hidden');
         sidebarCta.classList.add('hidden');
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200/80';
-        label.textContent = session.role === 'technician' ? `Teknisi • ID: ${session.username}` : `User / Viewer • ID: ${session.username}`;
+        label.textContent = session.role === 'technician' ? 'Teknisi' : 'User / Viewer';
       }
     }
 
