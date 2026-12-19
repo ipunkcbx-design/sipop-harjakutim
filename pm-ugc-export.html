@@ -267,6 +267,8 @@ async function createProjectReport(r){
  try{
  const area=el('previewArea'),toolbar=el('exportToolbar');
  if(!area||!toolbar)throw new Error('Area preview PDF tidak ditemukan.');
+ toolbar.classList.remove('hidden');
+ const downloadButton=el('downloadPdfButton');if(downloadButton){downloadButton.disabled=true;downloadButton.textContent='Menyiapkan Preview...';}
  const d=window.ugcPdfData||{};
  const objects=d.objects||[],survey=d.surveyItems||[],updates=d.updates||[],asbuilt=d.asbuiltItems||[];
  const cutovers=updates.filter(isCutoverUpdate);
@@ -368,7 +370,13 @@ async function createProjectReport(r){
  applyPreviewScale();
  [...host.querySelectorAll('.ugc-slide-map')].forEach(m=>{if(m._leaflet_map){try{const map=m._leaflet_map;map.invalidateSize({animate:false});if(m._ugc_map_bounds&&m._ugc_map_bounds.isValid())map.fitBounds(m._ugc_map_bounds,{paddingTopLeft:[64,64],paddingBottomRight:[64,64],maxZoom:16,animate:false});}catch(e){console.warn('Peta gagal menyesuaikan seluruh titik:',e)}}});
  toolbar.classList.remove('hidden');
+ if(downloadButton){downloadButton.disabled=false;downloadButton.textContent='Unduh PDF';}
  el('status').textContent='Preview laporan siap • flow, peta, dan seluruh dokumentasi dimuat.';
+ }catch(error){
+  console.error('PM UGC preview:',error);
+  if(downloadButton){downloadButton.disabled=true;downloadButton.textContent='Preview belum siap';}
+  el('status').textContent='Preview belum lengkap: '+(error?.message||error)+'. Muat ulang project untuk mencoba kembali.';
+  throw error;
  }finally{hidePdfLoading();}
 }
 
