@@ -299,8 +299,16 @@ async function createProjectReport(r){
  pdfRoutePanel(p4.body,'FLOW JALUR & PETA CUT OVER',cutPoints.length?cutPoints:objects);host.appendChild(p4.page);
  // 5. Stage 4 final as-built: final route and map.
  const p5=pdfPage('TAHAP 4 • JALUR FINAL');pdfHeading(p5.body,'Flow Jalur Final / As-Built','Jalur akhir setelah relokasi dan verifikasi • '+finalPoints.length+' titik');
- pdfRoutePanel(p5.body,'FLOW JALUR FINAL & PETA AS-BUILT',finalPoints);host.appendChild(p5.page);
- // 6. Include every documentation photo; paginate without cropping.
+ pdfRoutePanel(p5.body,'FLOW JALUR FINAL & PETA AS-BUILT',finalPoints);
+ if(asbuilt.length){const detail=document.createElement('div');detail.className='ugc-slide-note';detail.innerHTML='<b>Rincian Objek As-Built</b>'+asbuilt.map((o,i)=>'<div style="margin-top:5px"><b>'+(i+1)+'. '+safe(o.jenis_item||'Objek')+' • '+safe(o.kode_item||'Tanpa kode')+'</b><br>'+safe(o.lokasi||'-')+'<br>Kabel: '+safe(o.konstruksi_kabel||'-')+' • Kapasitas: '+safe(o.kapasitas_core||'-')+' • Panjang: '+safe(o.panjang_kabel_m??'-')+' m<br>Kondisi: '+safe(o.kondisi_akhir||'-')+' • Verifikasi: '+safe(o.status_verifikasi||'Belum diverifikasi')+(o.keterangan?'<br>Catatan: '+safe(o.keterangan):'')+'</div>').join('');p5.body.appendChild(detail);}
+ host.appendChild(p5.page);
+ // 6. Core mapping records are shown separately for traceability.
+ const coreRows=d.coreMappings||[];
+ const corePage=pdfPage('TAHAP 4 • MAPPING CORE');
+ pdfHeading(corePage.body,'Mapping Core FO','Pemetaan core jalur lama ke jalur baru / tujuan akhir');
+ if(coreRows.length){const table=document.createElement('table');table.style.width='100%';table.style.borderCollapse='collapse';table.style.fontSize='9px';const headers=['No','Titik Objek','Kabel','Kapasitas','Core Lama','Tujuan Lama','Core Baru','Tujuan Baru','Status'];const thead=document.createElement('thead'),trh=document.createElement('tr');headers.forEach(v=>{const th=document.createElement('th');th.textContent=v;th.style.cssText='border:1px solid #cbd5e1;padding:5px;background:#eaf2f8;text-align:left';trh.appendChild(th)});thead.appendChild(trh);table.appendChild(thead);const tbody=document.createElement('tbody');coreRows.forEach((x,i)=>{const tr=document.createElement('tr');[i+1,x.titik_objek||'-',x.nama_kabel||x.jenis_kabel||'-',x.kapasitas_core||'-',x.core_lama||'-',x.tujuan_lama||'-',x.core_baru||'-',x.tujuan_baru||'-',x.status_core||'-'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);td.style.cssText='border:1px solid #cbd5e1;padding:5px;vertical-align:top';tr.appendChild(td)});tbody.appendChild(tr)});table.appendChild(tbody);corePage.body.appendChild(table);}else{const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Data mapping core belum diinput pada project ini. Silakan lengkapi melalui menu Input / Edit As-Built & Mapping Core.';corePage.body.appendChild(note);}
+ host.appendChild(corePage.page);
+ // 7. Include every documentation photo; paginate without cropping.
  try{
   const {data:photos,error}=await sb.from('trx_pm_ugc_completion_evidence').select('id,kategori,storage_path,caption,created_at').eq('report_id',id).order('created_at',{ascending:true}).limit(500);
   if(error)throw error;
