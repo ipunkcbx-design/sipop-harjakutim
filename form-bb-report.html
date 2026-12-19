@@ -251,9 +251,6 @@ if(!pics.length)html+='<section class="page"><div class="pagehead"></div><h2 cla
 const teamName=d.nama_pelaksana||'Tim Pelaksana PM ISP';
 html+='<section class="page endcover-bb"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Artwork penutup laporan operasional"><div class="cover-shade"></div><div class="end-content"><h2>TERIMA KASIH</h2><p class="end-sub">SIPOP • HARJAKUTIM | LAPORAN PREVENTIVE MAINTENANCE ISP</p><div class="end-meta"><div><b>NOMOR WO</b><span>'+esc(woName)+'</span></div><div><b>TANGGAL PELAKSANAAN</b><span>'+esc(reportDate)+'</span></div><div><b>NAMA POP</b><span>'+esc(popName)+'</span></div><div style="grid-column:1/-1"><b>PELAKSANA</b><span>'+esc(teamName)+'</span></div></div></div><div class="end-foot"><span>PLN ICON PLUS • SIPOP HARJAKUTIM</span><span>DOKUMEN OPERASIONAL INTERNAL • ID '+esc(d.id)+'</span></div></section>';$('report').innerHTML=html;
 $('status').textContent='Laporan berhasil dimuat dari Supabase • ID '+d.id+' • '+pics.length+' foto siap'+(photoErrors.length?' • '+photoErrors.length+' foto gagal: '+photoErrors.map(x=>x.field).join(', '):'');
-if(new URLSearchParams(location.search).get('autoupload')==='1'){
- const uploadButton=$('pdfBtn');uploadButton.click();
-}
 $('pdfBtn').onclick=async()=>{const b=$('pdfBtn');b.disabled=true;b.textContent='Memuat foto...';try{
  const photoImgs=Array.from(document.querySelectorAll('.photo img'));
  const imageResults=await Promise.all(photoImgs.map(img=>img.complete?Promise.resolve(img.naturalWidth>0):new Promise(resolve=>{img.onload=()=>resolve(true);img.onerror=()=>resolve(false);setTimeout(()=>resolve(img.naturalWidth>0),15000)})));
@@ -290,6 +287,11 @@ $('pdfBtn').onclick=async()=>{const b=$('pdfBtn');b.disabled=true;b.textContent=
    const pdf=await worker.outputPdf('blob');
    const blobUrl=URL.createObjectURL(pdf);const link=document.createElement('a');link.href=blobUrl;link.download=pdfOptions.filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(blobUrl),30000);
   }
- }finally{exportClone.remove();}}catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr)}finally{b.disabled=false;b.textContent='Export PDF'}}}catch(e){$('status').textContent='Gagal membuka laporan: '+(e.message||e)}}
+ }finally{exportClone.remove();}}catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr);if(new URLSearchParams(location.search).get('autoupload')==='1'){window.parent.postMessage({type:'SIPOP_PM_PDF_UPLOAD_RESULT',ok:false,report_id:d.id,error:exportErr.message||'Export PDF gagal'},location.origin);}}finally{b.disabled=false;b.textContent='Export PDF'}}}catch(e){$('status').textContent='Gagal membuka laporan: '+(e.message||e);if(new URLSearchParams(location.search).get('autoupload')==='1'){window.parent.postMessage({type:'SIPOP_PM_PDF_UPLOAD_RESULT',ok:false,report_id:new URLSearchParams(location.search).get('id'),error:e.message||'Gagal membuka laporan'},location.origin);}}}
+// Register the click handler above before starting the automatic PDF upload.
+if(new URLSearchParams(location.search).get('autoupload')==='1'){
+ const uploadButton=$('pdfBtn');
+ if(uploadButton) uploadButton.click();
+}
 load();
 </script></body></html>
