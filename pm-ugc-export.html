@@ -248,7 +248,7 @@ async function createProjectReport(r){
  const cover=document.createElement('section');cover.className='ugc-pdf-cover';
  const art=document.createElement('img');art.src='assets/cover_gangguan_fot_repo_asset.jpg';art.alt='Cover laporan operasional SIPOP';cover.appendChild(art);
  const copy=document.createElement('div');copy.className='ugc-cover-copy';
- copy.innerHTML='<div class="ugc-brand">DANANTARA INDONESIA&nbsp;&nbsp; | &nbsp;&nbsp;PLN ICON PLUS</div><div class="ugc-kicker">LAPORAN OPERASIONAL PROJECT</div><h1>PROJECT UGC</h1><div class="ugc-sub">Laporan pelaksanaan relokasi dan penataan jalur jaringan fiber optik</div>';cover.appendChild(copy);
+ copy.innerHTML='<div class="ugc-kicker">LAPORAN OPERASIONAL PROJECT</div><h1>PROJECT UGC</h1><div class="ugc-sub">Laporan pelaksanaan relokasi dan penataan jalur jaringan fiber optik</div>';cover.appendChild(copy);
  const meta=document.createElement('div');meta.className='ugc-meta';
  [['NAMA PROJECT',r.nama_project||'-'],['AREA / LOKASI',r.area||'-'],['TANGGAL PELAKSANAAN',r.tanggal_pelaksanaan||'-']].forEach(([k,v])=>{const x=document.createElement('div');x.innerHTML='<b>'+safe(k)+'</b><span>'+safe(v)+'</span>';meta.appendChild(x)});cover.appendChild(meta);
  const foot=document.createElement('div');foot.className='ugc-foot';foot.textContent='SIPOP • OPERASIONAL ISP | HAR JAKARTA TIMUR';cover.appendChild(foot);host.appendChild(cover);
@@ -373,10 +373,9 @@ async function downloadProjectPptx(){
   const pptx=new window.PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.author='SIPOP HAR JAKARTA TIMUR';pptx.subject='Laporan Project UGC';pptx.title='Report Project UGC - '+(r.nama_project||'SIPOP');pptx.company='PLN Icon Plus';pptx.lang='id-ID';pptx.theme={headFontFace:'Aptos Display',bodyFontFace:'Aptos',lang:'id-ID'};
   const cover=pptx.addSlide();cover.background={color:'06315F'};
   cover.addShape(pptx.ShapeType.rect,{x:0,y:5.8,w:13.333,h:1.7,fill:{color:'075C91',transparency:8},line:{color:'075C91',transparency:100}});
-  pptxText(cover,'DANANTARA INDONESIA  |  PLN ICON PLUS',.8,.7,8,.4,{fontSize:16,bold:true,color:'0875A9'});
-  pptxText(cover,'LAPORAN OPERASIONAL PROJECT',.8,2.0,7,.35,{fontSize:13,bold:true,color:'FFDF36'});
-  pptxText(cover,'PROJECT UGC',.8,2.45,9,1.0,{fontSize:38,bold:true,color:'FFFFFF'});
-  pptxText(cover,'Relokasi dan penataan jalur jaringan fiber optik',.8,3.55,8,.5,{fontSize:18,bold:true,color:'FFFFFF'});
+  pptxText(cover,'LAPORAN OPERASIONAL PROJECT',.8,.85,7,.35,{fontSize:13,bold:true,color:'FFDF36'});
+  pptxText(cover,'PROJECT UGC',.8,1.3,9,1.0,{fontSize:38,bold:true,color:'FFFFFF'});
+  pptxText(cover,'Relokasi dan penataan jalur jaringan fiber optik',.8,2.4,8,.5,{fontSize:18,bold:true,color:'FFFFFF'});
   [['NAMA PROJECT',r.nama_project],['AREA / LOKASI',r.area],['TANGGAL',r.tanggal_pelaksanaan]].forEach((v,i)=>{const x=.8+i*4.15;pptxText(cover,v[0],x,6.05,3.8,.2,{fontSize:8,bold:true,color:'FFDF36'});pptxText(cover,v[1]||'-',x,6.35,3.8,.55,{fontSize:13,bold:true,color:'FFFFFF'});});
   const summary=pptxBase(pptx,'IDENTITAS PROJECT','RINGKASAN PEKERJAAN');
   const fields=[['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],['Area / Lokasi',r.area],['Tanggal Permintaan',r.tanggal_permintaan],['Tanggal Pelaksanaan',r.tanggal_pelaksanaan],['Target Selesai',r.target_selesai],['Pelaksana',r.nama_pelaksana],['Status Project',r.status_project],['Jalur Lama',r.jalur_lama],['Alasan Relokasi',r.alasan_relocasi]].filter(x=>x[1]);
