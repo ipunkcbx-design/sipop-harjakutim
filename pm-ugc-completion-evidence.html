@@ -15,16 +15,17 @@
 <script>
 const URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e',BUCKET='pm-ugc-dokumentasi';
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const id=new URLSearchParams(location.search).get('id'),$=x=>document.getElementById(x);let user=null;
+const id=new URLSearchParams(location.search).get('id'),$=x=>document.getElementById(x);let user=null,userRole=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function load(){if(!id)throw Error('ID project tidak ditemukan.');const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Sesi SIPOP tidak aktif. Login ulang melalui halaman utama.');user=session.user;
+const {data:access,error:ae}=await sb.from('sipop_user_access').select('role,is_active').eq('email',user.email).eq('is_active',true).maybeSingle();if(ae)throw ae;userRole=String(access?.role||'').toLowerCase();if(!['admin','technician'].includes(userRole))throw Error('Akun tidak memiliki akses SIPOP aktif.');
 const {data:p,error:pe}=await sb.from('trx_pm_ugc_reports').select('nama_project,area').eq('id',id).single();if(pe)throw pe;
 $('project').textContent=p.nama_project||p.area||'Project UGC';$('back').href='pm-ugc-detail.html?id='+encodeURIComponent(id);
 const {data,error}=await sb.from('trx_pm_ugc_completion_evidence').select('*').eq('report_id',id).order('created_at',{ascending:false});if(error)throw error;
 $('gallery').innerHTML='';$('count').textContent=data.length+' foto';
 for(const x of data){const {data:signed,error:se}=await sb.storage.from(BUCKET).createSignedUrl(x.storage_path,3600);if(se)continue;
 const card=document.createElement('article');card.className='rounded-xl border border-slate-200 overflow-hidden bg-white';
-card.innerHTML='<a href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener"><img src="'+esc(signed.signedUrl)+'" alt="'+esc(x.caption||x.kategori)+'" class="w-full aspect-[4/3] object-cover"></a><div class="p-2 space-y-1"><div class="text-xs font-extrabold text-sky-900">'+esc(x.kategori)+'</div><p class="text-xs text-slate-600">'+esc(x.caption||'Tanpa keterangan')+'</p><p class="text-[10px] text-slate-400">'+new Date(x.created_at).toLocaleString('id-ID')+'</p><button data-id="'+x.id+'" data-path="'+esc(x.storage_path)+'" class="text-xs font-bold text-rose-600">Hapus foto</button></div>';
+card.innerHTML='<a href="'+esc(signed.signedUrl)+'" target="_blank" rel="noopener"><img src="'+esc(signed.signedUrl)+'" alt="'+esc(x.caption||x.kategori)+'" class="w-full aspect-[4/3] object-cover"></a><div class="p-2 space-y-1"><div class="text-xs font-extrabold text-sky-900">'+esc(x.kategori)+'</div><p class="text-xs text-slate-600">'+esc(x.caption||'Tanpa keterangan')+'</p><p class="text-[10px] text-slate-400">'+new Date(x.created_at).toLocaleString('id-ID')+'</p>'+(userRole==='admin'?'<button data-id="'+x.id+'" data-path="'+esc(x.storage_path)+'" class="text-xs font-bold text-rose-600">Hapus foto</button>':'')+'</div>';
 $('gallery').appendChild(card);
 }
 $('status').textContent='Dokumentasi berhasil dimuat.'}
@@ -38,6 +39,6 @@ if(db){await sb.storage.from(BUCKET).remove([path]);throw db}
 $('files').value='';$('status').textContent='Upload selesai.';await load();
 }catch(e){$('status').textContent='Upload gagal: '+e.message}finally{btn.disabled=false}};
 $('gallery').addEventListener('click',async e=>{const b=e.target.closest('button[data-id]');if(!b)return;if(!confirm('Hapus foto dokumentasi ini?'))return;b.disabled=true;
-try{const {error:st}=await sb.storage.from(BUCKET).remove([b.dataset.path]);if(st)throw st;const {error:db}=await sb.from('trx_pm_ugc_completion_evidence').delete().eq('id',b.dataset.id);if(db)throw db;await load()}catch(err){$('status').textContent='Gagal menghapus: '+err.message;b.disabled=false}});
+try{const {error:db}=await sb.from('trx_pm_ugc_completion_evidence').delete().eq('id',b.dataset.id);if(db)throw db;const {error:st}=await sb.storage.from(BUCKET).remove([b.dataset.path]);if(st){$('status').textContent='Catatan foto terhapus, tetapi file Storage belum terhapus. Hubungi Admin untuk pembersihan: '+st.message;await load();return}await load()}catch(err){$('status').textContent='Gagal menghapus: '+err.message;b.disabled=false}});
 load().catch(e=>$('status').textContent=e.message);
 </script></body></html>
