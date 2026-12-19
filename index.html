@@ -4726,7 +4726,46 @@ WHERE tanggal_open IS NULL;</pre>
     function exportPmPdf(){
       const year=document.getElementById('pmYearFilter').value,content=document.getElementById('pmPdfReport').innerHTML,w=window.open('','_blank');
       if(!w){showToast('Izinkan pop-up untuk ekspor PDF');return;}
-      w.document.write('<html><head><title>Laporan PM ISP '+year+'</title><style>body{font-family:Arial;padding:20px;color:#172033}h1{font-size:20px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid>div,.bg-white{border:1px solid #ddd;padding:10px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:10px}td,th{border:1px solid #ddd;padding:5px;text-align:left}th{background:#eee}.text-xs{font-size:11px}.text-2xl{font-size:22px;font-weight:bold}.space-y-4>*{margin-bottom:12px}@page{size:A4 landscape;margin:12mm}\n\n  </style></head><body><h1>Dashboard Monitoring PM ISP HARJAKUTIM - '+year+'</h1><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p>'+content+'</body></html>');
+      w.document.write('<html><head><title>Laporan PM ISP '+year+'</title><style>body{font-family:Arial;padding:20px;color:#172033}h1{font-size:20px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid>div,.bg-white{border:1px solid #ddd;padding:10px;border-radius:8px}table{width:100%;border-collapse:collapse;font-size:10px}td,th{border:1px solid #ddd;padding:5px;text-align:left}th{background:#eee}.text-xs{font-size:11px}.text-2xl{font-size:22px;font-weight:bold}.space-y-4>*{margin-bottom:12px}@page{size:A4 landscape;margin:12mm}\n\n  
+    /* SIPOP menu: use the committed illustrated icon sprite.
+       This is navigation-only CSS; authentication and Google sign-in are untouched. */
+    #sidebar nav .sipop-image-icon {
+      background-image:url("./sipop-menu-icons.svg") !important;
+      background-repeat:no-repeat !important;
+      background-size:400% 400% !important;
+      background-color:transparent !important;
+      border-radius:0 !important;
+      box-shadow:none !important;
+      font-size:0 !important;
+    }
+    #sidebar nav .sipop-image-icon::before {content:none !important;display:none !important}
+    #sidebar nav .sipop-icon-0 {background-position:0% 0% !important}
+    #sidebar nav .sipop-icon-1 {background-position:33.333% 0% !important}
+    #sidebar nav .sipop-icon-2 {background-position:66.667% 0% !important}
+    #sidebar nav .sipop-icon-3 {background-position:100% 0% !important}
+    #sidebar nav .sipop-icon-4 {background-position:0% 33.333% !important}
+    #sidebar nav .sipop-icon-5 {background-position:33.333% 33.333% !important}
+    #sidebar nav .sipop-icon-6 {background-position:66.667% 33.333% !important}
+    #sidebar nav .sipop-icon-7 {background-position:100% 33.333% !important}
+    #sidebar nav .sipop-icon-8 {background-position:0% 66.667% !important}
+    #sidebar nav .sipop-icon-9 {background-position:33.333% 66.667% !important}
+    #sidebar nav .sipop-icon-10 {background-position:66.667% 66.667% !important}
+    #sidebar nav .sipop-icon-11 {background-position:100% 66.667% !important}
+    #sidebar nav .sipop-icon-12 {background-position:0% 100% !important}
+    @media (max-width:1023px) {
+      #sidebar nav .sipop-image-icon {
+        width:58px !important;height:58px !important;min-width:58px !important;
+        flex:0 0 58px !important;background-size:400% 400% !important;
+      }
+    }
+    @media (min-width:1024px) {
+      #sidebar nav .sipop-image-icon {
+        width:36px !important;height:36px !important;min-width:36px !important;
+        flex:0 0 36px !important;background-size:400% 400% !important;
+      }
+    }
+
+  </style></head><body><h1>Dashboard Monitoring PM ISP HARJAKUTIM - '+year+'</h1><p>Dicetak '+new Date().toLocaleString('id-ID')+'</p>'+content+'</body></html>');
       w.document.close();w.focus();setTimeout(()=>w.print(),500);
     }
 
