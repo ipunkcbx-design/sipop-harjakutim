@@ -4713,33 +4713,7 @@ WHERE tanggal_open IS NULL;</pre>
       });
       return rows;
     }
-    async function syncSubmittedPmTickets(){
-      const session=appState.authSession||{},sb=appState.supabaseClient;
-      if(String(session.role||'').toLowerCase()!=='admin'||!sb||window.__sipopPmStatusSyncRunning)return;
-      window.__sipopPmStatusSyncRunning=true;
-      try{
-        const tickets=appState.data.pm_schedule||[],reports=appState.data.trx_form_bb||[];
-        for(const ticket of tickets){
-          if(String(ticket.ticket_status||'').toUpperCase()!=='SUBMITTED')continue;
-          const report=reports.find(r=>String(r.ticket_id||'')===String(ticket.id));
-          if(!report)continue;
-          const executed=report.tanggal_pelaksanaan?new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(report.tanggal_pelaksanaan)):null;
-          const needsStatus=String(ticket.status||'').toUpperCase()!=='DONE';
-          const needsDate=!!executed&&String(ticket.tanggal_realisasi||'').slice(0,10)!==executed;
-          if(!needsStatus&&!needsDate)continue;
-          const patch={status:'DONE',updated_at:new Date().toISOString()};
-          if(executed)patch.tanggal_realisasi=executed;
-          const result=await sb.from('pm_schedule').update(patch).eq('id',ticket.id).eq('ticket_status','SUBMITTED').select().single();
-          if(result.error){console.warn('Sinkronisasi status PM tertunda untuk tiket '+ticket.no_wo+':',result.error);continue;}
-          const index=tickets.findIndex(x=>String(x.id)===String(ticket.id));
-          if(index>=0)tickets[index]=result.data;
-        }
-        renderPmDetailRows();
-      }catch(err){console.warn('Sinkronisasi status PM:',err);}
-      finally{window.__sipopPmStatusSyncRunning=false;}
-    }
     function renderPmDashboard(){
-      syncSubmittedPmTickets();
       const year=Number(document.getElementById('pmYearFilter')?.value||2026);
       const rows=pmGetYearRows(year);
       const done=rows.filter(pmIsDone).length;
