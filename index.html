@@ -1777,6 +1777,17 @@
       }
     }
 
+
+/* PM OSP/Ritel menu illustrations: limited to the two new tiles. */
+@media (max-width:1023px) {
+ #sidebar nav .pm-module-illustration{width:42px!important;height:42px!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0 auto!important;background:transparent!important;border:0!important;border-radius:0!important}
+ #sidebar nav .pm-module-illustration svg{width:42px!important;height:42px!important;fill:initial!important;stroke:initial!important;stroke-width:initial!important}
+}
+@media (min-width:1024px) {
+ #sidebar nav .pm-module-illustration{width:34px!important;height:34px!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 34px!important;background:transparent!important}
+ #sidebar nav .pm-module-illustration svg{width:34px!important;height:34px!important;fill:initial!important;stroke:initial!important;stroke-width:initial!important}
+}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -1955,8 +1966,8 @@
                 <li><button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-7" aria-hidden="true"></span><span class="pm-app-label">Uji Kapasitas Baterai</span><span class="pm-app-badge-slot"></span></button></li>
                 <li><button onclick="navigate('temuan')" data-nav="temuan" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-8" aria-hidden="true"></span><span class="pm-app-label">Temuan &amp; TL</span><span id="navTemuanBadge" class="pm-app-badge pm-app-badge-soft">64</span></button></li>
                 <li class="pm-app-section"><div>PM OSP &amp; Ritel</div></li>
-                <li><button onclick="navigate('pmosp')" data-nav="pmosp" class="nav-item pm-app-tile w-full"><span class="pm-app-label">PM OSP Backbone &amp; Corporate</span></button></li>
-                <li><button onclick="navigate('pmritel')" data-nav="pmritel" class="nav-item pm-app-tile w-full"><span class="pm-app-label">PM Ritel OLT – FDT – FAT</span></button></li>
+                <li><button onclick="navigate('pmosp')" data-nav="pmosp" class="nav-item pm-app-tile w-full"><span class="pm-app-icon pm-module-illustration" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="30" rx="9" fill="#e8f5ff" stroke="#2c86c9" stroke-width="2"/><path d="M11 24h8l4-7 5 14 4-7h5" fill="none" stroke="#1472c8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="24" r="3" fill="#f6b83f" stroke="#b7791f"/><circle cx="37" cy="24" r="3" fill="#34b47b" stroke="#16835a"/><path d="M14 8V5m20 3V5" stroke="#f3b83f" stroke-width="3" stroke-linecap="round"/></svg></span><span class="pm-app-label">PM OSP Backbone &amp; Corporate</span></button></li>
+                <li><button onclick="navigate('pmritel')" data-nav="pmritel" class="nav-item pm-app-tile w-full"><span class="pm-app-icon pm-module-illustration" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="5" width="36" height="17" rx="5" fill="#e6f3ff" stroke="#2582c6" stroke-width="2"/><path d="M13 11h22M13 16h14" stroke="#2582c6" stroke-width="2" stroke-linecap="round"/><path d="M24 22v7M11 29h26M11 29v7m13-7v7m13-7v7" fill="none" stroke="#2582c6" stroke-width="2.5" stroke-linecap="round"/><rect x="6" y="36" width="10" height="7" rx="2" fill="#f4c15b" stroke="#c58a25"/><rect x="19" y="36" width="10" height="7" rx="2" fill="#8bd5b3" stroke="#26966b"/><rect x="32" y="36" width="10" height="7" rx="2" fill="#8dc9f2" stroke="#267cb7"/></svg></span><span class="pm-app-label">PM Ritel OLT – FDT – FAT</span></button></li>
                 <li class="pm-app-section"><div>Operasional lainnya</div></li>
                 <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-9" aria-hidden="true"></span><span class="pm-app-label">PM UGC</span><span class="pm-app-badge-slot"></span></button></li>
                 <li><button onclick="navigate('harian')" data-nav="harian" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-10" aria-hidden="true"></span><span class="pm-app-label">Report Harian</span><span class="pm-app-badge-slot"></span></button></li>
