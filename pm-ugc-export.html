@@ -101,7 +101,7 @@ body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justi
 /* Foto dokumentasi: pertahankan rasio asli, tanpa crop dan tanpa tinggi paksa. */
 .ugc-photo-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto!important;align-items:start!important;gap:12px!important;max-height:none!important;height:auto!important;overflow:visible!important}
 .ugc-photo-card{height:auto!important;min-height:0!important;display:flex;flex-direction:column;align-self:start!important;overflow:visible!important;break-inside:avoid!important;page-break-inside:avoid!important}
-.ugc-photo-card img{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:250px!important;object-fit:contain!important;object-position:center!important;background:#edf2f7}
+.ugc-photo-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important}.ugc-photo-card img{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:190px!important;min-width:0!important;min-height:0!important;object-fit:contain!important;object-position:center center!important;flex:0 0 auto!important;background:transparent!important;margin:0 auto!important}
 .ugc-photo-card figcaption{flex:0 0 auto!important;overflow-wrap:anywhere!important;white-space:normal!important}
 .ugc-photo-missing{height:120px;display:grid;place-items:center;background:#f1f5f9;color:#9f1239;font-size:12px}
 .ugc-photo-missing{height:160px;display:grid;place-items:center;background:#f1f5f9;color:#9f1239;font-size:12px}
@@ -289,7 +289,7 @@ async function createProjectReport(r){
       await new Promise((resolve)=>{if(img.complete&&img.naturalWidth){resolve();return;}img.onload=()=>resolve();img.onerror=()=>resolve();setTimeout(resolve,12000)});
       let pptxPhotoData=null;try{pptxPhotoData=await imageUrlAsData(signed.signedUrl)}catch(photoFetchError){console.warn('Foto tetap tampil di PDF, tetapi tidak dapat disematkan ke PPTX:',photo.storage_path,photoFetchError)}
       window.ugcPptxPhotos.push({kategori:photo.kategori,caption:photo.caption,url:signed.signedUrl,data:pptxPhotoData,width:img.naturalWidth||0,height:img.naturalHeight||0});
-      if(img.naturalWidth&&img.naturalHeight){img.style.width='100%';img.style.height='auto';img.style.maxHeight='250px';img.dataset.originalRatio=(img.naturalWidth/img.naturalHeight).toFixed(5);}
+      if(img.naturalWidth&&img.naturalHeight){img.style.width='auto';img.style.height='auto';img.style.maxWidth='100%';img.style.maxHeight='190px';img.style.objectFit='contain';img.style.objectPosition='center';img.dataset.originalRatio=(img.naturalWidth/img.naturalHeight).toFixed(5);img.setAttribute('width',String(img.naturalWidth));img.setAttribute('height',String(img.naturalHeight));}
       if(!img.naturalWidth){img.removeAttribute('src');img.alt='Foto gagal dimuat: '+(photo.caption||photo.storage_path);const msg=document.createElement('span');msg.className='ugc-photo-missing';msg.textContent='Foto tidak dapat dimuat';card.insertBefore(msg,cap);}
      }catch(photoError){console.warn('Foto dokumentasi tidak termuat:',photo.storage_path,photoError);const msg=document.createElement('span');msg.className='ugc-photo-missing';msg.textContent='Foto tidak dapat dimuat';card.insertBefore(msg,cap);}
     }
