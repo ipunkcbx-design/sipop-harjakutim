@@ -133,3 +133,15 @@ This audit did not:
 **Authentication and authorization gate: OPEN / NOT YET PASSED.**
 
 The database policy configuration has been inspected, but real browser login and role-based UI regression evidence is still required. Do not declare SIPOP V1 stable or deploy an auth-related change until the P0 tests are executed and pass.
+
+
+## 8. User-reported test evidence update — 2026-12-19
+
+The user reported that Google Admin login succeeded and the dashboard appeared normal.
+
+| Test ID | Test | Result | Evidence / note |
+|---|---|---|---|
+| AUTH-01 | Login page loads | PASS (user-reported) | User proceeded through Admin login; separate screenshot/build details not supplied. |
+| AUTH-02 | Admin Google login | PASS (user-reported) | User confirmed: “login admin berhasil dan normal”. |
+
+Scope limitation: this report supports the Admin login path and normal dashboard appearance for the user's test session only. It does not establish Technician login, inactive-account denial, refresh/deep-link persistence, logout/browser-back protection, or full role-to-RLS agreement. Those tests remain NOT RUN.
