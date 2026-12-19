@@ -251,6 +251,16 @@ function pdfRoutePanel(parent,title,points){
  parent.appendChild(panel);return map;
 }
 function normalizeUpdateObjects(u){return (u?.ringkasan?.objects||[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek}));}
+function updatePayload(u){let p=u?.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}return p&&typeof p==='object'?p:{};}
+function isCutoverUpdate(u){
+ const p=updatePayload(u),s=p.summary||{};
+ const stage=String(p.tahap||p.stage||'').toLowerCase().replace(/[\s_-]/g,'');
+ const job=String(p.job||s.pekerjaan||'').toLowerCase();
+ const activityLines=[...(Array.isArray(s.aktivitas_harian)?s.aktivitas_harian:[]),String(s.cut_over||''),String(u?.raw_whatsapp||'')].join(' ');
+ const hasPositiveProgress=[...activityLines.matchAll(/cut\s*over[^|\n]*?(\d+(?:[.,]\d+)?)\s*%/ig)].some(m=>Number(m[1].replace(',','.'))>0);
+ return stage==='cutover'||/cut\s*over|cutover/i.test(job)||hasPositiveProgress;
+}
+function isProcessUpdate(u){return !isCutoverUpdate(u);}
 async function createProjectReport(r){
  showPdfLoading('CREATING PDF','Menyusun halaman laporan, peta, dan dokumentasi foto...');
  try{
@@ -258,7 +268,7 @@ async function createProjectReport(r){
  if(!area||!toolbar)throw new Error('Area preview PDF tidak ditemukan.');
  const d=window.ugcPdfData||{};
  const objects=d.objects||[],survey=d.surveyItems||[],updates=d.updates||[],asbuilt=d.asbuiltItems||[];
- const cutovers=updates.filter(u=>{const p=u.ringkasan||{},sum=p.summary||{},stage=String(p.tahap||p.stage||'').toLowerCase().replace(/[ _-]/g,''),job=String(p.job||sum.pekerjaan||'').toLowerCase(),acts=Array.isArray(sum.aktivitas_harian)?sum.aktivitas_harian.join(' '):'';return stage==='cutover'||job.includes('cut over')||job.includes('cutover')||/cut\s*over\s*[:：]\s*\d+\s*%/i.test(acts)||/cut\s*over\s*[:：]\s*\d+\s*%/i.test(String(u.raw_whatsapp||''));});
+ const cutovers=updates.filter(isCutoverUpdate);
  const finalPoints=asbuilt.length?asbuilt:objects;
  if(ugcPdfHost)ugcPdfHost.remove();
  const host=document.createElement('div');host.className='ugc-pdf-export';host.id='ugcPdfPreview';
@@ -401,9 +411,9 @@ async function downloadProjectPptx(){
   fields.forEach((f,i)=>{const col=i%3,row=Math.floor(i/3),x=.65+col*4.15,y=1.45+row*.92;summary.addShape(pptx.ShapeType.roundRect,{x,y,w:3.85,h:.72,rectRadius:.05,fill:{color:'EFF6FB'},line:{color:'D9E5EF',width:.5}});pptxText(summary,f[0].toUpperCase(),x+.12,y+.08,3.6,.16,{fontSize:7,bold:true,color:'60778C'});pptxText(summary,f[1],x+.12,y+.29,3.6,.32,{fontSize:11,bold:true,color:'143A5E'});});
   if(r.catatan_umum)pptxText(summary,'Catatan: '+r.catatan_umum,.7,5.85,11.8,.55,{fontSize:10,color:'52677D'});
   pptxRouteSlide(pptx,'TAHAP 1 • FLOW SURVEY EXISTING',d.surveyItems||[]);
-  const nonCut=(d.updates||[]).filter(u=>{const p=u.ringkasan||{},sum=p.summary||{},st=String(p.tahap||p.stage||'').toLowerCase().replace(/[ _-]/g,''),job=String(p.job||sum.pekerjaan||'').toLowerCase();return st!=='cutover'&&!job.includes('cut over')&&!job.includes('cutover');});
+  const nonCut=(d.updates||[]).filter(isProcessUpdate);
   nonCut.forEach((u,i)=>{const p=u.ringkasan||{},list=p.objects||[];pptxRouteSlide(pptx,'TAHAP 2 • UPDATE '+(u.tanggal_update||('HARI '+(i+1))),list.map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m})));});
-  const cuts=(d.updates||[]).filter(u=>{const p=u.ringkasan||{},sum=p.summary||{},st=String(p.tahap||p.stage||'').toLowerCase().replace(/[ _-]/g,''),job=String(p.job||sum.pekerjaan||'').toLowerCase(),acts=Array.isArray(sum.aktivitas_harian)?sum.aktivitas_harian.join(' '):'';return st==='cutover'||job.includes('cut over')||job.includes('cutover')||/cut\s*over\s*[:：]\s*\d+\s*%/i.test(acts);});
+  const cuts=(d.updates||[]).filter(isCutoverUpdate);
   const cutPoints=cuts.flatMap(u=>(u.ringkasan?.objects||[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status})));
   pptxRouteSlide(pptx,'TAHAP 3 • FLOW CUT OVER',cutPoints.length?cutPoints:(d.objects||[]));
   pptxRouteSlide(pptx,'TAHAP 4 • FLOW AS-BUILT',d.asbuiltItems?.length?d.asbuiltItems:(d.objects||[]));
@@ -489,7 +499,7 @@ async function load(){
  const cutover=actionLink('pm-ugc-cutover.html?id='+encodeURIComponent(id),'Edit Tahap 3 • Cut Over',actionClass+' border-violet-200 bg-violet-50 text-violet-800');
  const completion=actionLink('pm-ugc-completion.html?id='+encodeURIComponent(id),'Edit Tahap 4 • Penyelesaian',actionClass+' border-amber-200 bg-amber-50 text-amber-800');
  const evidence=actionLink('pm-ugc-completion-evidence.html?id='+encodeURIComponent(id),'Dokumentasi Foto Akhir',actionClass+' border-emerald-200 bg-emerald-50 text-emerald-800');
- const pdf=document.createElement('button');pdf.type='button';pdf.className=actionClass+' border-slate-200 bg-slate-900 text-white';pdf.textContent='Create Report Project';pdf.onclick=()=>createProjectReport(r);
+ const pdf=document.createElement('button');pdf.type='button';pdf.className=actionClass+' border-slate-200 bg-slate-900 text-white';pdf.textContent='Buka Preview PDF';pdf.onclick=()=>createProjectReport(r);
  const close=document.createElement('button');close.type='button';close.className=actionClass+' border-rose-200 bg-rose-50 text-rose-800';close.textContent='Closed Project';
  const stagesComplete=stageFields.every(k=>String(r[k]||'').toLowerCase()==='selesai');close.disabled=!stagesComplete||String(r.status_project||'').toLowerCase()==='closed';close.title=stagesComplete?'Tutup project setelah konfirmasi.':'Selesaikan keempat tahap terlebih dahulu.';
  close.onclick=async()=>{if(!confirm('Tutup project ini? Project akan ditandai Closed dan tidak lagi dianggap aktif.'))return;close.disabled=true;try{const patch={status_project:'Closed',status:'Submitted',submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()};const result=await sb.from('trx_pm_ugc_reports').update(patch).eq('id',id).select('id').maybeSingle();if(result.error)throw result.error;if(!result.data?.id)throw new Error('Tidak ada data yang diperbarui. Periksa izin akses.');el('status').textContent='Project berhasil ditutup.';alert('Project berhasil ditandai Closed.');location.reload();}catch(e){el('status').textContent='Gagal menutup project: '+e.message;alert('Gagal menutup project: '+e.message);close.disabled=false;}};
@@ -521,12 +531,7 @@ async function load(){
  const rows=document.createElement('div');rows.className='space-y-2';objects.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-sm';x.innerHTML='<b>'+(i+1)+'. '+safe(o.jenis_objek)+' • '+safe(o.kode_objek)+'</b><div class="text-slate-500">'+safe(o.lokasi)+'</div><div class="text-xs text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+' • '+safe(o.status)+'</div>';rows.appendChild(x)});base.appendChild(rows);
  const f=document.createElement('div');f.className='mt-2';const fh=document.createElement('div');fh.className='text-xs font-extrabold text-sky-900';fh.textContent='Flow Jalur UGC • Laporan Utama';f.appendChild(fh);renderFlow(f,objects);base.appendChild(f);
  const map=document.createElement('div');map.className='map mt-3';base.appendChild(map);const googleRoute=section('Jalur Google Maps • Objek Utama');renderGoogleMapsRoute(googleRoute,objects);base.appendChild(googleRoute);el('content').appendChild(base);renderMap(map,objects);
- updates.filter(u=>{
-  const p=u.ringkasan||{},s=p.summary||{};
-  const stage=String(p.tahap||p.stage||'').toLowerCase().replaceAll(' ','').replaceAll('_','').replaceAll('-','');
-  const job=String(p.job||s.pekerjaan||'').toLowerCase();
-  return stage!=='cutover'&&!job.includes('cut over')&&!job.includes('cutover');
- }).forEach(u=>{
+ updates.filter(isProcessUpdate).forEach(u=>{
   const payload=u.ringkasan||{},sum=payload.summary||{},list=payload.objects||[];
   const box=section('Update '+dateFmt(u.tanggal_update));box.id='update-'+u.id;const team=document.createElement('p');team.className='text-xs text-slate-600';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');box.appendChild(team);
   const stats=document.createElement('p');stats.className='text-xs text-emerald-800';stats.textContent='Pendataan: '+(sum.pendataan||'—')+' • Penarikan: '+(sum.penarikan_kabel||'—')+' • JB: '+(sum.setting_jb||'—')+' • FAT: '+(sum.setting_fat||'—')+' • '+list.length+' titik objek';box.appendChild(stats);
@@ -550,13 +555,7 @@ async function load(){
  const incidentTitle=document.createElement('h3');incidentTitle.className='font-extrabold text-sm';incidentTitle.textContent='Incident Impact • WhatsApp / ICRM ('+(incidentImpacts||[]).length+' tiket)';incidentBox.appendChild(incidentTitle);
  if((incidentImpacts||[]).length){(incidentImpacts||[]).forEach((x,i)=>{const card=document.createElement('div');card.className='rounded-lg border border-rose-100 bg-rose-50/40 p-3';const title=document.createElement('b');title.className='text-sm';title.textContent=(i+1)+'. '+x.incident_id+' • '+(x.status_tiket||'Open');const desc=document.createElement('p');desc.className='text-xs text-slate-600 whitespace-pre-wrap mt-1';desc.textContent=x.deskripsi||'';card.append(title,desc);incidentBox.appendChild(card)});}else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Belum ada tiket ICRM yang diimpor.';incidentBox.appendChild(p);}
  stage3.appendChild(incidentBox);
- const cutoverUpdates=(updates||[]).filter(u=>{
-  const p=u.ringkasan||{},s=p.summary||{};
-  const stage=String(p.tahap||p.stage||'').toLowerCase().replaceAll(' ','').replaceAll('_','').replaceAll('-','');
-  const job=String(p.job||s.pekerjaan||'').toLowerCase();
-  const activityLines=Array.isArray(s.aktivitas_harian)?s.aktivitas_harian.join(' '):'';
-  return stage==='cutover'||job.includes('cut over')||job.includes('cutover')||/cut\s*over\s*[:：]\s*\d+\s*%/i.test(activityLines)||/cut\s*over\s*[:：]\s*\d+\s*%/i.test(String(u.raw_whatsapp||''));
- });
+ const cutoverUpdates=(updates||[]).filter(isCutoverUpdate);
  const workTitle=document.createElement('h3');workTitle.className='font-extrabold text-sm mt-4';workTitle.textContent='Pelaksanaan Cut Over dari WhatsApp ('+cutoverUpdates.length+' update)';stage3.appendChild(workTitle);
  if(cutoverUpdates.length){cutoverUpdates.forEach(u=>{
   const payload=u.ringkasan||{},sum=payload.summary||{},list=payload.objects||[];
