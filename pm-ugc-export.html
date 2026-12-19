@@ -164,7 +164,7 @@ function renderMap(container,objects){
  if(!window.L){container.textContent='Peta tidak dapat dimuat karena layanan peta belum tersedia. Flow dan data koordinat tetap ditampilkan.';container.className+=' flex items-center justify-center text-sm text-slate-500 p-3';return;}
  const pts=(objects||[]).map(o=>({o,c:pointCoords(o)})).filter(x=>x.c);
  if(!pts.length){container.textContent='Koordinat belum tersedia untuk update ini.';container.className+=' flex items-center justify-center text-sm text-slate-500';return;}
- const map=L.map(container,{scrollWheelZoom:false});container._leaflet_map=map;
+ const map=L.map(container,{scrollWheelZoom:false,zoomSnap:.25,zoomDelta:.5});container._leaflet_map=map;container._ugc_map_points=pts;
  const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map);
  L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.9,attribution:'Labels © Esri'}).addTo(map);
  const ll=pts.map(x=>[x.c.lat,x.c.lng]);
@@ -175,7 +175,7 @@ function renderMap(container,objects){
   L.marker(ll[i]).addTo(map).bindPopup(popup);
  });
  if(ll.length>1)L.polyline(ll,{color:'#0877e0',weight:5,opacity:.95}).addTo(map);
- map.fitBounds(ll,{padding:[28,28]});
+ const bounds=L.latLngBounds(ll);container._ugc_map_bounds=bounds;map.fitBounds(bounds,{paddingTopLeft:[64,64],paddingBottomRight:[64,64],maxZoom:16,animate:false});
 }
 function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
 function renderGoogleMapsRoute(container,points){
@@ -301,7 +301,7 @@ async function createProjectReport(r){
  area.replaceChildren(host);ugcPdfHost=host;
  // Ensure all Leaflet maps are measured after the preview is visible.
  await new Promise(resolve=>setTimeout(resolve,500));
- [...host.querySelectorAll('.ugc-slide-map')].forEach(m=>{if(m._leaflet_map){try{m._leaflet_map.invalidateSize({animate:false})}catch(e){}}});
+ [...host.querySelectorAll('.ugc-slide-map')].forEach(m=>{if(m._leaflet_map){try{const map=m._leaflet_map;map.invalidateSize({animate:false});if(m._ugc_map_bounds&&m._ugc_map_bounds.isValid())map.fitBounds(m._ugc_map_bounds,{paddingTopLeft:[64,64],paddingBottomRight:[64,64],maxZoom:16,animate:false});}catch(e){console.warn('Peta gagal menyesuaikan seluruh titik:',e)}}});
  toolbar.classList.remove('hidden');
  el('status').textContent='Preview laporan siap • flow, peta, dan seluruh dokumentasi dimuat.';
 }
