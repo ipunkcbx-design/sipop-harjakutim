@@ -251,7 +251,7 @@ function pdfRoutePanel(parent,title,points){
  const map=document.createElement('div');map.className='ugc-slide-map';panel.appendChild(map);renderMap(map,valid);
  parent.appendChild(panel);return map;
 }
-function normalizeUpdateObjects(u){return (u?.ringkasan?.objects||[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek}));}
+function normalizeUpdateObjects(u){const p=updatePayload(u);return (Array.isArray(p.objects)?p.objects:[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m}));}
 function updatePayload(u){let p=u?.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}return p&&typeof p==='object'?p:{};}
 function isCutoverUpdate(u){
  const p=updatePayload(u),s=p.summary||{};
@@ -270,6 +270,7 @@ async function createProjectReport(r){
  const d=window.ugcPdfData||{};
  const objects=d.objects||[],survey=d.surveyItems||[],updates=d.updates||[],asbuilt=d.asbuiltItems||[];
  const cutovers=updates.filter(isCutoverUpdate);
+ const processUpdates=updates.filter(isProcessUpdate);
  const finalPoints=asbuilt.length?asbuilt:objects;
  if(ugcPdfHost)ugcPdfHost.remove();
  const host=document.createElement('div');host.className='ugc-pdf-export';host.id='ugcPdfPreview';
@@ -286,9 +287,11 @@ async function createProjectReport(r){
  pdfGrid(p2.body,[['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],['Area / Lokasi',r.area],['Tanggal Permintaan',r.tanggal_permintaan?dateFmt(r.tanggal_permintaan):''],['Tanggal Pelaksanaan',r.tanggal_pelaksanaan?dateFmt(r.tanggal_pelaksanaan):''],['Target Selesai',r.target_selesai?dateFmt(r.target_selesai):''],['Pelaksana',r.nama_pelaksana],['Status Project',r.status_project],['Jalur Lama',r.jalur_lama],['Alasan Relokasi',r.alasan_relocasi]]);
  if(r.catatan_umum){const n=document.createElement('p');n.className='ugc-slide-note';n.textContent=r.catatan_umum;p2.body.appendChild(n)}host.appendChild(p2.page);
  // 3. Stage 2 survey: only route flow and map.
- const p3=pdfPage('TAHAP 2 • HASIL SURVEY');pdfHeading(p3.body,'Flow Jalur Hasil Survey','Jalur existing / hasil survey lapangan • '+survey.length+' titik');
+ const p3=pdfPage('TAHAP 1 • SURVEY JALUR EXISTING');pdfHeading(p3.body,'Flow Jalur Hasil Survey','Jalur existing / hasil survey lapangan • '+survey.length+' titik');
  pdfRoutePanel(p3.body,'FLOW JALUR & PETA SURVEY',survey);host.appendChild(p3.page);
- // 4. Stage 3 cutover: show only cutover flow and map.
+ // 4. Stage 2 process: include each non-cutover daily work update and its object flow.
+ if(processUpdates.length){processUpdates.forEach((u,i)=>{const payload=updatePayload(u),sum=payload.summary||{},list=normalizeUpdateObjects(u);const page=pdfPage('TAHAP 2 • PROSES PEKERJAAN');pdfHeading(page.body,'Update Proses • '+dateFmt(u.tanggal_update),(u.tim_pelaksana||'Tim pelaksana tidak dicatat')+' • '+(payload.job||sum.pekerjaan||'Pekerjaan lapangan'));pdfGrid(page.body,[['Jam Mulai',u.jam_mulai],['Jam Selesai',u.jam_selesai],['Jumlah Objek',list.length+' titik'],['Cut Over',sum.cut_over||'Belum dilakukan']]);if(Array.isArray(sum.aktivitas_harian)&&sum.aktivitas_harian.length){const activity=document.createElement('div');activity.className='ugc-slide-note';activity.innerHTML='<b>Ringkasan Pelaksanaan</b>'+sum.aktivitas_harian.map(x=>'<div>• '+safe(x)+'</div>').join('');page.body.appendChild(activity);}if(list.length)pdfRoutePanel(page.body,'FLOW OBJEK PROSES HARIAN',list);else{const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Objek/titik untuk update ini belum dicatat.';page.body.appendChild(note);}host.appendChild(page.page);});}else{const page=pdfPage('TAHAP 2 • PROSES PEKERJAAN');pdfHeading(page.body,'Update Proses','Belum ada update pekerjaan harian non-cutover.');host.appendChild(page.page);}
+ // 5. Stage 3 cutover: show only cutover flow and map.
  const p4=pdfPage('TAHAP 3 • HASIL CUTOVER');pdfHeading(p4.body,'Flow Jalur Hasil Cut Over','Tahap akhir pemindahan layanan • '+cutovers.length+' update cutover');
  const cutPoints=cutovers.flatMap(normalizeUpdateObjects);
  pdfRoutePanel(p4.body,'FLOW JALUR & PETA CUT OVER',cutPoints.length?cutPoints:objects);host.appendChild(p4.page);
