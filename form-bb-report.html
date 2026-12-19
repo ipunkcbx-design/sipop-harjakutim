@@ -251,6 +251,9 @@ if(!pics.length)html+='<section class="page"><div class="pagehead"></div><h2 cla
 const teamName=d.nama_pelaksana||'Tim Pelaksana PM ISP';
 html+='<section class="page endcover-bb"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Artwork penutup laporan operasional"><div class="cover-shade"></div><div class="end-content"><h2>TERIMA KASIH</h2><p class="end-sub">SIPOP • HARJAKUTIM | LAPORAN PREVENTIVE MAINTENANCE ISP</p><div class="end-meta"><div><b>NOMOR WO</b><span>'+esc(woName)+'</span></div><div><b>TANGGAL PELAKSANAAN</b><span>'+esc(reportDate)+'</span></div><div><b>NAMA POP</b><span>'+esc(popName)+'</span></div><div style="grid-column:1/-1"><b>PELAKSANA</b><span>'+esc(teamName)+'</span></div></div></div><div class="end-foot"><span>PLN ICON PLUS • SIPOP HARJAKUTIM</span><span>DOKUMEN OPERASIONAL INTERNAL • ID '+esc(d.id)+'</span></div></section>';$('report').innerHTML=html;
 $('status').textContent='Laporan berhasil dimuat dari Supabase • ID '+d.id+' • '+pics.length+' foto siap'+(photoErrors.length?' • '+photoErrors.length+' foto gagal: '+photoErrors.map(x=>x.field).join(', '):'');
+if(new URLSearchParams(location.search).get('autoupload')==='1'){
+ const uploadButton=$('pdfBtn');uploadButton.click();
+}
 $('pdfBtn').onclick=async()=>{const b=$('pdfBtn');b.disabled=true;b.textContent='Memuat foto...';try{
  const photoImgs=Array.from(document.querySelectorAll('.photo img'));
  const imageResults=await Promise.all(photoImgs.map(img=>img.complete?Promise.resolve(img.naturalWidth>0):new Promise(resolve=>{img.onload=()=>resolve(true);img.onerror=()=>resolve(false);setTimeout(()=>resolve(img.naturalWidth>0),15000)})));
@@ -266,7 +269,27 @@ $('pdfBtn').onclick=async()=>{const b=$('pdfBtn');b.disabled=true;b.textContent=
  try{
   const cloneImages=Array.from(exportClone.querySelectorAll('img'));
   await Promise.all(cloneImages.map(async img=>{if(img.complete&&img.naturalWidth>0)return;await new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,15000)});}));
-  await html2pdf().set({margin:0,filename:('Report PM ISP Online - '+safeFilePart(d.no_wo||'Tanpa-NO-WO')+' - '+safeFilePart(reportDate)+' - '+safeFilePart(popName)+'.pdf'),image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'px',format:[1280,720],orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy']}}).from(exportClone).save();
+  const pdfOptions={margin:0,filename:('Report PM ISP Online - '+safeFilePart(d.no_wo||'Tanpa-NO-WO')+' - '+safeFilePart(reportDate)+' - '+safeFilePart(popName)+'.pdf'),image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'px',format:[1280,720],orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy']}};
+  const worker=html2pdf().set(pdfOptions).from(exportClone);
+  const autoUpload=new URLSearchParams(location.search).get('autoupload')==='1';
+  if(autoUpload){
+   b.textContent='Mengirim PDF ke Google Drive...';
+   const dataUri=await worker.outputPdf('datauristring');
+   const pdfBase64=String(dataUri).split(',')[1]||'';
+   const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+   if(sessionError||!sessionData?.session?.access_token)throw new Error('Sesi SIPOP tidak ditemukan. Silakan login ulang.');
+   const uploadResponse=await fetch('https://engyuzaleykweuymexso.supabase.co/functions/v1/pm-isp-drive-upload',{
+    method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+sessionData.session.access_token,'apikey':'sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e'},
+    body:JSON.stringify({report_id:Number(d.id),pdf_base64:pdfBase64})
+   });
+   const uploadResult=await uploadResponse.json();
+   if(!uploadResponse.ok||!uploadResult.ok)throw new Error(uploadResult.error||'Upload PDF ke Drive gagal.');
+   $('status').textContent='PDF berhasil dibuat dan diunggah ke Google Drive • '+uploadResult.folder_path;
+   window.parent.postMessage({type:'SIPOP_PM_PDF_UPLOAD_RESULT',ok:true,report_id:d.id,url:uploadResult.web_view_link,folder_path:uploadResult.folder_path},location.origin);
+  }else{
+   const pdf=await worker.outputPdf('blob');
+   const blobUrl=URL.createObjectURL(pdf);const link=document.createElement('a');link.href=blobUrl;link.download=pdfOptions.filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(blobUrl),30000);
+  }
  }finally{exportClone.remove();}}catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr)}finally{b.disabled=false;b.textContent='Export PDF'}}}catch(e){$('status').textContent='Gagal membuka laporan: '+(e.message||e)}}
 load();
 </script></body></html>
