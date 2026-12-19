@@ -1954,6 +1954,9 @@
                 <li><button onclick="navigate('formbb')" data-nav="formbb" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-6" aria-hidden="true"></span><span class="pm-app-label">Data &amp; Riwayat PM</span><span id="pmTicketNavBadge" class="pm-app-badge">0</span></button></li>
                 <li><button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-7" aria-hidden="true"></span><span class="pm-app-label">Uji Kapasitas Baterai</span><span class="pm-app-badge-slot"></span></button></li>
                 <li><button onclick="navigate('temuan')" data-nav="temuan" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-8" aria-hidden="true"></span><span class="pm-app-label">Temuan &amp; TL</span><span id="navTemuanBadge" class="pm-app-badge pm-app-badge-soft">64</span></button></li>
+                <li class="pm-app-section"><div>PM OSP &amp; Ritel</div></li>
+                <li><button onclick="navigate('pmosp')" data-nav="pmosp" class="nav-item pm-app-tile w-full"><span class="pm-app-label">PM OSP Backbone &amp; Corporate</span></button></li>
+                <li><button onclick="navigate('pmritel')" data-nav="pmritel" class="nav-item pm-app-tile w-full"><span class="pm-app-label">PM Ritel OLT – FDT – FAT</span></button></li>
                 <li class="pm-app-section"><div>Operasional lainnya</div></li>
                 <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-9" aria-hidden="true"></span><span class="pm-app-label">PM UGC</span><span class="pm-app-badge-slot"></span></button></li>
                 <li><button onclick="navigate('harian')" data-nav="harian" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-10" aria-hidden="true"></span><span class="pm-app-label">Report Harian</span><span class="pm-app-badge-slot"></span></button></li>
@@ -2457,6 +2460,30 @@
           <!-- =============================================================== -->
           <!-- VIEW: PM UGC                                                   -->
           <!-- =============================================================== -->
+          <section id="view-pmosp" class="hidden space-y-5">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Preventive Maintenance OSP</h1>
+              <p class="mt-1 text-sm text-slate-500">Pemantauan Backbone FO dan layanan Corporate.</p>
+            </div>
+            <div class="rounded-2xl border border-sky-200 bg-sky-50/70 p-5">
+              <div class="text-sm font-bold text-sky-950">Tahap persiapan modul</div>
+              <p class="mt-2 text-sm text-sky-900">Kerangka menu dan ruang kerja PM OSP sudah disiapkan. Integrasi inventaris, tiket Admin–Teknisi, inspeksi, dan dashboard menunggu data resmi aset Backbone/Corporate.</p>
+              <div class="mt-4 text-xs font-semibold text-sky-800">Status: Menunggu inventaris resmi tim Asset</div>
+            </div>
+          </section>
+
+          <section id="view-pmritel" class="hidden space-y-5">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Preventive Maintenance Ritel</h1>
+              <p class="mt-1 text-sm text-slate-500">Pemantauan jaringan akses OLT, FDT, FAT, dan pelanggan.</p>
+            </div>
+            <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-5">
+              <div class="text-sm font-bold text-indigo-950">Tahap persiapan modul</div>
+              <p class="mt-2 text-sm text-indigo-900">Kerangka menu dan ruang kerja PM Ritel sudah disiapkan. Integrasi topologi, tiket Admin–Teknisi, pengukuran redaman, dan dashboard menunggu data resmi inventaris OLT–FDT–FAT–pelanggan.</p>
+              <div class="mt-4 text-xs font-semibold text-indigo-800">Status: Menunggu inventaris resmi tim Asset</div>
+            </div>
+          </section>
+
           <section id="view-pmugc" class="hidden space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div><h1 class="text-xl sm:text-2xl font-bold text-slate-900">Preventive Maintenance UGC</h1><p class="text-sm text-slate-500 mt-1">Dashboard hasil pekerjaan dan pemantauan laporan UGC.</p></div>
