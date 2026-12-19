@@ -85,7 +85,7 @@ body.ugc-preview-only>main{max-width:none!important;width:100%!important;padding
 body.ugc-preview-only>main>div:first-child,body.ugc-preview-only>main>header,body.ugc-preview-only #actions,body.ugc-preview-only #stagePanel,body.ugc-preview-only #content,body.ugc-preview-only #status{display:none!important}
 body.ugc-preview-only #exportToolbar{position:sticky;top:0;margin:0 auto 10px;max-width:1280px}
 body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justify-content:center}
-.ugc-technical-flow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:92px;gap:0;width:100%;padding:0;box-sizing:border-box}.ugc-flow-connectors{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible}.ugc-technical-flow .ugc-technical-node{z-index:1;justify-self:center;align-self:start;width:94%;min-width:0;max-width:245px;min-height:0;height:88px;padding:0 3px;gap:1px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+.ugc-technical-flow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:92px;gap:0;width:100%;padding:0;box-sizing:border-box}.ugc-flow-connectors{position:absolute!important;inset:0;width:100%;height:100%;z-index:2!important;overflow:visible;pointer-events:none}.ugc-technical-flow .ugc-technical-node{z-index:1;justify-self:center;align-self:start;width:94%;min-width:0;max-width:245px;min-height:0;height:88px;padding:0 3px;gap:1px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden}
 .ugc-technical-flow .ugc-technical-node{flex:0 1 145px;min-width:118px;max-width:165px;min-height:88px}
 .ugc-technical-flow .ugc-technical-arrow{flex:0 0 auto;min-width:18px}
 .ugc-cable-segment{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;max-width:105px;padding:4px 6px;border:1px dashed #91a9bc;border-radius:7px;background:#fff;color:#3e5870;text-align:center;font-size:9px;line-height:1.2}
@@ -215,7 +215,6 @@ function pdfRoutePanel(parent,title,points){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 1000 ${rows*rowH}`);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','ugc-flow-connectors');
  const pts=valid.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:cellW*(col+.5),y:row*rowH+19,row,col};});
  if(pts.length>1){const path=document.createElementNS('http://www.w3.org/2000/svg','path');let d='M '+pts[0].x+' '+pts[0].y;for(let i=1;i<pts.length;i++){const prev=pts[i-1],cur=pts[i];if(prev.row===cur.row)d+=' L '+cur.x+' '+cur.y;else{const edge=prev.col===cols-1?990:10;d+=' L '+edge+' '+prev.y+' L '+edge+' '+cur.y+' L '+cur.x+' '+cur.y;}}path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#263746');path.setAttribute('stroke-width','3');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.appendChild(path);}
- grid.appendChild(svg);
  valid.forEach((o,i)=>{
   const pos=pts[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',c=pointCoords(o);
   const node=document.createElement('div');node.className='ugc-technical-node';node.style.gridColumn=String(pos.col+1);node.style.gridRow=String(pos.row+1);
@@ -224,8 +223,11 @@ function pdfRoutePanel(parent,title,points){
   const loc=document.createElement('span');loc.textContent=o.lokasi||o.location||'Lokasi belum diisi';
   const coord=document.createElement('em');coord.textContent=c?c.lat.toFixed(6)+', '+c.lng.toFixed(6):'Koordinat belum diisi';
   const kindLabel=document.createElement('small');kindLabel.textContent=kind;
-  node.append(marker,name,kindLabel,loc,coord);grid.appendChild(node);
+  node.append(marker,name,kindLabel,loc,coord);node.style.position='relative';node.style.zIndex='3';grid.appendChild(node);
  });
+ svg.style.position='absolute';svg.style.inset='0';svg.style.width='100%';svg.style.height='100%';svg.style.zIndex='2';svg.style.pointerEvents='none';
+ const connectorPath=svg.querySelector('path');if(connectorPath){connectorPath.setAttribute('stroke','#1f2937');connectorPath.setAttribute('stroke-width','5');}
+ grid.appendChild(svg);
  flow.appendChild(grid);panel.appendChild(flow);
  const map=document.createElement('div');map.className='ugc-slide-map';panel.appendChild(map);renderMap(map,valid);
  parent.appendChild(panel);return map;
