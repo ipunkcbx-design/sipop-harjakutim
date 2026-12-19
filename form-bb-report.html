@@ -287,11 +287,12 @@ $('pdfBtn').onclick=async()=>{const b=$('pdfBtn');b.disabled=true;b.textContent=
    const pdf=await worker.outputPdf('blob');
    const blobUrl=URL.createObjectURL(pdf);const link=document.createElement('a');link.href=blobUrl;link.download=pdfOptions.filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(blobUrl),30000);
   }
- }finally{exportClone.remove();}}catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr);if(new URLSearchParams(location.search).get('autoupload')==='1'){window.parent.postMessage({type:'SIPOP_PM_PDF_UPLOAD_RESULT',ok:false,report_id:d.id,error:exportErr.message||'Export PDF gagal'},location.origin);}}finally{b.disabled=false;b.textContent='Export PDF'}}}catch(e){$('status').textContent='Gagal membuka laporan: '+(e.message||e);if(new URLSearchParams(location.search).get('autoupload')==='1'){window.parent.postMessage({type:'SIPOP_PM_PDF_UPLOAD_RESULT',ok:false,report_id:new URLSearchParams(location.search).get('id'),error:e.message||'Gagal membuka laporan'},location.origin);}}}
+ }finally{exportClone.remove();}}catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr);if(new URLSearchParams(location.search).get('autoupload')==='1'){window.parent.postMessage({type:'SIPOP_PM_PDF_UPLOAD_RESULT',ok:false,report_id:d.id,error:exportErr.message||'Export PDF gagal'},location.origin);}}finally{b.disabled=false;b.textContent='Export PDF'}}}catch(e){$('status').textContent='Gagal membuka laporan: '+(e.message||e);if(new URLSearchParams(location.search).get('autoupload')==='1'){window.parent.postMessage({type:'SIPOP_PM_PDF_UPLOAD_RESULT',ok:false,report_id:new URLSearchParams(location.search).get('id'),error:e.message||'Gagal membuka laporan'},location.origin);}}
 // Register the click handler above before starting the automatic PDF upload.
 if(new URLSearchParams(location.search).get('autoupload')==='1'){
  const uploadButton=$('pdfBtn');
  if(uploadButton) uploadButton.click();
+}
 }
 load();
 </script></body></html>
