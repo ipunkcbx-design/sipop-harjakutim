@@ -1608,6 +1608,29 @@
 #sidebar nav .sipop-image-icon.sipop-icon-12{background-image:url("./assets/menu-icons/sipop-menu-12.svg")!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:transparent!important;border-radius:0!important;box-shadow:none!important}
 @media(max-width:1023px){#sidebar nav .sipop-image-icon{width:58px!important;height:58px!important;min-width:58px!important;flex:0 0 58px!important;margin:0 auto!important}}
 
+
+/* Final menu icon sizing: compact illustrations centered above each label. */
+@media (max-width:1023px) {
+  #sidebar nav ul > li > button[data-nav] .sipop-image-icon,
+  #sidebar nav ul > li > button[data-nav] .sipop-app-art {
+    display:block!important;
+    width:50px!important;height:50px!important;
+    min-width:50px!important;min-height:50px!important;
+    max-width:50px!important;max-height:50px!important;
+    flex:0 0 50px!important;
+    margin:0 auto 4px!important;padding:0!important;
+    background-size:100% 100%!important;
+    background-position:center!important;background-repeat:no-repeat!important;
+    border-radius:0!important;box-shadow:none!important;
+  }
+  #sidebar nav ul > li > button[data-nav] {
+    gap:0!important;
+    padding:7px 3px 5px!important;
+  }
+  #sidebar nav ul > li > button[data-nav] > span:not(.sipop-app-art) {
+    font-size:11px!important;line-height:1.15!important;
+  }
+}
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
