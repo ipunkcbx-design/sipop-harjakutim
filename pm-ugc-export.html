@@ -438,16 +438,17 @@ async function downloadProjectPptx(){
 
 async function downloadProjectPdf(){
  if(!ugcPdfHost)throw new Error('Preview PDF belum siap.');
- if(!window.html2pdf)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PDF tidak dapat dimuat.'));document.head.appendChild(sc);});
  const button=el('downloadPdfButton');button.disabled=true;button.textContent='Menyiapkan PDF...';
+ showPdfLoading('CREATING PDF','Merender halaman dan menyimpan dokumen PDF...');
  try{
+  if(!window.html2pdf)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PDF tidak dapat dimuat.'));document.head.appendChild(sc);});
   const filename=('Report_Project_UGC_'+(window.ugcCurrentReport?.nama_project||'SIPOP')).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
   // Wait for every original photo to finish decoding before rasterizing the preview.
   await Promise.all([...ugcPdfHost.querySelectorAll('.ugc-photo-card img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
   await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:1},html2canvas:{scale:1.5,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[381,214.3125],orientation:'landscape',compress:true},pagebreak:{mode:['css'],avoid:['.ugc-slide-map','.ugc-photo-card']}}).from(ugcPdfHost).save();
   el('status').textContent='PDF berhasil dibuat.';
  }catch(e){console.error('Create UGC PDF:',e);el('status').textContent='PDF gagal dibuat: '+(e?.message||e);alert('PDF belum berhasil dibuat: '+(e?.message||e));}
- finally{button.disabled=false;button.textContent='Unduh PDF';}
+ finally{hidePdfLoading();button.disabled=false;button.textContent='Unduh PDF';}
 }
 async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
