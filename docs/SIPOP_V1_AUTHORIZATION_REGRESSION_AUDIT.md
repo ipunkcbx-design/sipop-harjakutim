@@ -168,3 +168,29 @@ The user reported that the Technician interface does not allow deleting a PM UGC
 | RLS-UGC-DELETE-TECH | Database rejects Technician DELETE on `trx_pm_ugc_reports` | FAIL / SECURITY GAP | Read-only inspection on 2026-12-19 found permissive policy `pm_ugc_reports_delete_admin_technician` for active Admin OR Technician. The database policy therefore authorizes Technician DELETE. |
 
 **Important:** UI hiding/disablement does not enforce database authorization. The UI observation must not be treated as proof that UGC project deletion is Admin-only. Because parent deletion cascades child metadata and may leave Storage objects orphaned, do not test this by deleting a real project. This discrepancy requires a separately approved security fix: change the parent DELETE policy to Admin-only (or approved soft-delete design), then verify cascade and Storage lifecycle with isolated test fixtures before production deployment. No policy or data was changed during this audit.
+
+
+## 9. Approved remediation — PM UGC project DELETE Admin-only
+
+The user approved restricting PM UGC parent-project deletion to Admin accounts only.
+
+### Change applied
+- Migration version: `20261219121506`
+- Migration name: `admin_only_pm_ugc_project_delete`
+- SQL file: `supabase/migrations/20261219121506_admin_only_pm_ugc_project_delete.sql`
+- Migration commit on audit branch: `2b5622d77c93aa308fae12db31171ef34a696853`
+- Live Supabase migration was applied successfully.
+- Previous policy `pm_ugc_reports_delete_admin_technician` was dropped.
+- New policy `pm_ugc_reports_delete_admin_only` allows DELETE only when the JWT email matches an active `admin` row in `sipop_user_access`.
+- Technician INSERT and UPDATE policies were not changed. SELECT policies, child-table policies, Storage policies, data and project records were not changed.
+
+### Verification
+A read-only catalog query after migration confirmed:
+- RLS remains enabled on `trx_pm_ugc_reports`.
+- Exactly one DELETE policy is present for this table: `pm_ugc_reports_delete_admin_only`.
+- The policy condition checks matching JWT email, `is_active = true`, and `role = 'admin'`.
+
+This verifies the deployed policy definition, not an end-to-end impersonation test using Admin and Technician sessions. The runtime negative test (Technician DELETE denied) and positive test (Admin DELETE permitted) remain NOT RUN. Do not test by deleting a real project; use isolated test fixtures only.
+
+### Remaining lifecycle caveat
+Admin-only DELETE does not solve the previously documented Storage orphan risk. Parent deletion can cascade child metadata while physical Storage objects remain. Admin project deletion should remain operationally restricted until a coordinated archive/soft-delete or Storage cleanup-and-recovery workflow is approved and tested. No Storage objects were deleted or modified by this migration.
