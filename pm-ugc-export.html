@@ -85,16 +85,16 @@ body.ugc-preview-only>main{max-width:none!important;width:100%!important;padding
 body.ugc-preview-only>main>div:first-child,body.ugc-preview-only>main>header,body.ugc-preview-only #actions,body.ugc-preview-only #stagePanel,body.ugc-preview-only #content,body.ugc-preview-only #status{display:none!important}
 body.ugc-preview-only #exportToolbar{position:sticky;top:0;margin:0 auto 10px;max-width:1280px}
 body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justify-content:center}
-.ugc-technical-flow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:112px;gap:0;width:100%;padding:0;box-sizing:border-box}.ugc-flow-connectors{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible}.ugc-technical-flow .ugc-technical-node{z-index:1;justify-self:center;align-self:center;width:82%;min-width:0;max-width:190px;min-height:0;height:76px;padding:4px 6px;gap:2px;background:#fff;border:1.5px solid #0877c5;border-radius:7px;box-shadow:0 1px 3px #12395e18;overflow:hidden}
+.ugc-technical-flow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:92px;gap:0;width:100%;padding:0;box-sizing:border-box}.ugc-flow-connectors{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible}.ugc-technical-flow .ugc-technical-node{z-index:1;justify-self:center;align-self:start;width:94%;min-width:0;max-width:245px;min-height:0;height:88px;padding:0 3px;gap:1px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden}
 .ugc-technical-flow .ugc-technical-node{flex:0 1 145px;min-width:118px;max-width:165px;min-height:88px}
 .ugc-technical-flow .ugc-technical-arrow{flex:0 0 auto;min-width:18px}
 .ugc-cable-segment{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;max-width:105px;padding:4px 6px;border:1px dashed #91a9bc;border-radius:7px;background:#fff;color:#3e5870;text-align:center;font-size:9px;line-height:1.2}
 .ugc-cable-segment b{font-size:9px;color:#0b6399}
-.ugc-technical-node{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;min-height:76px;padding:7px 5px;background:#fff;border:2px solid #0877c5;border-radius:9px;text-decoration:none!important;color:#12395e!important;box-shadow:0 2px 4px #12395e18;overflow-wrap:anywhere}
-.ugc-technical-node small{font-size:7px;color:#0877b7;font-weight:900;text-transform:uppercase}
-.ugc-technical-node b{font-size:9px;line-height:1.1}
-.ugc-technical-node span{font-size:7px;line-height:1.1;color:#526a80}
-.ugc-technical-node em{font-size:6px;color:#0877b7;font-style:normal;font-weight:800}.ugc-technical-node i{font-size:6px;color:#64788b;font-style:normal}
+.ugc-technical-node{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:1px;min-height:0;padding:0;background:transparent;border:0;border-radius:0;text-decoration:none!important;color:#12395e!important;box-shadow:none;overflow-wrap:anywhere}.ugc-flow-marker{position:relative;display:block!important;width:24px;height:24px;min-height:24px!important;margin:6px auto 3px;background:#ffdc00;border:2px solid #d52b22;border-radius:1px;box-sizing:border-box}.ugc-flow-marker i{position:absolute;left:6px;top:5px;width:9px;height:11px;background:#e52521;display:block}
+.ugc-technical-node small{font-size:6px;color:#0877b7;font-weight:900;text-transform:uppercase}
+.ugc-technical-node b{font-size:8px;line-height:1.1}
+.ugc-technical-node span{font-size:6px;line-height:1.1;color:#526a80}
+.ugc-technical-node em{font-size:5px;color:#0877b7;font-style:normal;font-weight:800}.ugc-technical-node i{font-size:5px;color:#64788b;font-style:normal}
 .ugc-technical-arrow{font-size:17px;color:#0877c5;font-weight:900;text-align:center}
 .ugc-slide-flow{overflow:auto!important;display:block!important;padding:8px!important}
 .ugc-slide-flow .ugc-technical-flow{align-content:center}
@@ -210,21 +210,21 @@ function pdfRoutePanel(parent,title,points){
  const flow=document.createElement('div');flow.className='ugc-slide-flow';
  const valid=(points||[]).filter(p=>p&&((p.kode_objek||p.kode_item||p.code||p.jenis_objek||p.type||p.lokasi||p.location)));
  if(!valid.length){flow.textContent='Data flow titik belum tersedia.';panel.appendChild(flow);parent.appendChild(panel);return null;}
- const cols=3,rows=Math.ceil(valid.length/cols),cellW=1000/cols,rowH=112;
+ const cols=3,rows=Math.ceil(valid.length/cols),cellW=1000/cols,rowH=92;
  const grid=document.createElement('div');grid.className='ugc-technical-flow';grid.style.height=(rows*rowH)+'px';
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 1000 ${rows*rowH}`);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('class','ugc-flow-connectors');
- const pts=valid.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:cellW*(col+.5),y:row*rowH+rowH/2,row,col};});
- if(pts.length>1){const path=document.createElementNS('http://www.w3.org/2000/svg','path');let d='M '+pts[0].x+' '+pts[0].y;for(let i=1;i<pts.length;i++){const prev=pts[i-1],cur=pts[i];if(prev.row===cur.row)d+=' L '+cur.x+' '+cur.y;else{const edge=prev.col===cols-1?990:10;d+=' L '+edge+' '+prev.y+' L '+edge+' '+cur.y+' L '+cur.x+' '+cur.y;}}path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#263746');path.setAttribute('stroke-width','4');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.appendChild(path);}
+ const pts=valid.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:cellW*(col+.5),y:row*rowH+19,row,col};});
+ if(pts.length>1){const path=document.createElementNS('http://www.w3.org/2000/svg','path');let d='M '+pts[0].x+' '+pts[0].y;for(let i=1;i<pts.length;i++){const prev=pts[i-1],cur=pts[i];if(prev.row===cur.row)d+=' L '+cur.x+' '+cur.y;else{const edge=prev.col===cols-1?990:10;d+=' L '+edge+' '+prev.y+' L '+edge+' '+cur.y+' L '+cur.x+' '+cur.y;}}path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#263746');path.setAttribute('stroke-width','3');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.appendChild(path);}
  grid.appendChild(svg);
  valid.forEach((o,i)=>{
   const pos=pts[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',c=pointCoords(o);
   const node=document.createElement('div');node.className='ugc-technical-node';node.style.gridColumn=String(pos.col+1);node.style.gridRow=String(pos.row+1);
-  const k=document.createElement('small');k.textContent=kind;
+  const marker=document.createElement('span');marker.className='ugc-flow-marker';marker.innerHTML='<i></i>';
   const name=document.createElement('b');name.textContent=code;
   const loc=document.createElement('span');loc.textContent=o.lokasi||o.location||'Lokasi belum diisi';
-  const coord=document.createElement('em');coord.textContent=c?'Koordinat: '+c.lat.toFixed(6)+', '+c.lng.toFixed(6):'Koordinat belum diisi';
-  const status=document.createElement('i');status.textContent=o.status||o.status_verifikasi||'';
-  node.append(k,name,loc,coord,status);grid.appendChild(node);
+  const coord=document.createElement('em');coord.textContent=c?c.lat.toFixed(6)+', '+c.lng.toFixed(6):'Koordinat belum diisi';
+  const kindLabel=document.createElement('small');kindLabel.textContent=kind;
+  node.append(marker,name,kindLabel,loc,coord);grid.appendChild(node);
  });
  flow.appendChild(grid);panel.appendChild(flow);
  const map=document.createElement('div');map.className='ugc-slide-map';panel.appendChild(map);renderMap(map,valid);
@@ -329,20 +329,20 @@ function pptxRouteSlide(pptx,title,points){
  const slide=pptxBase(pptx,title,'FLOW TEKNIS • URUTAN TITIK DAN KOORDINAT');
  const valid=(points||[]).filter(p=>p&&((p.kode_objek||p.kode_item||p.code||p.jenis_objek||p.type||p.lokasi||p.location)));
  if(!valid.length){pptxText(slide,'Data titik belum tersedia.',.7,1.4,10,.5,{fontSize:15});return;}
- const cols=3,boxW=3.55,boxH=.72,gapX=.58,gapY=.28,startX=.62,startY=1.45;
- const positions=valid.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:startX+col*(boxW+gapX),y:startY+row*(boxH+gapY),row,col};});
+ const cols=3,cellW=3.95,rowH=1.18,startX=.48,startY=1.32;
+ const positions=valid.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:startX+col*cellW,y:startY+row*rowH,row,col};});
  for(let i=1;i<positions.length;i++){
-  const a=positions[i-1],b=positions[i],cx=a.x+boxW/2,cy=a.y+boxH/2,dx=b.x+boxW/2,dy=b.y+boxH/2;
-  if(a.row===b.row)slide.addShape(pptx.ShapeType.line,{x:a.col<b.col?a.x+boxW:b.x+boxW,y:cy,w:Math.abs(dx-cx)-boxW,h:0,line:{color:'263746',width:1.8,beginArrowType:'none',endArrowType:'triangle'}});
-  else{const edge=a.col===cols-1?12.7:.45,fromX=a.col===cols-1?a.x+boxW:a.x,toX=b.col===cols-1?b.x+boxW:b.x;slide.addShape(pptx.ShapeType.line,{x:fromX,y:cy,w:edge-fromX,h:0,line:{color:'263746',width:1.8}});slide.addShape(pptx.ShapeType.line,{x:edge,y:cy,w:0,h:dy-cy,line:{color:'263746',width:1.8}});slide.addShape(pptx.ShapeType.line,{x:edge,y:dy,w:toX-edge,h:0,line:{color:'263746',width:1.8,endArrowType:'triangle'}});}
+  const a=positions[i-1],b=positions[i],cx=a.x+1.9,cy=a.y+.22,dx=b.x+1.9,dy=b.y+.22;
+  if(a.row===b.row)slide.addShape(pptx.ShapeType.line,{x:Math.min(cx,dx),y:cy,w:Math.abs(dx-cx),h:0,line:{color:'263746',width:1.4,beginArrowType:'none',endArrowType:'none'}});
+  else{const edge=a.col===cols-1?12.9:.35,fromX=a.col===cols-1?a.x+3.8:a.x,toX=b.col===cols-1?b.x+3.8:b.x;slide.addShape(pptx.ShapeType.line,{x:fromX,y:cy,w:edge-fromX,h:0,line:{color:'263746',width:1.4}});slide.addShape(pptx.ShapeType.line,{x:edge,y:cy,w:0,h:dy-cy,line:{color:'263746',width:1.4}});slide.addShape(pptx.ShapeType.line,{x:edge,y:dy,w:toX-edge,h:0,line:{color:'263746',width:1.4}});}
  }
  valid.forEach((o,i)=>{
   const {x,y}=positions[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',loc=o.lokasi||o.location||'-',c=pointCoords(o);
-  slide.addShape(pptx.ShapeType.roundRect,{x,y,w:boxW,h:boxH,rectRadius:.06,fill:{color:'FFFFFF'},line:{color:'0877C5',width:1.2}});
-  pptxText(slide,kind.toUpperCase(),x+.12,y+.04,boxW-.24,.11,{fontSize:6,bold:true,color:'0877B7'});
-  pptxText(slide,code,x+.12,y+.17,boxW-.24,.18,{fontSize:10,bold:true,color:'0C3154'});
-  pptxText(slide,loc,x+.12,y+.37,boxW-.24,.13,{fontSize:6,color:'536A80'});
-  pptxText(slide,c?'KOORDINAT: '+c.lat.toFixed(6)+', '+c.lng.toFixed(6):'KOORDINAT BELUM DIISI',x+.12,y+.53,boxW-.24,.12,{fontSize:6,bold:true,color:'0875A9'});
+  slide.addShape(pptx.ShapeType.rect,{x:x+1.72,y:y+.04,w:.36,h:.36,fill:{color:'FFD900'},line:{color:'D72D20',width:2}});
+  slide.addShape(pptx.ShapeType.rect,{x:x+1.82,y:y+.14,w:.16,h:.16,fill:{color:'E52521'},line:{color:'E52521',transparency:100}});
+  pptxText(slide,code,x+.12,y+.45,3.7,.19,{fontSize:9,bold:true,color:'0C3154',valign:'mid'});
+  pptxText(slide,kind.toUpperCase()+' • '+loc,x+.12,y+.65,3.7,.16,{fontSize:6,color:'536A80'});
+  pptxText(slide,c?'KOORDINAT: '+c.lat.toFixed(6)+', '+c.lng.toFixed(6):'KOORDINAT BELUM DIISI',x+.12,y+.82,3.7,.14,{fontSize:6,bold:true,color:'0875A9'});
  });
 }
 async function imageUrlAsData(url){
