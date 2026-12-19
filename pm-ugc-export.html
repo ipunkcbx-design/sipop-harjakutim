@@ -66,6 +66,19 @@
 .ugc-photo-card figcaption b,.ugc-photo-card figcaption span{display:block}
 .ugc-photo-card figcaption span{margin-top:3px;color:#64788b}
 @page{size:381mm 214.3125mm;margin:0}
+
+.ugc-flow-track{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;padding:12px;background:#f5f9fc;border:1px solid #d9e5ef;border-radius:10px}
+.ugc-flow-node{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-decoration:none!important;background:#fff!important;border:2px solid #0a70bf!important;border-radius:9px!important;box-shadow:0 2px 5px #173c5a20;min-width:135px!important;max-width:190px!important;padding:11px!important;text-align:center;color:#173b5d!important}
+.ugc-flow-node:hover{background:#eaf5ff!important;transform:translateY(-2px)}
+.ugc-flow-node .ugc-node-kind{font-size:11px;font-weight:800;color:#0874b7;text-transform:uppercase}
+.ugc-flow-node b{font-size:16px;color:#0c3154;line-height:1.2}
+.ugc-flow-node .ugc-node-location{font-size:11px;color:#536a7e}
+.ugc-flow-node small{font-size:10px;color:#63778a}
+.ugc-flow-node em{font-size:10px;color:#0874b7;font-style:normal;font-weight:900}
+.ugc-flow-arrow{font-size:22px;color:#0874cf;font-weight:900}
+.ugc-slide-flow .ugc-flow-track{height:100%;align-content:center;overflow:auto}
+.ugc-slide-flow .ugc-flow-node{min-width:120px!important;max-width:155px!important}
+.ugc-slide-map{background:#e6edf2}
 </style></head>
 <body><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
 <div class="flex items-center justify-between"><a href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke PM UGC</a><span class="text-[10px] font-bold text-slate-400">SIPOP • PM UGC</span></div>
@@ -106,20 +119,35 @@ function renderStageChooser(record=null){
 const el=x=>document.getElementById(x);
 const dateFmt=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function pointCoords(o){const lat=o?.latitude??o?.lat??o?.latitud;const lng=o?.longitude??o?.lng??o?.long??o?.longitud;return lat!=null&&lng!=null&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lng))?{lat:Number(lat),lng:Number(lng)}:null;}
+function pointMapsUrl(o){const c=pointCoords(o);if(c)return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.lat+','+c.lng);const code=o?.kode_objek||o?.kode_item||o?.code||o?.lokasi||o?.location||'';return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(code+' Jakarta Timur');}
 function renderFlow(container,objects){
- const wrap=document.createElement('div');wrap.className='mt-3 flex flex-wrap items-center justify-center gap-2';
- objects.forEach((o,i)=>{if(i){const a=document.createElement('span');a.className='arrow';a.textContent='→';wrap.appendChild(a)}
- const n=document.createElement('div');n.className='node';n.innerHTML='<div class="font-extrabold text-sky-900">'+(i+1)+'. '+safe(o.jenis_objek||o.jenis_item||o.type||'Objek')+'</div><div class="font-bold mt-1">'+safe(o.kode_objek||o.kode_item||o.code||'')+'</div><div class="text-slate-600 mt-1">'+safe(o.lokasi||o.location||'')+'</div>';wrap.appendChild(n);});
+ const wrap=document.createElement('div');wrap.className='ugc-flow-track mt-3';
+ (objects||[]).forEach((o,i)=>{
+  if(i){const a=document.createElement('span');a.className='ugc-flow-arrow';a.textContent='➜';wrap.appendChild(a)}
+  const c=pointCoords(o),name=o.jenis_objek||o.jenis_item||o.type||'Objek',code=o.kode_objek||o.kode_item||o.code||('Titik '+(i+1));
+  const n=document.createElement('a');n.className='node ugc-flow-node';n.href=pointMapsUrl(o);n.target='_blank';n.rel='noopener noreferrer';n.title='Klik untuk membuka '+code+' di Google Maps';
+  n.innerHTML='<span class="ugc-node-kind">'+safe(name)+'</span><b>'+safe(code)+'</b><span class="ugc-node-location">'+safe(o.lokasi||o.location||'')+'</span><small>'+(o.status||o.status_verifikasi||'Lihat di Google Maps')+'</small><em>↗ Maps</em>';
+  wrap.appendChild(n);
+ });
  container.appendChild(wrap);
 }
 function renderMap(container,objects){
  if(!window.L){container.textContent='Peta tidak dapat dimuat karena layanan peta belum tersedia. Flow dan data koordinat tetap ditampilkan.';container.className+=' flex items-center justify-center text-sm text-slate-500 p-3';return;}
- const pts=objects.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
+ const pts=(objects||[]).map(o=>({o,c:pointCoords(o)})).filter(x=>x.c);
  if(!pts.length){container.textContent='Koordinat belum tersedia untuk update ini.';container.className+=' flex items-center justify-center text-sm text-slate-500';return;}
- const map=L.map(container,{scrollWheelZoom:false});container._leaflet_map=map;const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});tiles.addTo(map);
- const ll=pts.map(o=>[Number(o.latitude),Number(o.longitude)]);
- pts.forEach((o,i)=>L.marker(ll[i]).addTo(map).bindPopup('<b>'+(i+1)+'. '+safe(o.kode_objek||o.code||o.jenis_objek||o.type)+'</b><br>'+safe(o.lokasi||o.location||'')+'<br>'+ll[i].join(', ')));
- if(ll.length>1)L.polyline(ll,{color:'#087ca5',weight:4}).addTo(map);map.fitBounds(ll,{padding:[24,24]});
+ const map=L.map(container,{scrollWheelZoom:false});container._leaflet_map=map;
+ const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map);
+ L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.9,attribution:'Labels © Esri'}).addTo(map);
+ const ll=pts.map(x=>[x.c.lat,x.c.lng]);
+ pts.forEach((x,i)=>{
+  const code=x.o.kode_objek||x.o.kode_item||x.o.code||x.o.jenis_objek||x.o.type||('Titik '+(i+1));
+  const maps=pointMapsUrl(x.o);
+  const popup='<b>'+(i+1)+'. '+safe(code)+'</b><br>'+safe(x.o.lokasi||x.o.location||'')+'<br>'+x.c.lat+', '+x.c.lng+'<br><a href="'+maps+'" target="_blank" rel="noopener">Buka titik ini di Google Maps ↗</a>';
+  L.marker(ll[i]).addTo(map).bindPopup(popup);
+ });
+ if(ll.length>1)L.polyline(ll,{color:'#0877e0',weight:5,opacity:.95}).addTo(map);
+ map.fitBounds(ll,{padding:[28,28]});
 }
 function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
 function renderGoogleMapsRoute(container,points){
