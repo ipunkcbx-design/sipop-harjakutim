@@ -6668,9 +6668,24 @@ WHERE tanggal_open IS NULL;</pre>
         let result;if(payload.edit_id){result=await sb.from('trx_form_bb').update(patch).eq('id',payload.edit_id).select('*').single();}else{result=await sb.from('trx_form_bb').insert(patch).select('*').single();}if(result.error)throw result.error;
         const row=result.data;if(!payload.edit_id&&ticketRow){const submittedAt=new Date().toISOString();const executedDate=String(ident['Tanggal Pelaksanaan']).slice(0,10);const ticketUpdate=await sb.from('pm_schedule').update({ticket_status:'SUBMITTED',status:'DONE',tanggal_realisasi:executedDate,ticket_submitted_at:submittedAt,updated_at:submittedAt}).eq('id',ticketRow.id).select().single();if(ticketUpdate.error){console.error('Laporan tersimpan, tetapi status tiket belum berhasil diperbarui:',ticketUpdate.error);showToast('Laporan tersimpan. Status tiket perlu disinkronkan Admin.');}else{const ticketIndex=(appState.data.pm_schedule||[]).findIndex(t=>String(t.id)===String(ticketRow.id));if(ticketIndex>=0)appState.data.pm_schedule[ticketIndex]=ticketUpdate.data;}}const at=(appState.data.trx_form_bb||[]).findIndex(r=>String(r.id)===String(row.id));if(at>=0)appState.data.trx_form_bb[at]=row;else appState.data.trx_form_bb.unshift(row);renderFormBbTable();
         reply(true,{id:row.id,no_wo:row.no_wo});
+        if(!payload.edit_id){
+          const uploader=document.createElement('iframe');
+          uploader.style.cssText='position:fixed;width:1px;height:1px;left:-20px;bottom:-20px;opacity:0;pointer-events:none;border:0';
+          uploader.setAttribute('aria-hidden','true');
+          uploader.src='form-bb-report.html?id='+encodeURIComponent(row.id)+'&autoupload=1';
+          uploader.dataset.reportId=String(row.id);
+          document.body.appendChild(uploader);
+          setTimeout(()=>uploader.remove(),180000);
+        }
       } catch(err) { console.error('Simpan Form BB:',err);reply(false,{error:err.message||'Gagal menyimpan Form BB'}); }
     }
 
+    window.addEventListener('message',function(event){
+      if(event.origin!==location.origin||event.data?.type!=='SIPOP_PM_PDF_UPLOAD_RESULT')return;
+      if(event.data.ok){showToast('PDF PM ISP berhasil diunggah ke Google Drive.');}
+      else{showToast('Laporan tersimpan, tetapi PDF perlu diunggah ulang Admin.');}
+    });
+    
     // Berikan daftar Master POP yang sudah dimuat aplikasi utama ke Form BB Preview (iframe same-origin).
     window.addEventListener('message', function(event) {
       if(event.origin!==location.origin)return;
