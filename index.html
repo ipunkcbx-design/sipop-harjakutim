@@ -4620,7 +4620,9 @@ WHERE tanggal_open IS NULL;</pre>
 
     function pmIsDone(row){
       const status=String(row.status_pm||row.status||'').trim().toUpperCase();
-      return status==='DONE'||!!(row.real_pm||row.tanggal_realisasi);
+      const ticketStatus=String(row.ticket_status||'').trim().toUpperCase();
+      // Tiket yang sudah mengirim Form BB dianggap selesai meskipun kolom status jadwal lama belum ikut berubah.
+      return status==='DONE'||ticketStatus==='SUBMITTED'||!!(row.real_pm||row.tanggal_realisasi);
     }
     function pmIsCancelled(row){
       return String(row.status_pm||row.status||'').trim().toUpperCase()==='CANCELLED';
@@ -4696,9 +4698,23 @@ WHERE tanggal_open IS NULL;</pre>
       const todayKey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
       return !!plan&&plan<todayKey&&!pmIsDone(row)&&!pmIsCancelled(row)&&!pmIsMissed(row);
     }
+    function pmGetYearRows(year){
+      const history=year===2026?[...(appState.data.pm_history_2026||[])]:[];
+      const schedules=(appState.data.pm_schedule||[]).filter(x=>pmPlanDate(x).startsWith(String(year)+'-'));
+      const rows=[...history];
+      const seen=new Set(rows.map(x=>[
+        pmPlanDate(x),String(x.kode_pop||'').trim().toUpperCase(),
+        String(pmWoForHistory(x)||'').trim().toUpperCase()
+      ].join('|')));
+      schedules.forEach(x=>{
+        const key=[pmPlanDate(x),String(x.kode_pop||'').trim().toUpperCase(),String(x.no_wo||'').trim().toUpperCase()].join('|');
+        if(!seen.has(key)){rows.push(x);seen.add(key);}
+      });
+      return rows;
+    }
     function renderPmDashboard(){
       const year=Number(document.getElementById('pmYearFilter')?.value||2026);
-      const rows=year===2026?(appState.data.pm_history_2026||[]):(appState.data.pm_schedule||[]);
+      const rows=pmGetYearRows(year);
       const done=rows.filter(pmIsDone).length;
       const missed=rows.filter(pmIsMissed).length;
       const notDone=rows.filter(x=>!pmIsDone(x)&&!pmIsCancelled(x)&&!pmIsMissed(x)).length;
@@ -4708,21 +4724,8 @@ WHERE tanggal_open IS NULL;</pre>
       put('pmKpiPlan',rows.filter(x=>!pmIsCancelled(x)).length);
       put('pmKpiDone',done);put('pmKpiNotDone',notDone);put('pmKpiOverdue',overdue);put('pmKpiMissed',missed);put('pmKpiPending',pdfPending);
       document.getElementById('pmMonthLabel').textContent=pmCalendarDate.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
-      // Kalender 2026 menggabungkan histori tahunan dan jadwal operasional baru.
-      // KPI/rekap tetap memakai rows agar data historis tidak terhitung ganda.
-      const calendarRows=year===2026?[...(appState.data.pm_history_2026||[])]:[...(appState.data.pm_schedule||[])];
-      if(year===2026){
-        const seenCalendarKeys=new Set(calendarRows.map(x=>[
-          pmPlanDate(x),String(x.kode_pop||'').trim().toUpperCase(),
-          String(pmWoForHistory(x)||'').trim().toUpperCase()
-        ].join('|')));
-        (appState.data.pm_schedule||[]).forEach(x=>{
-          const d=pmPlanDate(x);
-          if(!d||!d.startsWith('2026-'))return;
-          const key=[d,String(x.kode_pop||'').trim().toUpperCase(),String(x.no_wo||'').trim().toUpperCase()].join('|');
-          if(!seenCalendarKeys.has(key)){calendarRows.push(x);seenCalendarKeys.add(key);}
-        });
-      }
+      // Kalender dan KPI memakai gabungan histori tahunan + jadwal operasional untuk tahun terpilih.
+      const calendarRows=rows;
       const dateMap={};calendarRows.forEach(x=>{const d=pmPlanDate(x);if(d)(dateMap[d]||=[]).push(x);});
       const y=pmCalendarDate.getFullYear(),m=pmCalendarDate.getMonth(),offset=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let html='';
       for(let i=0;i<offset;i++)html+='<div class="min-h-16 bg-slate-50 rounded-lg"></div>';
@@ -4759,18 +4762,7 @@ WHERE tanggal_open IS NULL;</pre>
     }
     function renderPmDetailRows(){
       const year=Number(document.getElementById('pmYearFilter')?.value||2026);
-      const rows=year===2026?[...(appState.data.pm_history_2026||[])]:[...(appState.data.pm_schedule||[])];
-      if(year===2026){
-        const seenDetailKeys=new Set(rows.map(x=>[
-          pmPlanDate(x),String(x.kode_pop||'').trim().toUpperCase()
-        ].join('|')));
-        (appState.data.pm_schedule||[]).forEach(x=>{
-          const d=pmPlanDate(x);
-          if(!d||!d.startsWith('2026-'))return;
-          const key=[d,String(x.kode_pop||'').trim().toUpperCase()].join('|');
-          if(!seenDetailKeys.has(key)){rows.push(x);seenDetailKeys.add(key);}
-        });
-      }
+      const rows=pmGetYearRows(year);
       const query=String(document.getElementById('pmDetailSearch')?.value||'').trim().toLowerCase();
       const filter=document.getElementById('pmDetailStatusFilter')?.value||'ALL';
       const monthFilter=document.getElementById('pmDetailMonthFilter')?.value||'ALL';
