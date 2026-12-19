@@ -1,0 +1,64 @@
+/* SIPOP Design System v1
+   Shared visual tokens and opt-in components.
+   Kept namespaced to avoid changing legacy Tailwind layouts or PDF rendering.
+*/
+:root {
+  --sipop-brand-950:#12365a;
+  --sipop-brand-900:#16436f;
+  --sipop-brand-800:#185b91;
+  --sipop-brand-700:#1d70ad;
+  --sipop-brand-600:#2586c4;
+  --sipop-brand-100:#e7f2fb;
+  --sipop-brand-50:#f2f8fd;
+  --sipop-ink:#172b3d;
+  --sipop-muted:#647789;
+  --sipop-line:#dce5ed;
+  --sipop-surface:#ffffff;
+  --sipop-canvas:#f4f7fb;
+  --sipop-success:#16845b;
+  --sipop-warning:#b7791f;
+  --sipop-danger:#c2414b;
+  --sipop-radius-sm:10px;
+  --sipop-radius-md:14px;
+  --sipop-radius-lg:18px;
+  --sipop-shadow-card:0 2px 10px rgba(20,55,85,.055),0 1px 3px rgba(20,55,85,.035);
+  --sipop-shadow-float:0 14px 34px rgba(20,55,85,.13);
+  --sipop-space-1:4px;
+  --sipop-space-2:8px;
+  --sipop-space-3:12px;
+  --sipop-space-4:16px;
+  --sipop-space-5:20px;
+  --sipop-space-6:24px;
+}
+html { color-scheme:light; }
+body { color:var(--sipop-ink); }
+button,input,select,textarea { font:inherit; }
+.sipop-page { min-height:100vh; background:var(--sipop-canvas); color:var(--sipop-ink); font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; }
+.sipop-container { width:min(100% - 32px,1440px); margin-inline:auto; }
+.sipop-card { min-width:0; border:1px solid var(--sipop-line); border-radius:var(--sipop-radius-lg); background:var(--sipop-surface); box-shadow:var(--sipop-shadow-card); }
+.sipop-card-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:18px 20px; border-bottom:1px solid #edf1f5; }
+.sipop-card-body { padding:20px; }
+.sipop-title { color:var(--sipop-brand-950); font-size:clamp(18px,2vw,24px); font-weight:800; line-height:1.25; letter-spacing:-.025em; }
+.sipop-subtitle { margin-top:5px; color:var(--sipop-muted); font-size:13px; line-height:1.55; }
+.sipop-btn { display:inline-flex; min-height:40px; align-items:center; justify-content:center; gap:8px; border:1px solid transparent; border-radius:var(--sipop-radius-sm); padding:9px 14px; font-size:13px; font-weight:700; line-height:1.2; cursor:pointer; transition:background .16s,border-color .16s,box-shadow .16s,transform .16s; }
+.sipop-btn:focus-visible,.sipop-field:focus-visible { outline:3px solid rgba(37,134,196,.22); outline-offset:2px; }
+.sipop-btn:disabled { cursor:not-allowed; opacity:.55; }
+.sipop-btn-primary { background:var(--sipop-brand-800); color:white; }
+.sipop-btn-primary:hover { background:var(--sipop-brand-900); }
+.sipop-btn-secondary { border-color:var(--sipop-line); background:white; color:var(--sipop-brand-900); }
+.sipop-btn-secondary:hover { background:var(--sipop-brand-50); border-color:#b8d2e5; }
+.sipop-field { width:100%; min-width:0; min-height:42px; border:1px solid #cbd7e1; border-radius:var(--sipop-radius-sm); background:white; padding:10px 12px; color:var(--sipop-ink); font-size:14px; }
+.sipop-field::placeholder { color:#9aa9b7; }
+.sipop-label { display:block; margin-bottom:6px; color:#42576a; font-size:12px; font-weight:700; }
+.sipop-table-wrap { width:100%; overflow:auto; border:1px solid var(--sipop-line); border-radius:var(--sipop-radius-md); background:white; }
+.sipop-table { width:100%; border-collapse:collapse; font-size:13px; }
+.sipop-table th { background:var(--sipop-brand-50); color:var(--sipop-brand-950); font-size:11px; font-weight:800; letter-spacing:.035em; text-align:left; }
+.sipop-table th,.sipop-table td { padding:11px 13px; border-bottom:1px solid #eaf0f5; vertical-align:top; }
+.sipop-badge { display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:4px 9px; background:var(--sipop-brand-100); color:var(--sipop-brand-900); font-size:11px; font-weight:750; line-height:1.25; }
+.sipop-divider { height:1px; border:0; background:var(--sipop-line); }
+@media(max-width:640px) {
+  .sipop-container { width:min(100% - 24px,1440px); }
+  .sipop-card-header { padding:15px 16px; }
+  .sipop-card-body { padding:16px; }
+  .sipop-btn { min-height:42px; }
+}
