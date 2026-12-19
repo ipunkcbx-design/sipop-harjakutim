@@ -80,6 +80,7 @@
 .ugc-slide-flow .ugc-flow-node{min-width:120px!important;max-width:155px!important}
 .ugc-slide-map{background:#e6edf2}.ugc-closing-page{position:relative!important;overflow:hidden!important;background:linear-gradient(135deg,#062b50 0%,#075987 65%,#0a789c 100%)!important;color:#fff!important}.ugc-closing-page .ugc-slide-top,.ugc-closing-page .ugc-slide-foot{color:#d8edf8!important;border-color:#5ab5d0!important}.ugc-closing-page .ugc-slide-top b,.ugc-closing-page .ugc-slide-top span,.ugc-closing-page .ugc-slide-foot{color:#e5f4fb!important}.ugc-closing-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px 12%;box-sizing:border-box}.ugc-closing-rule{width:86px;height:6px;background:#ffdc35;border-radius:8px;margin-bottom:26px}.ugc-closing-content h1{font-size:42px;line-height:1.1;letter-spacing:3px;font-weight:900;color:#fff;margin:0 0 18px}.ugc-closing-content p{max-width:760px;font-size:17px;line-height:1.6;color:#e5f4fb;margin:0 0 30px}.ugc-closing-content b{font-size:16px;letter-spacing:1.2px;color:#ffdf45;margin-bottom:8px}.ugc-closing-content span{font-size:12px;letter-spacing:2px;color:#d5eaf5}
 
+.ugc-pdf-loading-overlay{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;background:rgba(4,20,39,.96);padding:24px;box-sizing:border-box}.ugc-pdf-loading-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;max-width:360px;text-align:center;color:#fff}.ugc-pdf-spinner{width:58px;height:58px;border:5px solid rgba(255,255,255,.22);border-top-color:#ffdc35;border-radius:50%;animation:ugcPdfSpin .85s linear infinite}.ugc-pdf-loading-title{font-size:22px;font-weight:900;letter-spacing:2px;color:#fff}.ugc-pdf-loading-detail{font-size:13px;line-height:1.5;color:#c8d9e8}@keyframes ugcPdfSpin{to{transform:rotate(360deg)}}
 /* Preview mode: show only the actual report, not the raw record/detail page */
 body.ugc-preview-only>main{max-width:none!important;width:100%!important;padding:10px!important;margin:0!important;display:block!important}
 body.ugc-preview-only>main>div:first-child,body.ugc-preview-only>main>header,body.ugc-preview-only #actions,body.ugc-preview-only #stagePanel,body.ugc-preview-only #content,body.ugc-preview-only #status{display:none!important}
@@ -196,6 +197,22 @@ function renderGoogleMapsRoute(container,points){
 
 let ugcPdfHost=null;
 window.ugcPdfData=null;
+let ugcPdfLoadingOverlay=null;
+function showPdfLoading(message='CREATING PDF',detail='Mohon tunggu, laporan sedang disiapkan...'){
+ if(!ugcPdfLoadingOverlay){
+  ugcPdfLoadingOverlay=document.createElement('div');ugcPdfLoadingOverlay.id='ugcPdfLoadingOverlay';ugcPdfLoadingOverlay.className='ugc-pdf-loading-overlay';
+  ugcPdfLoadingOverlay.innerHTML='<div class="ugc-pdf-loading-card"><div class="ugc-pdf-spinner"></div><div class="ugc-pdf-loading-title"></div><div class="ugc-pdf-loading-detail"></div></div>';
+  document.body.appendChild(ugcPdfLoadingOverlay);
+ }
+ ugcPdfLoadingOverlay.querySelector('.ugc-pdf-loading-title').textContent=message;
+ ugcPdfLoadingOverlay.querySelector('.ugc-pdf-loading-detail').textContent=detail;
+ ugcPdfLoadingOverlay.style.display='flex';document.body.style.overflow='hidden';
+}
+function hidePdfLoading(){
+ if(ugcPdfLoadingOverlay)ugcPdfLoadingOverlay.style.display='none';
+ document.body.style.overflow='';
+}
+
 function pdfPage(title,kicker='SIPOP • PROJECT UGC'){
  const page=document.createElement('section');page.className='ugc-slide';
  const top=document.createElement('div');top.className='ugc-slide-top';top.innerHTML='<span>'+safe(kicker)+'</span><b>'+safe(title)+'</b>';page.appendChild(top);
@@ -234,6 +251,8 @@ function pdfRoutePanel(parent,title,points){
 }
 function normalizeUpdateObjects(u){return (u?.ringkasan?.objects||[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek}));}
 async function createProjectReport(r){
+ showPdfLoading('CREATING PDF','Menyusun halaman laporan, peta, dan dokumentasi foto...');
+ try{
  const area=el('previewArea'),toolbar=el('exportToolbar');
  if(!area||!toolbar)throw new Error('Area preview PDF tidak ditemukan.');
  const d=window.ugcPdfData||{};
@@ -314,6 +333,7 @@ async function createProjectReport(r){
  [...host.querySelectorAll('.ugc-slide-map')].forEach(m=>{if(m._leaflet_map){try{const map=m._leaflet_map;map.invalidateSize({animate:false});if(m._ugc_map_bounds&&m._ugc_map_bounds.isValid())map.fitBounds(m._ugc_map_bounds,{paddingTopLeft:[64,64],paddingBottomRight:[64,64],maxZoom:16,animate:false});}catch(e){console.warn('Peta gagal menyesuaikan seluruh titik:',e)}}});
  toolbar.classList.remove('hidden');
  el('status').textContent='Preview laporan siap • flow, peta, dan seluruh dokumentasi dimuat.';
+ }finally{hidePdfLoading();}
 }
 
 async function ensurePptxGen(){
