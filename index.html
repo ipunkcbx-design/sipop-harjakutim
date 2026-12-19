@@ -3516,17 +3516,30 @@ WHERE tanggal_open IS NULL;</pre>
     // =========================================================================
     const SIPOP_LAST_VIEW_KEY = 'sipop_last_view_v1';
 
+    // Persist the active menu when Chrome backgrounds or discards this tab.
+    function persistCurrentSipopView() {
+      if (!appState.authSession || !appState.currentView) return;
+      const active = document.getElementById(`view-${appState.currentView}`);
+      if (!active) return;
+      try { localStorage.setItem(SIPOP_LAST_VIEW_KEY, appState.currentView); }
+      catch (err) { console.warn('Unable to persist last SIPOP view:', err); }
+    }
+    window.addEventListener('pagehide', persistCurrentSipopView);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') persistCurrentSipopView();
+    });
+
     function getSavedSipopView() {
       try {
-        // Deep link dari modul lain harus membuka menu yang diminta, bukan selalu Overview.
+        // Deep link eksplisit tetap diprioritaskan; selain itu pulihkan menu terakhir yang dibuka.
         const requestedView = new URLSearchParams(window.location.search).get('view');
-        if (requestedView === 'pmugc') return 'pmugc';
+        if (requestedView && document.getElementById(`view-${requestedView}`)) {
+          if (requestedView === 'supabase' && appState.authSession?.role !== 'admin') return 'overview';
+          return requestedView;
+        }
         const saved = localStorage.getItem(SIPOP_LAST_VIEW_KEY);
         if (!saved || !document.getElementById(`view-${saved}`)) return 'overview';
         if (saved === 'supabase' && appState.authSession?.role !== 'admin') return 'overview';
-        // Hindari memaksa pengguna masuk kembali ke dashboard PM UGC saat startup.
-        // Halaman UGC tetap dapat dibuka normal dari menu setelah aplikasi siap.
-        if (saved === 'pmugc') return 'overview';
         return saved;
       } catch (err) {
         console.warn('Tidak dapat membaca halaman terakhir SIPOP:', err);
