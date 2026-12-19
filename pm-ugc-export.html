@@ -86,7 +86,7 @@ body.ugc-preview-only>main{max-width:none!important;width:100%!important;padding
 body.ugc-preview-only>main>div:first-child,body.ugc-preview-only>main>header,body.ugc-preview-only #actions,body.ugc-preview-only #stagePanel,body.ugc-preview-only #content,body.ugc-preview-only #status{display:none!important}
 body.ugc-preview-only #exportToolbar{position:sticky;top:0;margin:0 auto 10px;max-width:1280px}
 body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justify-content:center}
-#previewArea .ugc-preview-frame{position:relative;flex:0 0 auto;margin:0 auto;overflow:visible}#previewArea .ugc-preview-frame>.ugc-pdf-export{position:absolute;top:0;left:0;transform-origin:top left;will-change:transform}@media(max-width:767px){body.ugc-preview-only>main{padding:6px 0!important}body.ugc-preview-only #exportToolbar{margin:0 6px 8px!important}body.ugc-preview-only #previewArea{width:100%;overflow-x:hidden!important;display:block!important}}
+#previewArea .ugc-preview-frame{position:relative;flex:0 0 auto;margin:0 auto;overflow:visible}#previewArea .ugc-preview-frame>.ugc-pdf-export{position:absolute;top:0;left:0;transform-origin:top left;will-change:transform}@media(max-width:767px){body.ugc-preview-only>main{padding:6px 0!important}body.ugc-preview-only #exportToolbar{margin:0 6px 8px!important}body.ugc-preview-only #previewArea{width:100%;overflow-x:auto!important;overflow-y:visible!important;display:block!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}}
 .ugc-technical-flow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:92px;gap:0;width:100%;padding:0;box-sizing:border-box}.ugc-flow-connectors{position:absolute!important;inset:0;width:100%;height:100%;z-index:2!important;overflow:visible;pointer-events:none}.ugc-flow-html-connectors{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.ugc-flow-html-line{position:absolute;box-sizing:border-box;border-color:#172b3b!important;border-style:solid!important;border-width:0}.ugc-flow-html-line.horizontal{height:0;border-top-width:4px!important}.ugc-flow-html-line.vertical{width:0;border-left-width:4px!important}.ugc-technical-flow .ugc-technical-node{z-index:1;justify-self:center;align-self:start;width:94%;min-width:0;max-width:245px;min-height:0;height:88px;padding:0 3px;gap:1px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden}
 .ugc-technical-flow .ugc-technical-node{flex:0 1 145px;min-width:118px;max-width:165px;min-height:88px}
 .ugc-technical-flow .ugc-technical-arrow{flex:0 0 auto;min-width:18px}
@@ -113,7 +113,7 @@ body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justi
 <body><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
 <div class="flex items-center justify-between"><a href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke PM UGC</a><span class="text-[10px] font-bold text-slate-400">SIPOP • PM UGC</span></div>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Preview PDF Project</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
-<div id="actions" class="hidden"></div><section id="stagePanel" class="hidden"></section><div id="content" class="space-y-4"></div><div id="exportToolbar" class="hidden sticky top-2 z-20 rounded-xl border bg-white p-3 shadow flex flex-wrap gap-2"><button id="downloadPdfButton" type="button" onclick="downloadProjectPdf()" class="rounded-lg bg-sky-800 px-4 py-3 text-sm font-bold text-white">Unduh PDF</button></div><div id="previewArea" class="overflow-x-auto"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
+<div id="actions" class="hidden"></div><section id="stagePanel" class="hidden"></section><div id="content" class="space-y-4"></div><div id="exportToolbar" class="hidden sticky top-2 z-20 rounded-xl border bg-white p-3 shadow flex flex-wrap items-center gap-2"><button id="zoomOutButton" type="button" class="rounded-lg border border-slate-300 px-3 py-3 text-sm font-bold text-slate-700" aria-label="Perkecil preview">−</button><span id="zoomLevel" class="min-w-12 text-center text-xs font-bold text-slate-600">Fit layar</span><button id="zoomInButton" type="button" class="rounded-lg border border-slate-300 px-3 py-3 text-sm font-bold text-slate-700" aria-label="Perbesar preview">+</button><button id="fitPreviewButton" type="button" class="rounded-lg border border-sky-200 bg-sky-50 px-3 py-3 text-xs font-bold text-sky-800">Pas layar</button><button id="downloadPdfButton" type="button" onclick="downloadProjectPdf()" class="ml-auto rounded-lg bg-sky-800 px-4 py-3 text-sm font-bold text-white">Unduh PDF</button></div><div id="previewArea" class="overflow-x-auto"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
 </main>
 <script>
 const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
@@ -342,20 +342,27 @@ async function createProjectReport(r){
  document.body.classList.add('ugc-preview-only');
  const frame=document.createElement('div');frame.className='ugc-preview-frame';frame.appendChild(host);
  area.replaceChildren(frame);ugcPdfHost=host;
- function fitUgcPreview(){
+ let previewScale=1,previewMode='fit';
+ function applyPreviewScale(){
   const available=Math.max(280,Math.min(window.innerWidth-12,1280));
-  const scale=Math.min(1,available/1280);
-  host.style.transform='scale('+scale+')';
-  frame.style.width=(1280*scale)+'px';
-  frame.style.height=(host.scrollHeight*scale)+'px';
+  if(previewMode==='fit')previewScale=Math.min(1,available/1280);
+  host.style.transform='scale('+previewScale+')';
+  frame.style.width=(1280*previewScale)+'px';
+  frame.style.height=(host.scrollHeight*previewScale)+'px';
+  const label=el('zoomLevel');if(label)label.textContent=previewMode==='fit'?'Fit layar':Math.round(previewScale*100)+'%';
+  const preview=el('previewArea');if(preview)preview.style.overflowX=previewScale*1280>window.innerWidth-12?'auto':'hidden';
  }
- fitUgcPreview();
+ function changePreviewZoom(delta){previewMode='manual';previewScale=Math.max(.35,Math.min(1.5,previewScale+delta));applyPreviewScale();}
+ el('zoomOutButton').onclick=()=>changePreviewZoom(-.1);
+ el('zoomInButton').onclick=()=>changePreviewZoom(.1);
+ el('fitPreviewButton').onclick=()=>{previewMode='fit';applyPreviewScale();el('previewArea').scrollLeft=0;};
+ applyPreviewScale();
  if(window.ugcPreviewResizeHandler)window.removeEventListener('resize',window.ugcPreviewResizeHandler);
- window.ugcPreviewResizeHandler=fitUgcPreview;
- window.addEventListener('resize',fitUgcPreview,{passive:true});
+ window.ugcPreviewResizeHandler=applyPreviewScale;
+ window.addEventListener('resize',applyPreviewScale,{passive:true});
  // Ensure all Leaflet maps are measured after the preview is visible.
  await new Promise(resolve=>setTimeout(resolve,500));
- fitUgcPreview();
+ applyPreviewScale();
  [...host.querySelectorAll('.ugc-slide-map')].forEach(m=>{if(m._leaflet_map){try{const map=m._leaflet_map;map.invalidateSize({animate:false});if(m._ugc_map_bounds&&m._ugc_map_bounds.isValid())map.fitBounds(m._ugc_map_bounds,{paddingTopLeft:[64,64],paddingBottomRight:[64,64],maxZoom:16,animate:false});}catch(e){console.warn('Peta gagal menyesuaikan seluruh titik:',e)}}});
  toolbar.classList.remove('hidden');
  el('status').textContent='Preview laporan siap • flow, peta, dan seluruh dokumentasi dimuat.';
