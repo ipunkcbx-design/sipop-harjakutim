@@ -5517,8 +5517,12 @@ WHERE tanggal_open IS NULL;</pre>
 
     function canEditFormBbReport(row) {
       const session=appState.authSession||{},email=String(session.username||'').toLowerCase(),role=String(session.role||'').toLowerCase();
+      if(!row||!session)return false;
+      // Arsip hasil import lama (tanpa ticket dan tanpa pemilik input) hanya boleh dikoreksi Admin.
       if(role==='admin')return true;
-      if(role!=='technician'||!email||!row)return false;
+      const isImportedArchive=!row.ticket_id&&!String(row.created_by_email||'').trim();
+      if(isImportedArchive)return false;
+      if(role!=='technician'||!email)return false;
       if(String(row.created_by_email||'').toLowerCase()===email)return true;
       const ticket=(appState.data.pm_schedule||[]).find(t=>String(t.id)===String(row.ticket_id));
       return !!ticket&&String(ticket.pelaksana_email||'').toLowerCase()===email;
