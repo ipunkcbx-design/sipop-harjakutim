@@ -1763,6 +1763,20 @@
       }
     }
 
+
+    /* Desktop preference: text-only navigation; mobile illustrated icons stay intact. */
+    @media (min-width: 1024px) {
+      #sidebar nav ul > li > button[data-nav] .sipop-app-art,
+      #sidebar nav ul > li > button[data-nav] .sipop-image-icon {
+        display: none !important;
+      }
+      #sidebar nav ul > li > button[data-nav] {
+        gap: 0 !important;
+        min-height: 40px !important;
+        padding: 7px 12px !important;
+      }
+    }
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
