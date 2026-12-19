@@ -6058,15 +6058,15 @@ WHERE tanggal_open IS NULL;</pre>
           sb.from('pm_schedule').select('*').order('tanggal_plan', { ascending: true }).limit(3000)
         ]);
 
-        if (resMaster.error) throw resMaster.error;
-        if (resBb.error) throw resBb.error;
-        if (resHarian.error) throw resHarian.error;
-        if (resFot.error) throw resFot.error;
-        if (resFoc.error) throw new Error('Gagal memuat daftar Gangguan FOC: ' + resFoc.error.message);
-        if (resUji.error) throw resUji.error;
-        if (resTemuan.error) throw resTemuan.error;
-        if (resPmHistory.error) throw resPmHistory.error;
-        if (resPmSchedule.error) throw resPmSchedule.error;
+        if (resMaster.error) throw new Error('Tabel master_pop: '+resMaster.error.message);
+        if (resBb.error) throw new Error('Tabel trx_form_bb: '+resBb.error.message);
+        if (resHarian.error) throw new Error('Tabel trx_report_harian: '+resHarian.error.message);
+        if (resFot.error) throw new Error('Tabel trx_gangguan_fot: '+resFot.error.message);
+        if (resFoc.error) throw new Error('Tabel trx_gangguan_foc: '+resFoc.error.message);
+        if (resUji.error) throw new Error('Tabel trx_uji_kapasitas: '+resUji.error.message);
+        if (resTemuan.error) throw new Error('Tabel trx_temuan: '+resTemuan.error.message);
+        if (resPmHistory.error) throw new Error('Tabel pm_history_2026: '+resPmHistory.error.message);
+        if (resPmSchedule.error) throw new Error('Tabel pm_schedule: '+resPmSchedule.error.message);
 
         localStorage.setItem('sipop_sb_url', url);
         localStorage.setItem('sipop_sb_key', key);
@@ -6105,8 +6105,10 @@ WHERE tanggal_open IS NULL;</pre>
         renderAllViews();
         showToast('Data live Supabase berhasil dimuat');
       } catch (err) {
-        if (logBox) logBox.textContent = `Gagal terhubung: ${err.message}. Pastikan RLS Policy SELECT sudah aktif.`;
-        showToast('Gagal menarik data Supabase');
+        const detail=String(err?.message||err||'Kesalahan tidak diketahui');
+        console.error('SIPOP Supabase sync gagal:',err);
+        if (logBox) logBox.textContent = `Gagal terhubung: ${detail}. Periksa izin SELECT/RLS dan struktur tabel.`;
+        showToast('Gagal Supabase: '+detail);
       }
     }
 
