@@ -6103,7 +6103,7 @@ WHERE tanggal_open IS NULL;</pre>
         // Reuse OAuth client when Admin is signed in; do not replace it with an anonymous client.
         const sb = appState.supabaseClient || window.supabase.createClient(url, key);
 
-        const [resMaster, resBb, resHarian, resFot, resFoc, resUji, resTemuan, resPmHistory, resPmSchedule] = await Promise.all([
+        const [resMaster, resBb, resHarian, resFot, resFoc, resUji, resTemuan, resPmHistory, resPmSchedule, resPmReconciliation] = await Promise.all([
           sb.from('master_pop').select('*').order('kode_pop', { ascending: true }).limit(2500),
           sb.from('trx_form_bb').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_report_harian').select('*').order('id', { ascending: false }).limit(1500),
@@ -6112,7 +6112,8 @@ WHERE tanggal_open IS NULL;</pre>
           sb.from('trx_uji_kapasitas').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_temuan').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('pm_history_2026').select('*').order('plan_pm', { ascending: true }).limit(3000),
-          sb.from('pm_schedule').select('*').order('tanggal_plan', { ascending: true }).limit(3000)
+          sb.from('pm_schedule').select('*').order('tanggal_plan', { ascending: true }).limit(3000),
+          sb.from('pm_archive_reconciliation').select('*').order('created_at', { ascending: true }).limit(1000)
         ]);
 
         if (resMaster.error) throw new Error('Tabel master_pop: '+resMaster.error.message);
@@ -6124,6 +6125,7 @@ WHERE tanggal_open IS NULL;</pre>
         if (resTemuan.error) throw new Error('Tabel trx_temuan: '+resTemuan.error.message);
         if (resPmHistory.error) throw new Error('Tabel pm_history_2026: '+resPmHistory.error.message);
         if (resPmSchedule.error) throw new Error('Tabel pm_schedule: '+resPmSchedule.error.message);
+        if (resPmReconciliation.error && !String(resPmReconciliation.error.message||'').includes('permission')) throw new Error('Tabel pm_archive_reconciliation: '+resPmReconciliation.error.message);
 
         localStorage.setItem('sipop_sb_url', url);
         localStorage.setItem('sipop_sb_key', key);
@@ -6143,6 +6145,7 @@ WHERE tanggal_open IS NULL;</pre>
           trx_temuan: resTemuan.data || [],
           pm_history_2026: resPmHistory.data || [],
           pm_schedule: resPmSchedule.data || [],
+          pm_archive_reconciliation: resPmReconciliation.data || [],
           master_lokasi: []
         };
         await loadMasterLokasi(false);
