@@ -6787,13 +6787,13 @@ function toggleMasterSiteMap(){
       });
       const rows = harianStatusFilter === 'ALL' ? searchedRows : searchedRows.filter(r => {
         const s = String(r.status_akhir || r.status_pekerjaan || r.raw_payload?.status_pekerjaan || 'Open').trim().toLowerCase();
-        if (harianStatusFilter === 'DONE') return ['selesai','closed','done','completed'].includes(s);
+        if (harianStatusFilter === 'DONE') return s.includes('selesai') || ['closed','done','completed'].includes(s);
         if (harianStatusFilter === 'PENDING') return s.includes('pending') || s.includes('missed') || s.includes('tertunda');
-        return !['selesai','closed','done','completed'].includes(s) && !(s.includes('pending') || s.includes('missed') || s.includes('tertunda'));
+        return !(s.includes('selesai') || ['closed','done','completed'].includes(s)) && !(s.includes('pending') || s.includes('missed') || s.includes('tertunda'));
       });
       const statusCounts = rows.reduce((counts, row) => {
         const status = String(row.status_akhir || row.status_pekerjaan || row.raw_payload?.status_pekerjaan || '').trim().toLowerCase();
-        if (['selesai','closed','done','completed'].includes(status)) counts.done++;
+        if (status.includes('selesai') || ['closed','done','completed'].includes(status)) counts.done++;
         else if (status.includes('pending') || status.includes('missed') || status.includes('tertunda')) counts.pending++;
         else counts.progress++;
         return counts;
@@ -6815,7 +6815,8 @@ function toggleMasterSiteMap(){
         const editHref = r.__source === 'fot' ? 'gangguan-fot.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-preview.html?id=' + encodeURIComponent(r.id) : 'javascript:void(0)';
         const statusText = r.status_akhir || 'Open';
         const status = escapeHarianCell(statusText);
-        const done = ['selesai','closed'].includes(String(statusText).toLowerCase());
+        const normalizedStatus = String(statusText).toLowerCase();
+        const done = normalizedStatus.includes('selesai') || ['closed','done','completed'].includes(normalizedStatus);
         const statusClass = done ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : (String(statusText).toLowerCase().includes('pending') ? 'bg-rose-50 text-rose-700 border-rose-100' : 'bg-amber-50 text-amber-700 border-amber-100');
         const category = r.__source === 'fot' ? 'Gangguan FOT' : r.__source === 'foc' ? 'Gangguan FOC' : (r.kategori || raw.kategori || 'Report Harian');
         const dateText = escapeHarianCell(formatDateID(r.tanggal_pelaksanaan));
