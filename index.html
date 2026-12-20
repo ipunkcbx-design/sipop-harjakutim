@@ -4996,9 +4996,6 @@ WHERE tanggal_open IS NULL;</pre>
       return rawName || code || 'POP';
     }
 
-    function selectSmartPopSite(kodePop) {') + '\\s*(?:[-•|:]\\s*)?', 'i'), '').trim() || code || rawName;
-    }
-
     function selectSmartPopSite(kodePop) {
       appState.selectedShelterCode = kodePop;
       const site = appState.data.master_pop.find(s => s.kode_pop === kodePop) || appState.data.master_pop.find(s => isStrictShelter(s));
