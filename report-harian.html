@@ -1,25 +1,132 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e40af">
 <title>Report Harian | SIPOP</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font:14px Inter,system-ui,Arial,sans-serif}.top{background:linear-gradient(120deg,#073b66,#0877bd);color:#fff;padding:24px 18px}.wrap{max-width:980px;margin:auto}.toprow{display:flex;align-items:center;justify-content:space-between;gap:16px}.top h1{font-size:25px;margin:5px 0}.top p{font-size:13px;color:#dbeafe;margin:0}.top a{color:#fff;text-decoration:none;border:1px solid #ffffff66;border-radius:9px;padding:9px 12px;font-size:12px}.content{max-width:980px;margin:26px auto;padding:0 16px}.intro{margin-bottom:18px}.intro h2{font-size:19px;margin:0 0 5px}.intro p{margin:0;color:#64748b;line-height:1.55}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.choice{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border:1px solid #dce5ef;border-radius:17px;padding:20px;min-height:190px;box-shadow:0 3px 14px #0f172a0a}.choice.ready{cursor:pointer;transition:.18s}.choice.ready:hover{border-color:#38a5df;transform:translateY(-2px);box-shadow:0 9px 22px #0f172a12}.icon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#eaf5fc;color:#0877bd;font-size:22px;margin-bottom:13px}.choice h3{font-size:16px;margin:0 0 7px}.choice p{font-size:12px;line-height:1.55;color:#64748b;margin:0 0 14px}.action{margin-top:auto;font-size:12px;font-weight:800;color:#0877bd}.soon{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;color:#8a5a12;background:#fff5df;border:1px solid #f5dfae;padding:5px 8px;border-radius:999px;margin-top:auto}.notice{margin-top:18px;background:#eef6fc;border:1px solid #cfe5f5;border-radius:12px;padding:13px;color:#28516d;font-size:12px;line-height:1.6}
-@media(max-width:620px){.top{padding:19px 14px}.toprow{align-items:flex-start}.top h1{font-size:21px}.top a{white-space:nowrap}.content{margin:18px auto;padding:0 12px}.grid{grid-template-columns:1fr;gap:10px}.choice{min-height:155px;padding:17px}}
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif;color:#0f172a;background:#f8fafc;font-synthesis:none}
+  body{min-height:100vh;background:#f8fafc;padding-bottom:40px}
+  a{text-decoration:none}
+  button{font:inherit}
+  .topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:12px 20px;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.07)}
+  .burger{width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:11px;background:#eff6ff;color:#1d4ed8;font-size:21px;cursor:pointer}
+  .logo{font-size:22px;font-weight:900;font-style:italic;letter-spacing:-1.2px;color:#1e40af}
+  .logo span{color:#0ea5e9}
+  .partners{display:flex;align-items:center;gap:10px;margin-left:4px;color:#64748b;font-size:10px;font-weight:800;letter-spacing:.04em}
+  .admin{margin-left:auto;padding:7px 12px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:800;white-space:nowrap}
+  .container{width:min(1100px,100%);margin:0 auto;padding:0 20px}
+  .report-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0;padding:22px 24px;border-radius:20px;background:linear-gradient(120deg,#1e40af 0%,#2563eb 55%,#0ea5e9 100%);color:#fff;box-shadow:0 8px 24px rgba(37,99,235,.22)}
+  .eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+  .report-header h1{margin-top:5px;font-size:28px;font-weight:850;line-height:1.15;letter-spacing:-.03em}
+  .report-header p{max-width:560px;margin-top:7px;color:rgba(255,255,255,.88);font-size:13px;line-height:1.55}
+  .btn-back{flex-shrink:0;padding:10px 14px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;font-weight:800;white-space:nowrap;transition:background .18s}
+  .btn-back:hover{background:rgba(255,255,255,.25)}
+  .section-head{margin:22px 0 14px}
+  .section-head h2{font-size:20px;font-weight:850;letter-spacing:-.02em}
+  .section-head p{margin-top:5px;color:#64748b;font-size:13px;line-height:1.55}
+  .cat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .cat-card{display:flex;min-width:0;flex-direction:column;gap:14px;padding:19px;border:1px solid #e8eef6;border-radius:17px;background:#fff;box-shadow:0 2px 12px rgba(15,23,42,.045);transition:border-color .18s,box-shadow .18s,transform .18s}
+  .cat-card.ready:hover{transform:translateY(-2px);border-color:#93c5fd;box-shadow:0 8px 22px rgba(37,99,235,.11)}
+  .cat-top{display:flex;align-items:flex-start;gap:13px}
+  .icon{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:15px;background:#eff6ff;color:#1681c2}
+  .icon svg{width:25px;height:25px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .cat-card h3{font-size:16px;font-weight:850;line-height:1.35}
+  .cat-card p{margin-top:5px;color:#526174;font-size:12px;line-height:1.6}
+  .btn-cat{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:auto;padding:11px 13px;border:1px solid #2563eb;border-radius:11px;background:#2563eb;color:#fff;font-size:12px;font-weight:800;text-align:left;cursor:pointer;transition:background .18s,border-color .18s}
+  .btn-cat:hover{background:#1d4ed8;border-color:#1d4ed8}
+  .btn-cat.light{background:#fff;color:#2563eb}
+  .btn-cat.light:hover{background:#eff6ff}
+  .badge-dev{display:inline-flex;align-self:flex-start;margin-top:auto;padding:5px 9px;border:1px solid #f5dfae;border-radius:999px;background:#fff7e6;color:#925b12;font-size:9px;font-weight:850;letter-spacing:.04em}
+  .cat-card.disabled{background:#fff}
+  .note-box{margin-top:16px;padding:15px 17px;border:1px solid #cfe5f5;border-radius:15px;background:#eff7fd;color:#28516d;font-size:12px;line-height:1.65}
+  .note-box b{color:#173f5b}
+  @media(max-width:640px){
+    .topbar{padding:10px 14px;gap:10px}
+    .partners{display:none}
+    .admin{padding:6px 10px;font-size:10px}
+    .container{padding:0 14px}
+    .report-header{flex-direction:column;align-items:stretch;margin:14px 0;padding:19px;border-radius:18px;gap:15px}
+    .report-header h1{font-size:23px}
+    .btn-back{width:100%;text-align:center}
+    .section-head{margin:20px 0 13px}
+    .section-head h2{font-size:19px}
+    .cat-grid{grid-template-columns:1fr;gap:11px}
+    .cat-card{padding:16px;border-radius:16px;gap:12px}
+    .cat-card p{font-size:12px}
+    .btn-cat{padding:11px 12px}
+    .note-box{font-size:11px}
+  }
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Report Harian</h1><p>Pilih jenis pekerjaan untuk membuka form pelaporan yang sesuai.</p></div><a href="index.html">← Kembali ke SIPOP</a></div></header>
-<main class="content">
-<div class="intro"><h2>Pilih kategori pekerjaan</h2><p>Setiap kategori memiliki form, detail pemeriksaan, dan dokumentasi yang disesuaikan dengan jenis pekerjaan.</p></div>
-<div class="grid">
-<button class="choice ready" type="button" onclick="location.href='gangguan-fot.html'"><span class="icon">⚠</span><h3>Gangguan FOT</h3><p>Penanganan gangguan perangkat aktif, konektivitas layanan, dan konfigurasi jaringan. Tidak mencakup gangguan fisik jalur FO.</p><span class="action">Buka form Gangguan FOT →</span></button>
+<header class="topbar">
+  <button class="burger" type="button" aria-label="Menu SIPOP" onclick="location.href='index.html'">☰</button>
+  <a class="logo" href="index.html" aria-label="SIPOP Beranda">SI<span>POP</span></a>
+  <div class="partners"><span>OPERASIONAL ISP</span><span>•</span><span>JAKARTA TIMUR</span></div>
+  <div class="admin">REPORT HARIAN</div>
+</header>
+<main class="container">
+  <section class="report-header">
+    <div>
+      <div class="eyebrow">SIPOP · Operasional ISP</div>
+      <h1>Report Harian</h1>
+      <p>Pilih jenis pekerjaan untuk membuka formulir pelaporan yang sesuai dengan aktivitas tim lapangan.</p>
+    </div>
+    <a class="btn-back" href="index.html">← Kembali ke SIPOP</a>
+  </section>
 
-<button class="choice ready" type="button" onclick="location.href='gangguan-foc-preview.html'"><span class="icon">⌁</span><h3>Gangguan FOC</h3><p>Gangguan fisik jaringan FO: FO cut, loss, spanloss, core, ODF, joint closure, pengukuran, dan perbaikan.</p><span class="action">Buka preview form FOC →</span></button>
-<button class="choice ready" type="button" onclick="location.href='improvement-isp.html'"><span class="icon">↗</span><h3>Improvement ISP</h3><p>Program perbaikan gangguan berulang ISP melalui pemeriksaan perangkat, analisis penyebab, tindakan improvement, pengujian hasil, dan dokumentasi.</p><span class="action">Buka form Improvement ISP →</span></button>
-<div class="choice"><span class="icon">⌖</span><h3>Survey</h3><p>Form survey akan memiliki isian kondisi lokasi, kebutuhan teknis, hasil pengukuran/observasi, rekomendasi, dan dokumentasi survey.</p><span class="soon">FORM DALAM PENGEMBANGAN</span></div>
-<div class="choice"><span class="icon">⇄</span><h3>Migrasi</h3><p>Form migrasi akan memuat data sebelum dan sesudah migrasi, perubahan jalur/konfigurasi, hasil pengujian, serta dokumentasi.</p><span class="soon">FORM DALAM PENGEMBANGAN</span></div>
-</div>
-<div class="notice"><b>Catatan implementasi:</b> halaman ini menjadi pintu masuk tunggal Report Harian. Form Gangguan FOT dan arsipnya tersedia di website SIPOP. Form FOC sudah memiliki rancangan field dan preview untuk ditinjau, tetapi belum terhubung ke database. Survey dan Migrasi masih dalam tahap penentuan field.</div>
+  <section aria-labelledby="categoryTitle">
+    <div class="section-head">
+      <h2 id="categoryTitle">Pilih kategori pekerjaan</h2>
+      <p>Setiap kategori memiliki form, detail pemeriksaan, dan dokumentasi yang disesuaikan dengan jenis pekerjaan.</p>
+    </div>
+    <div class="cat-grid">
+      <article class="cat-card ready">
+        <div class="cat-top">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m10.3 3.8-7 12.1a2 2 0 0 0 1.7 3h14a2 2 0 0 0 1.7-3l-7-12.1a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 3h.01"/></svg></span>
+          <div><h3>Gangguan FOT</h3><p>Penanganan gangguan perangkat aktif, konektivitas layanan, dan konfigurasi jaringan. Tidak mencakup gangguan fisik jalur FO.</p></div>
+        </div>
+        <a class="btn-cat" href="gangguan-fot.html"><span>Buka form Gangguan FOT</span><span>→</span></a>
+      </article>
+
+      <article class="cat-card ready">
+        <div class="cat-top">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h6l3 4h7M4 16h6l3-4h7"/><path d="m17 9 3 3-3 3"/></svg></span>
+          <div><h3>Gangguan FOC</h3><p>Gangguan fisik jaringan FO: FO cut, loss, spanloss, core, ODF, joint closure, pengukuran, dan perbaikan.</p></div>
+        </div>
+        <a class="btn-cat light" href="gangguan-foc-preview.html"><span>Buka preview form FOC</span><span>→</span></a>
+      </article>
+
+      <article class="cat-card ready">
+        <div class="cat-top">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 16 16 4m-8 0h8v8"/><path d="M5 20h14"/></svg></span>
+          <div><h3>Improvement ISP</h3><p>Program perbaikan gangguan berulang ISP melalui pemeriksaan perangkat, analisis penyebab, tindakan improvement, pengujian hasil, dan dokumentasi.</p></div>
+        </div>
+        <a class="btn-cat" href="improvement-isp.html"><span>Buka form Improvement ISP</span><span>→</span></a>
+      </article>
+
+      <article class="cat-card disabled" aria-label="Survey, form dalam pengembangan">
+        <div class="cat-top">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M10.8 7.5v6.6m-3.3-3.3h6.6"/></svg></span>
+          <div><h3>Survey</h3><p>Form survey akan memiliki isian kondisi lokasi, kebutuhan teknis, hasil pengukuran/observasi, rekomendasi, dan dokumentasi survey.</p></div>
+        </div>
+        <span class="badge-dev">FORM DALAM PENGEMBANGAN</span>
+      </article>
+
+      <article class="cat-card disabled" aria-label="Migrasi, form dalam pengembangan">
+        <div class="cat-top">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></span>
+          <div><h3>Migrasi</h3><p>Form migrasi akan memuat data sebelum dan sesudah migrasi, perubahan jalur/konfigurasi, hasil pengujian, serta dokumentasi.</p></div>
+        </div>
+        <span class="badge-dev">FORM DALAM PENGEMBANGAN</span>
+      </article>
+    </div>
+  </section>
+
+  <aside class="note-box"><b>Catatan implementasi:</b> halaman ini menjadi pintu masuk tunggal Report Harian. Form Gangguan FOT dan arsipnya tersedia di website SIPOP. Form FOC sudah memiliki rancangan field dan preview untuk ditinjau, tetapi belum terhubung ke database. Survey dan Migrasi masih dalam tahap penentuan field.</aside>
 </main>
-</body></html>
+</body>
+</html>
