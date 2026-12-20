@@ -4989,8 +4989,14 @@ WHERE tanggal_open IS NULL;</pre>
     function getSmartPopDisplayName(site) {
       const code = String(site?.kode_pop || '').trim();
       const rawName = String(site?.nama_pop || site?.nama_pop_lengkap || code || 'POP').trim();
-      // Master POP kadang menyimpan kode POP sekaligus di awal nama; tampilkan satu kali saja.
-      return rawName.replace(new RegExp('^' + code.replace(/[.*+?^${}()|[\]\\]/g, '\\    function selectSmartPopSite(kodePop) {') + '\\s*(?:[-•|:]\\s*)?', 'i'), '').trim() || code || rawName;
+      // Hilangkan kode POP di awal nama bila master menyimpannya dua kali.
+      if (code && rawName.slice(0, code.length).toLowerCase() === code.toLowerCase()) {
+        return rawName.slice(code.length).replace(/^\\s*[-•|:]?\\s*/, '').trim() || code;
+      }
+      return rawName || code || 'POP';
+    }
+
+    function selectSmartPopSite(kodePop) {') + '\\s*(?:[-•|:]\\s*)?', 'i'), '').trim() || code || rawName;
     }
 
     function selectSmartPopSite(kodePop) {
