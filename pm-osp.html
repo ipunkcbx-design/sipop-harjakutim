@@ -5,15 +5,52 @@
 <title>PM OSP — SIPOP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.tailwindcss.com"></script>
-<style>body{font-family:Inter,system-ui,sans-serif;background:#f3f6fa;color:#0f172a}.card{background:white;border:1px solid #e2e8f0;border-radius:18px}.field{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:white}.btn{border-radius:10px;padding:10px 14px;font-weight:700}.muted{color:#64748b}</style>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{font-family:Inter,system-ui,sans-serif;background:#f3f6fa;color:#0f172a;margin:0}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 2px 8px rgba(15,23,42,.035)}
+.field{display:block;width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:12px;padding:12px 13px;background:#fff;color:#0f172a;font-size:14px;line-height:1.35}
+.field:focus{outline:2px solid #bae6fd;border-color:#0284c7}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:11px 15px;font-size:14px;line-height:1.2;font-weight:750;white-space:nowrap}
+.muted{color:#64748b}
+#summary>.card{min-width:0}
+#adminPanel,#ticketPanel{min-width:0}
+#scheduleForm label{display:block;min-width:0;line-height:1.4}
+#scheduleForm textarea{resize:vertical}
+#ticketList article{overflow-wrap:anywhere}
+#search{min-width:0}
+@media(max-width:640px){
+ header .header-inner{align-items:center;padding-top:14px;padding-bottom:14px}
+ header .brand-title{font-size:clamp(18px,5vw,22px);line-height:1.2;max-width:245px}
+ header .brand-subtitle{font-size:12px;line-height:1.35}
+ header .brand-logo{width:38px;height:38px;flex:0 0 38px}
+ header .back-link{height:42px;padding:0 12px;font-size:12px;border-radius:11px}
+ main{padding:12px!important}
+ #notice{padding:13px!important;border-radius:14px}
+ #summary{gap:9px!important}
+ #summary>.card{padding:13px!important;border-radius:15px}
+ #summary>.card .text-2xl{font-size:24px}
+ #adminPanel,#ticketPanel{padding:14px!important;border-radius:16px}
+ #adminPanel .panel-heading{align-items:flex-start}
+ #resetBtn{padding:9px 11px;font-size:12px}
+ #scheduleForm{gap:12px!important}
+ #scheduleForm .field{padding:12px;font-size:14px}
+ #saveBtn{width:100%}
+ #ticketPanel .list-toolbar{display:flex;flex-direction:column;align-items:stretch}
+ #ticketPanel .filter-controls{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+ #ticketPanel .filter-controls>*{width:100%}
+ #ticketList article{padding:13px}
+}
+</style>
 </head>
 <body>
-<header class="bg-slate-950 text-white"><div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3"><div><div class="text-xs tracking-widest text-sky-300 font-bold">SIPOP • OPERASIONAL</div><h1 class="text-xl font-extrabold">Preventive Maintenance OSP</h1><p class="text-xs text-slate-300 mt-1">FO Backbone & layanan Corporate</p></div><a href="index.html" class="btn bg-white/10 text-white">← SIPOP</a></div></header>
+<header class="bg-slate-950 text-white"><div class="header-inner max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><img src="assets/sipop-logo.svg" alt="SIPOP" class="brand-logo w-10 h-10 object-contain"><div class="min-w-0"><div class="text-[10px] tracking-[.18em] text-sky-300 font-bold">SIPOP • OPERASIONAL</div><h1 class="brand-title text-xl font-extrabold">Preventive Maintenance OSP</h1><p class="brand-subtitle text-xs text-slate-300 mt-1">FO Backbone & layanan Corporate</p></div></div><a href="index.html" class="back-link btn bg-white/10 text-white shrink-0">← SIPOP</a></div></header>
 <main class="max-w-6xl mx-auto p-4 space-y-5">
 <section id="notice" class="card p-4 text-sm">Memeriksa sesi dan koneksi…</section>
 <section id="summary" class="grid grid-cols-2 md:grid-cols-4 gap-3"></section>
 <section id="adminPanel" class="card p-4 space-y-3 hidden">
-<div class="flex items-center justify-between gap-2"><div><h2 class="font-extrabold">Buat / ubah jadwal OSP</h2><p class="text-xs muted">Khusus Admin SIPOP. Data tersimpan pada tabel PM OSP tersendiri.</p></div><button id="resetBtn" class="btn bg-slate-100 text-slate-700">Bersihkan</button></div>
+<div class="panel-heading flex items-center justify-between gap-2"><div><h2 class="font-extrabold">Buat / ubah jadwal OSP</h2><p class="text-xs muted">Khusus Admin SIPOP. Data tersimpan pada tabel PM OSP tersendiri.</p></div><button id="resetBtn" class="btn bg-slate-100 text-slate-700">Bersihkan</button></div>
 <form id="scheduleForm" class="grid grid-cols-1 md:grid-cols-2 gap-3">
 <input id="rowId" type="hidden">
 <label class="text-xs font-bold">Nomor WO *<input id="wo" class="field mt-1" required placeholder="WO-OSP-..."></label>
@@ -27,7 +64,7 @@
 <label class="text-xs font-bold">Catatan Admin<textarea id="adminNote" class="field mt-1" rows="2"></textarea></label>
 <div class="md:col-span-2 flex justify-end"><button id="saveBtn" class="btn bg-sky-700 text-white">Simpan jadwal</button></div>
 </form></section>
-<section class="card p-4 space-y-3"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h2 class="font-extrabold">Daftar jadwal PM OSP</h2><p id="identity" class="text-xs muted"></p></div><div class="flex gap-2"><input id="search" class="field" placeholder="Cari WO / lokasi / teknisi"><select id="statusFilter" class="field"><option value="">Semua status</option><option>PLANNED</option><option>ASSIGNED</option><option>IN_PROGRESS</option><option>SUBMITTED</option><option>DONE</option><option>MISSED</option></select></div></div><div id="ticketList" class="space-y-3"><p class="muted text-sm">Menunggu data…</p></div></section>
+<section id="ticketPanel" class="card p-4 space-y-3"><div class="list-toolbar flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h2 class="font-extrabold">Daftar jadwal PM OSP</h2><p id="identity" class="text-xs muted"></p></div><div class="filter-controls flex gap-2"><input id="search" class="field" placeholder="Cari WO / lokasi / teknisi"><select id="statusFilter" class="field"><option value="">Semua status</option><option>PLANNED</option><option>ASSIGNED</option><option>IN_PROGRESS</option><option>SUBMITTED</option><option>DONE</option><option>MISSED</option></select></div></div><div id="ticketList" class="space-y-3"><p class="muted text-sm">Menunggu data…</p></div></section>
 </main>
 <script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co';
@@ -59,7 +96,7 @@ async function loadTechnicians(){
 async function loadTickets(){
  $('ticketList').innerHTML='<p class="muted text-sm">Memuat jadwal…</p>';
  const {data,error}=await sb.from('pm_osp_schedule').select('*').order('tanggal_plan',{ascending:false}).limit(500);
- if(error){tickets=[];render();notice('Tabel PM OSP belum tersedia di database. Migration SQL sudah disiapkan di branch pengembangan; belum diterapkan ke database aktif. Detail: '+error.message,true);return}
+ if(error){tickets=[];render();notice('Gagal memuat jadwal PM OSP. Periksa izin akun atau koneksi database. Detail: '+error.message,true);return}
  tickets=data||[];render();
 }
 function render(){
