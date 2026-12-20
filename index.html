@@ -2324,6 +2324,19 @@
 @media(min-width:768px){#view-overview>.overview-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}#view-overview .overview-header{padding:22px 24px}#view-overview .overview-kpi-card{min-height:154px}}
 @media(max-width:380px){#view-overview .overview-header h1{font-size:22px}#view-overview .overview-kpi-card{min-height:144px;padding:11px 10px 0!important}#view-overview .overview-kpi-icon{width:39px;height:39px;min-width:39px;flex-basis:39px}#view-overview .overview-kpi-main{gap:8px}#view-overview .overview-kpi-number{font-size:29px!important}#view-overview .overview-kpi-foot{margin:0 -10px;padding:9px 10px;font-size:11px}}
 
+
+/* Header contrast + timestamp: override legacy Overview selectors safely */
+#view-overview .overview-header{padding:18px!important;color:#fff!important}
+#view-overview .overview-heading-row{display:flex!important;align-items:flex-start!important;gap:12px!important}
+#view-overview .overview-header-pin{width:52px!important;height:52px!important;min-width:52px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:14px!important;background:rgba(255,255,255,.2)!important;border:1px solid rgba(255,255,255,.25)!important;font-size:27px!important}
+#view-overview .overview-heading-copy{min-width:0!important;flex:1!important}
+#view-overview .overview-header h1,#view-overview .overview-header h1:first-child,#view-overview h1.overview-title{color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:24px!important;line-height:1.2!important;font-weight:800!important;letter-spacing:-.02em!important;margin:0!important}
+#view-overview .overview-header p{color:rgba(255,255,255,.88)!important;font-size:13px!important;line-height:1.4!important;margin:6px 0 0!important}
+#view-overview .overview-updated{display:inline-flex!important;align-items:center!important;gap:7px!important;margin-top:13px!important;padding:6px 10px!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:20px!important;background:rgba(255,255,255,.17)!important;color:#fff!important;font-size:11px!important;white-space:normal!important}
+#view-overview .overview-updated #lastSyncLabel,#view-overview > div:first-child #lastSyncLabel{display:inline!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+#view-overview .overview-clock{font-size:17px!important;color:#fff!important}
+@media(max-width:380px){#view-overview .overview-heading-row{gap:10px!important}#view-overview .overview-header h1{font-size:21px!important}}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -2568,13 +2581,14 @@
           <!-- =============================================================== -->
           <section id="view-overview" class="space-y-6">
             <div class="overview-header">
-              <div class="overview-header-top">
-                <span class="overview-header-pin">⌖</span>
-                <span class="overview-updated"><span class="overview-clock">◷</span><span><small>Terakhir diperbarui</small><strong id="lastSyncLabel">Hari ini</strong></span></span>
+              <div class="overview-heading-row">
+                <span class="overview-header-pin" aria-hidden="true">📊</span>
+                <div class="overview-heading-copy">
+                  <h1>Overview Operasional POP Jakutim</h1>
+                  <p>Ringkasan site POP • Jakarta Timur</p>
+                </div>
               </div>
-              <h1>Overview Operasional<br/>POP Jakutim</h1>
-              <p>Ringkasan site POP</p>
-              <div class="overview-location">◎ &nbsp;Jakarta Timur</div>
+              <div class="overview-updated"><span class="overview-clock" aria-hidden="true">◷</span><span>Terakhir diperbarui: <strong id="lastSyncLabel">Hari ini</strong></span></div>
             </div>
 
             <!-- KPI cards: values remain sourced from live SIPOP data -->
