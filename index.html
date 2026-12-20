@@ -2545,6 +2545,79 @@
  #view-smartpop .smartpop-sensor-badge{grid-column:2;grid-row:2;justify-self:start}
 }
 
+ 
+/* PM UGC dashboard — isolated visual layer; leaves shared header and other modules untouched. */
+#view-pmugc.ugc-dashboard{gap:16px!important}
+#view-pmugc .ugc-hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:22px;overflow:hidden;min-height:190px;padding:28px 32px;border-radius:0 0 30px 30px;background:radial-gradient(circle at 86% 12%,rgba(125,211,252,.24),transparent 28%),linear-gradient(120deg,#082f78 0%,#0755bd 54%,#0ea5e9 100%);color:#fff;box-shadow:0 14px 30px rgba(30,64,175,.18)}
+#view-pmugc .ugc-hero:after{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:-90px;bottom:-270px;border:1px solid rgba(255,255,255,.18);border-radius:50%;box-shadow:0 0 0 30px rgba(255,255,255,.035),0 0 0 66px rgba(255,255,255,.025)}
+#view-pmugc .ugc-hero-copy{min-width:0}
+#view-pmugc .ugc-eyebrow{display:inline-flex;margin-bottom:10px;padding:5px 9px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.12);color:#dbeafe;font-size:10px;font-weight:800;letter-spacing:.13em}
+#view-pmugc .ugc-hero h1{margin:0;color:#fff;font-size:clamp(24px,3vw,34px);font-weight:850;line-height:1.12;letter-spacing:-.035em}
+#view-pmugc .ugc-hero p{margin:8px 0 0;color:#dbeafe;font-size:14px;line-height:1.5}
+#view-pmugc .ugc-hero-meta{display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex-shrink:0}
+#view-pmugc .ugc-project-count{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid rgba(255,255,255,.28);border-radius:18px;background:rgba(255,255,255,.15);color:#fff;font-size:14px;font-weight:800;box-shadow:inset 0 1px rgba(255,255,255,.12)}
+#view-pmugc .ugc-project-count span:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.2);font-size:22px}
+#view-pmugc .ugc-updated{color:#dbeafe;font-size:11px;text-align:right}
+#view-pmugc .ugc-action-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#view-pmugc .ugc-action-row a{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:800;text-decoration:none;transition:transform .15s,box-shadow .15s}
+#view-pmugc .ugc-action-row a:hover{transform:translateY(-1px)}
+#view-pmugc .ugc-action-primary{background:#075bd8;color:#fff;box-shadow:0 5px 14px rgba(37,99,235,.2)}
+#view-pmugc .ugc-action-primary b,#view-pmugc .ugc-action-secondary b{font-size:18px;line-height:1}
+#view-pmugc .ugc-action-secondary{border:1px solid #b7ead0;background:#e8f8ef;color:#16804b}
+#view-pmugc .ugc-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#view-pmugc .ugc-kpi-card{display:flex;align-items:center;gap:13px;min-width:0;min-height:106px;padding:17px;border:1px solid #e5edf6;border-radius:17px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.045)}
+#view-pmugc .ugc-kpi-icon{display:grid;place-items:center;width:48px;height:48px;min-width:48px;border-radius:15px;background:#e8f1ff;color:#1764c0;font-size:23px;font-weight:800}
+#view-pmugc .ugc-kpi-copy{display:flex;flex-direction:column;min-width:0}
+#view-pmugc .ugc-kpi-label{color:#526176;font-size:12px;font-weight:650}
+#view-pmugc .ugc-kpi-value{margin-top:5px;color:#0f2344;font-size:32px;font-weight:850;line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#view-pmugc .ugc-kpi-note{margin-top:6px;color:#8290a3;font-size:11px}
+#view-pmugc .ugc-kpi-open .ugc-kpi-icon{background:#fff3df;color:#d28a13}
+#view-pmugc .ugc-kpi-open .ugc-kpi-value{color:#c77b0b}
+#view-pmugc .ugc-kpi-closed .ugc-kpi-icon{background:#e4f8ee;color:#15945c}
+#view-pmugc .ugc-kpi-closed .ugc-kpi-value{color:#15945c}
+#view-pmugc .ugc-search-card{display:grid;grid-template-columns:minmax(220px,.9fr) minmax(260px,1.4fr);align-items:center;column-gap:22px;row-gap:8px;padding:16px 18px;border:1px solid #e4ebf3;border-radius:17px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.045)}
+#view-pmugc .ugc-search-heading{display:flex;align-items:center;gap:12px;min-width:0}
+#view-pmugc .ugc-search-icon{display:grid;place-items:center;width:40px;height:40px;min-width:40px;border-radius:50%;background:#1764d2;color:#fff;font-size:25px}
+#view-pmugc .ugc-search-heading h2{color:#172b49;font-size:14px;font-weight:850}
+#view-pmugc .ugc-search-heading p{margin-top:3px;color:#718096;font-size:11px;line-height:1.4}
+#view-pmugc .ugc-search-control{position:relative;min-width:0}
+#view-pmugc .ugc-search-control input{width:100%;min-height:44px;padding:11px 14px 11px 42px;border:1px solid #d9e2ed;border-radius:12px;background:#fbfdff;color:#172b49;font-size:13px;outline:none}
+#view-pmugc .ugc-search-control input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+#view-pmugc .ugc-search-control input::placeholder{color:#9aa8b8}
+#view-pmugc .ugc-search-hint{position:absolute;left:14px;top:8px;color:#8493a7;font-size:23px}
+#view-pmugc .ugc-search-info{grid-column:2;color:#8a97a8;font-size:10px}
+#view-pmugc #ugcDashResults.ugc-project-results{min-width:0}
+#view-pmugc #ugcDashResults>article{padding:17px 18px!important;margin:0 0 13px!important;border:1px solid #e3eaf2!important;border-left:4px solid #1764d2!important;border-radius:16px!important;background:#fff!important;box-shadow:0 5px 18px rgba(15,23,42,.05)!important}
+#view-pmugc #ugcDashResults>article>h3{font-size:16px!important;line-height:1.35!important;color:#142846!important;margin-bottom:8px!important}
+#view-pmugc #ugcDashResults>article>div.text-xs{font-size:11px!important;line-height:1.6!important;color:#64748b!important}
+#view-pmugc #ugcDashResults>article details{margin-top:12px!important;padding-top:11px!important;border-top:1px solid #edf1f6!important}
+#view-pmugc #ugcDashResults>article details>summary{font-size:12px!important;color:#1764c0!important}
+@media(max-width:700px){
+ #view-pmugc.ugc-dashboard{gap:13px!important}
+ #view-pmugc .ugc-hero{min-height:170px;align-items:flex-start;flex-direction:column;gap:14px;padding:21px 19px 23px;border-radius:0 0 23px 23px}
+ #view-pmugc .ugc-hero h1{font-size:24px}
+ #view-pmugc .ugc-hero p{font-size:12px}
+ #view-pmugc .ugc-hero-meta{width:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+ #view-pmugc .ugc-project-count{padding:7px 10px;border-radius:13px;font-size:12px}
+ #view-pmugc .ugc-project-count span:first-child{width:30px;height:30px;font-size:18px}
+ #view-pmugc .ugc-updated{font-size:9px}
+ #view-pmugc .ugc-action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #view-pmugc .ugc-action-row a{min-height:44px;padding:9px 10px;font-size:11px;gap:5px}
+ #view-pmugc .ugc-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #view-pmugc .ugc-kpi-card{min-height:100px;align-items:flex-start;flex-direction:column;gap:8px;padding:11px 10px;border-radius:14px}
+ #view-pmugc .ugc-kpi-icon{width:32px;height:32px;min-width:32px;border-radius:10px;font-size:17px}
+ #view-pmugc .ugc-kpi-label{font-size:9px;line-height:1.3}
+ #view-pmugc .ugc-kpi-value{font-size:25px;margin-top:4px}
+ #view-pmugc .ugc-kpi-note{font-size:9px;line-height:1.25;margin-top:4px}
+ #view-pmugc .ugc-search-card{grid-template-columns:1fr;gap:10px;padding:13px;border-radius:14px}
+ #view-pmugc .ugc-search-heading{gap:9px}
+ #view-pmugc .ugc-search-icon{width:34px;height:34px;min-width:34px;font-size:21px}
+ #view-pmugc .ugc-search-info{grid-column:1}
+ #view-pmugc #ugcDashResults>article{padding:14px!important;border-radius:14px!important}
+ #view-pmugc #ugcDashResults>article>h3{font-size:14px!important}
+}
+@media(min-width:701px) and (max-width:1023px){#view-pmugc .ugc-kpi-card{padding:13px;gap:9px}#view-pmugc .ugc-kpi-value{font-size:28px}}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -3168,34 +3241,33 @@
             </div>
           </section>
 
-          <section id="view-pmugc" class="hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div><h1 class="text-xl sm:text-2xl font-bold text-slate-900">Preventive Maintenance UGC</h1><p class="text-sm text-slate-500 mt-1">Dashboard hasil pekerjaan dan pemantauan laporan UGC.</p></div>
-              <div class="flex flex-col sm:flex-row gap-2"><a href="pm-ugc.html?v=12" class="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-800 hover:bg-sky-900 text-white px-5 py-3 text-sm font-bold shadow-sm">＋ Buat Project Baru</a><a href="pm-ugc-update.html" class="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-5 py-3 text-sm font-bold">＋ Update Project Berjalan</a></div>
+          <section id="view-pmugc" class="hidden space-y-5 ugc-dashboard">
+            <header class="ugc-hero">
+              <div class="ugc-hero-copy">
+                <span class="ugc-eyebrow">SIPOP • MODUL OPERASIONAL</span>
+                <h1>Preventive Maintenance UGC</h1>
+                <p>Dashboard hasil pekerjaan dan pemantauan laporan UGC.</p>
+              </div>
+              <div class="ugc-hero-meta">
+                <span class="ugc-project-count"><span aria-hidden="true">▣</span><span id="ugcDashProjectBadge">Memuat project</span></span>
+                <span id="ugcDashStatus" class="ugc-updated" role="status" aria-live="polite">Menghubungkan data project…</span>
+              </div>
+            </header>
+            <div class="ugc-action-row">
+              <a href="pm-ugc.html?v=12" class="ugc-action-primary"><span aria-hidden="true">＋</span> Buat Project Baru <b aria-hidden="true">›</b></a>
+              <a href="pm-ugc-update.html" class="ugc-action-secondary"><span aria-hidden="true">↻</span> Update Project Berjalan <b aria-hidden="true">›</b></a>
             </div>
-            <div class="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Ringkasan project PM UGC">
-              <div class="min-w-0 rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3 sm:p-4">
-                <div class="text-[10px] leading-tight sm:text-xs text-slate-500 font-semibold">Jumlah Project</div>
-                <div id="ugcDashReports" class="mt-2 text-2xl sm:text-3xl font-extrabold leading-none text-slate-900">—</div>
-              </div>
-              <div class="min-w-0 rounded-xl sm:rounded-2xl border border-sky-100 bg-sky-50/70 p-3 sm:p-4">
-                <div class="text-[10px] leading-tight sm:text-xs text-sky-700 font-semibold">Project Open</div>
-                <div id="ugcDashActive" class="mt-2 text-2xl sm:text-3xl font-extrabold leading-none text-rose-600">—</div>
-              </div>
-              <div class="min-w-0 rounded-xl sm:rounded-2xl border border-emerald-100 bg-emerald-50/70 p-3 sm:p-4">
-                <div class="text-[10px] leading-tight sm:text-xs text-emerald-700 font-semibold">Project Closed</div>
-                <div id="ugcDashClosed" class="mt-2 text-2xl sm:text-3xl font-extrabold leading-none text-emerald-700">—</div>
-              </div>
+            <div class="ugc-kpi-grid" aria-label="Ringkasan project PM UGC">
+              <article class="ugc-kpi-card ugc-kpi-total"><span class="ugc-kpi-icon" aria-hidden="true">▣</span><div class="ugc-kpi-copy"><span class="ugc-kpi-label">Jumlah Project</span><strong id="ugcDashReports" class="ugc-kpi-value">—</strong><span class="ugc-kpi-note">Total project terdaftar</span></div></article>
+              <article class="ugc-kpi-card ugc-kpi-open"><span class="ugc-kpi-icon" aria-hidden="true">▱</span><div class="ugc-kpi-copy"><span class="ugc-kpi-label">Project Open</span><strong id="ugcDashActive" class="ugc-kpi-value">—</strong><span class="ugc-kpi-note">Sedang berjalan</span></div></article>
+              <article class="ugc-kpi-card ugc-kpi-closed"><span class="ugc-kpi-icon" aria-hidden="true">✓</span><div class="ugc-kpi-copy"><span class="ugc-kpi-label">Project Closed</span><strong id="ugcDashClosed" class="ugc-kpi-value">—</strong><span class="ugc-kpi-note">Project selesai</span></div></article>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-4">
-              <label for="ugcDashSearch" class="block text-sm font-bold text-slate-800">Cari Objek / Jalur UGC</label>
-              <div class="relative mt-2">
-                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">⌕</span>
-                <input id="ugcDashSearch" type="search" autocomplete="off" placeholder="Cari ID JB, MH, kode objek, nama lokasi..." class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-100">
-              </div>
-              <p id="ugcDashSearchInfo" class="mt-2 text-xs text-slate-500">Cari berdasarkan ID JB, MH, jenis objek, kode objek, atau lokasi.</p>
-            </div>
-            <div id="ugcDashResults" class="hidden" aria-hidden="true"></div>
+            <section class="ugc-search-card">
+              <div class="ugc-search-heading"><span class="ugc-search-icon" aria-hidden="true">⌕</span><div><h2>Cari Objek Jalur UGC</h2><p>Cari berdasarkan nama objek, lokasi, atau ID jalur.</p></div></div>
+              <div class="ugc-search-control"><input id="ugcDashSearch" type="search" autocomplete="off" placeholder="Masukkan ID JB, MH, kode objek, atau nama lokasi…"><span class="ugc-search-hint" aria-hidden="true">⌕</span></div>
+              <p id="ugcDashSearchInfo" class="ugc-search-info">Cari berdasarkan ID JB, MH, jenis objek, kode objek, atau lokasi.</p>
+            </section>
+            <div id="ugcDashResults" class="hidden ugc-project-results" aria-hidden="true"></div>
           </section>
 
           <script id="ugcDashboardLogic">
@@ -3458,6 +3530,8 @@ async function loadUgcDashboard(){
   document.getElementById('ugcDashReports').textContent=reports.length;
   document.getElementById('ugcDashActive').textContent=reports.filter(isActive).length;
   document.getElementById('ugcDashClosed').textContent=reports.filter(isClosed).length;
+  const projectBadge=document.getElementById('ugcDashProjectBadge');if(projectBadge)projectBadge.textContent=reports.length+' Project Terdaftar';
+  const updatedLabel=document.getElementById('ugcDashStatus');if(updatedLabel)updatedLabel.textContent='Terakhir diperbarui • '+new Date().toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
   results.innerHTML='';
   results.classList.remove('hidden');
   results.removeAttribute('aria-hidden');
