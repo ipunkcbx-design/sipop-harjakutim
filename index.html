@@ -2214,6 +2214,73 @@
 #view-overview .overview-kpi-link:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
 #view-overview .overview-kpi-link .overview-kpi-foot{display:block}
 
+
+/* Master Site POP — mobile-first layout, scoped to this view */
+#view-master.master-site-page{padding-bottom:1.25rem;overflow-x:hidden}
+#view-master .master-site-hero{margin:-.25rem -.25rem 0;padding:1.35rem 1rem 1.15rem;border-radius:0 0 24px 24px;background:radial-gradient(circle at 88% 10%,rgba(59,130,246,.42),transparent 38%),linear-gradient(135deg,#082f70 0%,#0754b8 58%,#0877cf 100%);color:#fff;box-shadow:0 8px 22px rgba(15,65,135,.18)}
+#view-master .master-site-hero-top{display:flex;align-items:center;gap:.8rem}
+#view-master .master-site-hero-icon{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.96);color:#0754b8;display:grid;place-items:center;font-size:26px;flex:none}
+#view-master .master-site-hero h1{font-size:1.35rem;line-height:1.15;font-weight:850;letter-spacing:-.025em}
+#view-master .master-site-hero p{font-size:.72rem;letter-spacing:.28em;font-weight:750;margin-top:.28rem;color:#dbeafe}
+#view-master .master-site-total{margin-left:auto;white-space:nowrap;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);border-radius:999px;padding:.4rem .65rem;font-size:.72rem;font-weight:800}
+#view-master .master-site-hero-caption{font-size:.75rem;color:#dbeafe;margin:.95rem 0 0 3.85rem}
+#view-master .master-site-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 .1rem}
+#view-master .master-site-kpi{min-width:0;display:flex;align-items:center;gap:.7rem;background:#fff;border:1px solid #e8edf5;border-radius:16px;padding:13px 12px;box-shadow:0 3px 12px rgba(15,23,42,.055)}
+#view-master .master-site-kpi .kpi-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:23px;flex:none;background:#e8f1ff;color:#1762ca}
+#view-master .master-site-kpi .kpi-icon.amber{background:#fff3df;color:#d99018}
+#view-master .master-site-kpi .kpi-icon.violet{background:#eeebff;color:#7163bd}
+#view-master .master-site-kpi .kpi-icon.green{background:#e4f8ee;color:#159b65}
+#view-master .master-site-kpi strong{display:block;font-size:1.7rem;line-height:1.05;font-weight:850;color:#102b52;font-variant-numeric:tabular-nums}
+#view-master .master-site-kpi .kpi-icon.green+div strong{color:#159b65}
+#view-master .master-site-kpi span:not(.kpi-icon){display:block;font-size:.78rem;color:#475569;margin-top:.2rem}
+#view-master .master-site-tools{display:flex;gap:8px;align-items:stretch}
+#view-master .master-site-search,#view-master .master-site-filter{height:48px;display:flex;align-items:center;gap:8px;border:1px solid #cbd5e1;background:#fff;border-radius:13px;padding:0 12px;box-shadow:0 1px 3px rgba(15,23,42,.03)}
+#view-master .master-site-search{flex:1;min-width:0;color:#1762ca;font-size:1.35rem}
+#view-master .master-site-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;font-size:.82rem;color:#1e293b}
+#view-master .master-site-filter{width:145px;flex:none;color:#1762ca}
+#view-master .master-site-filter select{min-width:0;width:100%;border:0;outline:0;background:transparent;font-size:.75rem;font-weight:700;color:#334155}
+#view-master .master-site-map-card{overflow:hidden;border:1px solid #e2e8f0;border-radius:17px;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.045)}
+#view-master .master-site-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px}
+#view-master .master-site-section-head h2,#view-master .master-site-list-head h2{font-size:.98rem;font-weight:850;color:#102b52}
+#view-master .master-site-section-head p,#view-master .master-site-list-head p{font-size:.69rem;color:#64748b;margin-top:2px}
+#view-master #masterSiteMapToggle{flex:none;border:1px solid #dbe3ed;border-radius:10px;padding:7px 9px;font-size:.68rem;font-weight:750;color:#334155;background:#f8fafc}
+#view-master #masterSiteMap{background:#e8f1f8}
+#view-master .master-site-map-footer{display:flex;align-items:center;gap:7px;padding:9px 12px;font-size:.68rem;color:#64748b;border-top:1px solid #edf1f5}
+#view-master .master-site-map-footer .map-dot{width:8px;height:8px;border-radius:50%;background:#1673db;flex:none}
+#view-master .master-site-list-head{padding:2px 2px 0}
+#view-master .master-site-mobile-list{display:grid;gap:10px}
+#view-master .master-site-item{background:#fff;border:1px solid #e2e8f0;border-left:4px solid #2584d9;border-radius:15px;padding:13px 12px;box-shadow:0 3px 12px rgba(15,23,42,.055);min-width:0}
+#view-master .master-site-item.is-shelter{border-left-color:#155dc1}
+#view-master .master-site-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#view-master .master-site-item-top h3{font-size:.91rem;line-height:1.3;font-weight:850;color:#102b52;overflow-wrap:anywhere}
+#view-master .master-site-type{flex:none;border-radius:8px;padding:4px 8px;font-size:.62rem;font-weight:800;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-master .type-shelter{background:#e8f1ff;color:#155dc1}
+#view-master .type-nonshelter{background:#e8f5ff;color:#1670b7}
+#view-master .master-site-name{margin-top:7px;font-size:.78rem;color:#475569;overflow-wrap:anywhere}
+#view-master .master-site-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;margin-top:10px;font-size:.69rem;color:#475569}
+#view-master .master-site-coord{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#view-master .master-site-status{margin-top:9px;padding:7px 9px;border-radius:9px;background:#f0fdf4;color:#15803d;font-size:.7rem;font-weight:700}
+#view-master .master-site-status.status-missing{background:#fff1f2;color:#c2413a}
+#view-master .master-site-map-button{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;width:100%;padding:11px 12px;border-radius:11px;background:#0864cf;color:#fff;font-size:.78rem;font-weight:800}
+#view-master .master-site-map-button span{font-size:1rem}
+#view-master .master-site-no-coord{display:flex;align-items:center;justify-content:center;margin-top:10px;padding:10px;border-radius:10px;background:#e8eef7;color:#64748b;font-size:.75rem;font-weight:750}
+#view-master .master-site-smart-button{margin-top:8px;width:100%;border:1px solid #dbe3ed;border-radius:10px;padding:9px;background:#fff;color:#334155;font-size:.73rem;font-weight:800}
+#view-master .master-site-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.68rem;color:#64748b;padding:2px 0}
+#view-master .master-site-pagination button{border:1px solid #dbe3ed;background:#fff;border-radius:9px;padding:8px 10px;font-size:.68rem;font-weight:750;color:#334155}
+#view-master .master-site-pagination button:disabled{opacity:.4}
+@media(min-width:768px){
+ #view-master .master-site-hero{border-radius:20px;padding:1.5rem 1.6rem}
+ #view-master .master-site-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #view-master .master-site-tools{max-width:760px}
+ #view-master .master-site-mobile-list{display:none}
+}
+@media(max-width:380px){
+ #view-master .master-site-filter{width:125px;padding:0 8px}
+ #view-master .master-site-kpi{padding:10px 8px;gap:8px}
+ #view-master .master-site-kpi .kpi-icon{width:38px;height:38px}
+ #view-master .master-site-kpi strong{font-size:1.45rem}
+}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -2573,70 +2640,46 @@
           <!-- =============================================================== -->
           <!-- VIEW 2: MASTER SITE                                             -->
           <!-- =============================================================== -->
-          <section id="view-master" class="hidden space-y-4">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Master Site POP HARJAKUTIM</h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">Referensi site POP HARJAKUTIM • terhubung dengan Smart PoP khusus building Shelter.</p>
+          <section id="view-master" class="hidden master-site-page space-y-4">
+            <div class="master-site-hero">
+              <div class="master-site-hero-top">
+                <div class="master-site-hero-icon">📍</div>
+                <div class="min-w-0"><h1>Master Site POP</h1><p>HARJAKUTIM</p></div>
+                <span id="masterTotalPill" class="master-site-total">0 Site</span>
               </div>
-              <span id="masterTotalPill" class="inline-flex w-fit px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold tabular-nums">0 Site</span>
+              <div class="master-site-hero-caption">Data referensi lokasi POP dan akses cepat ke titik koordinat.</div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-card">
-                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Shelter</div>
-                <div id="masterShelterCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
-              </div>
-              <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-card">
-                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Non-Shelter</div>
-                <div id="masterNonShelterCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
-              </div>
-              <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-card">
-                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Koordinat valid</div>
-                <div id="masterCoordCount" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
-              </div>
+
+            <div class="master-site-kpis">
+              <article class="master-site-kpi"><span class="kpi-icon blue">📍</span><div><strong id="masterSiteCount">0</strong><span>Site</span></div></article>
+              <article class="master-site-kpi"><span class="kpi-icon amber">⌂</span><div><strong id="masterShelterCount">0</strong><span>Shelter</span></div></article>
+              <article class="master-site-kpi"><span class="kpi-icon violet">▥</span><div><strong id="masterNonShelterCount">0</strong><span>Non-Shelter</span></div></article>
+              <article class="master-site-kpi"><span class="kpi-icon green">✓</span><div><strong id="masterCoordCount">0</strong><span>Koordinat Valid</span></div></article>
             </div>
-            <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-card space-y-3">
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input id="masterLocalSearch" name="master_site_search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" oninput="appState.masterSitePage=0;renderMasterTable()" placeholder="Cari kode POP, nama site, area..." class="min-w-0 flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500" />
-                <select id="masterBuildingFilter" onchange="appState.masterSitePage=0;renderMasterTable()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
-                  <option value="ALL">Semua Building</option>
-                  <option value="SHELTER">Shelter</option>
-                  <option value="NON_SHELTER">Non-Shelter / Indoor / ODC</option>
-                </select>
-              </div>
-              <div class="rounded-2xl border border-slate-200 overflow-hidden">
-                <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-3 bg-slate-50">
-                  <div>
-                    <div class="text-sm font-bold text-slate-800">Peta Global Master Site</div>
-                    <div class="text-[11px] text-slate-500">Lokasi POP dengan koordinat valid dalam satu peta interaktif</div>
-                  </div>
-                  <div class="flex items-center gap-3 text-[11px] font-semibold">
-                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-indigo-600"></i>Shelter</span>
-                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-sky-500"></i>Non-Shelter</span>
-                  </div>
-                </div>
-                <div id="masterSiteMap" class="w-full bg-slate-100" style="height: min(62vh, 520px); min-height: 320px;"></div>
-                <div id="masterSiteMapInfo" class="px-3 py-2 text-[11px] text-slate-500 bg-white border-t border-slate-100">Peta akan menampilkan site dengan koordinat valid.</div>
-              </div>
-              <div class="hidden md:block overflow-x-auto">
-                <table class="w-full text-left border-collapse min-w-[900px]">
-                  <thead>
-                    <tr class="border-b border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
-                      <th class="px-3 py-3">Kode POP</th><th class="px-3 py-3">Nama Site POP</th><th class="px-3 py-3">Wilayah / Area</th><th class="px-3 py-3">Building</th><th class="px-3 py-3">Koordinat</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 text-right">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody id="masterTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-                </table>
-              </div>
-              <div id="masterSiteMobileCards" class="md:hidden space-y-3"></div>
-              <div class="flex items-center justify-between gap-3">
-                <span id="masterSitePageInfo" class="text-[11px] text-slate-500">0 site</span>
-                <div class="flex gap-2">
-                  <button type="button" onclick="changeMasterSitePage(-1)" id="masterSitePrev" class="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold disabled:opacity-40">Sebelumnya</button>
-                  <button type="button" onclick="changeMasterSitePage(1)" id="masterSiteNext" class="px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold disabled:opacity-40">Berikutnya</button>
-                </div>
-              </div>
+
+            <div class="master-site-tools">
+              <label class="master-site-search"><span>⌕</span><input id="masterLocalSearch" name="master_site_search" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" oninput="appState.masterSitePage=0;renderMasterTable()" placeholder="Cari kode POP, nama site, area..." /></label>
+              <label class="master-site-filter"><span>▽</span><select id="masterBuildingFilter" onchange="appState.masterSitePage=0;renderMasterTable()"><option value="ALL">Semua Building</option><option value="SHELTER">Shelter</option><option value="NON_SHELTER">Non-Shelter / Indoor / ODC</option></select></label>
             </div>
+
+            <div class="master-site-map-card">
+              <div class="master-site-section-head">
+                <div><h2>⌖ &nbsp;Peta Global Master Site</h2><p>Lokasi POP dengan koordinat valid</p></div>
+                <button type="button" id="masterSiteMapToggle" onclick="toggleMasterSiteMap()" aria-expanded="true">◉ &nbsp;Sembunyikan⌄</button>
+              </div>
+              <div id="masterSiteMapWrap"><div id="masterSiteMap" class="w-full" style="height: min(48vh, 390px); min-height: 260px;"></div><div class="master-site-map-footer"><span class="map-dot"></span><span id="masterSiteMapInfo">Peta akan menampilkan site dengan koordinat valid.</span></div></div>
+            </div>
+
+            <div class="master-site-list-head"><div><h2>Daftar Site POP</h2><p>Pilih lokasi untuk melihat titik di Google Maps.</p></div></div>
+            <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+              <table class="w-full text-left border-collapse min-w-[900px]">
+                <thead><tr class="border-b border-slate-200 bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500">
+                  <th class="px-3 py-3">Kode POP</th><th class="px-3 py-3">Nama Site POP</th><th class="px-3 py-3">Wilayah / Area</th><th class="px-3 py-3">Building</th><th class="px-3 py-3">Koordinat</th><th class="px-3 py-3">Status</th><th class="px-3 py-3 text-right">Aksi</th>
+                </tr></thead><tbody id="masterTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+            <div id="masterSiteMobileCards" class="master-site-mobile-list md:hidden"></div>
+            <div class="master-site-pagination"><span id="masterSitePageInfo">0 site</span><div class="flex gap-2"><button type="button" onclick="changeMasterSitePage(-1)" id="masterSitePrev">Sebelumnya</button><button type="button" onclick="changeMasterSitePage(1)" id="masterSiteNext">Berikutnya</button></div></div>
           </section>
 
           <!-- =============================================================== -->
@@ -5550,7 +5593,8 @@ WHERE tanggal_open IS NULL;</pre>
       const shelterCount = allMaster.filter(r => isStrictShelter(r)).length;
       const coordCount = allMaster.filter(r => parseMasterSiteCoord(r.koordinat)).length;
       const setMasterCount = (id,value) => { const el=document.getElementById(id); if(el) el.textContent=value.toLocaleString('id-ID'); };
-      const pill=document.getElementById('masterTotalPill'); if(pill) pill.textContent=rows.length.toLocaleString('id-ID')+' Site';
+      const pill=document.getElementById('masterTotalPill'); if(pill) pill.textContent=allMaster.length.toLocaleString('id-ID')+' Site';
+      setMasterCount('masterSiteCount',allMaster.length);
       setMasterCount('masterShelterCount',shelterCount);
       setMasterCount('masterNonShelterCount',allMaster.length-shelterCount);
       setMasterCount('masterCoordCount',coordCount);
@@ -5576,9 +5620,11 @@ WHERE tanggal_open IS NULL;</pre>
       const cards=document.getElementById('masterSiteMobileCards');
       if(cards)cards.innerHTML=shown.map(r=>{
         const shelter=isStrictShelter(r),coord=parseMasterSiteCoord(r.koordinat),map=mapLink(r);
-        const mapButton=map?'<a target="_blank" rel="noopener noreferrer" href="'+map+'" class="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-indigo-50 px-3 py-3 text-sm font-bold text-indigo-700">Buka Google Maps ↗</a>':'<div class="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-400">Koordinat belum tersedia</div>';
-        const smartButton=shelter?'<button type="button" onclick="openSmartPopFor('+JSON.stringify(String(r.kode_pop||''))+')" class="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700">Buka Smart PoP</button>':'';
-        return '<article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Master Site POP</div><h3 class="mt-1 break-words text-base font-extrabold text-slate-900">'+escapeMasterLokasi(r.kode_pop||'-')+'</h3></div><span class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold '+(shelter?'bg-indigo-50 text-indigo-700':'bg-slate-100 text-slate-600')+'">'+escapeMasterLokasi(r.building||(shelter?'Shelter':'Non-Shelter'))+'</span></div><div class="mt-2 break-words text-sm font-medium text-slate-700">'+escapeMasterLokasi(r.nama_pop||r.nama_pop_lengkap||'-')+'</div><div class="mt-3 grid grid-cols-1 gap-2 text-sm text-slate-500"><div><b>Area:</b> '+escapeMasterLokasi(r.area||'-')+'</div><div class="break-all"><b>Koordinat:</b> '+escapeMasterLokasi(coord?coord.lat.toFixed(6)+', '+coord.lng.toFixed(6):(r.koordinat||'-'))+'</div><div><b>Status:</b> '+escapeMasterLokasi(shelter?(r.status||'Online'):'-')+'</div></div>'+mapButton+smartButton+'</article>';
+        const coordText=coord?coord.lat.toFixed(6)+', '+coord.lng.toFixed(6):'Koordinat belum tersedia';
+        const statusText=shelter?(r.status||'Online'):'Non-Shelter';
+        const mapButton=map?'<a target="_blank" rel="noopener noreferrer" href="'+map+'" class="master-site-map-button">⌖ &nbsp;Buka Google Maps <span>→</span></a>':'<div class="master-site-no-coord">⌖ &nbsp;Koordinat Belum Tersedia</div>';
+        const smartButton=shelter?'<button type="button" onclick="openSmartPopFor('+JSON.stringify(String(r.kode_pop||''))+')" class="master-site-smart-button">Buka Smart PoP</button>':'';
+        return '<article class="master-site-item '+(shelter?'is-shelter':'is-nonshelter')+'"><div class="master-site-item-top"><h3>'+escapeMasterLokasi(r.kode_pop||'-')+'</h3><span class="master-site-type '+(shelter?'type-shelter':'type-nonshelter')+'">'+escapeMasterLokasi(r.building||(shelter?'Shelter':'Non-Shelter'))+'</span></div><div class="master-site-name">▥ &nbsp;'+escapeMasterLokasi(r.nama_pop||r.nama_pop_lengkap||'-')+'</div><div class="master-site-meta"><span>⌖ &nbsp;'+escapeMasterLokasi(r.area||'-')+'</span><span class="master-site-coord">'+(coord?'● &nbsp;':'! &nbsp;')+escapeMasterLokasi(coordText)+'</span></div><div class="master-site-status '+(coord?'':'status-missing')+'">'+(coord?'✓':'!')+' &nbsp;'+escapeMasterLokasi(coord?statusText:'Koordinat belum tersedia')+'</div>'+mapButton+smartButton+'</article>';
       }).join('')||'<div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400">Tidak ada site yang cocok.</div>';
       renderMasterSiteMap(rows);
       const info=document.getElementById('masterSitePageInfo');
@@ -5605,7 +5651,18 @@ WHERE tanggal_open IS NULL;</pre>
       return { lat, lng };
     }
 
-    function renderMasterSiteMap(rows) {
+function toggleMasterSiteMap(){
+      const wrap=document.getElementById('masterSiteMapWrap');
+      const button=document.getElementById('masterSiteMapToggle');
+      if(!wrap||!button)return;
+      const willHide=!wrap.classList.contains('hidden');
+      wrap.classList.toggle('hidden',willHide);
+      button.textContent=willHide?'◉  Tampilkan⌄':'◉  Sembunyikan⌄';
+      button.setAttribute('aria-expanded',String(!willHide));
+      if(!willHide)setTimeout(()=>{if(masterSiteMap){masterSiteMap.invalidateSize({pan:false});}},180);
+    }
+
+        function renderMasterSiteMap(rows) {
       const mapEl = document.getElementById('masterSiteMap');
       if (!mapEl || typeof L === 'undefined') return;
       if (!masterSiteMap) {
