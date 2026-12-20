@@ -1,5 +1,5 @@
 -- SIPOP PM OSP schedule module (isolated from PM ISP)
--- Apply only after review in a Supabase staging branch.
+-- Additive production-safe migration: creates only isolated PM OSP objects; does not alter PM ISP/UGC tables.
 create table if not exists public.pm_osp_schedule (
   id uuid primary key default gen_random_uuid(),
   no_wo text not null,
@@ -36,7 +36,7 @@ on public.pm_osp_schedule for select to authenticated
 using (
   exists (
     select 1 from public.sipop_user_access ua
-    where ua.email = lower(coalesce(auth.jwt()->>'email',''))
+    where lower(ua.email) = lower(coalesce(auth.jwt()->>'email',''))
       and ua.is_active = true
       and (
         ua.role = 'admin'
@@ -131,8 +131,11 @@ begin
 end;
 $$;
 
+grant select, insert, update, delete on table public.pm_osp_schedule to authenticated;
+revoke all on table public.pm_osp_schedule from anon;
+
 revoke all on function public.pm_osp_update_ticket_status(uuid,text,text) from public, anon;
 grant execute on function public.pm_osp_update_ticket_status(uuid,text,text) to authenticated;
 
 comment on table public.pm_osp_schedule is
-  'Jadwal PM OSP terpisah dari PM ISP. Migration staged; review before production apply.';
+  'Jadwal PM OSP terpisah dari PM ISP; tabel operasional PM OSP.';
