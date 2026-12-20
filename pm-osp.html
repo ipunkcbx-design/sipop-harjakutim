@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PM OSP — SIPOP</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:Inter,system-ui,sans-serif;background:#f3f6fa;color:#0f172a}.card{background:white;border:1px solid #e2e8f0;border-radius:18px}.field{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;background:white}.btn{border-radius:10px;padding:10px 14px;font-weight:700}.muted{color:#64748b}</style>
+</head>
+<body>
+<header class="bg-slate-950 text-white"><div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between gap-3"><div><div class="text-xs tracking-widest text-sky-300 font-bold">SIPOP • OPERASIONAL</div><h1 class="text-xl font-extrabold">Preventive Maintenance OSP</h1><p class="text-xs text-slate-300 mt-1">FO Backbone & layanan Corporate</p></div><a href="index.html" class="btn bg-white/10 text-white">← SIPOP</a></div></header>
+<main class="max-w-6xl mx-auto p-4 space-y-5">
+<section id="notice" class="card p-4 text-sm">Memeriksa sesi dan koneksi…</section>
+<section id="summary" class="grid grid-cols-2 md:grid-cols-4 gap-3"></section>
+<section id="adminPanel" class="card p-4 space-y-3 hidden">
+<div class="flex items-center justify-between gap-2"><div><h2 class="font-extrabold">Buat / ubah jadwal OSP</h2><p class="text-xs muted">Khusus Admin SIPOP. Data tersimpan pada tabel PM OSP tersendiri.</p></div><button id="resetBtn" class="btn bg-slate-100 text-slate-700">Bersihkan</button></div>
+<form id="scheduleForm" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+<input id="rowId" type="hidden">
+<label class="text-xs font-bold">Nomor WO *<input id="wo" class="field mt-1" required placeholder="WO-OSP-..."></label>
+<label class="text-xs font-bold">Jenis jaringan<select id="network" class="field mt-1"><option>FO Backbone</option><option>Corporate</option></select></label>
+<label class="text-xs font-bold md:col-span-2">Nama pekerjaan *<input id="job" class="field mt-1" required placeholder="Preventive / inspeksi / pengukuran..."></label>
+<label class="text-xs font-bold">Lokasi / Site *<input id="location" class="field mt-1" required></label>
+<label class="text-xs font-bold">Kode aset / node<input id="asset" class="field mt-1" placeholder="ODF / JB / closure / link"></label>
+<label class="text-xs font-bold">Area<input id="area" class="field mt-1" placeholder="Jakarta Timur / ..."></label>
+<label class="text-xs font-bold">Tanggal plan *<input id="planDate" type="date" class="field mt-1" required></label>
+<label class="text-xs font-bold">Teknisi pelaksana *<select id="assignee" class="field mt-1" required><option value="">Memuat teknisi…</option></select></label>
+<label class="text-xs font-bold">Catatan Admin<textarea id="adminNote" class="field mt-1" rows="2"></textarea></label>
+<div class="md:col-span-2 flex justify-end"><button id="saveBtn" class="btn bg-sky-700 text-white">Simpan jadwal</button></div>
+</form></section>
+<section class="card p-4 space-y-3"><div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><h2 class="font-extrabold">Daftar jadwal PM OSP</h2><p id="identity" class="text-xs muted"></p></div><div class="flex gap-2"><input id="search" class="field" placeholder="Cari WO / lokasi / teknisi"><select id="statusFilter" class="field"><option value="">Semua status</option><option>PLANNED</option><option>ASSIGNED</option><option>IN_PROGRESS</option><option>SUBMITTED</option><option>DONE</option><option>MISSED</option></select></div></div><div id="ticketList" class="space-y-3"><p class="muted text-sm">Menunggu data…</p></div></section>
+</main>
+<script>
+const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+let me=null,role='',tickets=[],techs=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const statusName={PLANNED:'Direncanakan',ASSIGNED:'Ditugaskan',IN_PROGRESS:'Sedang dikerjakan',SUBMITTED:'Dilaporkan',DONE:'Selesai',MISSED:'Terlewat'};
+function notice(s,bad=false){$('notice').innerHTML='<div class="'+(bad?'text-rose-700':'text-slate-700')+'">'+esc(s)+'</div>'}
+async function init(){
+ const {data:{session},error}=await sb.auth.getSession();
+ if(error||!session){notice('Sesi Google SIPOP tidak ditemukan. Silakan login dari halaman utama SIPOP, lalu buka kembali PM OSP.',true);return}
+ me=(session.user.email||'').toLowerCase();
+ const {data:access,error:ae}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('email',me).eq('is_active',true).maybeSingle();
+ if(ae||!access||!['admin','technician'].includes(access.role)){notice('Akses ditolak. Gunakan akun Admin atau Teknisi SIPOP yang aktif.',true);return}
+ role=access.role;
+ $('identity').textContent=(access.display_name||me)+' • '+role.toUpperCase();
+ $('adminPanel').classList.toggle('hidden',role!=='admin');
+ notice('Terhubung sebagai '+(access.display_name||me)+'.');
+ if(role==='admin')await loadTechnicians();
+ await loadTickets();
+}
+async function loadTechnicians(){
+ const {data,error}=await sb.from('sipop_user_access').select('email,display_name').eq('role','technician').eq('is_active',true).order('display_name');
+ if(error){notice('Gagal memuat teknisi: '+error.message,true);return}
+ techs=data||[];$('assignee').innerHTML='<option value="">Pilih teknisi</option>'+techs.map(t=>'<option value="'+esc(t.email)+'">'+esc(t.display_name||t.email)+'</option>').join('');
+}
+async function loadTickets(){
+ $('ticketList').innerHTML='<p class="muted text-sm">Memuat jadwal…</p>';
+ const {data,error}=await sb.from('pm_osp_schedule').select('*').order('tanggal_plan',{ascending:false}).limit(500);
+ if(error){tickets=[];render();notice('Tabel PM OSP belum tersedia di database. Migration SQL sudah disiapkan di branch pengembangan; belum diterapkan ke database aktif. Detail: '+error.message,true);return}
+ tickets=data||[];render();
+}
+function render(){
+ const count=s=>tickets.filter(t=>t.status===s).length;
+ $('summary').innerHTML=[['Total jadwal',tickets.length],['Direncanakan / ditugaskan',count('PLANNED')+count('ASSIGNED')],['Sedang dikerjakan',count('IN_PROGRESS')],['Dilaporkan / selesai',count('SUBMITTED')+count('DONE')]].map(x=>'<div class="card p-4"><div class="text-xs muted">'+x[0]+'</div><div class="text-2xl font-extrabold mt-1">'+x[1]+'</div></div>').join('');
+ const q=$('search').value.toLowerCase(),st=$('statusFilter').value;
+ const rows=tickets.filter(t=>(!st||t.status===st)&&[t.no_wo,t.nama_pekerjaan,t.nama_lokasi,t.kode_aset,t.pelaksana,t.area].some(v=>String(v||'').toLowerCase().includes(q)));
+ $('ticketList').innerHTML=rows.length?rows.map(t=>{
+ const isMine=String(t.pelaksana_email||'').toLowerCase()===me;
+ const actions=role==='admin'?'<button class="btn bg-slate-100 text-slate-700" onclick="editRow(\''+t.id+'\')">Edit</button><button class="btn bg-rose-50 text-rose-700" onclick="deleteRow(\''+t.id+'\')">Hapus</button>':(isMine&&['PLANNED','ASSIGNED','IN_PROGRESS'].includes(t.status)?'<button class="btn bg-sky-700 text-white" onclick="techUpdate(\''+t.id+'\',\''+(t.status==='IN_PROGRESS'?'SUBMITTED':'IN_PROGRESS')+'\')">'+(t.status==='IN_PROGRESS'?'Kirim laporan':'Mulai pekerjaan')+'</button>':'');
+ return '<article class="border border-slate-200 rounded-xl p-3 bg-white space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><div class="font-extrabold">'+esc(t.no_wo)+' • '+esc(t.nama_pekerjaan)+'</div><div class="text-xs muted mt-1">'+esc(t.jenis_jaringan)+' • '+esc(t.nama_lokasi)+' • '+esc(t.kode_aset||'-')+'</div></div><span class="text-xs font-bold rounded-full px-3 py-1 bg-sky-50 text-sky-800">'+esc(statusName[t.status]||t.status)+'</span></div><div class="text-xs text-slate-600">Plan '+esc(t.tanggal_plan)+' • '+esc(t.pelaksana)+' • '+esc(t.area||'-')+'</div>'+(t.catatan_teknisi?'<div class="text-xs bg-slate-50 rounded-lg p-2">Catatan teknisi: '+esc(t.catatan_teknisi)+'</div>':'')+'<div class="flex flex-wrap gap-2">'+actions+'</div></article>'
+ }).join(''):'<div class="text-sm muted text-center py-8">Belum ada jadwal yang sesuai filter.</div>';
+}
+async function saveSchedule(e){
+ e.preventDefault();const id=$('rowId').value;
+ const tech=techs.find(t=>t.email===$('assignee').value);if(!tech)return alert('Pilih teknisi.');
+ const payload={no_wo:$('wo').value.trim().toUpperCase(),jenis_jaringan:$('network').value,nama_pekerjaan:$('job').value.trim(),nama_lokasi:$('location').value.trim(),kode_aset:$('asset').value.trim()||null,area:$('area').value.trim()||null,tanggal_plan:$('planDate').value,pelaksana:tech.display_name||tech.email,pelaksana_email:tech.email,catatan_admin:$('adminNote').value.trim()||null,updated_at:new Date().toISOString()};
+ $('saveBtn').disabled=true;
+ const res=id?await sb.from('pm_osp_schedule').update(payload).eq('id',id):await sb.from('pm_osp_schedule').insert(payload);
+ $('saveBtn').disabled=false;
+ if(res.error){notice('Gagal menyimpan jadwal: '+res.error.message,true);return}
+ $('scheduleForm').reset();$('rowId').value='';notice('Jadwal PM OSP berhasil disimpan.');await loadTickets();
+}
+function editRow(id){const t=tickets.find(x=>x.id===id);if(!t)return;$('rowId').value=t.id;$('wo').value=t.no_wo;$('network').value=t.jenis_jaringan;$('job').value=t.nama_pekerjaan;$('location').value=t.nama_lokasi;$('asset').value=t.kode_aset||'';$('area').value=t.area||'';$('planDate').value=t.tanggal_plan;$('assignee').value=t.pelaksana_email;$('adminNote').value=t.catatan_admin||'';$('scheduleForm').scrollIntoView({behavior:'smooth'});}
+async function deleteRow(id){if(!confirm('Hapus jadwal OSP ini?'))return;const {error}=await sb.from('pm_osp_schedule').delete().eq('id',id);if(error){notice(error.message,true);return}await loadTickets();}
+async function techUpdate(id,status){const note=status==='SUBMITTED'?prompt('Catatan hasil pekerjaan (opsional):')||'':'';const {error}=await sb.rpc('pm_osp_update_ticket_status',{p_ticket_id:id,p_status:status,p_note:note});if(error){notice('Gagal memperbarui status: '+error.message,true);return}notice('Status tiket diperbarui.');await loadTickets();}
+$('scheduleForm').addEventListener('submit',saveSchedule);
+$('resetBtn').onclick=()=>{$('scheduleForm').reset();$('rowId').value=''};
+$('search').oninput=render;$('statusFilter').onchange=render;
+init();
+</script>
+</body></html>
