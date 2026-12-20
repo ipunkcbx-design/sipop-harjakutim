@@ -2337,6 +2337,66 @@
 #view-overview .overview-clock{font-size:17px!important;color:#fff!important}
 @media(max-width:380px){#view-overview .overview-heading-row{gap:10px!important}#view-overview .overview-header h1{font-size:21px!important}}
 
+
+/* Master Lokasi GH/GD & ZDT — mobile-first visual system */
+#view-masterlokasi{display:flex;flex-direction:column;gap:12px!important;padding-bottom:22px;overflow-x:hidden}
+#view-masterlokasi .master-lokasi-hero{margin:0 0 0!important;border-radius:20px!important;padding:20px 18px 28px!important;min-height:172px;background:radial-gradient(circle at 88% 0%,rgba(125,211,252,.36),transparent 32%),linear-gradient(130deg,#123b9c 0%,#1d55c9 58%,#0ea5e9 100%)!important;position:relative;overflow:hidden}
+#view-masterlokasi .master-lokasi-hero:after{content:"";position:absolute;right:-60px;bottom:-95px;width:270px;height:190px;border:1px solid rgba(255,255,255,.14);border-radius:50%;box-shadow:0 0 0 18px rgba(255,255,255,.035),0 0 0 38px rgba(255,255,255,.025);pointer-events:none}
+#view-masterlokasi .master-lokasi-hero-row{display:flex;align-items:flex-start;gap:12px;position:relative;z-index:1}
+#view-masterlokasi .master-lokasi-hero .header-icon{display:flex!important;align-items:center;justify-content:center;flex:0 0 52px;width:52px;height:52px;font-size:28px}
+#view-masterlokasi .master-lokasi-hero-copy{min-width:0;flex:1}
+#view-masterlokasi .master-lokasi-hero h1{font-size:23px!important;line-height:1.18!important;font-weight:850!important;color:#fff!important;-webkit-text-fill-color:#fff!important;margin:0!important}
+#view-masterlokasi .master-lokasi-hero p{font-size:13px!important;color:rgba(255,255,255,.86)!important;margin:7px 0 0!important}
+#view-masterlokasi .master-lokasi-hero .header-badge{margin-left:auto;max-width:132px;white-space:nowrap;align-self:flex-start}
+#view-masterlokasi .master-lokasi-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:0!important;margin:-4px 0 0!important;position:relative;z-index:2}
+#view-masterlokasi .kpi-card{padding:13px!important;min-width:0;border-radius:16px!important;box-shadow:0 3px 12px rgba(15,23,42,.06)!important}
+#view-masterlokasi .kpi-card .kpi-top{align-items:flex-start!important;gap:10px!important}
+#view-masterlokasi .kpi-card .icon{width:44px!important;height:44px!important;min-width:44px!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:12px!important;font-size:21px!important;color:#2563eb}
+#view-masterlokasi .kpi-card .label{font-size:12px!important;font-weight:700!important;color:#334155!important;white-space:normal}
+#view-masterlokasi .kpi-card .number{font-size:29px!important;line-height:1!important;margin-top:3px!important}
+#view-masterlokasi .kpi-card small{font-size:11px;color:#64748b}
+#view-masterlokasi .master-lokasi-controls{display:flex;flex-direction:column;gap:10px;margin:0 2px}
+#view-masterlokasi .master-lokasi-search-row{display:flex;gap:9px;align-items:center}
+#view-masterlokasi .master-lokasi-searchbox{display:flex;align-items:center;gap:9px;flex:1;min-width:0;height:50px;padding:0 13px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.04);color:#64748b}
+#view-masterlokasi .master-lokasi-searchbox span{font-size:25px;line-height:1;color:#64748b}
+#view-masterlokasi .master-lokasi-searchbox input{width:100%;min-width:0;border:0;outline:0;background:transparent;font-size:14px;color:#0f172a}
+#view-masterlokasi .master-lokasi-filter-mark{width:50px;height:50px;display:grid;place-items:center;border-radius:14px;background:#eaf2ff;color:#2563eb;font-size:24px}
+#view-masterlokasi .master-lokasi-filter-row{display:flex;gap:9px;flex-wrap:wrap}
+#view-masterlokasi .master-lokasi-select{display:flex;align-items:center;gap:8px;min-width:0;max-width:50%;height:44px;padding:0 11px;border:1px solid #d8e0ec;border-radius:13px;background:#fff;color:#1e3a5f}
+#view-masterlokasi .master-lokasi-select span{color:#2563eb;font-size:16px}
+#view-masterlokasi .master-lokasi-select select{min-width:0;max-width:calc(100% - 35px);border:0;outline:0;appearance:none;background:transparent;font-size:12px;font-weight:700;color:#334155}
+#view-masterlokasi .master-lokasi-select b{color:#64748b}
+#view-masterlokasi .master-lokasi-map-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 13px;background:#fff}
+#view-masterlokasi .master-lokasi-map-head strong{display:block;font-size:15px;font-weight:800;color:#102b55}
+#view-masterlokasi .master-lokasi-map-head small{display:block;font-size:10px;color:#64748b;margin-top:3px}
+#view-masterlokasi .master-lokasi-map-head button{flex-shrink:0;border:1px solid #cbdcf6;border-radius:11px;padding:8px 10px;background:#f8fbff;color:#1d5ebc;font-size:11px;font-weight:750}
+#view-masterlokasi .master-lokasi-map-canvas{width:100%;height:280px;min-height:250px;background:#e8f1f8;transition:height .2s ease}
+#view-masterlokasi .master-lokasi-map-canvas.is-collapsed{height:0!important;min-height:0!important;overflow:hidden}
+#view-masterlokasi .master-lokasi-list-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 0}
+#view-masterlokasi .master-lokasi-list-heading h2{font-size:17px;font-weight:850;color:#102b55;margin:0}
+#view-masterlokasi .master-lokasi-list-heading button{font-size:12px;font-weight:750;color:#1d5ebc}
+#view-masterlokasi #masterLokasiMobileCards{display:flex;flex-direction:column;gap:10px}
+#view-masterlokasi .master-lokasi-item{padding:12px;border:1px solid #e8edf5;border-radius:15px;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.055);min-width:0}
+#view-masterlokasi .master-lokasi-item-top{display:flex;align-items:center;gap:10px;min-width:0}
+#view-masterlokasi .master-lokasi-item-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:12px;font-size:24px;background:#eaf2ff;color:#1763cf}
+#view-masterlokasi .master-lokasi-item-icon.zdt{background:#fff2d8;color:#d99a18}
+#view-masterlokasi .master-lokasi-item-title{flex:1;min-width:0}
+#view-masterlokasi .master-lokasi-item-title strong{display:block;font-size:16px;line-height:1.25;font-weight:850;color:#102b55;overflow-wrap:anywhere}
+#view-masterlokasi .master-lokasi-item-title small{display:block;font-size:11px;color:#64748b;margin-top:3px}
+#view-masterlokasi .master-lokasi-type-pill{flex:0 0 auto;padding:7px 10px;border-radius:12px;background:#eaf2ff;color:#2461b8;font-size:11px;font-weight:800}
+#view-masterlokasi .master-lokasi-type-pill.zdt{background:#fff2d8;color:#b77912}
+#view-masterlokasi .master-lokasi-item-meta{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin-top:12px;padding:10px;border-radius:12px;background:#eff5ff}
+#view-masterlokasi .master-lokasi-item-meta>div{min-width:0;display:grid;grid-template-columns:20px 1fr;column-gap:6px;align-items:center}
+#view-masterlokasi .master-lokasi-item-meta>div+div{border-left:1px solid #d9e4f4;padding-left:9px}
+#view-masterlokasi .master-lokasi-item-meta span{grid-row:span 2;font-size:15px}
+#view-masterlokasi .master-lokasi-item-meta small{font-size:10px;color:#64748b}
+#view-masterlokasi .master-lokasi-item-meta strong{font-size:11px;line-height:1.3;color:#263d5b;overflow-wrap:anywhere}
+#view-masterlokasi .master-lokasi-maps-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:11px;padding:12px;border-radius:11px;background:#1262d8;color:#fff;font-size:13px;font-weight:800;text-decoration:none}
+#view-masterlokasi .master-lokasi-maps-btn b{margin-left:auto}
+#view-masterlokasi .master-lokasi-no-coord{margin-top:10px;padding:10px;border-radius:10px;background:#f1f5f9;color:#64748b;font-size:12px;text-align:center}
+@media(min-width:768px){#view-masterlokasi .master-lokasi-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}#view-masterlokasi .master-lokasi-map-canvas{height:420px}}
+@media(max-width:380px){#view-masterlokasi .master-lokasi-hero h1{font-size:20px!important}#view-masterlokasi .master-lokasi-hero .header-badge{font-size:9px;padding:5px 7px}#view-masterlokasi .master-lokasi-item-meta{grid-template-columns:1fr}#view-masterlokasi .master-lokasi-item-meta>div+div{border-left:0;border-top:1px solid #d9e4f4;padding:8px 0 0}}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -2740,54 +2800,42 @@
           <!-- =============================================================== -->
           <!-- VIEW MASTER LOKASI GH/GD & ZDT -->
           <section id="view-masterlokasi" class="hidden space-y-4">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Master Lokasi GH/GD &amp; ZDT</h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">Referensi lokasi operasional HARJAKUTIM • terpisah dari Master Site POP dan Smart PoP.</p>
-              </div>
-              <span id="masterLokasiCount" class="inline-flex w-fit px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">0 lokasi</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-card">
-                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">GH / GD</div>
-                <div id="masterLokasiGhCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
-              </div>
-              <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-card">
-                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">ZDT</div>
-                <div id="masterLokasiZdtCount" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
-              </div>
-              <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-card">
-                <div class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Koordinat valid</div>
-                <div id="masterLokasiCoordCount" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+            <div class="master-lokasi-hero page-header">
+              <div class="master-lokasi-hero-row">
+                <span class="header-icon">📍</span>
+                <div class="master-lokasi-hero-copy">
+                  <h1>Master Lokasi<br/>GH GD and ZDT</h1>
+                  <p>Referensi lokasi operasional</p>
+                </div>
+                <span id="masterLokasiCount" class="header-badge">0 Lokasi</span>
               </div>
             </div>
-            <div class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-card space-y-3">
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input id="masterLokasiSearch" type="search" oninput="appState.masterLokasiPage=0;renderMasterLokasi()" placeholder="Cari kode, nama lokasi, area, akses..." class="min-w-0 flex-1 px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"/>
-                <select id="masterLokasiType" onchange="appState.masterLokasiPage=0;document.getElementById('masterLokasiArea').value='ALL';renderMasterLokasi()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
-                  <option value="ALL">Semua jenis</option><option value="GH_GD">GH / GD</option><option value="ZDT">ZDT</option>
-                </select>
-                <select id="masterLokasiArea" onchange="appState.masterLokasiPage=0;renderMasterLokasi()" class="px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
-                  <option value="ALL">Semua area / zona</option>
-                </select>
+            <div class="master-lokasi-kpis kpi-grid">
+              <div class="kpi-card"><div class="kpi-top"><span class="icon">🏢</span><div><div class="label">GH GD</div><div id="masterLokasiGhCount" class="number">0</div><small>Lokasi</small></div></div></div>
+              <div class="kpi-card"><div class="kpi-top"><span class="icon" style="background:#fff4df;color:#d99018">⚡</span><div><div class="label">ZDT</div><div id="masterLokasiZdtCount" class="number">0</div><small>Lokasi</small></div></div></div>
+              <div class="kpi-card success"><div class="kpi-top"><span class="icon">✓</span><div><div class="label">Koordinat Valid</div><div id="masterLokasiCoordCount" class="number">0</div><small>Sudah terverifikasi</small></div></div></div>
+              <div class="kpi-card"><div class="kpi-top"><span class="icon">▱</span><div><div class="label">Total Lokasi</div><div id="masterLokasiTotalCount" class="number">0</div><small>Seluruh referensi</small></div></div></div>
+            </div>
+            <div class="master-lokasi-controls">
+              <div class="master-lokasi-search-row">
+                <label class="master-lokasi-searchbox"><span>⌕</span><input id="masterLokasiSearch" type="search" oninput="appState.masterLokasiPage=0;renderMasterLokasi()" placeholder="Cari kode, nama lokasi, area"/></label>
+                <span class="master-lokasi-filter-mark" aria-hidden="true">☷</span>
+              </div>
+              <div class="master-lokasi-filter-row">
+                <label class="master-lokasi-select"><span>▦</span><select id="masterLokasiType" onchange="appState.masterLokasiPage=0;document.getElementById('masterLokasiArea').value='ALL';renderMasterLokasi()"><option value="ALL">Semua jenis</option><option value="GH_GD">GH GD</option><option value="ZDT">ZDT</option></select><b>⌄</b></label>
+                <label class="master-lokasi-select"><span>♧</span><select id="masterLokasiArea" onchange="appState.masterLokasiPage=0;renderMasterLokasi()"><option value="ALL">Semua area</option></select><b>⌄</b></label>
               </div>
               <div class="rounded-2xl border border-slate-200 overflow-hidden">
-                <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-3 bg-slate-50">
-                  <div>
-                    <div class="text-sm font-bold text-slate-800">Peta Global Lokasi</div>
-                    <div class="text-[11px] text-slate-500">Titik koordinat GH/GD dan ZDT dalam satu peta interaktif</div>
-                  </div>
-                  <div class="flex items-center gap-3 text-[11px] font-semibold">
-                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-sky-500"></i>GH/GD</span>
-                    <span class="inline-flex items-center gap-1.5"><i class="w-2.5 h-2.5 rounded-full bg-violet-600"></i>ZDT</span>
-                  </div>
+                <div class="master-lokasi-map-head">
+                  <div><strong>📍 &nbsp;Peta Global Lokasi</strong><small id="masterLokasiMapInfo">Sebaran GH GD &amp; ZDT</small></div>
+                  <button type="button" id="masterLokasiMapToggle" onclick="toggleMasterLokasiMap()" aria-expanded="true">◉ &nbsp;Sembunyikan</button>
                 </div>
-                <div id="masterLokasiMap" class="w-full bg-slate-100" style="height: min(62vh, 520px); min-height: 320px;"></div>
-                <div id="masterLokasiMapInfo" class="px-3 py-2 text-[11px] text-slate-500 bg-white border-t border-slate-100">Peta akan menampilkan lokasi yang memiliki koordinat valid.</div>
+                <div id="masterLokasiMap" class="master-lokasi-map-canvas"></div>
               </div>
               <div id="masterLokasiNotice" class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800">
                 Data master lokasi belum dimuat. Siapkan tabel Supabase <code>master_lokasi</code>, lalu impor CSV master lokasi.
               </div>
+              <div class="master-lokasi-list-heading"><h2>Daftar Lokasi</h2><button type="button" onclick="appState.masterLokasiPage=0;renderMasterLokasi()">Lihat Semua&nbsp; →</button></div>
               <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse min-w-[760px]">
                   <thead><tr class="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
@@ -6957,6 +7005,16 @@ function toggleMasterSiteMap(){
         lat >= b.south && lat <= b.north && lng >= b.west && lng <= b.east;
     }
 
+    function toggleMasterLokasiMap() {
+      const mapEl=document.getElementById('masterLokasiMap');
+      const btn=document.getElementById('masterLokasiMapToggle');
+      if(!mapEl||!btn)return;
+      const collapsed=mapEl.classList.toggle('is-collapsed');
+      btn.textContent=collapsed?'◉  Tampilkan':'◉  Sembunyikan';
+      btn.setAttribute('aria-expanded',collapsed?'false':'true');
+      if(!collapsed)setTimeout(()=>{if(masterLokasiMap)masterLokasiMap.invalidateSize({pan:false});},220);
+    }
+
     function renderMasterLokasiMap(rows) {
       const mapEl = document.getElementById('masterLokasiMap');
       if (!mapEl || typeof L === 'undefined') return;
@@ -6991,7 +7049,7 @@ function toggleMasterSiteMap(){
         masterLokasiMarkerLayer.addLayer(marker);
       });
       const info = document.getElementById('masterLokasiMapInfo');
-      if (info) info.textContent = validRows.length.toLocaleString('id-ID') + ' titik di wilayah Jakarta ditampilkan. Koordinat di luar batas Jakarta disembunyikan dari peta.';
+      if (info) info.textContent = validRows.length.toLocaleString('id-ID') + ' lokasi ditampilkan di peta';
       setTimeout(() => {
         if (masterLokasiMap) masterLokasiMap.invalidateSize();
       }, 180);
@@ -7034,10 +7092,11 @@ function toggleMasterSiteMap(){
       const zdt = all.filter(x => x.jenis_lokasi === 'ZDT').length;
       const valid = all.filter(x => isJakartaMasterCoord(x.latitude, x.longitude)).length;
       const setText = (id, value) => { const el=document.getElementById(id); if(el) el.textContent=value; };
-      setText('masterLokasiCount', all.length.toLocaleString('id-ID') + ' lokasi');
+      setText('masterLokasiCount', all.length.toLocaleString('id-ID') + ' Lokasi');
       setText('masterLokasiGhCount', gh.toLocaleString('id-ID'));
       setText('masterLokasiZdtCount', zdt.toLocaleString('id-ID'));
       setText('masterLokasiCoordCount', valid.toLocaleString('id-ID'));
+      setText('masterLokasiTotalCount', all.length.toLocaleString('id-ID'));
       let rows = all.filter(x => {
         if (type !== 'ALL' && x.jenis_lokasi !== type) return false;
         if (area !== 'ALL' && normalizeMasterArea(x.area_zona, x.jenis_lokasi) !== area) return false;
@@ -7059,12 +7118,10 @@ function toggleMasterSiteMap(){
         const coord = x.latitude !== null && x.longitude !== null ? Number(x.latitude).toFixed(6)+', '+Number(x.longitude).toFixed(6) : (x.koordinat_asli || '-');
         const access = [x.akses, x.tipe_kunci, x.kode_kunci_1, x.kode_kunci_2].filter(Boolean).join(' • ') || '-';
         const map = x.latitude !== null && x.longitude !== null ? 'https://www.google.com/maps?q='+encodeURIComponent(x.latitude+','+x.longitude) : '';
-        return '<article class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">' +
-          '<div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">' + (x.jenis_lokasi==='ZDT'?'ZDT':'GH / GD') + '</div><div class="font-extrabold text-slate-900 break-words">' + escapeMasterLokasi(x.kode_site || '-') + '</div></div>' +
-          '<span class="shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ' + (x.jenis_lokasi==='ZDT'?'bg-violet-50 text-violet-700':'bg-sky-50 text-sky-700') + '">' + (x.jenis_lokasi==='ZDT'?'ZDT':'GH/GD') + '</span></div>' +
-          '<div class="mt-2 text-sm text-slate-700 break-words">' + escapeMasterLokasi(x.nama_lokasi || '-') + '</div>' +
-          '<div class="mt-2 grid grid-cols-1 gap-1 text-xs text-slate-500"><div><b>Area:</b> ' + escapeMasterLokasi(x.area_zona || '-') + '</div><div class="break-all"><b>Koordinat:</b> ' + escapeMasterLokasi(coord) + '</div><div class="break-words"><b>Akses:</b> ' + escapeMasterLokasi(access) + '</div></div>' +
-          (map ? '<a class="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700" target="_blank" rel="noopener noreferrer" href="' + map + '">Buka Google Maps ↗</a>' : '') +
+        return '<article class="master-lokasi-item">' +
+          '<div class="master-lokasi-item-top"><span class="master-lokasi-item-icon '+(x.jenis_lokasi==='ZDT'?'zdt':'gh')+'">'+(x.jenis_lokasi==='ZDT'?'⚡':'▦')+'</span><div class="master-lokasi-item-title"><strong>'+escapeMasterLokasi(x.kode_site || '-')+'</strong><small>📍 '+escapeMasterLokasi(x.area_zona || '-')+'</small></div><span class="master-lokasi-type-pill '+(x.jenis_lokasi==='ZDT'?'zdt':'gh')+'">'+(x.jenis_lokasi==='ZDT'?'ZDT':'GH GD')+'</span></div>' +
+          '<div class="master-lokasi-item-meta"><div><span>📍</span><small>Koordinat</small><strong>'+escapeMasterLokasi(coord)+'</strong></div><div><span>🔒</span><small>Akses</small><strong>'+escapeMasterLokasi(access)+'</strong></div></div>' +
+          (map ? '<a class="master-lokasi-maps-btn" target="_blank" rel="noopener noreferrer" href="' + map + '">📍 &nbsp;Buka Google Maps <b>↗</b></a>' : '<div class="master-lokasi-no-coord">Koordinat belum tersedia</div>') +
           '</article>';
       }).join('') : '<div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-400">Tidak ada data yang cocok.</div>';
       renderMasterLokasiMap(rows);
