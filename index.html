@@ -6847,7 +6847,7 @@ WHERE tanggal_open IS NULL;</pre>
     window.addEventListener('message',function(event){
       if(event.origin!==location.origin||event.data?.type!=='SIPOP_PM_PDF_UPLOAD_RESULT')return;
       if(event.data.ok){showToast('PDF PM ISP berhasil diunggah ke Google Drive.');}
-      else{showToast('Laporan tersimpan, tetapi PDF perlu diunggah ulang Admin.');}
+      else{showToast('Form BB tersimpan, tetapi upload PDF gagal. Admin dapat mencoba ulang dari riwayat.');}
     });
     
     // Berikan daftar Master POP yang sudah dimuat aplikasi utama ke Form BB Preview (iframe same-origin).
