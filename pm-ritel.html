@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Input PM Ritel — SIPOP</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{font-family:Inter,system-ui,sans-serif;background:#f4f7fb;color:#0f172a}.card{background:#fff;border:1px solid #e2e8f0;border-radius:18px}.muted{color:#64748b}</style>
+</head>
+<body>
+<header class="bg-slate-950 text-white"><div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3"><div class="flex items-center gap-3"><img src="assets/sipop-logo.svg" alt="SIPOP" class="w-10 h-10 object-contain"><div><div class="text-[10px] tracking-[.2em] text-sky-300 font-bold">SIPOP • PM OSP</div><h1 class="text-lg font-extrabold">Input PM Ritel</h1><p class="text-xs text-slate-300">Form pemeriksaan jaringan User–FAT–FDT–OLT</p></div></div><a href="index.html" class="rounded-xl bg-white/10 px-4 py-2 text-sm font-bold whitespace-nowrap">← Menu SIPOP</a></div></header>
+<main class="max-w-4xl mx-auto px-4 py-6 space-y-4">
+    <div><h2 class="text-2xl font-extrabold">Form Pemeriksaan PM Ritel</h2><p class="text-sm muted mt-1">Pemeriksaan jaringan akses User–FAT–FDT–OLT. Susunan kolom mengikuti Form AppSheet PM Ritel.</p></div>
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><b>Mode persiapan form.</b> Tampilan dan pilihan sudah disusun mengikuti AppSheet. Penyimpanan ke database belum diaktifkan karena tabel tujuan dan aturan relasi jadwal perlu diverifikasi terlebih dahulu. Data tidak akan dikirim atau disimpan secara keliru.</div>
+    <form id="pmRitelForm" class="space-y-5" autocomplete="off">
+     <section class="card p-5 space-y-4">
+      <div><h3 class="font-extrabold text-lg">01 · Identitas pekerjaan</h3><p class="text-xs muted">Identitas WO, site, pelaksana, dan jadwal.</p></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+       <label class="text-sm font-semibold">NO_WO<input name="NO_WO" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nomor WO"></label>
+       <label class="text-sm font-semibold">Tanggal_Perbaikan<input name="Tanggal_Perbaikan" type="date" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
+       <label class="text-sm font-semibold">Waktu_Validasi<input name="Waktu_Validasi" type="datetime-local" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
+       <label class="text-sm font-semibold">ID_Site<input name="ID_Site" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="ID Site"></label>
+       <label class="text-sm font-semibold sm:col-span-2">Titik_Kordinat<div class="flex gap-2 mt-1"><input name="Titik_Kordinat" class="min-w-0 flex-1 rounded-xl border border-slate-300 p-3" placeholder="Latitude, longitude"><button type="button" id="getRitelLocation" class="shrink-0 rounded-xl border border-slate-300 px-3 text-xs font-bold">Ambil GPS</button></div></label>
+       <label class="text-sm font-semibold">Nama_Pelaksana<input name="Nama_Pelaksana" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nama teknisi"></label>
+       <label class="text-sm font-semibold">Nama_Project<input name="Nama_Project" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nama project"></label>
+       <label class="text-sm font-semibold sm:col-span-2">Ref_Jadwal<input name="Ref_Jadwal" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Referensi jadwal PM Ritel"></label>
+      </div>
+     </section>
+     <section class="card p-5 space-y-4">
+      <div><h3 class="font-extrabold text-lg">02 · Kondisi dan pengukuran Before</h3><p class="text-xs muted">Catat nilai power sebelum tindakan perbaikan.</p></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+       <label class="text-sm font-semibold">Before_Input_Power_dBm<input name="Before_Input_Power_dBm" type="number" step="any" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="dBm"></label>
+       <label class="text-sm font-semibold">Before_Output_Power_dBm<input name="Before_Output_Power_dBm" type="number" step="any" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="dBm"></label>
+       <label class="text-sm font-semibold">Type_Prisma<select name="Type_Prisma" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Pilih prisma</option><option>1:8</option><option>1:16</option></select></label>
+       <label class="text-sm font-semibold">Kondisi_Awal<select name="Kondisi_Awal" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Pilih kondisi</option><option>Normal</option><option>High Loss</option><option>Broken/Rusak</option></select></label>
+      </div>
+     </section>
+     <section class="card p-5 space-y-4">
+      <div><h3 class="font-extrabold text-lg">03 · Analisis dan tindakan perbaikan</h3></div>
+      <label class="block text-sm font-semibold">Analisa_Kerusakan<textarea name="Analisa_Kerusakan" rows="3" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Uraikan hasil analisis kerusakan"></textarea></label>
+      <fieldset><legend class="text-sm font-semibold mb-2">Tindakan_Perbaikan <span class="font-normal muted">(boleh pilih lebih dari satu)</span></legend><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+       <label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Tindakan_Perbaikan" value="Ganti Prisma 1:8" class="mt-1"> Ganti Prisma 1:8</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Tindakan_Perbaikan" value="Ganti Prisma 1:16" class="mt-1"> Ganti Prisma 1:16</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Tindakan_Perbaikan" value="Penggantian Box FAT" class="mt-1"> Penggantian Box FAT</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Tindakan_Perbaikan" value="Pembersihan Adaptor & Patchcord" class="mt-1"> Pembersihan Adaptor & Patchcord</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Tindakan_Perbaikan" value="Re-Splicing (Penyambungan Ulang)" class="mt-1"> Re-Splicing (Penyambungan Ulang)</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Tindakan_Perbaikan" value="Re-Route Manajemen Kabel" class="mt-1"> Re-Route Manajemen Kabel</label>
+      </div></fieldset>
+      <fieldset><legend class="text-sm font-semibold mb-2">Material_Terpakai <span class="font-normal muted">(boleh pilih lebih dari satu)</span></legend><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+       <label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Material_Terpakai" value="Prisma 1:8" class="mt-1"> Prisma 1:8</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Material_Terpakai" value="Prisma 1:16" class="mt-1"> Prisma 1:16</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Material_Terpakai" value="Bulkhead/Adapter SC/UPC (Biru)" class="mt-1"> Bulkhead/Adapter SC/UPC (Biru)</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Material_Terpakai" value="Bulkhead/Adapter SC/APC (Hijau)" class="mt-1"> Bulkhead/Adapter SC/APC (Hijau)</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Material_Terpakai" value="Kabel Ties" class="mt-1"> Kabel Ties</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Material_Terpakai" value="Pigtail Fiber Optic" class="mt-1"> Pigtail Fiber Optic</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Material_Terpakai" value="Unit Box FAT Baru" class="mt-1"> Unit Box FAT Baru</label><label class="flex items-start gap-2 rounded-xl border border-slate-200 p-3"><input type="checkbox" name="Material_Terpakai" value="Stainless Steel Band (D-Band) & Stoplink" class="mt-1"> Stainless Steel Band (D-Band) & Stoplink</label>
+      </div></fieldset>
+     </section>
+     <section class="card p-5 space-y-4">
+      <div><h3 class="font-extrabold text-lg">04 · Pengukuran After dan status port</h3></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+       <label class="text-sm font-semibold">After_Input_Power_dBm<input name="After_Input_Power_dBm" type="number" step="any" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="dBm"></label>
+       <label class="text-sm font-semibold">After_Output_Power_dBm<input name="After_Output_Power_dBm" type="number" step="any" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="dBm"></label>
+       <label class="text-sm font-semibold">Status_Port<select name="Status_Port" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Pilih status port</option><option>Full</option><option>Tersedia</option><option>Rusak</option></select></label>
+       <label class="text-sm font-semibold">Jumlah_Port_Idle<input name="Jumlah_Port_Idle" type="number" min="0" step="1" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Jumlah port idle"></label>
+      </div>
+     </section>
+     <section class="card p-5 space-y-4">
+      <div><h3 class="font-extrabold text-lg">05 · Dokumentasi foto</h3><p class="text-xs muted">Unggah foto asli dari kamera atau penyimpanan perangkat.</p></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+       <label class="block rounded-xl border border-slate-200 p-3 text-sm font-semibold">Foto Ukur OPM Input Before<input type="file" name="Foto Ukur OPM Input Before" accept="image/*" capture="environment" class="mt-2 block w-full text-xs font-normal"><span class="mt-1 block text-xs muted" id="photoHint0">Belum memilih foto</span></label><label class="block rounded-xl border border-slate-200 p-3 text-sm font-semibold">Foto Ukur OPM Output Before<input type="file" name="Foto Ukur OPM Output Before" accept="image/*" capture="environment" class="mt-2 block w-full text-xs font-normal"><span class="mt-1 block text-xs muted" id="photoHint1">Belum memilih foto</span></label><label class="block rounded-xl border border-slate-200 p-3 text-sm font-semibold">Foto Ukur OPM Input After<input type="file" name="Foto Ukur OPM Input After" accept="image/*" capture="environment" class="mt-2 block w-full text-xs font-normal"><span class="mt-1 block text-xs muted" id="photoHint2">Belum memilih foto</span></label><label class="block rounded-xl border border-slate-200 p-3 text-sm font-semibold">Foto Ukur OPM Output After<input type="file" name="Foto Ukur OPM Output After" accept="image/*" capture="environment" class="mt-2 block w-full text-xs font-normal"><span class="mt-1 block text-xs muted" id="photoHint3">Belum memilih foto</span></label><label class="block rounded-xl border border-slate-200 p-3 text-sm font-semibold">Foto_Tampak_Jauh<input type="file" name="Foto_Tampak_Jauh" accept="image/*" capture="environment" class="mt-2 block w-full text-xs font-normal"><span class="mt-1 block text-xs muted" id="photoHint4">Belum memilih foto</span></label><label class="block rounded-xl border border-slate-200 p-3 text-sm font-semibold">Foto_Tampak_Dekat<input type="file" name="Foto_Tampak_Dekat" accept="image/*" capture="environment" class="mt-2 block w-full text-xs font-normal"><span class="mt-1 block text-xs muted" id="photoHint5">Belum memilih foto</span></label><label class="block rounded-xl border border-slate-200 p-3 text-sm font-semibold">Foto Spare DW User Before<input type="file" name="Foto Spare DW User Before" accept="image/*" capture="environment" class="mt-2 block w-full text-xs font-normal"><span class="mt-1 block text-xs muted" id="photoHint6">Belum memilih foto</span></label><label class="block rounded-xl border border-slate-200 p-3 text-sm font-semibold">Foto Spare DW User After<input type="file" name="Foto Spare DW User After" accept="image/*" capture="environment" class="mt-2 block w-full text-xs font-normal"><span class="mt-1 block text-xs muted" id="photoHint7">Belum memilih foto</span></label><label class="block rounded-xl border border-slate-200 p-3 text-sm font-semibold">Foto_Lubang_spare_Box<input type="file" name="Foto_Lubang_spare_Box" accept="image/*" capture="environment" class="mt-2 block w-full text-xs font-normal"><span class="mt-1 block text-xs muted" id="photoHint8">Belum memilih foto</span></label>
+      </div>
+     </section>
+     <section class="card p-5 space-y-4">
+      <div><h3 class="font-extrabold text-lg">06 · Temuan dan penyelesaian</h3></div>
+      <label class="block text-sm font-semibold">Temuan<textarea name="Temuan" rows="3" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></textarea></label>
+      <label class="block text-sm font-semibold">Rekomendasi<textarea name="Rekomendasi" rows="3" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></textarea></label>
+      <label class="block text-sm font-semibold">Resume_Pekerjaan<textarea name="Resume_Pekerjaan" rows="3" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></textarea></label>
+      <label class="block text-sm font-semibold">Status_Pekerjaan<select name="Status_Pekerjaan" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Pilih status pekerjaan</option><option>Completed</option><option>Perlu Tindak Lanjut</option></select></label>
+      <label class="block text-sm font-semibold">Tanda_Tangan<input name="Tanda_Tangan" type="text" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Kolom tanda tangan akan dihubungkan pada tahap integrasi"></label>
+     </section>
+     <div class="card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"><p class="text-xs muted">Form ini belum mengirim data ke Supabase. Tombol simpan akan diaktifkan setelah validasi tabel, storage foto, dan relasi Ref_Jadwal.</p><button type="button" disabled class="rounded-xl bg-slate-300 px-5 py-3 text-sm font-extrabold text-slate-600 cursor-not-allowed">Simpan PM Ritel · menunggu integrasi</button></div>
+    </form>
+</main>
+<script>
+const gpsButton=document.getElementById('getRitelLocation');
+if(gpsButton)gpsButton.addEventListener('click',()=>{if(!navigator.geolocation){alert('GPS tidak didukung perangkat ini.');return}gpsButton.disabled=true;gpsButton.textContent='Mengambil…';navigator.geolocation.getCurrentPosition(pos=>{document.querySelector('[name="Titik_Kordinat"]').value=pos.coords.latitude.toFixed(6)+', '+pos.coords.longitude.toFixed(6);gpsButton.disabled=false;gpsButton.textContent='Ambil GPS'},err=>{alert('Lokasi tidak berhasil diambil: '+err.message);gpsButton.disabled=false;gpsButton.textContent='Ambil GPS'},{enableHighAccuracy:true,timeout:12000})});
+document.querySelectorAll('#pmRitelForm input[type="file"]').forEach((el,i)=>el.addEventListener('change',()=>{const hint=document.getElementById('photoHint'+i);if(hint)hint.textContent=el.files&&el.files[0]?el.files[0].name:'Belum memilih foto'}));
+</script>
+</body></html>
