@@ -2063,11 +2063,13 @@
               <img src="assets/sipop-logo.svg" alt="Logo SIPOP" class="block w-[126px] max-w-[58%] h-auto object-contain shrink-0" />
               <div class="min-w-0 text-[9px] font-medium leading-tight text-slate-500">Sistem Informasi &amp; Pemantauan POP Jakutim</div>
             </div>
-            <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+            
           </div>
-
+          <div id="sidebarProfileStrip" class="hidden">
+            <div class="sidebar-profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4.25 4.25 0 1 0 0-8.5A4.25 4.25 0 0 0 12 12Zm0 2c-4.1 0-7.4 2.1-7.4 4.7V21h14.8v-2.3c0-2.6-3.3-4.7-7.4-4.7Z"/></svg></div>
+            <div class="sidebar-profile-copy"><strong id="sidebarProfileName">Pengguna SIPOP</strong><span><i></i><span id="sidebarProfileMeta">Akun aktif • HARJAKUTIM</span></span></div>
+            <button type="button" onclick="toggleSidebar(false)" class="sidebar-profile-close" aria-label="Tutup menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </div>
           <!-- Navigasi -->
           <nav class="px-3.5 py-4 space-y-5 overflow-y-auto max-h-[calc(100vh-195px)]">
             <div>
@@ -3915,6 +3917,10 @@ WHERE tanggal_open IS NULL;</pre>
         identity.textContent = session.username || session.displayName || 'Akun SIPOP';
         identity.title = 'ID akun SIPOP: ' + (session.username || '-');
       }
+      const sidebarProfileName = document.getElementById('sidebarProfileName');
+      const sidebarProfileMeta = document.getElementById('sidebarProfileMeta');
+      if (sidebarProfileName) sidebarProfileName.textContent = String(session.displayName || 'Pengguna SIPOP').split('•').pop().trim() || 'Pengguna SIPOP';
+      if (sidebarProfileMeta) sidebarProfileMeta.textContent = (session.role === 'admin' ? 'Admin SIPOP' : session.role === 'technician' ? 'Teknisi SIPOP' : 'User SIPOP') + ' • HARJAKUTIM';
       const harianCreateBtn = document.getElementById('harianCreateBtn');
       if (harianCreateBtn) harianCreateBtn.classList.toggle('hidden', !['admin', 'technician'].includes(session.role));
 
