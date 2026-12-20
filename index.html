@@ -2027,6 +2027,47 @@
 }
 @media(min-width:1024px){#sidebar{width:280px!important}.min-h-screen.flex>#sidebar+div{padding-left:280px!important}}
 
+
+    /* PM ISP / PM OSP submenu: compact, readable horizontal detail rows. */
+    #operationalNavGroup .pm-nav-submenu {
+      display:flex!important;flex-direction:column!important;gap:0!important;
+      padding:4px 12px 10px 12px!important;background:#fff!important;
+    }
+    #operationalNavGroup .pm-nav-submenu > button.pm-sub-link {
+      width:100%!important;min-width:0!important;height:auto!important;min-height:48px!important;
+      padding:7px 8px!important;margin:0!important;border:0!important;border-bottom:1px solid #edf1f6!important;
+      border-radius:0!important;background:transparent!important;color:#263b59!important;
+      display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+      gap:11px!important;text-align:left!important;font-size:13px!important;font-weight:650!important;line-height:1.25!important;
+      box-shadow:none!important;transform:none!important;
+    }
+    #operationalNavGroup .pm-nav-submenu > button.pm-sub-link:last-child {border-bottom:0!important}
+    #operationalNavGroup .pm-nav-submenu > button.pm-sub-link:before {display:none!important;content:none!important}
+    #operationalNavGroup .pm-nav-submenu .pm-sub-icon {
+      width:30px!important;height:30px!important;min-width:30px!important;flex:0 0 30px!important;
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      margin:0!important;border-radius:9px!important;font-size:14px!important;line-height:1!important;
+    }
+    #operationalNavGroup .pm-nav-submenu .pm-sub-text {
+      display:block!important;flex:1 1 auto!important;min-width:0!important;
+      text-align:left!important;white-space:normal!important;font-size:13px!important;font-weight:650!important;
+    }
+    #operationalNavGroup .pm-nav-submenu .pm-app-badge {
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      flex:0 0 auto!important;min-width:34px!important;margin:0 2px 0 auto!important;padding:3px 9px!important;
+      border-radius:999px!important;background:#eaf1fb!important;color:#31547e!important;
+      font-size:11px!important;font-weight:800!important;line-height:1.2!important;text-align:center!important;
+    }
+    #operationalNavGroup .pm-nav-submenu .pm-app-badge-soft {background:#fff0d8!important;color:#c77a14!important}
+    #operationalNavGroup .pm-nav-submenu > button.pm-sub-link:hover {background:#f7faff!important;color:#174a83!important}
+    #operationalNavGroup .pm-nav-submenu > button.pm-sub-link:focus-visible {outline:2px solid #60a5fa!important;outline-offset:-2px!important}
+    @media (max-width:1023px) {
+      #operationalNavGroup .pm-nav-submenu {padding:3px 12px 9px!important}
+      #operationalNavGroup .pm-nav-submenu > button.pm-sub-link {min-height:48px!important;padding:7px 7px!important;gap:10px!important}
+      #operationalNavGroup .pm-nav-submenu .pm-sub-icon {width:30px!important;height:30px!important;min-width:30px!important;flex-basis:30px!important}
+      #operationalNavGroup .pm-nav-submenu .pm-sub-text {font-size:13px!important}
+    }
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
