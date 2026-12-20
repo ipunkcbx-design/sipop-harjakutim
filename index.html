@@ -2427,6 +2427,89 @@
  #view-masterlokasi .master-lokasi-kpis .kpi-card .kpi-top>.icon{flex-basis:39px!important;width:39px!important;height:39px!important;min-width:39px!important}
  #view-masterlokasi .master-lokasi-kpis .kpi-card .number{font-size:25px!important}
 }
+
+/* Smart POP — mobile dashboard refresh */
+#view-smartpop{display:flex!important;flex-direction:column!important;gap:14px!important;min-width:0;overflow-x:hidden}
+#view-smartpop .smartpop-page-head{display:flex;flex-direction:column;gap:12px;min-width:0}
+#view-smartpop .smartpop-hero{position:relative;overflow:hidden;min-height:194px;padding:20px 18px 18px;border-radius:22px;background:radial-gradient(circle at 88% 14%,rgba(125,211,252,.34),transparent 27%),linear-gradient(132deg,#082f78 0%,#0754c7 58%,#0ea5e9 100%);box-shadow:0 10px 25px rgba(15,74,160,.2);color:#fff}
+#view-smartpop .smartpop-hero:before{content:"";position:absolute;right:-70px;top:-120px;width:290px;height:250px;border:1px solid rgba(255,255,255,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025);pointer-events:none}
+#view-smartpop .smartpop-hero:after{content:"";position:absolute;right:18px;bottom:8px;width:120px;height:80px;opacity:.14;background:linear-gradient(90deg,transparent 0 18%,#fff 18% 20%,transparent 20% 38%,#fff 38% 40%,transparent 40%),linear-gradient(0deg,transparent 0 48%,#fff 48% 51%,transparent 51%);clip-path:polygon(45% 0,55% 0,60% 100%,40% 100%);pointer-events:none}
+#view-smartpop .smartpop-hero-main{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-width:0}
+#view-smartpop .smartpop-hero-icon{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;border-radius:15px;background:rgba(255,255,255,.95);color:#1765df;box-shadow:0 5px 14px rgba(0,0,0,.12)}
+#view-smartpop .smartpop-hero-icon svg{width:34px;height:34px;fill:#1765df;stroke:#1765df}
+#view-smartpop .smartpop-hero-copy{flex:1;min-width:0}
+#view-smartpop .smartpop-hero-copy h1{margin:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:25px!important;font-weight:850!important;line-height:1.08!important;letter-spacing:-.5px!important}
+#view-smartpop .smartpop-hero-subtitle{margin:4px 0 0!important;color:rgba(255,255,255,.94)!important;-webkit-text-fill-color:rgba(255,255,255,.94)!important;font-size:13px!important;font-weight:650!important;line-height:1.25!important}
+#view-smartpop .smartpop-sensor-badge{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:7px 9px;border:1px solid rgba(110,231,183,.4);border-radius:12px;background:rgba(5,150,105,.22);color:#ecfdf5;font-size:10px;font-weight:800;white-space:nowrap}
+#view-smartpop .smartpop-sensor-badge i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.14)}
+#view-smartpop .smartpop-hero-caption{position:relative;z-index:1;margin:14px 0 0!important;color:rgba(255,255,255,.78)!important;-webkit-text-fill-color:rgba(255,255,255,.78)!important;font-size:12px!important;line-height:1.4}
+#view-smartpop .smartpop-site-select-wrap{position:relative;z-index:2;display:flex;align-items:center;gap:10px;min-height:60px;margin:-2px 10px 0;padding:0 13px;border:1px solid #dfe8f5;border-radius:15px;background:#fff;box-shadow:0 5px 16px rgba(15,23,42,.09);color:#1763cf}
+#view-smartpop .smartpop-site-select-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:#eaf2ff;font-size:22px;font-weight:800}
+#view-smartpop #smartPopSiteSelect{flex:1;min-width:0;width:100%;height:58px;padding:0 20px 0 0;border:0!important;outline:0!important;appearance:none;background:transparent!important;color:#102b55!important;font-size:13px!important;font-weight:800!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-smartpop .smartpop-site-select-chevron{position:absolute;right:14px;top:50%;transform:translateY(-58%);font-size:23px;color:#1763cf;pointer-events:none}
+#view-smartpop>div:nth-child(2){display:flex!important;flex-direction:column!important;gap:12px!important;padding:15px!important;margin:0 2px!important;border:1px solid #e5ebf3!important;border-radius:18px!important;background:#fff!important;box-shadow:0 4px 14px rgba(15,23,42,.05)!important}
+#view-smartpop #spSiteTitle{font-size:16px!important;font-weight:850!important;color:#102b55!important;line-height:1.2}
+#view-smartpop #spSiteCode{padding:5px 9px!important;border-radius:9px!important;font-size:10px!important}
+#view-smartpop #spSiteMeta{margin-top:5px!important;color:#64748b!important;font-size:11px!important;line-height:1.5!important}
+#view-smartpop>div:nth-child(2)>div:last-child{display:flex!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:7px!important}
+#view-smartpop>div:nth-child(2)>div:last-child>span{padding:7px 9px!important;border:1px solid #e7edf5!important;border-radius:10px!important;background:#f4f8ff!important;color:#1e4f91!important;font-size:10px!important;font-weight:750!important;white-space:normal!important;line-height:1.25}
+#view-smartpop #spBannerDoor{background:#eaf8f0!important;color:#13865a!important;border-color:#d1f0df!important}
+#view-smartpop #spBannerMcb{background:#eaf2ff!important;color:#1558b7!important;border-color:#d9e8ff!important}
+#view-smartpop #spBannerRect{background:#f1edff!important;color:#6241c7!important;border-color:#e4dcff!important}
+#view-smartpop #spBannerTemp{background:#fff4ed!important;color:#bd4b35!important;border-color:#ffe2d5!important}
+#view-smartpop .smartpop-workspace{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0;margin:0 2px}
+#view-smartpop .smartpop-3d-card,#view-smartpop .smartpop-device-panel{border:1px solid #e5ebf3!important;border-radius:17px!important;background:#fff!important;box-shadow:0 4px 14px rgba(15,23,42,.05)!important}
+#view-smartpop .smartpop-3d-toolbar{padding:13px 14px!important;align-items:center!important;flex-direction:row!important;gap:10px!important;border-bottom:1px solid #edf1f6!important}
+#view-smartpop .smartpop-3d-toolbar>div:first-child>div:first-child{font-size:15px!important;font-weight:850!important;color:#102b55!important}
+#view-smartpop .smartpop-3d-toolbar>div:first-child>div:nth-child(2){display:none}
+#view-smartpop .smartpop-3d-toolbar>div:last-child{display:flex!important;gap:5px!important;flex-wrap:nowrap!important}
+#view-smartpop .smartpop-tool-btn{padding:7px 9px!important;border-radius:9px!important;background:#f8fbff!important;border-color:#dce7f5!important;color:#1859ad!important;font-size:10px!important}
+#view-smartpop .smartpop-3d-stage{height:260px!important;min-height:240px!important;background:linear-gradient(180deg,#cfe4f7 0%,#e7f0f6 48%,#9da58e 48%,#8d967e 100%)!important;touch-action:pan-y}
+#view-smartpop .smartpop-3d-stage canvas{width:100%!important;height:100%!important}
+#view-smartpop .smartpop-3d-legend{left:10px!important;bottom:10px!important;padding:6px 8px!important;font-size:9px!important}
+#view-smartpop .smartpop-stage-hint{display:none!important}
+#view-smartpop #shelterDeviceInspector{padding:10px 12px!important}
+#view-smartpop .smartpop-device-panel{max-height:none!important}
+#view-smartpop .smartpop-device-panel-head{padding:13px 14px!important}
+#view-smartpop .smartpop-device-panel-head h3{font-size:15px!important;font-weight:850!important;color:#102b55!important}
+#view-smartpop .smartpop-device-panel-head p{font-size:10px!important}
+#view-smartpop #smartDeviceList.smartpop-device-list{display:flex!important;flex-direction:column!important;max-height:none!important;overflow:visible!important}
+#view-smartpop #smartDeviceList.smartpop-device-list>.smartpop-device-row{min-height:58px!important;padding:9px 12px!important;gap:10px!important;border-bottom:1px solid #edf1f6!important}
+#view-smartpop .smartpop-device-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;border-radius:10px!important;font-size:17px!important;background:#eaf2ff!important;color:#1763cf!important}
+#view-smartpop .smartpop-device-row:nth-child(2) .smartpop-device-icon{background:#fff3dc!important;color:#d99a18!important}
+#view-smartpop .smartpop-device-row:nth-child(3) .smartpop-device-icon{background:#e5f8ef!important;color:#159b68!important}
+#view-smartpop .smartpop-device-row:nth-child(4) .smartpop-device-icon{background:#f1edff!important;color:#7050cf!important}
+#view-smartpop .smartpop-device-row:nth-child(5) .smartpop-device-icon{background:#fff1e7!important;color:#d97706!important}
+#view-smartpop .smartpop-device-row:nth-child(6) .smartpop-device-icon{background:#eaf2ff!important;color:#1763cf!important}
+#view-smartpop .smartpop-device-row:nth-child(7) .smartpop-device-icon{background:#fceef2!important;color:#d94667!important}
+#view-smartpop .smartpop-device-row:nth-child(8) .smartpop-device-icon{background:#eaf8f0!important;color:#159b68!important}
+#view-smartpop .smartpop-device-copy strong{font-size:11px!important;font-weight:800!important;color:#1e293b!important}
+#view-smartpop .smartpop-device-copy small{font-size:9px!important}
+#view-smartpop .smartpop-device-status{padding:5px 8px;border-radius:9px;background:#e5f8ee;color:#159b68!important;font-size:9px!important}
+#view-smartpop .smartpop-panel-foot{padding:10px 12px!important;font-size:9px!important}
+@media(min-width:768px){
+ #view-smartpop .smartpop-hero{min-height:170px;padding:22px 24px}
+ #view-smartpop .smartpop-hero-copy h1{font-size:28px!important}
+ #view-smartpop .smartpop-hero-caption{font-size:13px!important}
+ #view-smartpop .smartpop-site-select-wrap{margin:0;max-width:520px}
+ #view-smartpop .smartpop-workspace{display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr)!important;gap:16px!important}
+ #view-smartpop .smartpop-3d-stage{height:380px!important}
+ #view-smartpop .smartpop-device-panel{max-height:680px!important}
+ #view-smartpop #smartDeviceList.smartpop-device-list{max-height:580px!important;overflow:auto!important}
+}
+@media(max-width:420px){
+ #view-smartpop .smartpop-hero{min-height:182px;padding:17px 14px 16px}
+ #view-smartpop .smartpop-hero-icon{flex-basis:46px;width:46px;height:46px}
+ #view-smartpop .smartpop-hero-icon svg{width:30px;height:30px}
+ #view-smartpop .smartpop-hero-copy h1{font-size:22px!important}
+ #view-smartpop .smartpop-hero-subtitle{font-size:11px!important}
+ #view-smartpop .smartpop-sensor-badge{padding:6px 7px;font-size:9px}
+ #view-smartpop .smartpop-site-select-wrap{margin-left:6px;margin-right:6px}
+ #view-smartpop .smartpop-3d-stage{height:230px!important;min-height:220px!important}
+ #view-smartpop .smartpop-3d-toolbar{padding:11px!important}
+ #view-smartpop .smartpop-tool-btn{padding:6px 7px!important;font-size:9px!important}
+}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -2889,12 +2972,25 @@
           <!-- VIEW 3: SMART POP & ATS (DENAH SHELTER 2D INTERAKTIF)           -->
           <!-- =============================================================== -->
           <section id="view-smartpop" class="hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6M8 10h.01M16 10h.01"/></svg></div><div><h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Smart PoP &amp; ATS Genset Monitoring</h1><p class="text-xs sm:text-sm text-slate-500 mt-0.5">Monitoring shelter, rectifier, baterai, ATS, genset, dan sensor lingkungan.</p></div></div>
-                
+            <div class="smartpop-page-head">
+              <div class="smartpop-hero">
+                <div class="smartpop-hero-main">
+                  <div class="smartpop-hero-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 2.8 5.7 13h5.1l-.2 8.2L18.4 10h-5.2z"/></svg>
+                  </div>
+                  <div class="smartpop-hero-copy">
+                    <h1>Smart POP</h1>
+                    <p class="smartpop-hero-subtitle">and ATS Genset Monitoring</p>
+                  </div>
+                  <span id="spSensorOnlineBadge" class="smartpop-sensor-badge"><i></i> 8 of 8 Sensor Online <span aria-hidden="true">◔</span></span>
+                </div>
+                <p class="smartpop-hero-caption">Monitoring shelter rectifier battery ATS genset</p>
               </div>
-              <select id="smartPopSiteSelect" onchange="selectSmartPopSite(this.value)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 shadow-2xs focus:outline-none focus:border-indigo-500 cursor-pointer"></select>
+              <label class="smartpop-site-select-wrap" aria-label="Pilih site POP">
+                <span class="smartpop-site-select-icon" aria-hidden="true">⌖</span>
+                <select id="smartPopSiteSelect" onchange="selectSmartPopSite(this.value)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 shadow-2xs focus:outline-none focus:border-indigo-500 cursor-pointer"></select>
+                <span class="smartpop-site-select-chevron" aria-hidden="true">⌄</span>
+              </label>
             </div>
 
             <!-- Banner Info Shelter Aktif -->
@@ -2907,7 +3003,7 @@
                 <p id="spSiteMeta" class="text-xs text-slate-500 mt-1">Building: Shelter • Area: Jakarta Utara • Koordinat: -6.1182, 106.7942</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold">8/8 Sensor Online</span>
+                
                 <span id="spBannerDoor" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold">Door Lock: TERKUNCI</span>
                 <span id="spBannerMcb" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-semibold">MCB: ALL ON</span>
                 <span id="spBannerRect" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200/80 text-xs font-semibold tabular-nums">Rectifier: 49.0 Vdc (Float)</span>
