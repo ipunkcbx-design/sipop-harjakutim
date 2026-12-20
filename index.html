@@ -5464,7 +5464,7 @@ WHERE tanggal_open IS NULL;</pre>
       document.getElementById('kpiTotalSite').textContent = sites.length;
       document.getElementById('kpiShelterCount').textContent = shelterCount;
       document.getElementById('kpiKepatuhanPm').textContent = bb.length;
-      document.getElementById('kpiPmSub').textContent = 'Jumlah laporan Form BB tersinkron';
+      document.getElementById('kpiPmSub').textContent = 'Laporan Form BB tersimpan';
 
       const tOpen = temuan.filter(t => String(t.status_tl || '').toLowerCase() === 'open').length;
       const tProg = temuan.filter(t => String(t.status_tl || '').toLowerCase().includes('progress')).length;
@@ -5510,7 +5510,7 @@ WHERE tanggal_open IS NULL;</pre>
 
       // Ringkasan Report Harian Terbaru
       const recentHarian = document.getElementById('overviewRecentHarian');
-      recentHarian.innerHTML = appState.data.trx_report_harian.slice(0, 3).map(r => `
+      if (recentHarian) recentHarian.innerHTML = appState.data.trx_report_harian.slice(0, 3).map(r => `
         <div class="py-3 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="text-xs font-bold text-slate-900 truncate">${r.deskripsi_pekerjaan || '-'}</div>
@@ -5522,7 +5522,7 @@ WHERE tanggal_open IS NULL;</pre>
 
       // Ringkasan Uji Kapasitas Terbaru
       const recentUji = document.getElementById('overviewRecentUji');
-      recentUji.innerHTML = appState.data.trx_uji_kapasitas.slice(0, 3).map(u => `
+      if (recentUji) recentUji.innerHTML = appState.data.trx_uji_kapasitas.slice(0, 3).map(u => `
         <div class="py-3 flex items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="text-xs font-bold text-slate-900 truncate">${u.nama_pop || '-'} — ${u.merk_batre || '-'}</div>
