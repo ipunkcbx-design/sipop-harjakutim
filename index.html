@@ -2068,6 +2068,79 @@
       #operationalNavGroup .pm-nav-submenu .pm-sub-text {font-size:13px!important}
     }
 
+
+/* Overview dashboard visual refresh — scoped only to #view-overview. */
+#view-overview{min-width:0;overflow-x:hidden}
+#view-overview .chartjs-tooltip,#view-overview .chart-tooltip{display:none!important}
+#view-overview canvas{max-height:220px}
+#view-overview > div:first-child{
+  padding:4px 2px 8px;align-items:flex-end
+}
+#view-overview > div:first-child h1{font-size:clamp(22px,3vw,30px);font-weight:850;letter-spacing:-.035em;color:#102b50}
+#view-overview > div:first-child p{max-width:760px;line-height:1.55}
+#view-overview > div:nth-child(2){gap:12px!important}
+#view-overview > div:nth-child(2)>div{
+  min-width:0;min-height:132px;padding:16px!important;border-radius:17px!important;
+  border:1px solid #e9eef6!important;box-shadow:0 3px 14px rgba(15,35,70,.055)!important;
+  display:flex;flex-direction:column;justify-content:space-between
+}
+#view-overview > div:nth-child(2)>div>div:first-child{
+  font-size:11px!important;font-weight:750!important;letter-spacing:.025em;color:#64748b!important;
+  text-transform:uppercase
+}
+#view-overview > div:nth-child(2)>div>div:nth-child(2){
+  font-size:34px!important;line-height:1!important;font-weight:850!important;letter-spacing:-.04em
+}
+#view-overview > div:nth-child(2)>div>div:last-child{font-size:11px!important;line-height:1.35}
+#view-overview > div:nth-child(2)>div:nth-child(4){background:#fff7f7!important;border-color:#fecaca!important}
+#view-overview > div:nth-child(2)>div:nth-child(4)>div:nth-child(2){color:#dc2626!important}
+#view-overview > div:nth-child(3){gap:12px!important}
+#view-overview > div:nth-child(3)>div{
+  min-width:0;border-radius:17px!important;border-color:#e9eef6!important;
+  box-shadow:0 3px 14px rgba(15,35,70,.045)!important;padding:16px!important;background:#fff
+}
+#view-overview > div:nth-child(3) h2{font-size:14px!important;font-weight:800!important;color:#142e53}
+#view-overview > div:nth-child(3) p{font-size:11px!important;line-height:1.4}
+#view-overview > div:nth-child(3)>div>div:has(>canvas){min-height:190px}
+#view-overview > div:nth-child(4){gap:12px!important}
+#view-overview > div:nth-child(4)>div{
+  min-width:0;border-radius:17px!important;border-color:#e9eef6!important;
+  box-shadow:0 3px 14px rgba(15,35,70,.045)!important;padding:16px!important;background:#fff
+}
+#view-overview > div:nth-child(4) h3{font-size:14px!important;font-weight:800!important;color:#142e53}
+#view-overview > div:nth-child(4) .divide-y>div{
+  min-width:0;align-items:flex-start!important;padding:13px 0!important;border-color:#edf1f6!important
+}
+#view-overview > div:nth-child(4) .divide-y>div>div{min-width:0;flex:1}
+#view-overview > div:nth-child(4) .divide-y>div>div>div:first-child{
+  white-space:normal!important;overflow:hidden;text-overflow:clip!important;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  font-size:13px!important;line-height:1.4!important;font-weight:750!important
+}
+#view-overview > div:nth-child(4) .divide-y>div>div>div:not(:first-child){
+  white-space:normal!important;line-height:1.4!important
+}
+@media(max-width:639px){
+  #view-overview{gap:16px!important}
+  #view-overview > div:first-child{gap:7px!important;padding:4px 2px 2px}
+  #view-overview > div:first-child h1{font-size:24px!important;line-height:1.15!important}
+  #view-overview > div:first-child p{font-size:12px!important}
+  #view-overview > div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  #view-overview > div:nth-child(2)>div{min-height:128px;padding:13px!important;border-radius:15px!important}
+  #view-overview > div:nth-child(2)>div>div:nth-child(2){font-size:32px!important}
+  #view-overview > div:nth-child(3){grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  #view-overview > div:nth-child(3)>div{padding:14px!important}
+  #view-overview > div:nth-child(3)>div>div:has(>canvas){height:190px!important;min-height:190px!important}
+  #view-overview > div:nth-child(4){grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+  #view-overview > div:nth-child(4)>div{padding:14px!important}
+  #view-overview > div:nth-child(4) .divide-y>div{gap:9px!important}
+  #view-overview > div:nth-child(4) .divide-y>div>span{font-size:10px!important;padding:5px 8px!important;max-width:105px;white-space:normal!important;text-align:center}
+}
+@media(min-width:640px) and (max-width:1023px){
+  #view-overview > div:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #view-overview > div:nth-child(3),#view-overview > div:nth-child(4){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
