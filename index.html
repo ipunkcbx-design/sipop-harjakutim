@@ -2207,6 +2207,13 @@
   #view-overview>.overview-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 
+
+#view-overview .overview-kpi-link{appearance:none;-webkit-appearance:none;cursor:pointer;color:inherit;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;position:relative}
+#view-overview .overview-kpi-link:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(20,42,76,.11)!important;border-color:#cbdaf2!important}
+#view-overview .overview-kpi-link:active{transform:scale(.985)}
+#view-overview .overview-kpi-link:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
+#view-overview .overview-kpi-link .overview-kpi-foot{display:block}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -2460,26 +2467,26 @@
 
             <!-- KPI cards: values remain sourced from live SIPOP data -->
             <div id="overviewKpiGrid" class="overview-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="overview-kpi-card bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
-                <div class="overview-kpi-heading"><span class="overview-kpi-icon">⌘</span><span>Total POP</span></div>
-                <div id="kpiTotalSite" class="overview-kpi-number text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</div>
-                <div class="overview-kpi-foot">POP terdaftar</div>
-              </div>
-              <div class="overview-kpi-card bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
-                <div class="overview-kpi-heading"><span class="overview-kpi-icon blue">▣</span><span>PM Berjalan</span></div>
-                <div id="kpiPmRunning" class="overview-kpi-number text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</div>
-                <div class="overview-kpi-foot">Sedang dikerjakan</div>
-              </div>
-              <div class="overview-kpi-card bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
-                <div class="overview-kpi-heading"><span class="overview-kpi-icon green">✓</span><span>PM Selesai</span></div>
-                <div id="kpiKepatuhanPm" class="overview-kpi-number text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</div>
-                <div id="kpiPmSub" class="overview-kpi-foot">Laporan Form BB tersimpan</div>
-              </div>
-              <div class="overview-kpi-card danger bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
-                <div class="overview-kpi-heading"><span class="overview-kpi-icon red">!</span><span>Temuan Terbuka</span></div>
-                <div id="kpiTemuanOpen" class="overview-kpi-number text-2xl font-extrabold text-rose-600 tabular-nums mt-1">0</div>
-                <div class="overview-kpi-foot">Perlu tindak lanjut</div>
-              </div>
+              <button type="button" onclick="navigate('master')" aria-label="Buka Master Site POP" class="overview-kpi-card overview-kpi-link bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card text-left w-full">
+                <span class="overview-kpi-heading"><span class="overview-kpi-icon">⌘</span><span>Total POP</span></span>
+                <span id="kpiTotalSite" class="overview-kpi-number text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</span>
+                <span class="overview-kpi-foot">POP terdaftar · Lihat Master Site →</span>
+              </button>
+              <button type="button" onclick="navigate('pm')" aria-label="Buka Dashboard dan Jadwal PM ISP" class="overview-kpi-card overview-kpi-link bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card text-left w-full">
+                <span class="overview-kpi-heading"><span class="overview-kpi-icon blue">▣</span><span>PM Berjalan</span></span>
+                <span id="kpiPmRunning" class="overview-kpi-number text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</span>
+                <span class="overview-kpi-foot">Sedang dikerjakan · Buka jadwal PM →</span>
+              </button>
+              <button type="button" onclick="navigate('formbb')" aria-label="Buka Data dan Riwayat PM ISP" class="overview-kpi-card overview-kpi-link bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card text-left w-full">
+                <span class="overview-kpi-heading"><span class="overview-kpi-icon green">✓</span><span>PM Selesai</span></span>
+                <span id="kpiKepatuhanPm" class="overview-kpi-number text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</span>
+                <span id="kpiPmSub" class="overview-kpi-foot">Laporan Form BB tersimpan · Lihat riwayat →</span>
+              </button>
+              <button type="button" onclick="navigate('temuan')" aria-label="Buka riwayat Temuan dan Tindak Lanjut" class="overview-kpi-card overview-kpi-link danger bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card text-left w-full">
+                <span class="overview-kpi-heading"><span class="overview-kpi-icon red">!</span><span>Temuan Terbuka</span></span>
+                <span id="kpiTemuanOpen" class="overview-kpi-number text-2xl font-extrabold text-rose-600 tabular-nums mt-1">0</span>
+                <span class="overview-kpi-foot">Perlu tindak lanjut · Buka riwayat temuan →</span>
+              </button>
             </div>
 
             <!-- Operational status list, calculated from Master Site status values -->
