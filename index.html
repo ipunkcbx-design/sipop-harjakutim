@@ -1802,6 +1802,23 @@
  #sidebar nav .pm-module-tile .pm-module-illustration svg {width:18px!important;height:18px!important}
 }
 
+
+    /* PM navigation: two compact accordions replace the crowded illustrated tile grid. */
+    #operationalNavGroup > ul {display:flex!important;flex-direction:column!important;gap:8px!important}
+    #operationalNavGroup > ul > li.pm-nav-group-item {display:block!important;grid-column:1/-1!important;height:auto!important;min-height:0!important;padding:0!important}
+    #operationalNavGroup .pm-nav-accordion {width:100%;border:1px solid #e2e8f0;border-radius:16px;background:#fff;overflow:hidden}
+    #operationalNavGroup .pm-nav-accordion > summary {list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 13px;color:#1e293b;font-weight:800}
+    #operationalNavGroup .pm-nav-accordion > summary::-webkit-details-marker {display:none}
+    #operationalNavGroup .pm-nav-group-icon {width:44px!important;height:44px!important;flex:0 0 44px!important;display:block!important}
+    #operationalNavGroup .pm-nav-group-title {flex:1;font-size:14px;text-align:left}
+    #operationalNavGroup .pm-nav-chevron {font-size:20px;color:#64748b;transition:transform .18s ease}
+    #operationalNavGroup .pm-nav-accordion[open] > summary {background:#f8fafc;border-bottom:1px solid #e2e8f0}
+    #operationalNavGroup .pm-nav-accordion[open] .pm-nav-chevron {transform:rotate(180deg)}
+    #operationalNavGroup .pm-nav-submenu {display:flex;flex-direction:column;padding:6px 10px 10px 18px;gap:2px}
+    #operationalNavGroup .pm-nav-submenu > button {width:100%;min-height:42px;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:#475569;text-align:left;font-size:12px;font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #operationalNavGroup .pm-nav-submenu > button:before {content:"";width:6px;height:6px;border-radius:50%;background:#94a3b8;flex:0 0 6px;margin-right:3px}
+    #operationalNavGroup .pm-nav-submenu > button:hover {background:#eff6ff;color:#075985}
+    #operationalNavGroup .pm-nav-submenu > button:focus-visible {outline:2px solid #38bdf8;outline-offset:1px}
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -1939,18 +1956,30 @@
             <div id="operationalNavGroup">
               <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Operasional</div>
               <ul class="space-y-1">
-                <li class="pm-app-section"><div>PM ISP</div></li>
-                <li><button onclick="navigate('pm')" data-nav="pm" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-4" aria-hidden="true"></span><span class="pm-app-label">Dashboard &amp; Kalender</span><span class="pm-app-badge-slot"></span></button></li>
-                <li><button onclick="navigate('formbbpreview')" data-nav="formbbpreview" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-5" aria-hidden="true"></span><span class="pm-app-label">Input PM ISP</span><span class="pm-app-badge-slot"></span></button></li>
-                <li><button onclick="navigate('formbb')" data-nav="formbb" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-6" aria-hidden="true"></span><span class="pm-app-label">Data &amp; Riwayat PM</span><span id="pmTicketNavBadge" class="pm-app-badge">0</span></button></li>
-                <li><button onclick="navigate('ujikapasitas')" data-nav="ujikapasitas" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-7" aria-hidden="true"></span><span class="pm-app-label">Uji Kapasitas Baterai</span><span class="pm-app-badge-slot"></span></button></li>
-                <li><button onclick="navigate('temuan')" data-nav="temuan" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-8" aria-hidden="true"></span><span class="pm-app-label">Temuan &amp; TL</span><span id="navTemuanBadge" class="pm-app-badge pm-app-badge-soft">64</span></button></li>
-                <li class="pm-app-section"><div>PM OSP &amp; Ritel</div></li>
-                <li><button onclick="window.location.href='pm-osp-ritel.html#dashboard'" data-nav="pmosp-dashboard" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-4" aria-hidden="true"></span><span class="pm-app-label">Dashboard OSP &amp; Ritel</span></button></li>
-                <li><button onclick="window.location.href='pm-osp-ritel.html#input-osp'" data-nav="pmosp-input" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-5" aria-hidden="true"></span><span class="pm-app-label">Input PM OSP</span></button></li>
-                <li><button onclick="window.location.href='pm-osp-ritel.html#input-ritel'" data-nav="pmritel-input" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-6" aria-hidden="true"></span><span class="pm-app-label">Input PM Ritel</span></button></li>
-                <li><button onclick="window.location.href='pm-osp-ritel.html#riwayat'" data-nav="pmosp-riwayat" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-7" aria-hidden="true"></span><span class="pm-app-label">Data &amp; Riwayat PM OSP &amp; Ritel</span></button></li>
-                <li><button onclick="window.location.href='pm-osp-ritel.html#temuan'" data-nav="pmosp-temuan" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-8" aria-hidden="true"></span><span class="pm-app-label">Temuan &amp; TL PM OSP &amp; Ritel</span></button></li>
+                <li class="pm-nav-group-item">
+                  <details class="pm-nav-accordion">
+                    <summary><span class="sipop-app-art sipop-image-icon sipop-icon-4 pm-nav-group-icon" aria-hidden="true"></span><span class="pm-nav-group-title">PM ISP</span><span class="pm-nav-chevron" aria-hidden="true">⌄</span></summary>
+                    <div class="pm-nav-submenu">
+                      <button type="button" onclick="navigate('pm')">Dashboard &amp; Jadwal PM ISP</button>
+                      <button type="button" onclick="navigate('formbbpreview')">Input PM ISP</button>
+                      <button type="button" onclick="navigate('formbb')">Data &amp; Riwayat PM ISP <span id="pmTicketNavBadge" class="pm-app-badge">0</span></button>
+                      <button type="button" onclick="navigate('temuan')">Temuan &amp; TL <span id="navTemuanBadge" class="pm-app-badge pm-app-badge-soft">64</span></button>
+                      <button type="button" onclick="navigate('ujikapasitas')">Uji Kapasitas Baterai</button>
+                    </div>
+                  </details>
+                </li>
+                <li class="pm-nav-group-item">
+                  <details class="pm-nav-accordion">
+                    <summary><span class="sipop-app-art sipop-image-icon sipop-icon-5 pm-nav-group-icon" aria-hidden="true"></span><span class="pm-nav-group-title">PM OSP</span><span class="pm-nav-chevron" aria-hidden="true">⌄</span></summary>
+                    <div class="pm-nav-submenu">
+                      <button type="button" onclick="window.location.href='pm-osp.html#dashboard'">Dashboard &amp; Jadwal PM OSP</button>
+                      <button type="button" onclick="window.location.href='pm-osp.html#input'">Input PM OSP</button>
+                      <button type="button" onclick="window.location.href='pm-osp-ritel.html#input-ritel'">Input PM Ritel</button>
+                      <button type="button" onclick="window.location.href='pm-osp-ritel.html#riwayat'">Data &amp; Riwayat PM OSP</button>
+                      <button type="button" onclick="navigate('temuan')">Temuan &amp; TL</button>
+                    </div>
+                  </details>
+                </li>
                 <li class="pm-app-section"><div>Operasional lainnya</div></li>
                 <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-9" aria-hidden="true"></span><span class="pm-app-label">PM UGC</span><span class="pm-app-badge-slot"></span></button></li>
                 <li><button onclick="navigate('harian')" data-nav="harian" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-10" aria-hidden="true"></span><span class="pm-app-label">Report Harian</span><span class="pm-app-badge-slot"></span></button></li>
