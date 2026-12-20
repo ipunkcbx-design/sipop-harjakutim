@@ -2141,6 +2141,72 @@
   #view-overview > div:nth-child(3),#view-overview > div:nth-child(4){grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 
+
+/* Pixel-focused Overview layout; isolated from all operational modules. */
+#view-overview{gap:16px!important;min-width:0;overflow-x:hidden}
+#view-overview>.overview-kpi-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px!important;padding:0 2px}
+#view-overview .overview-kpi-card{min-width:0;min-height:145px;padding:16px!important;border-radius:17px!important;border:1px solid #edf1f7!important;box-shadow:0 3px 13px rgba(20,42,76,.055)!important;display:flex;flex-direction:column;justify-content:space-between}
+#view-overview .overview-kpi-heading{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:750;color:#253956;min-width:0}
+#view-overview .overview-kpi-icon{width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:grid;place-items:center;background:#eaf2ff;color:#2563eb;font-size:21px;font-weight:800}
+#view-overview .overview-kpi-icon.blue{background:#eaf0ff;color:#315de8}
+#view-overview .overview-kpi-icon.green{background:#e4f8ee;color:#16a36a}
+#view-overview .overview-kpi-icon.red{background:#feecee;color:#dc4545}
+#view-overview .overview-kpi-number{font-size:38px!important;line-height:1!important;font-weight:850!important;letter-spacing:-.045em;color:#102b55!important;margin-top:9px!important}
+#view-overview .overview-kpi-foot{font-size:11px;color:#718096;line-height:1.35}
+#view-overview .overview-kpi-card.danger{background:#fff7f7!important;border-color:#ffdddd!important}
+#view-overview .overview-kpi-card.danger .overview-kpi-number{color:#dc3838!important}
+#view-overview .overview-status-card,#view-overview .overview-recent-card{border-radius:17px!important;border-color:#edf1f7!important;box-shadow:0 3px 14px rgba(20,42,76,.05)!important}
+#view-overview .overview-status-card h2,#view-overview .overview-recent-card h2{font-size:15px!important;font-weight:800!important;color:#132e54}
+#view-overview .overview-status-row{margin-bottom:13px}
+#view-overview .overview-status-row:last-child{margin-bottom:0}
+#view-overview .overview-status-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#27364b;margin-bottom:6px}
+#view-overview .overview-status-top>span{display:flex;align-items:center;gap:8px}
+#view-overview .overview-status-top strong{font-size:12px;font-weight:750;white-space:nowrap;color:#27364b}
+#view-overview .overview-status-top small{font-size:11px;color:#64748b;font-weight:600}
+#view-overview .overview-status-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+#view-overview .overview-status-dot.online{background:#20b66a}
+#view-overview .overview-status-dot.maintenance{background:#f3a20b}
+#view-overview .overview-status-dot.offline{background:#ef4b4b}
+#view-overview .overview-status-dot.repair{background:#2672df}
+#view-overview .overview-status-dot.unknown{background:#94a3b8}
+#view-overview .overview-status-track{height:8px;border-radius:20px;background:#e9edf3;overflow:hidden;margin-left:18px}
+#view-overview .overview-status-fill{display:block;height:100%;border-radius:20px}
+#view-overview .overview-status-fill.online{background:#20b66a}
+#view-overview .overview-status-fill.maintenance{background:#f3a20b}
+#view-overview .overview-status-fill.offline{background:#ef4b4b}
+#view-overview .overview-status-fill.repair{background:#2672df}
+#view-overview .overview-status-fill.unknown{background:#94a3b8}
+#view-overview .overview-recent-list{padding:0 16px!important}
+#view-overview .overview-pm-row{display:flex;align-items:flex-start;gap:10px;padding:14px 0;border-bottom:1px solid #edf1f6;min-width:0}
+#view-overview .overview-pm-row:last-child{border-bottom:0}
+#view-overview .overview-pm-icon{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center;font-size:20px;font-weight:800}
+#view-overview .overview-pm-icon.finding{background:#fff1df;color:#e58b13}
+#view-overview .overview-pm-icon.done{background:#e7f8ef;color:#18a76b}
+#view-overview .overview-pm-copy{flex:1;min-width:0}
+#view-overview .overview-pm-title{font-size:13px;line-height:1.4;font-weight:750;color:#172f50;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#view-overview .overview-pm-meta{font-size:10px;line-height:1.45;color:#748196;margin-top:4px;white-space:normal}
+#view-overview .overview-pm-badge{flex:0 0 auto;max-width:100px;border-radius:20px;padding:5px 8px;font-size:10px;line-height:1.2;font-weight:750;text-align:center;white-space:normal}
+#view-overview .overview-pm-badge.finding{background:#fff3e2;color:#d98511}
+#view-overview .overview-pm-badge.done{background:#e5f8ee;color:#159b61}
+#view-overview .overview-recent-footer{background:#fafcff;border-top:1px solid #f0f3f8}
+@media(max-width:639px){
+  #view-overview>.overview-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:0}
+  #view-overview .overview-kpi-card{min-height:150px;padding:13px!important;border-radius:15px!important}
+  #view-overview .overview-kpi-icon{width:35px;height:35px;flex-basis:35px}
+  #view-overview .overview-kpi-heading{font-size:11px;gap:7px}
+  #view-overview .overview-kpi-number{font-size:36px!important}
+  #view-overview .overview-status-card{padding:15px!important}
+  #view-overview .overview-recent-list{padding:0 13px!important}
+  #view-overview .overview-pm-row{gap:9px;padding:13px 0}
+  #view-overview .overview-pm-icon{width:38px;height:38px;flex-basis:38px}
+  #view-overview .overview-pm-title{font-size:12px}
+  #view-overview .overview-pm-meta{font-size:9px}
+  #view-overview .overview-pm-badge{max-width:82px;font-size:9px;padding:5px 7px}
+}
+@media(min-width:640px) and (max-width:1023px){
+  #view-overview>.overview-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+
 </style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
@@ -2392,94 +2458,50 @@
               <div class="text-xs text-slate-400 tabular-nums" id="lastSyncLabel">Terakhir diperbarui: Hari ini</div>
             </div>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
-                <div class="text-xs font-semibold text-slate-500">Total Site POP</div>
-                <div id="kpiTotalSite" class="text-2xl font-extrabold text-slate-900 tabular-nums mt-1">8</div>
-                <div class="text-[11px] text-slate-500 font-medium mt-1">Jumlah data pada Master Site</div>
+            <!-- KPI cards: values remain sourced from live SIPOP data -->
+            <div id="overviewKpiGrid" class="overview-kpi-grid grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="overview-kpi-card bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
+                <div class="overview-kpi-heading"><span class="overview-kpi-icon">⌘</span><span>Total POP</span></div>
+                <div id="kpiTotalSite" class="overview-kpi-number text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</div>
+                <div class="overview-kpi-foot">POP terdaftar</div>
               </div>
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
-                <div class="text-xs font-semibold text-slate-500">Site Shelter (Smart PoP)</div>
-                <div id="kpiShelterCount" class="text-2xl font-extrabold text-indigo-600 tabular-nums mt-1">5</div>
-                <div class="text-[11px] text-slate-500 font-medium mt-1">Building Shelter pada Master Site</div>
+              <div class="overview-kpi-card bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
+                <div class="overview-kpi-heading"><span class="overview-kpi-icon blue">▣</span><span>PM Berjalan</span></div>
+                <div id="kpiPmRunning" class="overview-kpi-number text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</div>
+                <div class="overview-kpi-foot">Sedang dikerjakan</div>
               </div>
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
-                <div class="text-xs font-semibold text-slate-500">Laporan PM ISP (Form BB)</div>
-                <div id="kpiKepatuhanPm" class="text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</div>
-                <div id="kpiPmSub" class="text-[11px] text-slate-500 font-medium mt-1">Jumlah laporan tersinkron</div>
+              <div class="overview-kpi-card bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
+                <div class="overview-kpi-heading"><span class="overview-kpi-icon green">✓</span><span>PM Selesai</span></div>
+                <div id="kpiKepatuhanPm" class="overview-kpi-number text-2xl font-extrabold text-slate-900 tabular-nums mt-1">0</div>
+                <div id="kpiPmSub" class="overview-kpi-foot">Laporan Form BB tersimpan</div>
               </div>
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
-                <div class="text-xs font-semibold text-slate-500">Temuan Aktif (Open/Progress)</div>
-                <div id="kpiTemuanOpen" class="text-2xl font-extrabold text-rose-600 tabular-nums mt-1">3</div>
-                <div class="text-[11px] text-slate-500 font-medium mt-1">Sinkron otomatis dari PM ISP</div>
-              </div>
-            </div>
-
-            <!-- Chart.js Charts -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-card flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-3 sm:mb-4 gap-2">
-                  <div>
-                    <h2 class="font-semibold text-slate-900 text-base">Status Operasional Site &amp; Tipe Building</h2>
-                    <p class="text-xs text-slate-400">Sebaran Site POP berdasarkan tipe building</p>
-                  </div>
-                  <button onclick="navigate('master')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Master Site →</button>
-                </div>
-                <div class="h-40 sm:h-56 relative">
-                  <canvas id="chartSiteStatusBar"></canvas>
-                </div>
-              </div>
-
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-5 shadow-card flex flex-col justify-between min-w-0">
-                <div class="flex items-center justify-between mb-4">
-                  <div>
-                    <h2 class="font-semibold text-slate-900 text-base">Status Temuan &amp; Tindak Lanjut</h2>
-                    <p class="text-xs text-slate-400">Status tiket temuan dan tindak lanjut yang tercatat</p>
-                  </div>
-                  <button onclick="navigate('temuan')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer">Lihat List TL →</button>
-                </div>
-                <div class="h-44 sm:h-56 relative flex items-center justify-center">
-                  <canvas id="chartTemuanDoughnut"></canvas>
-                </div>
+              <div class="overview-kpi-card danger bg-white rounded-2xl border border-slate-200/80 p-4 shadow-card">
+                <div class="overview-kpi-heading"><span class="overview-kpi-icon red">!</span><span>Temuan Terbuka</span></div>
+                <div id="kpiTemuanOpen" class="overview-kpi-number text-2xl font-extrabold text-rose-600 tabular-nums mt-1">0</div>
+                <div class="overview-kpi-foot">Perlu tindak lanjut</div>
               </div>
             </div>
 
-            <!-- Ringkasan Aktivitas Operasional Terbaru -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 sm:gap-5">
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
-                <div class="flex items-center justify-between mb-3 gap-2">
-                  <div>
-                    <h3 class="font-semibold text-slate-900 text-base">PM ISP (Form BB) Terbaru</h3>
-                    <p class="text-xs text-slate-400">Pelaksanaan preventive maintenance terbaru</p>
-                  </div>
-                  <button onclick="navigate('formbb')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer whitespace-nowrap">Semua PM →</button>
-                </div>
-                <div id="overviewRecentPm" class="divide-y divide-slate-100"></div>
+            <!-- Operational status list, calculated from Master Site status values -->
+            <section id="overviewStatusCard" class="overview-status-card bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-card">
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <h2 class="font-bold text-slate-900 text-base">Status Operasional</h2>
+                <button type="button" onclick="navigate('master')" class="text-xs font-bold text-blue-700 whitespace-nowrap">Lihat Semua ›</button>
               </div>
+              <div id="overviewStatusRows" class="space-y-3">
+                <div class="text-xs text-slate-400">Memuat status POP...</div>
+              </div>
+            </section>
 
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
-                <div class="flex items-center justify-between mb-3 gap-2">
-                  <div>
-                    <h3 class="font-semibold text-slate-900 text-base">Report Harian Terbaru</h3>
-                    <p class="text-xs text-slate-400">Log pekerjaan lapangan terbaru</p>
-                  </div>
-                  <button onclick="navigate('harian')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer whitespace-nowrap">Semua Report →</button>
-                </div>
-                <div id="overviewRecentHarian" class="divide-y divide-slate-100"></div>
+            <!-- Latest PM ISP activity -->
+            <section class="overview-recent-card bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+              <div class="flex items-center justify-between gap-3 px-4 py-4 border-b border-slate-100">
+                <h2 class="font-bold text-slate-900 text-base">PM ISP Terbaru</h2>
+                <button type="button" onclick="navigate('formbb')" class="text-xs font-bold text-blue-700 whitespace-nowrap">Lihat Semua ›</button>
               </div>
-
-              <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-card">
-                <div class="flex items-center justify-between mb-3 gap-2">
-                  <div>
-                    <h3 class="font-semibold text-slate-900 text-base">Uji Kapasitas Baterai Terbaru</h3>
-                    <p class="text-xs text-slate-400">Hasil uji beban &amp; durasi backup POP</p>
-                  </div>
-                  <button onclick="navigate('ujikapasitas')" class="text-xs font-semibold text-indigo-600 hover:underline cursor-pointer whitespace-nowrap">Detail Uji →</button>
-                </div>
-                <div id="overviewRecentUji" class="divide-y divide-slate-100"></div>
-              </div>
-            </div>
+              <div id="overviewRecentPm" class="overview-recent-list divide-y divide-slate-100 px-4"></div>
+              <button type="button" onclick="navigate('formbb')" class="overview-recent-footer w-full px-4 py-3 text-sm font-bold text-blue-700">Lihat Semua PM ISP →</button>
+            </section>
           </section>
 
           <section id="view-pm" class="hidden space-y-4">
@@ -4845,6 +4867,28 @@ WHERE tanggal_open IS NULL;</pre>
     // =========================================================================
     // 7. RENDER CHARTS & TABEL OPERASIONAL
     // =========================================================================
+    function renderOverviewStatus(sites) {
+      const rowsEl = document.getElementById('overviewStatusRows');
+      if (!rowsEl) return;
+      const total = sites.length;
+      const groups = [
+        {label:'Online', color:'online', match:s=>['online','aktif','normal'].includes(String(s.status||'').trim().toLowerCase())},
+        {label:'Maintenance', color:'maintenance', match:s=>['maintenance','maint','pemeliharaan'].includes(String(s.status||'').trim().toLowerCase())},
+        {label:'Offline', color:'offline', match:s=>['offline','down'].includes(String(s.status||'').trim().toLowerCase())},
+        {label:'Dalam Perbaikan', color:'repair', match:s=>['dalam perbaikan','perbaikan','repair','in repair'].includes(String(s.status||'').trim().toLowerCase())}
+      ];
+      const counts = groups.map(g=>({...g,count:sites.filter(g.match).length}));
+      const known = counts.reduce((sum,g)=>sum+g.count,0);
+      if (known < total) counts.push({label:'Status Belum Diperbarui',color:'unknown',count:total-known});
+      rowsEl.innerHTML = counts.map(g=>{
+        const pct = total ? Math.round(g.count/total*100) : 0;
+        return `<div class="overview-status-row">
+          <div class="overview-status-top"><span><i class="overview-status-dot ${g.color}"></i>${g.label}</span><strong>${g.count.toLocaleString('id-ID')} POP <small>• ${pct}%</small></strong></div>
+          <div class="overview-status-track"><span class="overview-status-fill ${g.color}" style="width:${pct}%"></span></div>
+        </div>`;
+      }).join('');
+    }
+
     function renderOverviewCharts(sites, tClosed, tProg, tOpen) {
       if (typeof Chart === 'undefined') return;
 
@@ -5431,7 +5475,10 @@ WHERE tanggal_open IS NULL;</pre>
       const openBadgeCount = allTemuan.filter(t => String(t.status_tl || '').toLowerCase() !== 'closed').length;
       document.getElementById('navTemuanBadge').textContent = openBadgeCount;
 
-      renderOverviewCharts(sites, tClosed, tProg, tOpen);
+      renderOverviewStatus(sites);
+      const pmTickets = appState.data.pm_schedule || [];
+      const runningPm = pmTickets.filter(t => ['ASSIGNED','IN_PROGRESS','SUBMITTED'].includes(String(t.ticket_status || t.status || '').toUpperCase())).length;
+      const runningEl = document.getElementById('kpiPmRunning'); if (runningEl) runningEl.textContent = runningPm.toLocaleString('id-ID');
 
       // Ringkasan PM ISP (Form BB) Terbaru
       const recentPm = document.getElementById('overviewRecentPm');
@@ -5444,15 +5491,19 @@ WHERE tanggal_open IS NULL;</pre>
         recentPm.innerHTML = latestPm.length ? latestPm.map(r => {
           const finding = String(r.temuan || '').trim();
           const hasFinding = finding && !['-', 'nihil', 'tidak ada', 'aman'].includes(finding.toLowerCase());
+          const title = r.laporan_progress || r.temuan || ('Pemeliharaan rutin POP ' + (r.nama_pop || r.kode_pop || ''));
+          const siteName = r.nama_pop || r.kode_pop || 'POP tidak tercantum';
+          const badgeText = hasFinding ? 'Ada Temuan' : (r.status_pm || 'Selesai');
           return `
-            <div class="py-3 flex items-center justify-between gap-3">
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-slate-900 truncate">${r.nama_pop || r.kode_pop || 'Site tidak tercantum'}</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">${formatDateID(r.tanggal_pelaksanaan)} • ${r.no_wo || 'No. WO -'}</div>
-                <div class="text-[11px] text-slate-400 mt-0.5 truncate">${r.nama_pelaksana || 'Pelaksana -'}</div>
+            <article class="overview-pm-row">
+              <span class="overview-pm-icon ${hasFinding ? 'finding' : 'done'}">${hasFinding ? '⚠' : '▤'}</span>
+              <div class="overview-pm-copy">
+                <div class="overview-pm-title">${escapeMasterLokasi(title)}</div>
+                <div class="overview-pm-meta">▣ ${escapeMasterLokasi(formatDateID(r.tanggal_pelaksanaan))} · POP ${escapeMasterLokasi(siteName)}</div>
+                <div class="overview-pm-meta">♙ Teknisi: ${escapeMasterLokasi(r.nama_pelaksana || '-')}</div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${hasFinding ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}">${hasFinding ? 'Ada Temuan' : (r.status_pm || 'Nihil')}</span>
-            </div>
+              <span class="overview-pm-badge ${hasFinding ? 'finding' : 'done'}">${escapeMasterLokasi(badgeText)}</span>
+            </article>
           `;
         }).join('') : '<div class="py-5 text-xs text-slate-400">Belum ada laporan PM ISP.</div>';
       }
