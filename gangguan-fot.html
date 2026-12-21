@@ -542,7 +542,7 @@ init();
  document.getElementById('fotForm').addEventListener('input',update);
  document.getElementById('fotForm').addEventListener('change',update);
  update();
- const observer=new IntersectionObserver(entries=>{const visible=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible)go(sections.indexOf(visible.target)+1)},{rootMargin:'-15% 0px -65% 0px',threshold:[0,.2,.5]});
+ const observer=new IntersectionObserver(entries=>{const visible=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible){const idx=sections.indexOf(visible.target);nav.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===idx);b.classList.toggle('done',i<idx)});progress.style.width=((idx+1)/7*100)+'%'}},{rootMargin:'-15% 0px -65% 0px',threshold:[0,.2,.5]});
  sections.forEach(s=>observer.observe(s));
 </script>
 </body></html>
