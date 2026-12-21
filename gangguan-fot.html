@@ -79,7 +79,14 @@ body:not(.fot-ready) .fot-stepper,body:not(.fot-ready) .fot-progress,body:not(.f
 <div class="item"><small>POP / LOKASI</small><b id="sumPop">-</b></div>
 <div class="item"><small>TEKNISI</small><b id="sumTech">-</b></div>
 <div class="item"><small>STATUS</small><b id="sumStatus">Draft</b></div>
-</div><form id="fotForm" class="hidden"><section class="card" id="waImportFot">
+</div><form id="fotForm" class="hidden"><section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas tiket dan lokasi penanganan.</p><div class="grid">
+<div class="field"><label>No. Insiden / Tiket <span class="required">*</span></label><input name="incident_no" required></div>
+<div class="field"><label>Tanggal & waktu laporan <span class="required">*</span></label><input name="reported_at" type="datetime-local" required></div>
+<div class="field"><label>Nama POP / Lokasi <span class="required">*</span></label><input type="search" id="popSearch" placeholder="Cari nama POP atau lokasi..." autocomplete="off" required><div id="popSearchResults" class="search-results hidden"></div><div class="field-note">Ketik minimal 2 karakter untuk mencari Master POP. Jika tidak ditemukan, lokasi dapat dicatat khusus pada laporan ini.</div><input type="hidden" name="pop_master" id="popMaster"></div>
+<div class="field"><label>Area</label><input name="area"></div>
+<div class="field full"><label>Nama teknisi / pelaksana <span class="required">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun teknisi...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat, termasuk personel support. Daftar ini tidak bergantung pada akun login SIPOP.</div></div>
+</div></section>
+<section class="card" id="waImportFot">
 <h2>Insert Laporan dari WA</h2>
 <p class="hint">Tempel transkrip atau resume WhatsApp. SIPOP membaca nomor insiden, lokasi, kategori, hasil ukur, tindakan, dan hasil akhir. Pemrosesan dilakukan lokal di browser.</p>
 <div class="field full"><label for="waReportText">Resume / transkrip WhatsApp</label><textarea id="waReportText" rows="6" placeholder="Tempel resume laporan WhatsApp di sini..."></textarea></div>
@@ -87,13 +94,6 @@ body:not(.fot-ready) .fot-stepper,body:not(.fot-ready) .fot-progress,body:not(.f
 <div id="waParsePreview" class="card hidden"></div>
 <button type="button" class="btn primary hidden" id="waApplyBtn">Terapkan ke Form</button>
 </section>
-<section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas tiket dan lokasi penanganan.</p><div class="grid">
-<div class="field"><label>No. Insiden / Tiket <span class="required">*</span></label><input name="incident_no" required></div>
-<div class="field"><label>Tanggal & waktu laporan <span class="required">*</span></label><input name="reported_at" type="datetime-local" required></div>
-<div class="field"><label>Nama POP / Lokasi <span class="required">*</span></label><input type="search" id="popSearch" placeholder="Cari nama POP atau lokasi..." autocomplete="off" required><div id="popSearchResults" class="search-results hidden"></div><div class="field-note">Ketik minimal 2 karakter untuk mencari Master POP. Jika tidak ditemukan, lokasi dapat dicatat khusus pada laporan ini.</div><input type="hidden" name="pop_master" id="popMaster"></div>
-<div class="field"><label>Area</label><input name="area"></div>
-<div class="field full"><label>Nama teknisi / pelaksana <span class="required">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun teknisi...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat, termasuk personel support. Daftar ini tidak bergantung pada akun login SIPOP.</div></div>
-</div></section>
 <section class="card"><h2>2. Informasi perangkat / layanan</h2><p class="hint">Tidak mencakup gangguan fisik kabel atau jalur FO.</p><div class="grid">
 <div class="field"><label>Jenis perangkat <span class="required">*</span></label><select name="device_type" required><option value="">Pilih perangkat</option><option>CPE</option><option>UPE</option><option>OLT</option><option>Router</option><option>Switch</option><option>Access Point (AP)</option><option>SDH</option><option>PDH</option><option>Mikrotik</option><option>Perangkat lainnya</option></select></div>
 <div class="field"><label>Hostname / nama perangkat</label><input name="hostname"></div>
