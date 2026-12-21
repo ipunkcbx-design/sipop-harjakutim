@@ -188,15 +188,17 @@ function parseWaFoc(raw){
  const distance=(label)=>{const m=all.match(new RegExp(label+'\\s*:\\s*([\\d.,]+)\\s*(km|m)?','i'));if(!m)return '';const n=parseFloat(m[1].replace(/\./g,'').replace(',','.'));return String(Math.round(n/(!m[2]||m[2].toLowerCase()==='km'?1:1000)*1000));};
  const tx=distance('OTDR\\s*TX'),rx=distance('OTDR\\s*RX');
  const c1=all.match(/OTDR\s*C1\s*:\s*([^\n]+)/i),c2=all.match(/OTDR\s*C2\s*:\s*([^\n]+)/i);
- const opmTx=[...all.matchAll(/Tx\s+di\s+([^:\n]+)\s*:\s*(-?[\d.,]+)\s*dBm/ig)];
+ const opmTx=[...all.matchAll(/Tx\\s+di\\s+([^:\\n]+)\\s*:\\s*(-?[\\d.,]+)\\s*dBm/ig)];
+ const opmTxReading=all.match(/OPM\\s*TX\\s*:\\s*([+-]?[\\d.,]+)\\s*dBm/i);
+ const opmRxReading=all.match(/OPM\\s*RX\\s*:\\s*([^\\n]+)/i);
  const fault=/rantas|putus|break|kabel.*putus/i.test(complaint+' '+inv1)?'FO Cut / kabel putus':/loss|redaman/i.test(all)?'Loss tinggi':'Lainnya';
  const impact=/belum\s*UP|link.*down|down/i.test(complaint+' '+all)?'Down total':'Tidak berdampak layanan';
  const link=/monitoring terpantau UP|link.*UP|up kembali/i.test(action)?'Normal':/belum.*UP/i.test(action+' '+complaint)?'Belum normal':'';
  const service=/monitoring terpantau UP|terintegrasi|layanan.*UP/i.test(action)?'Up':/belum.*UP/i.test(action+' '+complaint)?'Down':'';
  const status=/TIKET\s+CLOSED|TICKET\s+CLOSED|CLOSED\s*✅/i.test(action)?'Selesai':/monitoring/i.test(action)?'Progress':'';
- const notes=[darkFiber?'Dark Fiber: '+darkFiber:'',inv1,inv2,opm,c1?'OTDR C1: '+c1[1]:'',c2?'OTDR C2: '+c2[1]:'',opmTx.length?'OPM TX per lokasi: '+opmTx.map(m=>m[1].trim()+' '+m[2]+' dBm').join('; '):''].filter(Boolean).join('\n');
+ const notes=[darkFiber?'Dark Fiber: '+darkFiber:'',inv1,inv2,opm,opmTx.length?'OPM TX per lokasi: '+opmTx.map(m=>m[1].trim()+' '+m[2]+' dBm').join('; '):''].filter(Boolean).join('\\n');
  const summary=[darkFiber?'Dark Fiber: '+darkFiber:'',complaint,inv1,inv2,opm,action].filter(Boolean).join('\n\n');
- const firstOpmTx=opmTx.length?opmTx[0][2].replace(',','.'):'';
+ const firstOpmTx=opmTxReading?opmTxReading[1].replace(',','.'):'';
  const verification=/TIKET\s+CLOSED/i.test(action)?'Monitoring terpantau UP. Konfirmasi EOS / User: TIKET CLOSED.':'';
  return {incident_no:incident,reported_at:reportedAt,route,fault_type:fault,impact,fault_location:route,initial_troubleshooting:complaint||('Dark Fiber '+darkFiber),measurement_hostname:'',before_opm_tx:firstOpmTx,before_opm_rx:opmRxReading?opmRxReading[1].trim():'',before_otdr_tx:tx,before_otdr_rx:rx,before_measure_notes:notes,repair_action:/pelurusan core|integrasi/i.test(action)?'Rerouting / penataan jalur':/splicing|jointing|penyambungan/i.test(action)?'Splicing / penyambungan':'Penelusuran / lokalisir gangguan',repair_detail:action,link_status:link,service_status:service,verification_result:verification,work_status:status,work_summary:summary,follow_up:'',_team_names:teamNames};
 }
