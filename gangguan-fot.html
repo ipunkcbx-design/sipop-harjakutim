@@ -362,7 +362,7 @@ function parseWaIncident(raw){
  const source=String(raw||'').replace(/\r/g,'').trim();
  if(!source)throw new Error('Tempel resume WhatsApp terlebih dahulu.');
  const clean=s=>String(s||'').replace(/^[_*\s]+|[_*\s]+$/g,'').trim();
- const lines=source.split('\n').map(x=>clean(x.replace(/^[-•]\s*/,''))).filter(Boolean);
+ const lines=source.split('\\n').map(x=>clean(x.replace(/^[-•]\\s*/, '').replace(/[_*]/g,''))).filter(Boolean);
  const all=lines.join('\n');
  const getLine=(re)=>{const line=lines.find(x=>re.test(x));return line?clean(line.replace(re,'')).replace(/^[:：\s]+/,''):'';};
  const section=(title,nextTitles)=>{
@@ -380,8 +380,8 @@ function parseWaIncident(raw){
  const incident=(incidentLine.match(/[A-Z0-9-]{6,}/ig)||[]).join(', ');
  const services=lines.filter(x=>/^SID\s*\/\s*Layanan(?:\s*\d+)?\s*:/i.test(x)).map(x=>clean(x.replace(/^SID\s*\/\s*Layanan(?:\s*\d+)?\s*:/i,'')));
  const serviceIdentity=services.join('\n');
- const location=getLine(/^_?Lokasi_?\s*:/i);
- const dateLine=getLine(/^_?Tanggal_?\s*:/i);
+ const location=getLine(/^(?:📍\s*)?Lokasi\s*:/i);
+ const dateLine=getLine(/^(?:📅\s*)?Tanggal\s*:/i);
  let reportedAt='';
  const dm=dateLine.match(/(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})(?:\s+pukul\s+(\d{1,2})[.:](\d{2}))?/i);
  if(dm){
