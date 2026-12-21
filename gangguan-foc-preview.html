@@ -16,11 +16,13 @@
 let focCurrentStep=1;
 function focGoStep(n){focCurrentStep=Math.max(1,Math.min(5,Number(n)||1));const target=document.getElementById('sec'+focCurrentStep);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});focUpdateStepper();}
 function focUpdateStepper(){document.querySelectorAll('.foc-step').forEach((el)=>{const n=Number(el.dataset.step);el.classList.toggle('active',n===focCurrentStep);el.classList.toggle('done',n<focCurrentStep);});const pct=Math.round(focCurrentStep/5*100);const bar=$('#focProgressBar');if(bar)bar.style.width=pct+'%';const p=$('#focSideProgress');if(p)p.textContent=focCurrentStep+' / 5 • '+pct+'%';}
-function focUpdateSummary(){const get=n=>$('#focForm [name="'+n+'"]')?.value||'';const team=selectedTechnicians().join(', ')||'—';const vals={focTopIncident:get('incident_no'),focSideIncident:get('incident_no'),focTopDate:get('reported_at')?new Date(get('reported_at')).toLocaleString('id-ID'):'—',focTopPop:selectedPopName||$('#popSearch')?.value||'—',focSidePop:selectedPopName||$('#popSearch')?.value||'—',focTopArea:get('area')||'—',focTopTeam:team,focTopStatus:get('work_status')||'Draft',focSideType:get('fault_type')||'—',focSideLink:get('link_status')||'—',focSideWork:get('work_status')||'Draft'};Object.entries(vals).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.textContent=val;});}
+function focUpdateSummary(){const get=n=>$('#focForm [name="'+n+'"]')?.value||'';const team=selectedTechnicians().map(u=>u.display_name).join(', ')||'—';const vals={focTopIncident:get('incident_no'),focSideIncident:get('incident_no'),focTopDate:get('reported_at')?new Date(get('reported_at')).toLocaleString('id-ID'):'—',focTopPop:selectedPopName||$('#popSearch')?.value||'—',focSidePop:selectedPopName||$('#popSearch')?.value||'—',focTopArea:get('area')||'—',focTopTeam:team,focTopStatus:get('work_status')||'Draft',focSideType:get('fault_type')||'—',focSideLink:get('link_status')||'—',focSideWork:get('work_status')||'Draft'};Object.entries(vals).forEach(([id,val])=>{const el=document.getElementById(id);if(el)el.textContent=val;});}
 document.querySelectorAll('.foc-step').forEach(el=>el.addEventListener('click',()=>focGoStep(el.dataset.step)));
 document.querySelectorAll('#focForm input:not([type=file]),#focForm select,#focForm textarea').forEach(el=>{el.addEventListener('input',focUpdateSummary);el.addEventListener('change',focUpdateSummary);});
+const focTeamBox=$('#technicianOptions');if(focTeamBox){focTeamBox.addEventListener('change',focUpdateSummary);}
 const focScrollObserver=new IntersectionObserver(entries=>{const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top)[0];if(visible){focCurrentStep=Number(visible.target.id.replace('sec',''))||1;focUpdateStepper();}},{rootMargin:'-110px 0px -65% 0px'});
 document.querySelectorAll('.foc-step-section').forEach(el=>focScrollObserver.observe(el));
+setTimeout(focUpdateSummary,0);
 </script></head>
 <body>
 <header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Form Gangguan FOC</h1><p>Gangguan fisik jaringan fiber optik.</p></div><a href="report-harian.html">← Kembali</a></div></header>
@@ -46,7 +48,7 @@ document.querySelectorAll('.foc-step-section').forEach(el=>focScrollObserver.obs
 <div class="field full"><label>Nama POP / Lokasi <span class="req">*</span></label><input type="search" id="popSearch" placeholder="Cari nama POP atau lokasi..." autocomplete="off" required><div id="popSearchResults" class="search-results" hidden></div><div class="field-note">Cari di Master POP seluruh wilayah. Jika tidak tersedia, gunakan lokasi tambahan.</div><input type="hidden" name="pop_master" id="popMaster"></div>
 <div class="field"><label>Area</label><input id="areaInput" name="area" placeholder="Area kerja"></div>
 <div class="field full"><label>Nama teknisi / pelaksana <span class="req">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun teknisi...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat, termasuk personel support. Daftar ini tidak bergantung pada akun login SIPOP.</div></div>
-</div><section class="card" id="waImportFoc">
+</div><div class="card" id="waImportFoc">
 <h2>Insert Laporan dari WA</h2>
 <p class="hint">Tempel transkrip atau resume laporan WhatsApp. SIPOP akan membaca data gangguan dan pengukuran untuk membantu mengisi form FOC. Teks diproses di browser, tidak dikirim ke layanan eksternal.</p>
 <div class="grid">
@@ -54,7 +56,7 @@ document.querySelectorAll('.foc-step-section').forEach(el=>focScrollObserver.obs
 <div class="field full" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="waFocParse">Proses & Periksa</button><button type="button" class="btn" id="waFocClear" style="background:#64748b">Bersihkan</button></div>
 <div class="field full" id="waFocPreview" hidden></div>
 <div class="field full"><button type="button" class="btn" id="waFocApply" hidden>Terapkan ke Form</button></div>
-</div></section></section>
+</div></section>
 
 <section class="card foc-step-section" id="sec2"><h2>2. Informasi gangguan</h2><p class="hint">Cukup catat jenis gangguan, dampak, lokasi, dan gejala awal.</p><div class="grid">
 <div class="field"><label>Jenis gangguan <span class="req">*</span></label><select name="fault_type" required><option value="">Pilih jenis gangguan</option><option>FO Cut / kabel putus</option><option>Loss tinggi</option><option>Spanloss</option><option>Core bermasalah</option><option>Konektor / patchcord</option><option>ODF bermasalah</option><option>Joint Closure bermasalah</option><option>Lainnya</option></select></div>
@@ -167,7 +169,7 @@ async function loginWithGoogle(){
  const status=$('#lookupStatus');try{status.textContent='Mengarahkan ke login Google SIPOP...';const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.href,queryParams:{prompt:'select_account'}}});if(error)throw error;}catch(err){status.textContent='Login Google gagal: '+err.message;status.style.color='#991b1b';}
 }
 function showLogin(message){const status=$('#lookupStatus');status.textContent=message;const button=document.createElement('button');button.type='button';button.className='btn';button.style.marginTop='10px';button.textContent='Login dengan Google SIPOP';button.addEventListener('click',loginWithGoogle);status.append(document.createElement('br'),button);}
-function chooseMasterPop(p){selectedPopCode=p.kode_pop;selectedPopName=p.nama_pop_lengkap;selectedPopArea=p.area||'';$('#popMaster').value=p.kode_pop;$('#popSearch').value=p.nama_pop_lengkap;$('#areaInput').value=p.area||'';$('#popSearchResults').hidden=true;}
+function chooseMasterPop(p){selectedPopCode=p.kode_pop;selectedPopName=p.nama_pop_lengkap;selectedPopArea=p.area||'';$('#popMaster').value=p.kode_pop;$('#popSearch').value=p.nama_pop_lengkap;$('#areaInput').value=p.area||'';$('#popSearchResults').hidden=true;focUpdateSummary();}
 function chooseExtraPop(name){selectedPopCode=null;selectedPopName=name;selectedPopArea='';$('#popMaster').value='';$('#popSearch').value=name;$('#areaInput').value='';$('#popSearchResults').hidden=true;}
 async function loadMasterPop(){
  const {data,error}=await sb.from('master_pop').select('kode_pop,nama_pop_lengkap,area').order('nama_pop_lengkap');if(error)throw error;masterPopRows=data||[];
