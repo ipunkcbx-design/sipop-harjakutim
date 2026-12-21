@@ -1,0 +1,81 @@
+/* pm-isp-dashboard.css — tampilan khusus Dashboard & Kalender PM ISP */
+#view-pm{min-width:0;padding-bottom:28px;color:#0f172a;font-family:"Segoe UI",system-ui,sans-serif}
+#view-pm .pm-dashboard-hero{background:linear-gradient(135deg,#1e40af,#2563eb 55%,#0ea5e9);border-radius:20px;padding:22px;margin:0 0 14px;color:#fff;align-items:center}
+#view-pm .pm-dashboard-hero h1{font-size:24px;font-weight:800;line-height:1.2;color:#fff;letter-spacing:-.025em}
+#view-pm .pm-dashboard-hero p{font-size:13px;color:rgba(255,255,255,.9);margin-top:6px;line-height:1.5}
+#view-pm .pm-dashboard-hero>div:first-child>div:first-child{background:rgba(255,255,255,.18);box-shadow:none}
+#view-pm .pm-dashboard-hero>div:last-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#view-pm #pmYearFilter{width:auto;min-width:126px;min-height:40px;padding:9px 12px;border:1px solid rgba(255,255,255,.4);border-radius:10px;background:#fff;color:#1e40af;font-size:12px;font-weight:700}
+#view-pm .pm-dashboard-hero button{min-height:40px;padding:10px 14px;border:1px solid rgba(255,255,255,.24);border-radius:10px;background:#fff;color:#1e40af;font-size:12px;font-weight:800;box-shadow:none}
+#view-pm .pm-dashboard-hero button:hover{background:#eff6ff}
+#view-pm #pmPdfReport{gap:14px}
+#view-pm .pm-dashboard-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#view-pm .pm-dashboard-kpis>div{min-width:0;padding:14px;background:#fff;border:1px solid #eef2f7;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+#view-pm .pm-dashboard-kpis>div>div:first-child{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.025em}
+#view-pm .pm-dashboard-kpis>div>div:last-child{display:block;margin-top:6px;font-size:26px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums;color:#2563eb}
+#view-pm #pmKpiDone{color:#059669}
+#view-pm #pmKpiNotDone{color:#64748b}
+#view-pm #pmKpiOverdue,#view-pm #pmKpiPending{color:#d97706}
+#view-pm #pmKpiMissed{color:#dc2626}
+#view-pm .pm-dashboard-filter{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:10px;padding:14px;background:#fff;border:1px solid #eef2f7;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+#view-pm #pmDetailSearch,#view-pm #pmDetailStatusFilter,#view-pm #pmDetailMonthFilter{width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#0f172a;font-size:13px;outline:none;box-shadow:none}
+#view-pm #pmDetailSearch:focus,#view-pm #pmDetailStatusFilter:focus,#view-pm #pmDetailMonthFilter:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+#view-pm .pm-dashboard-calendar,#view-pm .pm-dashboard-area,#view-pm .pm-dashboard-quarter,#view-pm #pmAdminPanel,#view-pm #pmWoAnomalyPanel,#view-pm #pmReconciliationPanel{background:#fff;border:1px solid #eef2f7;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+#view-pm .pm-dashboard-calendar h2,#view-pm .pm-dashboard-area h2,#view-pm .pm-dashboard-quarter h2,#view-pm #pmAdminPanel h2,#view-pm #pmWoAnomalyPanel h2,#view-pm #pmReconciliationPanel h2{font-size:16px;font-weight:800;color:#0f172a}
+#view-pm .pm-dashboard-calendar p,#view-pm .pm-dashboard-quarter>p,#view-pm #pmAdminPanel p,#view-pm #pmReconciliationPanel p{font-size:12px;color:#64748b;line-height:1.5}
+#view-pm .pm-dashboard-calendar>div:first-child>div:last-child{display:flex;align-items:center;gap:6px}
+#view-pm .pm-dashboard-calendar button{width:34px;height:34px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;color:#1e40af;font-weight:800}
+#view-pm .pm-dashboard-calendar button:hover{background:#eff6ff;border-color:#bfdbfe}
+#view-pm #pmMonthLabel{min-width:120px;color:#1e40af;font-weight:800;text-align:center}
+#view-pm .pm-dashboard-calendar .grid.grid-cols-7:first-of-type{margin-top:12px;color:#64748b}
+#view-pm #pmCalendarGrid{gap:6px;margin-top:6px}
+#view-pm #pmCalendarGrid>div{min-width:0;min-height:78px;padding:6px;border:1px solid #eef2f7;border-radius:10px;background:#f8fafc;overflow:hidden}
+#view-pm #pmCalendarGrid>div:empty{background:transparent;border-color:transparent}
+#view-pm #pmCalendarGrid>div>b{display:block;font-size:12px;color:#334155}
+#view-pm #pmCalendarGrid>div>div{line-height:1.35}
+#view-pm #pmCalendarGrid>div>div:nth-child(2){font-weight:800;color:#1e40af!important}
+#view-pm #pmCalendarGrid>div>div:nth-last-child(2){margin-top:3px}
+#view-pm #pmAreaSummary>div{margin-bottom:14px}
+#view-pm #pmAreaSummary>div:last-child{margin-bottom:0}
+#view-pm #pmAreaSummary .h-2{height:9px;border-radius:20px;background:#e2e8f0}
+#view-pm #pmAreaSummary .h-2>div{height:100%;border-radius:20px;background:#2563eb}
+#view-pm #pmQuarterSummary>div{margin-bottom:14px}
+#view-pm #pmQuarterSummary>div:last-child{margin-bottom:0}
+#view-pm #pmAdminPanel{border-color:#dbeafe}
+#view-pm #pmAdminPanel>div:first-child button,#view-pm #pmAdminPanel button[type=submit]{min-height:40px;padding:10px 15px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:12px;font-weight:800}
+#view-pm #pmAdminPanel button[type=button]:not(.pm-neutral){cursor:pointer}
+#view-pm #pmScheduleFormWrap{border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;padding:14px}
+#view-pm #pmScheduleForm input,#view-pm #pmScheduleForm select{width:100%;min-width:0;min-height:42px;border:1px solid #dbe3eb;border-radius:10px;background:#fff;padding:10px 12px;color:#0f172a;font-size:13px}
+#view-pm #pmScheduleForm input:focus,#view-pm #pmScheduleForm select:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+#view-pm #pmScheduleForm input[readonly]{background:#f1f5f9}
+#view-pm #pmWoAnomalyPanel,#view-pm #pmReconciliationPanel{border-color:#fde68a}
+#view-pm #pmReconciliationPanel{border-color:#bae6fd}
+#view-pm #pmWoAnomalyPanel .overflow-x-auto,#view-pm #pmReconciliationPanel .overflow-x-auto{overflow-x:auto;border:1px solid #eef2f7;border-radius:12px}
+#view-pm #pmWoAnomalyPanel table,#view-pm #pmReconciliationPanel table{width:100%;border-collapse:collapse;font-size:11px}
+#view-pm #pmWoAnomalyPanel th,#view-pm #pmReconciliationPanel th{background:#f8fafc;color:#475569;font-size:10px;font-weight:800;white-space:nowrap}
+#view-pm #pmWoAnomalyPanel td,#view-pm #pmReconciliationPanel td{border-bottom:1px solid #f1f5f9;vertical-align:top}
+#view-pm #pmDetailRows tr:hover{background:#f8fafc}
+#view-pm #pmDetailRows td{font-size:11px}
+@media(max-width:820px){
+ #view-pm .pm-dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view-pm .pm-dashboard-filter{grid-template-columns:1fr}
+ #view-pm #pmCalendarGrid>div{min-height:64px}
+ #view-pm #pmCalendarGrid>div>div:not(:first-child){display:none}
+}
+@media(max-width:480px){
+ #view-pm{gap:12px}
+ #view-pm .pm-dashboard-hero{padding:18px;border-radius:16px;align-items:flex-start}
+ #view-pm .pm-dashboard-hero h1{font-size:20px}
+ #view-pm .pm-dashboard-hero>div:last-child{width:100%;display:grid;grid-template-columns:1fr auto}
+ #view-pm #pmYearFilter{width:100%;min-width:0}
+ #view-pm .pm-dashboard-hero button{white-space:nowrap}
+ #view-pm .pm-dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #view-pm .pm-dashboard-kpis>div{padding:12px;border-radius:14px}
+ #view-pm .pm-dashboard-kpis>div>div:first-child{font-size:10px}
+ #view-pm .pm-dashboard-kpis>div>div:last-child{font-size:22px}
+ #view-pm .pm-dashboard-calendar,#view-pm .pm-dashboard-area,#view-pm .pm-dashboard-quarter,#view-pm #pmAdminPanel,#view-pm #pmWoAnomalyPanel,#view-pm #pmReconciliationPanel{padding:13px;border-radius:14px}
+ #view-pm #pmCalendarGrid{gap:4px}
+ #view-pm #pmCalendarGrid>div{min-height:52px;padding:4px;border-radius:8px}
+ #view-pm #pmCalendarGrid>div>b{font-size:11px}
+ #view-pm #pmMonthLabel{min-width:105px;font-size:12px}
+}
