@@ -157,43 +157,49 @@ function selectedTechnicians(){
 // Import resume WhatsApp untuk FOC. Parsing seluruhnya lokal di browser.
 let waFocParsed=null;
 function parseWaFoc(raw){
- const text=String(raw||'').replace(/\r/g,'\n').replace(/[\t ]+/g,' ').trim();
+ const text=String(raw||'').replace(/\r/g,'').trim();
  if(!text)throw new Error('Tempel resume WhatsApp terlebih dahulu.');
- const pick=(re)=>{const m=text.match(re);return m?String(m[1]||m[0]).trim():'';};
- const number=pick(/(?:no\.?\s*insiden|nomor\s*insiden|incident\s*(?:no|number)|tiket)\s*[:#-]?\s*([A-Z0-9-]{5,})/i);
- const route=pick(/((?:GI|POP)\s+[A-Z0-9 ._/-]+?\s*(?:-|–|sampai|hingga|ke)\s*(?:GI|POP)\s+[A-Z0-9 ._/-]+?)(?=,|\.|;|\n|$)/i);
- const measurement=(label)=>pick(new RegExp('(?:'+label+')\\s*[:=]?\\s*(-?\\d+(?:[.,]\\d+)?)\\s*(dBm|dB|km|m)?','i'));
- const beforeRx=measurement('OPM\\s*RX\\s*(?:sebelum|before)');
- const beforeTx=measurement('OPM\\s*TX\\s*(?:sebelum|before)');
- const afterRx=measurement('OPM\\s*RX\\s*(?:sesudah|after)');
- const afterTx=measurement('OPM\\s*TX\\s*(?:sesudah|after)');
- const otdrBeforeRx=measurement('OTDR\\s*RX\\s*(?:sebelum|before)');
- const otdrBeforeTx=measurement('OTDR\\s*TX\\s*(?:sebelum|before)');
- const otdrAfterRx=measurement('OTDR\\s*RX\\s*(?:sesudah|after)');
- const otdrAfterTx=measurement('OTDR\\s*TX\\s*(?:sesudah|after)');
- // Bentuk ringkas yang umum di WA: "OTDR TX 9.268 Km".
- const genericOtdrTx=pick(/OTDR\s*TX\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:km|m)?/i);
- const genericOtdrRx=pick(/OTDR\s*RX\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:km|m)?/i);
- const genericDistance=(value)=>{const n=(String(value||'').match(/\d+(?:[.,]\d+)?/)||[''])[0];return n?String(Math.round(parseFloat(n.replace(',','.'))*(/km/i.test(value)?1000:1))):'';};
- const otdrTxValue=otdrBeforeTx||otdrAfterTx||genericDistance(genericOtdrTx);
- const otdrRxValue=otdrBeforeRx||otdrAfterRx||genericDistance(genericOtdrRx);
- const wave=pick(/(?:wavelength|panjang\s*gelombang)\s*[:=]?\s*(1310|1490|1550|1625)/i);
- const hostname=pick(/(?:hostname|perangkat)\s*[:=]?\s*([A-Z0-9._-]+)/i);
- const port=pick(/(?:port|odf)\s*[:=]?\s*([A-Z0-9 /._-]+)/i);
- const fault=/putus|break|kabel.*putus|core.*putus|cut/i.test(text)?'FO Cut / kabel putus':/loss tinggi|redaman|attenuation|spanloss/i.test(text)?'Loss tinggi':/core.*bermasalah/i.test(text)?'Core bermasalah':/konektor|patchcord/i.test(text)?'Konektor / patchcord':/odf/i.test(text)?'ODF bermasalah':/joint closure|\bjc\b/i.test(text)?'Joint Closure bermasalah':'Lainnya';
- const impact=/down total|down semua|putus total/i.test(text)?'Down total':/intermittent|flapping/i.test(text)?'Intermittent':/degradasi|loss tinggi/i.test(text)?'Degradasi layanan':'';
- const action=pick(/(?:action\s*(?:pekerjaan|yang dilakukan)?|tindakan(?:\s*perbaikan)?|perbaikan)\s*[:=-]?\s*(.+?)(?=\b(?:hasil|status|kendala|kesimpulan|follow.?up|tindak lanjut)\s*[:=-]|$)/i);
- const result=pick(/(?:hasil(?:\s*(?:akhir|pengujian))?|kesimpulan|status(?:\s*link|\s*layanan)?)\s*[:=-]?\s*(.+?)(?=\b(?:kendala|follow.?up|tindak lanjut)\s*[:=-]|$)/i);
- const repair=/splicing|jointing|joint/i.test(action+' '+text)?'Splicing / penyambungan':/ganti kabel|penggantian kabel/i.test(action+' '+text)?'Penggantian kabel':/rerouting|relokasi|penataan jalur/i.test(action+' '+text)?'Rerouting / penataan jalur':/odf|patchcord|konektor/i.test(action+' '+text)?'Perbaikan ODF / konektor':'Penelusuran / lokalisir gangguan';
- const link=/belum normal|belum up|belum recovery/i.test(result+' '+text)?'Belum normal':/degradasi|loss masih/i.test(result+' '+text)?'Degradasi':/normal|up kembali|recovery|clear/i.test(result+' '+text)?'Normal':'';
- const service=/down/i.test(result+' '+text)?'Down':/monitoring/i.test(result+' '+text)?'Monitoring':/up kembali|normal|recovery/i.test(result+' '+text)?'Up':'';
- const status=/selesai|normal|up kembali|recovery|clear/i.test(result+' '+text)?'Selesai':/pending|monitoring|progress/i.test(result+' '+text)?'Progress':'';
- return {incident_no:number,route,fault_type:fault,impact,fault_location:route,initial_troubleshooting:text,
- measurement_hostname:hostname,measurement_port:port,before_opm_rx:beforeRx,before_opm_tx:beforeTx,
- before_otdr_rx:otdrBeforeRx||otdrRxValue,before_otdr_tx:otdrBeforeTx||otdrTxValue,after_opm_rx:afterRx,after_opm_tx:afterTx,
- after_otdr_rx:otdrAfterRx,after_otdr_tx:otdrAfterTx,before_wavelength:wave,before_measure_notes:pick(/(?:OTDR|OPM|power meter)[^\n]*/i),
- repair_action:repair,repair_detail:action,link_status:link,service_status:service,verification_result:result,
- work_status:status,work_summary:result||action||text};
+ const clean=s=>String(s||'').replace(/^[_*\s]+|[_*\s]+$/g,'').trim();
+ const lines=text.split('\n').map(x=>clean(x.replace(/^[-•]\s*/,'').replace(/[_*]/g,''))).filter(Boolean);
+ const all=lines.join('\n');
+ const getLine=re=>{const x=lines.find(v=>re.test(v));return x?clean(x.replace(re,'')).replace(/^[:：\s]+/,''):'';};
+ const section=(title,next)=>{
+  const re=new RegExp('^'+title+'\\s*:?\\s*$','i');
+  const i=lines.findIndex(x=>re.test(x));
+  if(i<0)return '';
+  const out=[];
+  for(let j=i+1;j<lines.length;j++){if(next.some(n=>new RegExp('^'+n,'i').test(lines[j])))break;out.push(lines[j]);}
+  return out.join('\n').trim();
+ };
+ const incidentLine=getLine(/^No\.?\s*Insiden\s*:/i);
+ const incident=(incidentLine.match(/[A-Z0-9-]{5,}/ig)||[]).join(', ');
+ const dateLine=getLine(/^(?:📅\s*)?Tanggal\s*:/i);
+ let reportedAt='';
+ const dm=dateLine.match(/(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})(?:\s+pukul\s+(\d{1,2})[.:](\d{2}))?/i);
+ if(dm){const m={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};reportedAt=dm[3]+'-'+m[dm[2].toLowerCase()]+'-'+String(dm[1]).padStart(2,'0')+'T'+String(dm[4]||'00').padStart(2,'0')+':'+(dm[5]||'00');}
+ const darkFiber=getLine(/^Dark Fiber\s*:/i);
+ const route=getLine(/^(?:📍\s*)?(?:JAGKAN|Rute|Route|Lokasi)\s*:/i);
+ const complaint=section('1\.\s*KELUHAN\s*\/\s*ALARM',['2\.\s*HASIL INVESTIGASI','3\.\s*HASIL INVEST','4\.\s*HASIL OPM','5\.\s*TINDAKAN']);
+ const inv1=section('2\.\s*HASIL INVESTIGASI[^:]*',['3\.\s*HASIL INVEST','4\.\s*HASIL OPM','5\.\s*TINDAKAN']);
+ const inv2=section('3\.\s*HASIL INVEST[^:]*',['4\.\s*HASIL OPM','5\.\s*TINDAKAN']);
+ const opm=section('4\.\s*HASIL OPM',['5\.\s*TINDAKAN']);
+ const action=section('5\.\s*TINDAKAN\s*&\s*STATUS',['TIM OSP','NAMA TIM']);
+ const teamLine=lines.find(x=>/^NAMA TIM\s*:/i.test(x));
+ const teamNames=teamLine?clean(teamLine.replace(/^NAMA TIM\s*:/i,'')).split(/,| dan /i).map(clean):[];
+ const distance=(label)=>{const m=all.match(new RegExp(label+'\\s*:\\s*([\\d.,]+)\\s*(km|m)?','i'));if(!m)return '';const n=parseFloat(m[1].replace(/\./g,'').replace(',','.'));return String(Math.round(n/(!m[2]||m[2].toLowerCase()==='km'?1:1000)*1000));};
+ const tx=distance('OTDR\\s*TX'),rx=distance('OTDR\\s*RX');
+ const c1=all.match(/OTDR\s*C1\s*:\s*([^\n]+)/i),c2=all.match(/OTDR\s*C2\s*:\s*([^\n]+)/i);
+ const opmTx=[...all.matchAll(/Tx\s+di\s+([^:\n]+)\s*:\s*(-?[\d.,]+)\s*dBm/ig)];
+ const fault=/rantas|putus|break|kabel.*putus/i.test(complaint+' '+inv1)?'FO Cut / kabel putus':/loss|redaman/i.test(all)?'Loss tinggi':'Lainnya';
+ const impact=/belum\s*UP|link.*down|down/i.test(complaint+' '+all)?'Down total':'Tidak berdampak layanan';
+ const link=/monitoring terpantau UP|link.*UP|up kembali/i.test(action)?'Normal':/belum.*UP/i.test(action+' '+complaint)?'Belum normal':'';
+ const service=/monitoring terpantau UP|terintegrasi|layanan.*UP/i.test(action)?'Up':/belum.*UP/i.test(action+' '+complaint)?'Down':'';
+ const status=/TIKET\s+CLOSED|TICKET\s+CLOSED|CLOSED\s*✅/i.test(action)?'Selesai':/monitoring/i.test(action)?'Progress':'';
+ const notes=[darkFiber?'Dark Fiber: '+darkFiber:'',inv1,inv2,opm,c1?'OTDR C1: '+c1[1]:'',c2?'OTDR C2: '+c2[1]:'',opmTx.length?'OPM TX per lokasi: '+opmTx.map(m=>m[1].trim()+' '+m[2]+' dBm').join('; '):''].filter(Boolean).join('\n');
+ const summary=[darkFiber?'Dark Fiber: '+darkFiber:'',complaint,inv1,inv2,opm,action].filter(Boolean).join('\n\n');
+ const firstOpmTx=opmTx.length?opmTx[0][2].replace(',','.'):'';
+ const verification=/TIKET\s+CLOSED/i.test(action)?'Monitoring terpantau UP. Konfirmasi EOS / User: TIKET CLOSED.':'';
+ return {incident_no:incident,reported_at:reportedAt,route,fault_type:fault,impact,fault_location:route,initial_troubleshooting:complaint||('Dark Fiber '+darkFiber),measurement_hostname:darkFiber,before_opm_tx:firstOpmTx,before_otdr_tx:tx,before_otdr_rx:rx,before_measure_notes:notes,repair_action:/pelurusan core|integrasi/i.test(action)?'Rerouting / penataan jalur':/splicing|jointing|penyambungan/i.test(action)?'Splicing / penyambungan':'Penelusuran / lokalisir gangguan',repair_detail:action,link_status:link,service_status:service,verification_result:verification,work_status:status,work_summary:summary,follow_up:'',_team_names:teamNames};
 }
 function renderWaFocPreview(data){
  const labels={incident_no:'No. Insiden',route:'Rute / lokasi',fault_type:'Jenis gangguan',impact:'Dampak',before_opm_rx:'OPM RX sebelum',before_opm_tx:'OPM TX sebelum',before_otdr_rx:'OTDR RX sebelum',before_otdr_tx:'OTDR TX sebelum',after_opm_rx:'OPM RX sesudah',after_opm_tx:'OPM TX sesudah',after_otdr_rx:'OTDR RX sesudah',after_otdr_tx:'OTDR TX sesudah',repair_detail:'Tindakan / detail',verification_result:'Hasil verifikasi'};
