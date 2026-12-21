@@ -109,9 +109,9 @@ body:not(.fot-ready) .fot-stepper,body:not(.fot-ready) .fot-progress,body:not(.f
 <div class="field full"><label>Pemeriksaan yang dilakukan <span class="required">*</span></label><textarea name="investigation_checks" required></textarea></div>
 <div class="field full"><label>Temuan / penyebab gangguan</label><textarea name="findings_cause"></textarea></div>
 </div></section>
-<section class="card"><h2>5. Action / progress penanganan</h2><div class="grid">
-<div class="field full"><label>Tindakan yang dilakukan <span class="required">*</span></label><textarea name="action_taken" required></textarea></div>
-<div class="field full"><label>Catatan konfigurasi / perubahan</label><textarea name="config_change_notes"></textarea></div>
+<section class="card fot-action-section"><h2>5. Tindakan / Action</h2><p class="hint">Tahap khusus untuk mencatat seluruh urutan pekerjaan. Jika tindakan panjang, gunakan poin atau baris terpisah agar mudah dibaca dan tidak tercampur dengan hasil verifikasi.</p><div class="grid">
+<div class="field full"><label>Rincian tindakan / Action yang dilakukan <span class="required">*</span></label><textarea name="action_taken" rows="14" style="min-height:300px" placeholder="1. ...&#10;2. ...&#10;3. ..." required></textarea><div class="field-note">Dapat memuat banyak langkah pekerjaan. PDF akan memisahkan halaman lanjutan jika teks terlalu panjang.</div></div>
+<div class="field full"><label>Catatan konfigurasi / perubahan</label><textarea name="config_change_notes" rows="7" style="min-height:170px" placeholder="Konfigurasi perangkat, VLAN, IP address, port, dan perubahan parameter..."></textarea></div>
 </div></section>
 <section class="card"><h2>6. Dokumentasi pekerjaan</h2><p class="hint">Bisa menambahkan beberapa foto pada setiap tahap (Sebelum, Proses, dan Sesudah). Pilih beberapa foto sekaligus atau tekan “+ Tambah foto” untuk menambahkan foto berikutnya. Maksimal 10 MB per foto; JPG, PNG, WebP, atau HEIC/HEIF.</p><div class="uploadgrid">
 <div class="upload" data-upload-stage="sebelum"><b>Sebelum</b><small>Kondisi awal / bukti gejala.</small><input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple data-stage="sebelum"><input type="text" name="caption_before" placeholder="Keterangan foto sebelum"><div class="preview"></div></div>
@@ -624,7 +624,7 @@ form.addEventListener('reset',()=>{
 
 init();
 
- const sections=[...document.querySelectorAll('#fotForm>section.card')];
+ const sections=[...document.querySelectorAll('#fotForm>section.card:not(#waImportFot)')];
  const nav=document.getElementById('fotStepper');
  const progress=document.getElementById('fotProgress');
  const names=['incident_no','popSearch','work_status'];
