@@ -356,53 +356,93 @@ function showLogin(message){
  authStatus.append(text,button);
 }
 
-// Import resume WhatsApp: parser lokal berbasis pola, tidak mengirim teks ke layanan eksternal.
+// Import resume WhatsApp: parsing lokal dan pemetaan ke field Form FOT.
 let waParsedFields=null;
 function parseWaIncident(raw){
- const text=String(raw||'').replace(/\r/g,' ').replace(/[\t ]+/g,' ').trim();
- if(!text)throw new Error('Tempel resume WhatsApp terlebih dahulu.');
- const pick=(re)=>{const m=text.match(re);return m?String(m[1]||m[0]).trim().replace(/[;, ]+$/,''):'';};
- const labeled=(names)=>pick(new RegExp('(?:^|[\\n,;]\\s*)?(?:'+names+')\\s*[:=-]\\s*(.+?)(?=\\s*(?:[,;]\\s*)?(?:no\\.?\\s*insiden|nomor\\s*insiden|route\\s*\\/\\s*lokasi|lokasi|kategori|category|hasil\\s*pengukuran|pengukuran|tindakan|action|hasil\\s*akhir|hasil\\s*pekerjaan|status|kesimpulan)\\s*[:=-]|$)','i'));
- const incident=pick(/(?:no\.?\s*insiden|nomor\s*insiden|incident\s*(?:no|number))\s*[:#-]?\s*([A-Z0-9-]{6,})/i);
- const route=labeled('route\\s*\\/\\s*lokasi|rute\\s*\\/\\s*lokasi|lokasi')||pick(/((?:GI|POP)\\s+[A-Z0-9 ._-]+?\\s*(?:-|–|sampai|hingga|ke)\\s*(?:GI|POP)\\s+[A-Z0-9 ._-]+?)(?=,|\\.|;|$)/i);
- const explicitCategory=labeled('kategori|category');
- const category=explicitCategory||(/putus|break|kabel.*putus|core.*putus/i.test(text)?'Gangguan FO / Kabel Putus':/loss|redaman|attenuation/i.test(text)?'Redaman Tinggi':/down|los|link/i.test(text)?'Link Down':'Lainnya');
- const measurement=labeled('hasil\\s*pengukuran|pengukuran|hasil\\s*ukur');
- const technical=[pick(/((?:OTDR|OPM|POWER METER)[^,.;\\n]{0,100})/i),pick(/((?:TX|RX|CORE|PANJANG|JARAK)\\s*[:=]?\\s*\\d+(?:[.,]\\d+)?\\s*(?:km|m|db|dbm)?)/i)].filter(Boolean).join(' | ');
- const findings=measurement||technical;
- const action=labeled('tindakan|action(?:\\s*pekerjaan)?|perbaikan');
- const result=labeled('hasil\\s*akhir|hasil\\s*pekerjaan|kesimpulan|status');
+ const source=String(raw||'').replace(/\r/g,'').trim();
+ if(!source)throw new Error('Tempel resume WhatsApp terlebih dahulu.');
+ const clean=s=>String(s||'').replace(/^[_*\s]+|[_*\s]+$/g,'').trim();
+ const lines=source.split('\n').map(x=>clean(x.replace(/^[-•]\s*/,''))).filter(Boolean);
+ const all=lines.join('\n');
+ const getLine=(re)=>{const line=lines.find(x=>re.test(x));return line?clean(line.replace(re,'')).replace(/^[:：\s]+/,''):'';};
+ const section=(title,nextTitles)=>{
+  const i=lines.findIndex(x=>new RegExp('^'+title+'\\s*:?$', 'i').test(x.replace(/[:：]$/,''))||new RegExp('^'+title+'\\s*:', 'i').test(x));
+  if(i<0)return '';
+  const first=lines[i].replace(new RegExp('^'+title+'\\s*[:：]?\\s*','i'),'');
+  const out=first?[first]:[];
+  for(let j=i+1;j<lines.length;j++){
+   if(nextTitles.some(t=>new RegExp('^(?:'+t+')\\s*[:：]?','i').test(lines[j])))break;
+   out.push(lines[j]);
+  }
+  return out.join('\n').trim();
+ };
+ const incidentLine=getLine(/^_?No\.?\s*Insiden_?\s*:/i);
+ const incident=(incidentLine.match(/[A-Z0-9-]{6,}/ig)||[]).join(', ');
+ const services=lines.filter(x=>/^SID\s*\/\s*Layanan(?:\s*\d+)?\s*:/i.test(x)).map(x=>clean(x.replace(/^SID\s*\/\s*Layanan(?:\s*\d+)?\s*:/i,'')));
+ const serviceIdentity=services.join('\n');
+ const location=getLine(/^_?Lokasi_?\s*:/i);
+ const dateLine=getLine(/^_?Tanggal_?\s*:/i);
+ let reportedAt='';
+ const dm=dateLine.match(/(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})(?:\s+pukul\s+(\d{1,2})[.:](\d{2}))?/i);
+ if(dm){
+  const months={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
+  reportedAt=dm[3]+'-'+months[dm[2].toLowerCase()]+'-'+String(dm[1]).padStart(2,'0')+'T'+String(dm[4]||'00').padStart(2,'0')+':'+(dm[5]||'00');
+ }
+ const deviceLine=lines.findIndex(x=>/^PERANGKAT\s*:?$/i.test(x));
+ let deviceType='',hostname='',port='';
+ if(deviceLine>=0){
+  for(let i=deviceLine+1;i<lines.length&&!/^(?:Troubleshooting awal|Pemeriksaan yang dilakukan|Temuan|ACTION|TIM OSP)/i.test(lines[i]);i++){
+   const x=lines[i];
+   if(/^Router\s*\/\s*Fortinet/i.test(x)){deviceType='Router';hostname=clean(x.replace(/^[-•]?\s*Router\s*\/\s*Fortinet\s*-?\s*/i,''));}
+   else if(/^Interface\s*:/i.test(x))port=clean(x.replace(/^Interface\s*:/i,''));
+  }
+ }
+ const troubleshooting=section('Troubleshooting awal',['Pemeriksaan yang dilakukan','Temuan \/ penyebab gangguan','Temuan','ACTION','TIM OSP']);
+ const investigation=section('Pemeriksaan yang dilakukan',['Temuan \/ penyebab gangguan','Temuan','ACTION','TIM OSP']);
+ const findings=section('Temuan \/ penyebab gangguan',['ACTION','TIM OSP']);
+ const action=section('ACTION',['TIM OSP']);
+ const teamLine=lines.find(x=>/^NAMA TIM\s*:/i.test(x));
+ const teamNames=teamLine?clean(teamLine.replace(/^NAMA TIM\s*:/i,'' )).split(/,| dan /i).map(clean):[];
+ const status=/TIKET\s+CLOSE|TICKET\s+CLOSE|CLOSE\s*✅/i.test(all)?'Selesai':'';
+ const result=(action.match(/Konfirmasi EOS[^\n]*/i)||[])[0]||(/layanan internet sudah bisa digunakan[^\n]*/i.test(action)?(action.match(/[^\n]*layanan internet sudah bisa digunakan[^\n]*/i)||[])[0]:'');
  return {
-  incident_no:incident,route,category,otdr:findings,
-  symptom_description:findings||text,
-  investigation_checks:labeled('pemeriksaan yang dilakukan|investigasi|hasil pengecekan'),
-  findings_cause:category==='Lainnya'?'':category,
-  action_taken:action,
-  verification_result:result,
-  work_status:/selesai|normal|up kembali|recovery/i.test(result+' '+text)?'Selesai':''
+  incident_no:incident,reported_at:reportedAt,route:location,category:'Configuration Error',
+  device_type:deviceType,hostname,interface_port:port,service_identity:serviceIdentity,
+  symptom_description:troubleshooting,investigation_checks:investigation,findings_cause:findings,
+  action_taken:action,config_change_notes:(action.match(/Config RouterOS[\s\S]*?(?=Ruangan I-VIP|Konfirmasi EOS|$)/i)||[])[0]||'',
+  verification_result:result||(/TIKET\s+CLOSE/i.test(action)?'Layanan internet sudah dapat digunakan; tiket ditutup.':''),
+  work_status:status,finished_at:status?reportedAt:'',
+  technician_names:teamNames
  };
 }
+function applyWaFieldsToForm(){
+ if(!waParsedFields)return;
+ const map={incident_no:'incident_no',reported_at:'reported_at',device_type:'device_type',hostname:'hostname',interface_port:'interface_port',service_identity:'service_identity',fault_category:'category',symptom_description:'symptom_description',investigation_checks:'investigation_checks',findings_cause:'findings_cause',action_taken:'action_taken',config_change_notes:'config_change_notes',verification_result:'verification_result',work_status:'work_status',finished_at:'finished_at'};
+ Object.entries(map).forEach(([field,key])=>{
+  const value=waParsedFields[key],el=form.elements[field];
+  if(!value||!el)return;
+  if(el.tagName==='SELECT'){const option=[...el.options].find(o=>o.value.toLowerCase()===String(value).toLowerCase()||o.text.toLowerCase()===String(value).toLowerCase());if(option)el.value=option.value;else if(field==='device_type')el.value='Router';}
+  else el.value=value;
+ });
+ if(waParsedFields.route){chooseExtraPop(waParsedFields.route);}
+ if(waParsedFields.technician_names?.length){
+  activeTechnicians.forEach(person=>{
+   const matched=waParsedFields.technician_names.some(n=>n.toLowerCase().includes(person.display_name.toLowerCase())||person.display_name.toLowerCase().includes(n.toLowerCase()));
+   const cb=form.querySelector('input[name="technician_ids"][value="'+CSS.escape(person.id)+'"]');
+   if(cb&&matched)cb.checked=true;
+  });
+ }
+ $('#waParsePreview').classList.add('hidden');$('#waApplyBtn').classList.add('hidden');
+ scheduleDraftSave();setStatus('Resume WhatsApp dipetakan ke field Form FOT. Periksa tanggal, perangkat, layanan, tim, dan isi tiap bagian sebelum menyimpan.','ok');
+ document.getElementById('fotStepper')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function renderWaPreview(data){
- const labels={incident_no:'No. Insiden',route:'Rute / lokasi',category:'Kategori',symptom_description:'Troubleshooting awal',action_taken:'Tindakan',verification_result:'Hasil akhir'};
- const rows=Object.entries(labels).map(([key,label])=>'<div style="padding:7px 0;border-bottom:1px solid #e2e8f0"><b>'+label+'</b><div style="margin-top:3px;white-space:pre-wrap">'+escapeWaHtml(data[key]||'Belum terbaca — lengkapi manual')+'</div></div>').join('');
- $('#waParsePreview').innerHTML='<b>Preview hasil pembacaan</b><p class="field-note">Periksa data berikut. Kolom kosong tidak akan menimpa isian form.</p>'+rows;
+ const labels={incident_no:'No. Insiden',reported_at:'Tanggal & waktu',route:'Lokasi',device_type:'Perangkat',hostname:'Hostname',interface_port:'Interface / port',service_identity:'SID / layanan',symptom_description:'Troubleshooting awal',investigation_checks:'Pemeriksaan yang dilakukan',findings_cause:'Temuan / penyebab',action_taken:'Tindakan',verification_result:'Hasil akhir',technician_names:'Tim pelaksana'};
+ const rows=Object.entries(labels).map(([key,label])=>'<div style="padding:7px 0;border-bottom:1px solid #e2e8f0"><b>'+label+'</b><div style="margin-top:3px;white-space:pre-wrap">'+escapeWaHtml(Array.isArray(data[key])?data[key].join(', '):(data[key]||'Belum terbaca — lengkapi manual'))+'</div></div>').join('');
+ $('#waParsePreview').innerHTML='<b>Preview pemetaan ke form</b><p class="field-note">Data berikut akan dimasukkan ke kolom yang sesuai.</p>'+rows;
  $('#waParsePreview').classList.remove('hidden');$('#waApplyBtn').classList.remove('hidden');
 }
 function escapeWaHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function applyWaFieldsToForm(){
- if(!waParsedFields)return;
- const map={incident_no:'incident_no',fault_category:'category',symptom_description:'symptom_description',investigation_checks:'investigation_checks',findings_cause:'findings_cause',action_taken:'action_taken',verification_result:'verification_result',work_status:'work_status'};
- Object.entries(map).forEach(([field,key])=>{const value=waParsedFields[key],el=form.elements[field];if(value&&el)el.value=value;});
- if(waParsedFields.route){form.elements.area.value=waParsedFields.route;}
- const firstPop=(waParsedFields.route||'').split(/\s*(?:-|–|sampai|hingga|ke)\s*/i)[0].trim();
- if(firstPop){
-  const match=masterPopRows.find(p=>String(p.nama_pop_lengkap||'').toLowerCase()===firstPop.toLowerCase()||String(p.nama_pop_lengkap||'').toLowerCase().includes(firstPop.toLowerCase()));
-  if(match)chooseMasterPop(match);else $('#popSearch').value=firstPop;
- }
- $('#waParsePreview').classList.add('hidden');$('#waApplyBtn').classList.add('hidden');
- scheduleDraftSave();setStatus('Data WhatsApp langsung diisikan ke form. Periksa kolom yang terisi, lengkapi yang kosong, lalu simpan.','ok');
- document.getElementById('fotStepper')?.scrollIntoView({behavior:'smooth',block:'start'});
-}
 $('#waParseBtn').addEventListener('click',()=>{
  try{waParsedFields=parseWaIncident($('#waReportText').value);applyWaFieldsToForm();}
  catch(err){setStatus(err.message,'error');}
