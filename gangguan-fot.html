@@ -383,7 +383,7 @@ function parseWaIncident(raw){
  };
 }
 function renderWaPreview(data){
- const labels={incident_no:'No. Insiden',route:'Rute / lokasi',category:'Kategori',otdr:'Hasil pengukuran',action_taken:'Tindakan',verification_result:'Hasil akhir'};
+ const labels={incident_no:'No. Insiden',route:'Rute / lokasi',category:'Kategori',symptom_description:'Troubleshooting awal',action_taken:'Tindakan',verification_result:'Hasil akhir'};
  const rows=Object.entries(labels).map(([key,label])=>'<div style="padding:7px 0;border-bottom:1px solid #e2e8f0"><b>'+label+'</b><div style="margin-top:3px;white-space:pre-wrap">'+escapeWaHtml(data[key]||'Belum terbaca — lengkapi manual')+'</div></div>').join('');
  $('#waParsePreview').innerHTML='<b>Preview hasil pembacaan</b><p class="field-note">Periksa data berikut. Kolom kosong tidak akan menimpa isian form.</p>'+rows;
  $('#waParsePreview').classList.remove('hidden');$('#waApplyBtn').classList.remove('hidden');
