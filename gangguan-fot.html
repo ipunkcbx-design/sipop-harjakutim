@@ -361,21 +361,23 @@ let waParsedFields=null;
 function parseWaIncident(raw){
  const text=String(raw||'').replace(/\r/g,' ').replace(/[\t ]+/g,' ').trim();
  if(!text)throw new Error('Tempel resume WhatsApp terlebih dahulu.');
- const pick=(re)=>{const m=text.match(re);return m?String(m[1]||m[0]).trim():'';};
+ const pick=(re)=>{const m=text.match(re);return m?String(m[1]||m[0]).trim().replace(/[;, ]+$/,''):'';};
+ const labeled=(names)=>pick(new RegExp('(?:^|[\\n,;]\\s*)?(?:'+names+')\\s*[:=-]\\s*(.+?)(?=\\s*(?:[,;]\\s*)?(?:no\\.?\\s*insiden|nomor\\s*insiden|route\\s*\\/\\s*lokasi|lokasi|kategori|category|hasil\\s*pengukuran|pengukuran|tindakan|action|hasil\\s*akhir|hasil\\s*pekerjaan|status|kesimpulan)\\s*[:=-]|$)','i'));
  const incident=pick(/(?:no\.?\s*insiden|nomor\s*insiden|incident\s*(?:no|number))\s*[:#-]?\s*([A-Z0-9-]{6,})/i);
- const route=pick(/((?:GI|POP)\s+[A-Z0-9 ._-]+?\s*(?:-|–|sampai|hingga|ke)\s*(?:GI|POP)\s+[A-Z0-9 ._-]+?)(?=,|\.|;|$)/i);
- const otdr=pick(/((?:OTDR|OPM|POWER METER)[^,.;\n]{0,100})/i);
- const distance=pick(/((?:TX|RX|CORE|PANJANG|JARAK)\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:km|m|db|dbm)?)/i);
- const category=/putus|break|kabel.*putus|core.*putus/i.test(text)?'Gangguan FO / Kabel Putus':/loss|redaman|attenuation/i.test(text)?'Redaman Tinggi':/down|los|link/i.test(text)?'Link Down':'Lainnya';
- const action=pick(/(?:action\s*(?:pekerjaan|yang dilakukan)?|tindakan|perbaikan)\s*[:=-]?\s*(.+?)(?=\b(?:hasil|status|kendala|kesimpulan)\s*[:=-]|$)/i);
- const result=pick(/(?:hasil|kesimpulan|status)\s*[:=-]?\s*(.+?)(?=\b(?:kendala|follow.?up|tindak lanjut)\s*[:=-]|$)/i);
- const findings=[otdr,distance].filter(Boolean).join(' | ');
+ const route=labeled('route\\s*\\/\\s*lokasi|rute\\s*\\/\\s*lokasi|lokasi')||pick(/((?:GI|POP)\\s+[A-Z0-9 ._-]+?\\s*(?:-|–|sampai|hingga|ke)\\s*(?:GI|POP)\\s+[A-Z0-9 ._-]+?)(?=,|\\.|;|$)/i);
+ const explicitCategory=labeled('kategori|category');
+ const category=explicitCategory||(/putus|break|kabel.*putus|core.*putus/i.test(text)?'Gangguan FO / Kabel Putus':/loss|redaman|attenuation/i.test(text)?'Redaman Tinggi':/down|los|link/i.test(text)?'Link Down':'Lainnya');
+ const measurement=labeled('hasil\\s*pengukuran|pengukuran|hasil\\s*ukur');
+ const technical=[pick(/((?:OTDR|OPM|POWER METER)[^,.;\\n]{0,100})/i),pick(/((?:TX|RX|CORE|PANJANG|JARAK)\\s*[:=]?\\s*\\d+(?:[.,]\\d+)?\\s*(?:km|m|db|dbm)?)/i)].filter(Boolean).join(' | ');
+ const findings=measurement||technical;
+ const action=labeled('tindakan|action(?:\\s*pekerjaan)?|perbaikan');
+ const result=labeled('hasil\\s*akhir|hasil\\s*pekerjaan|kesimpulan|status');
  return {
   incident_no:incident,route,category,otdr:findings,
   symptom_description:text,
   investigation_checks:findings||'Perlu dilengkapi dari hasil pemeriksaan.',
   findings_cause:category==='Lainnya'?'':category,
-  action_taken:action||text,
+  action_taken:action,
   verification_result:result,
   work_status:/selesai|normal|up kembali|recovery/i.test(result+' '+text)?'Selesai':''
  };
