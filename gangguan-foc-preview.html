@@ -170,7 +170,7 @@ async function loginWithGoogle(){
 }
 function showLogin(message){const status=$('#lookupStatus');status.textContent=message;const button=document.createElement('button');button.type='button';button.className='btn';button.style.marginTop='10px';button.textContent='Login dengan Google SIPOP';button.addEventListener('click',loginWithGoogle);status.append(document.createElement('br'),button);}
 function chooseMasterPop(p){selectedPopCode=p.kode_pop;selectedPopName=p.nama_pop_lengkap;selectedPopArea=p.area||'';$('#popMaster').value=p.kode_pop;$('#popSearch').value=p.nama_pop_lengkap;$('#areaInput').value=p.area||'';$('#popSearchResults').hidden=true;focUpdateSummary();}
-function chooseExtraPop(name){selectedPopCode=null;selectedPopName=name;selectedPopArea='';$('#popMaster').value='';$('#popSearch').value=name;$('#areaInput').value='';$('#popSearchResults').hidden=true;}
+function chooseExtraPop(name){selectedPopCode=null;selectedPopName=name;selectedPopArea='';$('#popMaster').value='';$('#popSearch').value=name;$('#areaInput').value='';$('#popSearchResults').hidden=true;focUpdateSummary();}
 async function loadMasterPop(){
  const {data,error}=await sb.from('master_pop').select('kode_pop,nama_pop_lengkap,area').order('nama_pop_lengkap');if(error)throw error;masterPopRows=data||[];
  const search=$('#popSearch'),results=$('#popSearchResults');
