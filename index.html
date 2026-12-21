@@ -7569,17 +7569,21 @@ function toggleMasterSiteMap(){
       }, 450);
     }
 
-    // ===== Galeri Dokumentasi & Google Drive Image Bridge =====
+    // ===== Galeri Dokumentasi: Supabase Storage + Google Drive Image Bridge =====
     function splitPhotos(v) {
       if (Array.isArray(v)) return v.flatMap(splitPhotos);
       if (v == null) return [];
-      // Kolom dokumentasi_foto di Supabase bertipe JSONB dan dapat
-      // berisi objek bertingkat seperti { after: [{ foto: "nama-file.jpg" }] }.
-      if (typeof v === 'object') return Object.values(v).flatMap(splitPhotos);
+      if (typeof v === 'object') {
+        // Manifest Supabase dan objek foto Drive harus dipertahankan sebagai satu entri.
+        const pathKey = Object.keys(v).find(k => /^(storage_path|path|foto|photo|image|gambar|url|file_url)$/i.test(k));
+        if (pathKey) return [v];
+        return Object.values(v).flatMap(splitPhotos);
+      }
       return String(v).split(/[\n;,]+/).map(x => x.trim()).filter(Boolean);
     }
     function extractDriveId(v) {
-      const m = String(v || '').match(/(?:\/file\/d\/|[?&]id=)([\w-]{15,})/);
+      const s = typeof v === 'object' ? (v.url || v.webViewLink || v.viewUrl || v.file_url || '') : v;
+      const m = String(s || '').match(/(?:\/file\/d\/|[?&]id=|\/uc\?(?:[^#]*&)?id=)([\w-]{15,})/);
       return m ? m[1] : '';
     }
     function lookupMappedFile(name, cat) {
@@ -7588,31 +7592,39 @@ function toggleMasterSiteMap(){
       return null;
     }
     function resolvePhotoEntry(raw, label, meta, cat) {
-      const rawPath = String(raw || '').trim(); if (!rawPath || rawPath === '-' || /^nihil$/i.test(rawPath)) return null;
-      const fileName = rawPath.split('/').pop().trim(); const mapped = lookupMappedFile(fileName, cat); const id = extractDriveId(rawPath);
-      let imgSrc = mapped?.thumbnailUrl || mapped?.thumbnail_url || ''; let driveUrl = mapped?.viewUrl || mapped?.webViewLink || '';
+      const item = raw && typeof raw === 'object' ? raw : null;
+      const rawPath = String(item?.storage_path || item?.path || item?.foto || item?.photo || item?.image || item?.gambar || item?.url || item?.file_url || raw || '').trim();
+      if (!rawPath || rawPath === '-' || /^nihil$/i.test(rawPath)) return null;
+      const fileName = String(item?.file_name || item?.filename || rawPath.split('/').pop().split('?')[0]).trim();
+      const mapped = lookupMappedFile(fileName, cat) || lookupMappedFile(rawPath, cat);
+      const id = extractDriveId(item || rawPath);
+      let imgSrc = mapped?.thumbnailUrl || mapped?.thumbnail_url || mapped?.thumbnailLink || '';
+      let driveUrl = mapped?.viewUrl || mapped?.webViewLink || mapped?.webViewUrl || '';
+      const storagePath = item?.storage_path || item?.path || '';
+      // Form BB menyimpan path relatif di bucket private ini; jangan diperlakukan sebagai URL Drive.
+      const storageBucket = item?.bucket_id || item?.bucket || (cat === 'form_bb' && /^form-bb\//i.test(storagePath || rawPath) ? 'pm-isp-form-bb-dokumentasi' : '');
       if (!imgSrc && id) imgSrc = `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
       if (!driveUrl && id) driveUrl = `https://drive.google.com/file/d/${id}/view`;
       if (!imgSrc && /^https?:\/\//i.test(rawPath) && /\.(jpe?g|png|webp)(\?|$)/i.test(rawPath)) imgSrc = rawPath;
       if (!driveUrl && /^https?:\/\//i.test(rawPath)) driveUrl = rawPath;
-      return { label, rawPath, fileName, imgSrc, driveUrl: driveUrl || 'https://drive.google.com/drive/my-drive', category: cat, ...meta };
+      return { label: item?.label || item?.deskripsi || label, rawPath, fileName, imgSrc, driveUrl: driveUrl || (id ? `https://drive.google.com/file/d/${id}/view` : 'https://drive.google.com/drive/my-drive'), storagePath, storageBucket, category: cat, ...meta };
     }
     function getAllDocumentationPhotos() {
       const out = [];
       const groups = [['trx_form_bb','form_bb','Form BB'],['trx_report_harian','report_harian','Report Harian'],['trx_uji_kapasitas','uji_kapasitas','Uji Kapasitas'],['trx_temuan','temuan','Temuan']];
       groups.forEach(([key,cat,label]) => (appState.data[key] || []).forEach(row => {
-        const meta = { no_wo: row.no_wo || row.id_wo || row.id_uji || row.id || '-', nama_pop: row.nama_pop || row.lokasi_pop || row.site || '-', kode_pop: row.kode_pop || '-', tanggal: row.tanggal_pelaksanaan || row.tanggal || '', pelaksana: row.nama_pelaksana || row.pelaksana || '-' };
+        const meta = { no_wo: row.no_wo || row.id_wo || row.id_uji || row.id || '-', nama_pop: row.nama_pop || row.lokasi_pop || row.site || '-', kode_pop: row.kode_pop || '-', tanggal: row.tanggal_pelaksanaan || row.tanggal || row.tanggal_temuan || '', pelaksana: row.nama_pelaksana || row.pelaksana || '-' };
         const rowIdentity = String(row.id || row.no_wo || row.id_wo || row.id_uji || [meta.nama_pop, meta.tanggal].join('|'));
         const seenInRow = new Set();
         [row, row.raw_payload || row.raw || {}].forEach(source => Object.entries(source).forEach(([field,value]) => {
-          if (!/(foto|photo|image|gambar|dokumentasi)/i.test(field)) return;
+          if (!/(foto|photo|image|gambar|dokumentasi|manifest)/i.test(field)) return;
           splitPhotos(value).forEach(raw => {
             const p = resolvePhotoEntry(raw, `${label} • ${field.replace(/_/g,' ')}`, meta, cat);
             if (!p) return;
             const driveId = extractDriveId(p.rawPath);
-            let canonical = driveId || p.fileName || p.rawPath;
+            let canonical = driveId || p.storagePath || p.fileName || p.rawPath;
             try { canonical = decodeURIComponent(String(canonical)); } catch (_) {}
-            canonical = String(canonical).split('?')[0].split('/').pop().trim().toLowerCase();
+            canonical = String(canonical).split('?')[0].toLowerCase();
             const identity = `${rowIdentity}|${canonical}`;
             if (seenInRow.has(identity)) return;
             seenInRow.add(identity);
@@ -7623,6 +7635,33 @@ function toggleMasterSiteMap(){
       return out;
     }
 
+    async function hydrateSupabaseGalleryPhotos(items) {
+      const sb = appState.supabaseClient;
+      if (!sb) return;
+      appState.gallerySignedUrlCache ||= {};
+      let changed = false;
+      const targets = items.filter(p => p.storageBucket && p.storagePath && !p.imgSrc);
+      for (let i = 0; i < targets.length; i += 8) {
+        await Promise.all(targets.slice(i, i + 8).map(async p => {
+          const key = `${p.storageBucket}|${p.storagePath}`;
+          const cached = appState.gallerySignedUrlCache[key];
+          if (cached && cached.expiresAt > Date.now() + 60000) { p.imgSrc = cached.url; return; }
+          try {
+            const { data, error } = await sb.storage.from(p.storageBucket).createSignedUrl(p.storagePath, 3600);
+            if (error) throw error;
+            if (!data?.signedUrl) throw new Error('Signed URL tidak tersedia');
+            p.imgSrc = data.signedUrl;
+            appState.gallerySignedUrlCache[key] = { url: data.signedUrl, expiresAt: Date.now() + 3500000 };
+            changed = true;
+          } catch (e) {
+            p.previewError = e?.message || 'Gagal membuat signed URL';
+            console.warn('Dokumentasi POP: gagal memuat Supabase Storage', p.storageBucket, p.storagePath, e);
+          }
+        }));
+      }
+      if (changed && window.__filteredGaleriList) renderGaleriView();
+    }
+
     async function fetchImageBridgeCategory(category) {
       const base = (appState.imageBridgeUrl || '').trim();
       if (!base) throw new Error('URL Image Bridge belum diatur.');
@@ -7630,9 +7669,7 @@ function toggleMasterSiteMap(){
       const response = await fetch(url, { method: 'GET', cache: 'no-store' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const json = await response.json();
-      if (!json || json.ok !== true || !json.files || typeof json.files !== 'object') {
-        throw new Error(json?.error || 'Format respons Image Bridge tidak valid.');
-      }
+      if (!json || json.ok !== true || !json.files || typeof json.files !== 'object') throw new Error(json?.error || 'Format respons Image Bridge tidak valid.');
       return json.files;
     }
 
@@ -7644,73 +7681,34 @@ function toggleMasterSiteMap(){
         if (notify) showToast(appState.bridgeStatus.msg);
         return;
       }
-
       const categories = ['form_bb', 'report_harian', 'uji_kapasitas', 'temuan'];
       const results = await Promise.allSettled(categories.map(category => fetchImageBridgeCategory(category)));
-      let total = 0;
-      const succeeded = [];
-      const failed = [];
-
+      let total = 0; const succeeded = []; const failed = [];
       results.forEach((result, index) => {
         const category = categories[index];
-        if (result.status === 'fulfilled') {
-          const files = result.value;
-          appState.driveImageMap[category] = files;
-          total += Object.keys(files).length;
-          succeeded.push(category);
-        } else {
-          failed.push(`${category}: ${result.reason?.message || 'gagal dibaca'}`);
-        }
+        if (result.status === 'fulfilled') { appState.driveImageMap[category] = result.value; total += Object.keys(result.value).length; succeeded.push(category); }
+        else failed.push(`${category}: ${result.reason?.message || 'gagal dibaca'}`);
       });
-
-      const ok = succeeded.length === categories.length;
-      const partial = succeeded.length > 0 && !ok;
-      const msg = ok
-        ? `Image Bridge aktif: ${total.toLocaleString('id-ID')} foto terindeks dari 4 kategori.`
-        : partial
-          ? `Image Bridge aktif sebagian: ${succeeded.length}/4 kategori, ${total.toLocaleString('id-ID')} foto. Periksa: ${failed.join(' • ')}`
-          : `Image Bridge gagal dibaca. ${failed.join(' • ')}`;
-
-      appState.bridgeStatus = {
-        ok: succeeded.length > 0,
-        totalMapped: total,
-        msg,
-        categories: { succeeded, failed }
-      };
-      updateBridgeIndicators();
-      renderGaleriView();
-      if (notify) showToast(msg);
+      const ok = succeeded.length === categories.length, partial = succeeded.length > 0 && !ok;
+      const msg = ok ? `Image Bridge aktif: ${total.toLocaleString('id-ID')} foto terindeks dari 4 kategori.` : partial ? `Image Bridge aktif sebagian: ${succeeded.length}/4 kategori, ${total.toLocaleString('id-ID')} foto. Periksa: ${failed.join(' • ')}` : `Image Bridge gagal dibaca. ${failed.join(' • ')}`;
+      appState.bridgeStatus = { ok: succeeded.length > 0, totalMapped: total, msg, categories: { succeeded, failed } };
+      updateBridgeIndicators(); renderGaleriView(); if (notify) showToast(msg);
     }
 
     function updateBridgeIndicators() {
       const el = document.getElementById('galeriBridgeStatusText');
-      if (el) {
-        el.textContent = appState.bridgeStatus.msg;
-        el.className = 'text-[11px] mt-2 ' + (appState.bridgeStatus.ok ? 'text-emerald-700' : 'text-amber-700');
-      }
+      if (el) { el.textContent = appState.bridgeStatus.msg; el.className = 'text-[11px] mt-2 ' + (appState.bridgeStatus.ok ? 'text-emerald-700' : 'text-amber-700'); }
     }
-
     function saveAndTestImageBridge() {
-      const el = document.getElementById('imageBridgeUrlInput');
-      const value = (el?.value || '').trim();
-      if (!value) {
-        showToast('URL Image Bridge belum diisi.');
-        return;
-      }
-      appState.imageBridgeUrl = value;
-      localStorage.setItem('sipop_image_bridge_url', value);
-      syncImageBridgeAll(true);
+      const value = (document.getElementById('imageBridgeUrlInput')?.value || '').trim();
+      if (!value) { showToast('URL Image Bridge belum diisi.'); return; }
+      appState.imageBridgeUrl = value; localStorage.setItem('sipop_image_bridge_url', value); syncImageBridgeAll(true);
     }
-
     function resetImageBridgeDefault() {
-      appState.imageBridgeUrl = DEFAULT_IMAGE_BRIDGE_URL;
-      localStorage.setItem('sipop_image_bridge_url', DEFAULT_IMAGE_BRIDGE_URL);
-      const el = document.getElementById('imageBridgeUrlInput');
-      if (el) el.value = DEFAULT_IMAGE_BRIDGE_URL;
-      appState.bridgeStatus.msg = 'URL default Image Bridge dipulihkan. Jalankan sinkronisasi untuk menguji koneksi.';
-      updateBridgeIndicators();
+      appState.imageBridgeUrl = DEFAULT_IMAGE_BRIDGE_URL; localStorage.setItem('sipop_image_bridge_url', DEFAULT_IMAGE_BRIDGE_URL);
+      const el = document.getElementById('imageBridgeUrlInput'); if (el) el.value = DEFAULT_IMAGE_BRIDGE_URL;
+      appState.bridgeStatus.msg = 'URL default Image Bridge dipulihkan. Jalankan sinkronisasi untuk menguji koneksi.'; updateBridgeIndicators();
     }
-
     function renderGaleriView() {
       const grid = document.getElementById('galeriGridContainer'); if (!grid) return;
       const all = getAllDocumentationPhotos(); const badge = document.getElementById('navGaleriBadge'); if (badge) badge.textContent = all.length;
@@ -7718,10 +7716,10 @@ function toggleMasterSiteMap(){
       site.innerHTML = '<option value="ALL">Semua Site POP</option>' + sites.map(x => `<option value="${String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}">${x}</option>`).join(''); site.value = sites.includes(previous) ? previous : 'ALL';
       const cat = document.getElementById('galeriCategoryFilter').value; const kw = (document.getElementById('galeriKeywordFilter').value || '').toLowerCase();
       const filtered = all.filter(p => (cat === 'ALL' || p.category === cat) && (site.value === 'ALL' || p.nama_pop === site.value) && (!kw || `${p.fileName} ${p.rawPath} ${p.nama_pop} ${p.no_wo} ${p.pelaksana}`.toLowerCase().includes(kw)));
-      document.getElementById('galeriCountPill').textContent = `${filtered.length} Foto`;
-      window.__filteredGaleriList = filtered;
-      if (!filtered.length) { grid.innerHTML = '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">Belum ada foto yang terdeteksi. Pastikan kolom foto pada data berisi URL Drive atau path/nama file yang terdaftar di Image Bridge.</div>'; return; }
-      grid.innerHTML = filtered.map((p,i) => `<button onclick="openPhotoGalleryModal(window.__filteredGaleriList,${i})" class="text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"><div class="h-44 bg-slate-100 flex items-center justify-center">${p.imgSrc ? `<img src="${p.imgSrc}" alt="${p.fileName}" class="w-full h-full object-cover" loading="lazy" decoding="async" fetchpriority="low" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=\'text-xs text-slate-500 p-4\'>Preview tidak tersedia — buka file Drive</span>'">` : '<span class="text-xs text-slate-500">Preview belum tersedia</span>'}</div><div class="p-3"><div class="text-[10px] uppercase tracking-wide text-indigo-600 font-bold">${p.category.replace(/_/g,' ')} • ${p.label}</div><div class="font-semibold text-sm text-slate-800 mt-1">${p.nama_pop} (${p.kode_pop})</div><div class="text-xs text-slate-500 mt-1">${p.no_wo} • ${p.fileName}</div></div></button>`).join('');
+      document.getElementById('galeriCountPill').textContent = `${filtered.length} Foto`; window.__filteredGaleriList = filtered;
+      if (!filtered.length) { grid.innerHTML = '<div class="col-span-full bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-500">Belum ada foto yang terdeteksi. Pastikan kolom foto berisi URL Drive, path Supabase, atau file yang terdaftar di Image Bridge.</div>'; return; }
+      grid.innerHTML = filtered.map((p,i) => `<button onclick="openPhotoGalleryModal(window.__filteredGaleriList,${i})" class="text-left bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"><div class="h-44 bg-slate-100 flex items-center justify-center">${p.imgSrc ? `<img src="${p.imgSrc}" alt="${p.fileName}" class="w-full h-full object-cover" loading="lazy" decoding="async" onerror="this.style.display='none';this.parentElement.innerHTML='<span class=\\'text-xs text-slate-500 p-4\\'>Preview gagal dimuat — buka file asli</span>'">` : `<span class="text-xs text-slate-500 p-4 text-center">${p.storagePath ? 'Memuat foto Supabase…' : 'Preview belum tersedia — buka file sumber'}</span>`}</div><div class="p-3"><div class="text-[10px] uppercase tracking-wide text-indigo-600 font-bold">${p.category.replace(/_/g,' ')} • ${p.label}</div><div class="font-semibold text-sm text-slate-800 mt-1">${p.nama_pop} (${p.kode_pop})</div><div class="text-xs text-slate-500 mt-1">${p.no_wo} • ${p.fileName}</div></div></button>`).join('');
+      hydrateSupabaseGalleryPhotos(filtered);
     }
     function openPhotoGalleryModal(list, idx=0) { if (!list?.length) return; appState.lightboxList = list; appState.lightboxIndex = Math.max(0,Math.min(idx,list.length-1)); renderLightboxSlide(); document.getElementById('photoLightboxModal').classList.remove('hidden'); }
     function renderLightboxSlide() { const p=appState.lightboxList[appState.lightboxIndex]; if(!p)return; document.getElementById('lightboxBadge').textContent=p.label; document.getElementById('lightboxTitle').textContent=`${p.nama_pop} (${p.kode_pop})`; document.getElementById('lightboxCounter').textContent=`${appState.lightboxIndex+1} / ${appState.lightboxList.length}`; document.getElementById('lightboxCaption').textContent=p.fileName; document.getElementById('lightboxMeta').textContent=`WO: ${p.no_wo} • Tanggal: ${p.tanggal || '-'} • Pelaksana: ${p.pelaksana}`; document.getElementById('lightboxFilePath').textContent=p.rawPath; const img=document.getElementById('lightboxImg'); img.src=p.imgSrc || ''; img.classList.toggle('hidden',!p.imgSrc); document.getElementById('lightboxDriveLink').href=p.driveUrl; }
