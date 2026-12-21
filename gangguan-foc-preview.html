@@ -11,15 +11,6 @@
 <header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Form Gangguan FOC</h1><p>Gangguan fisik jaringan fiber optik.</p></div><a href="report-harian.html">← Kembali</a></div></header>
 <main class="content">
 <div class="notice"><b>Form operasional Gangguan FOC.</b> Laporan dan dokumentasi tersimpan ke Supabase SIPOP. Draft tetap disimpan otomatis di perangkat selama pengisian.</div>
-<section class="card" id="waImportFoc">
-<h2>Insert Laporan dari WA</h2>
-<p class="hint">Tempel transkrip atau resume laporan WhatsApp. SIPOP akan membaca data gangguan dan pengukuran untuk membantu mengisi form FOC. Teks diproses di browser, tidak dikirim ke layanan eksternal.</p>
-<div class="grid">
-<div class="field full"><label for="waFocText">Resume / transkrip WhatsApp</label><textarea id="waFocText" rows="6" placeholder="Contoh: ACTION PEKERJAAN No Insiden 26121104040, GI Marunda - GI Bekasi, OTDR TX 9.268 Km ..."></textarea></div>
-<div class="field full" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="waFocParse">Proses & Periksa</button><button type="button" class="btn" id="waFocClear" style="background:#64748b">Bersihkan</button></div>
-<div class="field full" id="waFocPreview" hidden></div>
-<div class="field full"><button type="button" class="btn" id="waFocApply" hidden>Terapkan ke Form</button></div>
-</div></section>
 <div id="lookupStatus" class="status">Memuat Master POP dan akun SIPOP...</div>
 <form id="focForm" hidden>
 <section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas insiden, lokasi, dan tim pelaksana.</p><div class="grid">
@@ -28,6 +19,15 @@
 <div class="field full"><label>Nama POP / Lokasi <span class="req">*</span></label><input type="search" id="popSearch" placeholder="Cari nama POP atau lokasi..." autocomplete="off" required><div id="popSearchResults" class="search-results" hidden></div><div class="field-note">Cari di Master POP seluruh wilayah. Jika tidak tersedia, gunakan lokasi tambahan.</div><input type="hidden" name="pop_master" id="popMaster"></div>
 <div class="field"><label>Area</label><input id="areaInput" name="area" placeholder="Area kerja"></div>
 <div class="field full"><label>Nama teknisi / pelaksana <span class="req">*</span></label><div id="technicianOptions" class="multi-list">Memuat daftar akun teknisi...</div><div class="field-note">Pilih seluruh anggota tim yang terlibat, termasuk personel support. Daftar ini tidak bergantung pada akun login SIPOP.</div></div>
+</div></section>
+<section class="card" id="waImportFoc">
+<h2>Insert Laporan dari WA</h2>
+<p class="hint">Tempel transkrip atau resume laporan WhatsApp. SIPOP akan membaca data gangguan dan pengukuran untuk membantu mengisi form FOC. Teks diproses di browser, tidak dikirim ke layanan eksternal.</p>
+<div class="grid">
+<div class="field full"><label for="waFocText">Resume / transkrip WhatsApp</label><textarea id="waFocText" rows="6" placeholder="Contoh: ACTION PEKERJAAN No Insiden 26121104040, GI Marunda - GI Bekasi, OTDR TX 9.268 Km ..."></textarea></div>
+<div class="field full" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="waFocParse">Proses & Periksa</button><button type="button" class="btn" id="waFocClear" style="background:#64748b">Bersihkan</button></div>
+<div class="field full" id="waFocPreview" hidden></div>
+<div class="field full"><button type="button" class="btn" id="waFocApply" hidden>Terapkan ke Form</button></div>
 </div></section>
 <section class="card"><h2>2. Informasi gangguan</h2><p class="hint">Cukup catat jenis gangguan, dampak, lokasi, dan gejala awal.</p><div class="grid">
 <div class="field"><label>Jenis gangguan <span class="req">*</span></label><select name="fault_type" required><option value="">Pilih jenis gangguan</option><option>FO Cut / kabel putus</option><option>Loss tinggi</option><option>Spanloss</option><option>Core bermasalah</option><option>Konektor / patchcord</option><option>ODF bermasalah</option><option>Joint Closure bermasalah</option><option>Lainnya</option></select></div>
