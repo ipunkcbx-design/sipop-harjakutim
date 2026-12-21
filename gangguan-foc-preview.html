@@ -127,7 +127,7 @@ async function putRecord(r){await new Promise((ok,no)=>{const tx=focDb.transacti
 async function saveDraft(){if(!focDb||!activeUser||focRestoring)return;await putRecord({id:'draft:'+activeUser.email.toLowerCase(),kind:'draft',savedAt:new Date().toISOString(),values:valuesNow()});draftMsg('Draft otomatis tersimpan di perangkat · '+new Date().toLocaleTimeString('id-ID'));}
 function queueDraft(){if(focRestoring||!activeUser)return;draftMsg('Menyimpan draft...');clearTimeout(focTimer);focTimer=setTimeout(()=>saveDraft().catch(e=>draftMsg('Draft gagal disimpan: '+e.message)),500);}
 async function restoreDraft(){const rec=await new Promise((ok,no)=>{const tx=focDb.transaction(FOC_STORE,'readonly'),q=tx.objectStore(FOC_STORE).get('draft:'+activeUser.email.toLowerCase());q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});if(!rec)return false;focRestoring=true;try{Object.entries(rec.values||{}).forEach(([n,val])=>{if(n.startsWith('_'))return;$('#focForm').querySelectorAll('[name="'+CSS.escape(n)+'"]').forEach(e=>{if(e.type==='checkbox')e.checked=Array.isArray(val)&&val.includes(e.value);else if(e.type==='radio')e.checked=e.value===val;else e.value=val??'';});});selectedPopCode=rec.values._pop?.code||null;selectedPopName=rec.values._pop?.name||null;selectedPopArea=rec.values._pop?.area||null;$('#popMaster').value=selectedPopCode||'';$('#popSearch').value=selectedPopName||'';$('#areaInput').value=selectedPopArea||'';focPhotos=(rec.values._photos||[]).map(p=>({...p}));renderPhotos();}finally{focRestoring=false;}draftMsg('Draft dipulihkan dari perangkat · '+new Date(rec.savedAt).toLocaleString('id-ID'));return true;}
-function renderPhotos(){document.querySelectorAll('input[type=file][data-stage]').forEach(input=>{const list=input.parentElement.querySelector('.photo-list');list.innerHTML='';focPhotos.filter(p=>p.stage===input.dataset.stage).forEach(p=>{const row=document.createElement('div');row.className='photo';const img=document.createElement('img');img.src=URL.createObjectURL(p.file);const cap=document.createElement('textarea');cap.value=p.caption||'';cap.placeholder='Caption foto';cap.addEventListener('input',()=>{p.caption=cap.value;queueDraft()});const del=document.createElement('button');del.type='button';del.className='btn';del.textContent='Hapus';del.style.padding='6px';del.addEventListener('click',()=>{focPhotos.splice(focPhotos.indexOf(p),1);renderPhotos();queueDraft()});row.append(img,cap,del);list.append(row);});});}
+function renderPhotos(){document.querySelectorAll('input[type=file][data-stage]').forEach(input=>{const list=input.parentElement.querySelector('.photo-list');list.innerHTML='';focPhotos.filter(p=>p.stage===input.dataset.stage).forEach(p=>{const row=document.createElement('div');row.className='photo';const img=document.createElement('img');if(p.file instanceof Blob){img.src=URL.createObjectURL(p.file);img.onerror=()=>{img.alt='Pratinjau tidak tersedia · '+(p.file.name||'foto');img.style.display='none';};}else{img.alt='File foto tidak dapat dipulihkan';img.style.display='none';}const cap=document.createElement('textarea');cap.value=p.caption||'';cap.placeholder='Caption foto';cap.addEventListener('input',()=>{p.caption=cap.value;queueDraft()});const del=document.createElement('button');del.type='button';del.className='btn';del.textContent='Hapus';del.style.padding='6px';del.addEventListener('click',()=>{focPhotos.splice(focPhotos.indexOf(p),1);renderPhotos();queueDraft()});row.append(img,cap,del);list.append(row);});});}
 function printPdf(record){
  const v=record.values||{},form=$('#focForm');
  const get=(name)=>v[name]??'';
@@ -349,8 +349,35 @@ async function loadLookups(){
  }catch(err){showLogin('Gagal memeriksa akses: '+err.message+'. Periksa konfigurasi akses SIPOP.');}
 }
 
-document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',()=>{const files=[...input.files],bad=files.find(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024);if(bad){input.value='';draftMsg('File harus JPG, PNG, atau WebP maksimal 10 MB.');return;}files.forEach(file=>focPhotos.push({file,stage:input.dataset.stage,caption:''}));input.value='';renderPhotos();queueDraft();}));
+document.querySelectorAll('input[type=file][data-stage]').forEach(input=>input.addEventListener('change',async()=>{const files=[...input.files],bad=files.find(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024);if(bad){input.value='';draftMsg('File harus JPG, PNG, atau WebP maksimal 10 MB.');return;}files.forEach(file=>focPhotos.push({file,stage:input.dataset.stage,caption:''}));input.value='';renderPhotos();try{await saveDraft();}catch(err){draftMsg('Peringatan: foto belum tersimpan di perangkat. '+err.message);}}));
 loadLookups();
+
+async function uploadFocPhotoWithRetry(path,file,item,index,total){
+ if(!navigator.onLine)throw new Error('Perangkat sedang offline. Foto tetap tersimpan di draft lokal; periksa koneksi lalu simpan kembali.');
+ let lastError=null;
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   const sessionResult=await sb.auth.getSession();
+   if(sessionResult.error)throw sessionResult.error;
+   let session=sessionResult.data.session;
+   if(!session?.access_token)throw new Error('Sesi login SIPOP berakhir. Login kembali sebelum upload foto.');
+   if(session.expires_at&&session.expires_at*1000<Date.now()+120000){
+    const refreshed=await sb.auth.refreshSession();
+    if(refreshed.error||!refreshed.data.session?.access_token)throw new Error('Sesi login tidak dapat diperbarui. Login kembali.');
+   }
+   if(!navigator.onLine)throw new Error('Koneksi internet terputus. Foto tetap disimpan di draft lokal.');
+   status.textContent='Mengunggah foto '+(index+1)+' dari '+total+' ('+item.stage+') · percobaan '+attempt+'/3...';
+   const result=await sb.storage.from(FOC_BUCKET).upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
+   if(result.error)throw result.error;
+   return;
+  }catch(err){
+   lastError=err;
+   console.warn('Upload FOC gagal, percobaan '+attempt,err);
+   if(attempt<3)await new Promise(resolve=>setTimeout(resolve,1200*attempt));
+  }
+ }
+ throw new Error('Upload foto '+item.file.name+' gagal setelah 3 percobaan: '+(lastError?.message||'koneksi ke Supabase Storage terputus')+'. Foto tetap ada di draft lokal; periksa jaringan lalu coba lagi.');
+}
 
 document.querySelector('#focForm').addEventListener('submit',async e=>{
  e.preventDefault();
