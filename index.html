@@ -5894,7 +5894,7 @@ WHERE tanggal_open IS NULL;</pre>
         const r=x.r,match=x.matches.length===1?x.matches[0]:null;
         const shared=match&&(historyUse[match.pm_history_id]||0)>1;
         const safe=!!match&&!shared;
-        const label=safe?'KANDIDAT 1:1':(x.matches.length?'PERLU CEK / GANDA':'BELUM ADA PASANGAN');
+        const label=safe?'CALON UNIK • BELUM TERTAUT':(x.matches.length?'PERLU CEK / GANDA':'BELUM ADA CALON');
         const cls=safe?'text-emerald-700 bg-emerald-50':(x.matches.length?'text-amber-700 bg-amber-50':'text-rose-700 bg-rose-50');
         const historyLabel=match?(String(match.pm_history_id||'')+' • '+String(match.nama_pop||match.kode_pop||'')):(x.matches.length?x.matches.length+' kandidat':'-');
         const dates=match?String(match.plan_pm||'-')+' / '+String(match.real_pm||'-'):'-';
