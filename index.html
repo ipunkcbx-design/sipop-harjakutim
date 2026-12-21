@@ -27,7 +27,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/sipop-ui.css?v=2">
   <link rel="stylesheet" href="assets/dokumentasi.css?v=2">
-  <link rel="stylesheet" href="assets/pm-isp-dashboard.css?v=1">
+  <link rel="stylesheet" href="assets/pm-isp-dashboard.css?v=3">
   <script>
     tailwind.config = {
       theme: {
@@ -5785,8 +5785,8 @@ WHERE tanggal_open IS NULL;</pre>
       for(let d=1;d<=days;d++){
         const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),a=dateMap[k]||[];
         const dn=a.filter(pmIsDone).length,ms=a.filter(pmIsMissed).length,pl=a.filter(x=>!pmIsDone(x)&&!pmIsMissed(x)&&!pmIsCancelled(x)).length;
-        const names=a.slice(0,3).map(x=>'<div class="text-[9px] truncate text-slate-600" title="'+pmEsc(x.nama_pop||x.kode_pop)+'">'+pmEsc(x.kode_pop||x.nama_pop||'POP')+'</div>').join('');
-        html+='<div class="min-h-16 border rounded-lg p-1"><b class="text-[11px]">'+d+'</b>'+(a.length?'<div class="text-[10px] mt-1">'+a.length+' site</div>'+names+(a.length>3?'<div class="text-[9px] text-slate-400">+'+(a.length-3)+' lainnya</div>':''):'')+(pl?'<div class="text-[9px] text-indigo-700">'+pl+' Plan</div>':'')+(dn?'<div class="text-[9px] text-emerald-700">'+dn+' Done</div>':'')+(ms?'<div class="text-[9px] text-rose-700">'+ms+' Missed</div>':'')+'</div>';
+        const names=a.slice(0,2).map(x=>'<span class="pm-calendar-pop" title="'+pmEsc(x.nama_pop||x.kode_pop)+'">'+pmEsc(x.kode_pop||x.nama_pop||'POP')+'</span>').join('');
+        html+='<div class="pm-calendar-day min-h-16 border rounded-lg p-1"><b class="text-[11px]">'+d+'</b>'+(a.length?'<span class="pm-calendar-count">'+a.length+' site</span>'+names+(a.length>2?'<span class="pm-calendar-more">+'+(a.length-2)+' lainnya</span>':''):'')+(pl?'<span class="pm-calendar-plan">'+pl+' Plan</span>':'')+(dn?'<span class="pm-calendar-done">'+dn+' Done</span>':'')+(ms?'<span class="pm-calendar-missed">'+ms+' Missed</span>':'')+'</div>';
       }
       document.getElementById('pmCalendarGrid').innerHTML=html;
       const areas={};rows.forEach(x=>{if(pmIsCancelled(x))return;const a=pmAreaFromCoordinates(x);areas[a]||={p:0,d:0,m:0,n:0};areas[a].p++;if(pmIsDone(x))areas[a].d++;else if(pmIsMissed(x))areas[a].m++;else areas[a].n++;});
