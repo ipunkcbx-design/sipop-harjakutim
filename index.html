@@ -6866,13 +6866,13 @@ function toggleMasterSiteMap(){
     function renderHarianTable() {
       const legacyRows = (appState.data.trx_report_harian || []).map(r => ({...r, __source:'legacy'}));
       const fotRows = (appState.data.trx_gangguan_fot || []).map(r => ({
-        __source:'fot', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name,
+        __source:'fot', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name, service_identity:r.service_identity||'',
         deskripsi_pekerjaan:[r.fault_category,r.device_type,r.hostname].filter(Boolean).join(' • '),
         action_tindak_lanjut:r.action_taken || '', pelaksana:r.technician_name,
         status_akhir:r.work_status, insiden_no:r.incident_no, created_at:r.created_at
       }));
       const focRows = (appState.data.trx_gangguan_foc || []).map(r => ({
-        __source:'foc', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name,
+        __source:'foc', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name, service_identity:r.service_identity||r.customer_name||'',
         deskripsi_pekerjaan:[r.fault_type,r.impact,r.fault_location].filter(Boolean).join(' • '),
         action_tindak_lanjut:[r.repair_action,r.repair_detail,r.work_summary,r.follow_up].filter(Boolean).join(' · '),
         pelaksana:Array.isArray(r.technicians)?r.technicians.map(t=>typeof t==='string'?t:(t.display_name||t.name||t.email||'')).filter(Boolean).join(', '):'',
@@ -6883,13 +6883,13 @@ function toggleMasterSiteMap(){
         const db = new Date(b.created_at || b.tanggal_pelaksanaan || 0).getTime() || 0;
         return db-da;
       });
-      const searchedRows = filterByGlobalAndCat(allRows,['lokasi_pop','deskripsi_pekerjaan','pelaksana','status_akhir','insiden_no','insiden_no.','insidenNo','INSIDEN NO.','no_sid','nomor_sid','sid','site_id']).filter(r => {
+      const searchedRows = filterByGlobalAndCat(allRows,['lokasi_pop','deskripsi_pekerjaan','pelaksana','status_akhir','insiden_no','insiden_no.','insidenNo','INSIDEN NO.','no_sid','nomor_sid','sid','site_id','service_identity']).filter(r => {
         if (!harianAppliedSearch) return true;
         const raw = r.raw_payload || {};
         const dateValue = r.tanggal_pelaksanaan || r.created_at || '';
         const searchable = [
           dateValue, formatDateID(dateValue), r.lokasi_pop, r.deskripsi_pekerjaan, r.action_tindak_lanjut,
-          r.pelaksana, r.status_akhir, r.insiden_no, r['INSIDEN NO.'], r.insidenNo, r.no_insiden,
+          r.pelaksana, r.status_akhir, r.insiden_no, r.service_identity, r['INSIDEN NO.'], r.insidenNo, r.no_insiden,
           r.no_sid, r.nomor_sid, r.sid, r.site_id, r.no_wo, r.nomor_wo, r.kategori, raw.no_wo,
           raw.nomor_wo, raw.insiden_no, raw['INSIDEN NO.'], raw.no_sid, raw.nomor_sid, raw.site_id
         ].filter(Boolean).join(' ').toLowerCase();
