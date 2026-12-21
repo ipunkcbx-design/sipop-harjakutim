@@ -7582,7 +7582,7 @@ function toggleMasterSiteMap(){
       return String(v).split(/[\n;,]+/).map(x => x.trim()).filter(Boolean);
     }
     function extractDriveId(v) {
-      const s = typeof v === 'object' ? (v.url || v.webViewLink || v.viewUrl || v.file_url || '') : v;
+      const s = typeof v === 'object' ? (v.url || v.webViewLink || v.viewUrl || v.file_url || v.foto || v.photo || v.image || '') : v;
       const m = String(s || '').match(/(?:\/file\/d\/|[?&]id=|\/uc\?(?:[^#]*&)?id=)([\w-]{15,})/);
       return m ? m[1] : '';
     }
@@ -7600,7 +7600,7 @@ function toggleMasterSiteMap(){
       const id = extractDriveId(item || rawPath);
       let imgSrc = mapped?.thumbnailUrl || mapped?.thumbnail_url || mapped?.thumbnailLink || '';
       let driveUrl = mapped?.viewUrl || mapped?.webViewLink || mapped?.webViewUrl || '';
-      const storagePath = item?.storage_path || item?.path || '';
+      const storagePath = item?.storage_path || item?.path || (cat === 'form_bb' && /^form-bb\//i.test(rawPath) ? rawPath : '');
       // Form BB menyimpan path relatif di bucket private ini; jangan diperlakukan sebagai URL Drive.
       const storageBucket = item?.bucket_id || item?.bucket || (cat === 'form_bb' && /^form-bb\//i.test(storagePath || rawPath) ? 'pm-isp-form-bb-dokumentasi' : '');
       if (!imgSrc && id) imgSrc = `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
