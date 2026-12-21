@@ -80,3 +80,24 @@
  #view-pm #pmCalendarGrid>div>b{font-size:11px}
  #view-pm #pmMonthLabel{min-width:105px;font-size:12px}
 }
+
+/* Calendar event chips: use inline spans to avoid legacy nested-div hiding rules */
+#view-pm #pmCalendarGrid .pm-calendar-day{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+#view-pm #pmCalendarGrid .pm-calendar-day>b{display:block;width:100%;font-size:11px;line-height:1.2;color:#334155}
+#view-pm #pmCalendarGrid .pm-calendar-count{display:block;color:#1e40af;background:#dbeafe;border-radius:5px;padding:2px 4px;font-size:9px;font-weight:800;line-height:1.2;white-space:nowrap}
+#view-pm #pmCalendarGrid .pm-calendar-pop{display:block;max-width:100%;overflow:hidden;color:#475569;font-size:8px;line-height:1.15;text-overflow:ellipsis;white-space:nowrap}
+#view-pm #pmCalendarGrid .pm-calendar-more{display:block;color:#64748b;font-size:8px;line-height:1.15}
+#view-pm #pmCalendarGrid .pm-calendar-plan,#view-pm #pmCalendarGrid .pm-calendar-done,#view-pm #pmCalendarGrid .pm-calendar-missed{display:block;max-width:100%;padding:2px 4px;border-radius:5px;font-size:8px;font-weight:800;line-height:1.2;white-space:nowrap}
+#view-pm #pmCalendarGrid .pm-calendar-plan{background:#eef2ff;color:#4338ca}
+#view-pm #pmCalendarGrid .pm-calendar-done{background:#dcfce7;color:#166534}
+#view-pm #pmCalendarGrid .pm-calendar-missed{background:#fee2e2;color:#991b1b}
+@media(max-width:820px){
+ #view-pm #pmCalendarGrid .pm-calendar-day{min-height:64px;gap:3px}
+ #view-pm #pmCalendarGrid .pm-calendar-pop,#view-pm #pmCalendarGrid .pm-calendar-more{display:none}
+ #view-pm #pmCalendarGrid .pm-calendar-count{display:block!important}
+ #view-pm #pmCalendarGrid .pm-calendar-plan,#view-pm #pmCalendarGrid .pm-calendar-done,#view-pm #pmCalendarGrid .pm-calendar-missed{display:block!important;font-size:8px}
+}
+@media(max-width:480px){
+ #view-pm #pmCalendarGrid .pm-calendar-day{min-height:58px;padding:4px}
+ #view-pm #pmCalendarGrid .pm-calendar-count{font-size:8px}
+}
