@@ -5426,11 +5426,21 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     let pmCalendarDate = new Date(2026, 0, 1);
+    let pmCalendarSelectedDate = '';
     function pmEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-    function changePmMonth(n){pmCalendarDate.setMonth(pmCalendarDate.getMonth()+n);renderPmDashboard();}
+    function changePmMonth(n){pmCalendarDate.setMonth(pmCalendarDate.getMonth()+n);pmCalendarSelectedDate='';renderPmDashboard();}
+    function openPmCalendarDate(date){
+      pmCalendarSelectedDate=pmCalendarSelectedDate===date?'':date;
+      const month=document.getElementById('pmDetailMonthFilter');
+      if(month)month.value=pmCalendarSelectedDate?String(Number(pmCalendarSelectedDate.slice(5,7))):'ALL';
+      renderPmDetailRows();
+      const target=document.getElementById('pmDetailRows');
+      if(target)target.scrollIntoView({behavior:'smooth',block:'center'});
+    }
     function handlePmYearChange(){
       const selectedYear=Number(document.getElementById('pmYearFilter')?.value||2026);
       pmCalendarDate=new Date(selectedYear,0,1);
+      pmCalendarSelectedDate='';
       renderPmDashboard();
     }
     function pmIsGoogleAdmin(){
@@ -5786,7 +5796,7 @@ WHERE tanggal_open IS NULL;</pre>
         const k=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),a=dateMap[k]||[];
         const dn=a.filter(pmIsDone).length,ms=a.filter(pmIsMissed).length,pl=a.filter(x=>!pmIsDone(x)&&!pmIsMissed(x)&&!pmIsCancelled(x)).length;
         const names=a.slice(0,2).map(x=>'<span class="pm-calendar-pop" title="'+pmEsc(x.nama_pop||x.kode_pop)+'">'+pmEsc(x.kode_pop||x.nama_pop||'POP')+'</span>').join('');
-        html+='<div class="pm-calendar-day min-h-16 border rounded-lg p-1"><b class="text-[11px]">'+d+'</b>'+(a.length?'<span class="pm-calendar-count">'+a.length+' site</span>'+names+(a.length>2?'<span class="pm-calendar-more">+'+(a.length-2)+' lainnya</span>':''):'')+(pl?'<span class="pm-calendar-plan">'+pl+' Plan</span>':'')+(dn?'<span class="pm-calendar-done">'+dn+' Done</span>':'')+(ms?'<span class="pm-calendar-missed">'+ms+' Missed</span>':'')+'</div>';
+        html+='<button type="button" onclick="openPmCalendarDate(\''+k+'\')" aria-label="Lihat data PM tanggal '+k+'" aria-pressed="'+(pmCalendarSelectedDate===k)+'" class="pm-calendar-day min-h-16 border rounded-lg p-1 text-left w-full '+(pmCalendarSelectedDate===k?'ring-2 ring-indigo-500 bg-indigo-50':'')+'"><b class="text-[11px]">'+d+'</b>'+(a.length?'<span class="pm-calendar-count">'+a.length+' site</span>'+names+(a.length>2?'<span class="pm-calendar-more">+'+(a.length-2)+' lainnya</span>':''):'')+(pl?'<span class="pm-calendar-plan">'+pl+' Plan</span>':'')+(dn?'<span class="pm-calendar-done">'+dn+' Done</span>':'')+(ms?'<span class="pm-calendar-missed">'+ms+' Missed</span>':'')+'</button>';
       }
       document.getElementById('pmCalendarGrid').innerHTML=html;
       const areas={};rows.forEach(x=>{if(pmIsCancelled(x))return;const a=pmAreaFromCoordinates(x);areas[a]||={p:0,d:0,m:0,n:0};areas[a].p++;if(pmIsDone(x))areas[a].d++;else if(pmIsMissed(x))areas[a].m++;else areas[a].n++;});
@@ -5887,6 +5897,7 @@ WHERE tanggal_open IS NULL;</pre>
       const filter=document.getElementById('pmDetailStatusFilter')?.value||'ALL';
       const monthFilter=document.getElementById('pmDetailMonthFilter')?.value||'ALL';
       const filtered=rows.filter(x=>{
+        if(pmCalendarSelectedDate&&pmPlanDate(x)!==pmCalendarSelectedDate)return false;
         const text=[x.kode_pop,x.nama_pop,x.area_sti,x.area,pmWoForHistory(x)].join(' ').toLowerCase();
         const planDate=pmPlanDate(x);
         if(monthFilter!=='ALL'&&Number(planDate.slice(5,7))!==Number(monthFilter))return false;
@@ -5921,7 +5932,7 @@ WHERE tanggal_open IS NULL;</pre>
       const count=document.getElementById('pmDetailCount');
       if(count){
         const monthName=monthFilter==='ALL'?'':(' • '+document.querySelector('#pmDetailMonthFilter option:checked')?.textContent);
-        count.textContent=filtered.length+' dari '+rows.length+' record'+monthName;
+        count.textContent=filtered.length+' dari '+rows.length+' record'+(pmCalendarSelectedDate?' • Tanggal dipilih: '+pmCalendarSelectedDate+' (klik tanggal kalender lagi untuk reset)':'')+monthName;
       }
     }
     function exportPmPdf(){
