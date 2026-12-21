@@ -168,7 +168,7 @@ function parseWaFoc(raw){
   if(i<0)return '';
   const out=[];
   for(let j=i+1;j<lines.length;j++){if(next.some(n=>lines[j].toUpperCase().startsWith(n.toUpperCase())))break;out.push(lines[j]);}
-  return out.join('\\n').trim();
+  return out.join('\n').trim();
  };
  const incidentLine=getLine(/^No\.?\s*Insiden\s*:/i);
  const incident=(incidentLine.match(/[A-Z0-9-]{5,}/ig)||[]).join(', ');
