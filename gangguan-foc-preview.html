@@ -185,7 +185,7 @@ function parseWaFoc(raw){
  const action=section('5. TINDAKAN & STATUS',['TIM OSP','NAMA TIM']);
  const teamLine=lines.find(x=>/^NAMA TIM\s*:/i.test(x));
  const teamNames=teamLine?clean(teamLine.replace(/^NAMA TIM\s*:/i,'')).split(/,| dan /i).map(clean):[];
- const distance=(label)=>{const m=all.match(new RegExp(label+'\\s*:\\s*([\\d.,]+)\\s*(km|m)?','i'));if(!m)return '';const n=parseFloat(m[1].replace(/\./g,'').replace(',','.'));return String(Math.round(n/(!m[2]||m[2].toLowerCase()==='km'?1:1000)*1000));};
+ const distance=(label)=>{const m=all.match(new RegExp(label+'\\s*:\\s*([\\d.,]+)\\s*(km|m)?','i'));if(!m)return '';const raw=m[1];const n=Number(raw.includes(',')?raw.replace(/\./g,'').replace(',','.'):raw);if(!Number.isFinite(n))return '';const unit=(m[2]||'km').toLowerCase();return String(Math.round(unit==='km'?n*1000:n));};
  const tx=distance('OTDR\\s*TX'),rx=distance('OTDR\\s*RX');
  const c1=all.match(/OTDR\s*C1\s*:\s*([^\n]+)/i),c2=all.match(/OTDR\s*C2\s*:\s*([^\n]+)/i);
  const opmTx=[...all.matchAll(/Tx\s+di\s+([^:\n]+)\s*:\s*(-?[\d.,]+)\s*dBm/ig)];
