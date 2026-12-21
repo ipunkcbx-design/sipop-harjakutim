@@ -10,7 +10,17 @@
 <body>
 <header class="top"><div class="wrap toprow"><div><div style="font-size:10px;letter-spacing:.13em;font-weight:800;opacity:.8">SIPOP · OPERASIONAL ISP</div><h1>Form Gangguan FOC</h1><p>Gangguan fisik jaringan fiber optik.</p></div><a href="report-harian.html">← Kembali</a></div></header>
 <main class="content">
-<div class="notice"><b>Form operasional Gangguan FOC.</b> Laporan dan dokumentasi tersimpan ke Supabase SIPOP. Draft tetap disimpan otomatis di perangkat selama pengisian.</div><div id="lookupStatus" class="status">Memuat Master POP dan akun SIPOP...</div>
+<div class="notice"><b>Form operasional Gangguan FOC.</b> Laporan dan dokumentasi tersimpan ke Supabase SIPOP. Draft tetap disimpan otomatis di perangkat selama pengisian.</div>
+<section class="card" id="waImportFoc">
+<h2>Insert Laporan dari WA</h2>
+<p class="hint">Tempel transkrip atau resume laporan WhatsApp. SIPOP akan membaca data gangguan dan pengukuran untuk membantu mengisi form FOC. Teks diproses di browser, tidak dikirim ke layanan eksternal.</p>
+<div class="grid">
+<div class="field full"><label for="waFocText">Resume / transkrip WhatsApp</label><textarea id="waFocText" rows="6" placeholder="Contoh: ACTION PEKERJAAN No Insiden 26121104040, GI Marunda - GI Bekasi, OTDR TX 9.268 Km ..."></textarea></div>
+<div class="field full" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="waFocParse">Proses & Periksa</button><button type="button" class="btn" id="waFocClear" style="background:#64748b">Bersihkan</button></div>
+<div class="field full" id="waFocPreview" hidden></div>
+<div class="field full"><button type="button" class="btn" id="waFocApply" hidden>Terapkan ke Form</button></div>
+</div></section>
+<div id="lookupStatus" class="status">Memuat Master POP dan akun SIPOP...</div>
 <form id="focForm" hidden>
 <section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas insiden, lokasi, dan tim pelaksana.</p><div class="grid">
 <div class="field"><label>No. Insiden / Tiket <span class="req">*</span></label><input name="incident_no" required placeholder="Masukkan nomor insiden"></div>
@@ -142,6 +152,66 @@ async function loadTechnicians(){
 function selectedTechnicians(){
  return [...$('#technicianOptions').querySelectorAll('input[name="technician_ids"]:checked')].map(input=>activeTechnicians.find(u=>u.id===input.value)).filter(Boolean);
 }
+
+
+// Import resume WhatsApp untuk FOC. Parsing seluruhnya lokal di browser.
+let waFocParsed=null;
+function parseWaFoc(raw){
+ const text=String(raw||'').replace(/\r/g,'\n').replace(/[\t ]+/g,' ').trim();
+ if(!text)throw new Error('Tempel resume WhatsApp terlebih dahulu.');
+ const pick=(re)=>{const m=text.match(re);return m?String(m[1]||m[0]).trim():'';};
+ const number=pick(/(?:no\.?\s*insiden|nomor\s*insiden|incident\s*(?:no|number)|tiket)\s*[:#-]?\s*([A-Z0-9-]{5,})/i);
+ const route=pick(/((?:GI|POP)\s+[A-Z0-9 ._/-]+?\s*(?:-|–|sampai|hingga|ke)\s*(?:GI|POP)\s+[A-Z0-9 ._/-]+?)(?=,|\.|;|\n|$)/i);
+ const measurement=(label)=>pick(new RegExp('(?:'+label+')\\s*[:=]?\\s*(-?\\d+(?:[.,]\\d+)?)\\s*(dBm|dB|km|m)?','i'));
+ const beforeRx=measurement('OPM\\s*RX\\s*(?:sebelum|before)');
+ const beforeTx=measurement('OPM\\s*TX\\s*(?:sebelum|before)');
+ const afterRx=measurement('OPM\\s*RX\\s*(?:sesudah|after)');
+ const afterTx=measurement('OPM\\s*TX\\s*(?:sesudah|after)');
+ const otdrBeforeRx=measurement('OTDR\\s*RX\\s*(?:sebelum|before)');
+ const otdrBeforeTx=measurement('OTDR\\s*TX\\s*(?:sebelum|before)');
+ const otdrAfterRx=measurement('OTDR\\s*RX\\s*(?:sesudah|after)');
+ const otdrAfterTx=measurement('OTDR\\s*TX\\s*(?:sesudah|after)');
+ const wave=pick(/(?:wavelength|panjang\s*gelombang)\s*[:=]?\s*(1310|1490|1550|1625)/i);
+ const hostname=pick(/(?:hostname|perangkat)\s*[:=]?\s*([A-Z0-9._-]+)/i);
+ const port=pick(/(?:port|odf)\s*[:=]?\s*([A-Z0-9 /._-]+)/i);
+ const fault=/putus|break|kabel.*putus|core.*putus|cut/i.test(text)?'FO Cut / kabel putus':/loss tinggi|redaman|attenuation|spanloss/i.test(text)?'Loss tinggi':/core.*bermasalah/i.test(text)?'Core bermasalah':/konektor|patchcord/i.test(text)?'Konektor / patchcord':/odf/i.test(text)?'ODF bermasalah':/joint closure|\bjc\b/i.test(text)?'Joint Closure bermasalah':'Lainnya';
+ const impact=/down total|down semua|putus total/i.test(text)?'Down total':/intermittent|flapping/i.test(text)?'Intermittent':/degradasi|loss tinggi/i.test(text)?'Degradasi layanan':'';
+ const action=pick(/(?:action\s*(?:pekerjaan|yang dilakukan)?|tindakan(?:\s*perbaikan)?|perbaikan)\s*[:=-]?\s*(.+?)(?=\b(?:hasil|status|kendala|kesimpulan|follow.?up|tindak lanjut)\s*[:=-]|$)/i);
+ const result=pick(/(?:hasil(?:\s*(?:akhir|pengujian))?|kesimpulan|status(?:\s*link|\s*layanan)?)\s*[:=-]?\s*(.+?)(?=\b(?:kendala|follow.?up|tindak lanjut)\s*[:=-]|$)/i);
+ const repair=/splicing|jointing|joint/i.test(action+' '+text)?'Splicing / penyambungan':/ganti kabel|penggantian kabel/i.test(action+' '+text)?'Penggantian kabel':/rerouting|relokasi|penataan jalur/i.test(action+' '+text)?'Rerouting / penataan jalur':/odf|patchcord|konektor/i.test(action+' '+text)?'Perbaikan ODF / konektor':'Penelusuran / lokalisir gangguan';
+ const link=/belum normal|belum up|belum recovery/i.test(result+' '+text)?'Belum normal':/degradasi|loss masih/i.test(result+' '+text)?'Degradasi':/normal|up kembali|recovery|clear/i.test(result+' '+text)?'Normal':'';
+ const service=/down/i.test(result+' '+text)?'Down':/monitoring/i.test(result+' '+text)?'Monitoring':/up kembali|normal|recovery/i.test(result+' '+text)?'Up':'';
+ const status=/selesai|normal|up kembali|recovery|clear/i.test(result+' '+text)?'Selesai':/pending|monitoring|progress/i.test(result+' '+text)?'Progress':'';
+ return {incident_no:number,route,fault_type:fault,impact,fault_location:route,initial_troubleshooting:text,
+ measurement_hostname:hostname,measurement_port:port,before_opm_rx:beforeRx,before_opm_tx:beforeTx,
+ before_otdr_rx:otdrBeforeRx,before_otdr_tx:otdrBeforeTx,after_opm_rx:afterRx,after_opm_tx:afterTx,
+ after_otdr_rx:otdrAfterRx,after_otdr_tx:otdrAfterTx,before_wavelength:wave,before_measure_notes:pick(/(?:OTDR|OPM|power meter)[^\n]*/i),
+ repair_action:repair,repair_detail:action,link_status:link,service_status:service,verification_result:result,
+ work_status:status,work_summary:result||action||text};
+}
+function renderWaFocPreview(data){
+ const labels={incident_no:'No. Insiden',route:'Rute / lokasi',fault_type:'Jenis gangguan',impact:'Dampak',before_opm_rx:'OPM RX sebelum',before_opm_tx:'OPM TX sebelum',before_otdr_rx:'OTDR RX sebelum',before_otdr_tx:'OTDR TX sebelum',after_opm_rx:'OPM RX sesudah',after_opm_tx:'OPM TX sesudah',after_otdr_rx:'OTDR RX sesudah',after_otdr_tx:'OTDR TX sesudah',repair_detail:'Tindakan / detail',verification_result:'Hasil verifikasi'};
+ const rows=Object.entries(labels).map(([key,label])=>'<div style="padding:7px 0;border-bottom:1px solid #e2e8f0"><b>'+esc(label)+'</b><div style="margin-top:3px;white-space:pre-wrap">'+esc(data[key]||'Belum terbaca — periksa atau isi manual')+'</div></div>').join('');
+ $('#waFocPreview').innerHTML='<b>Preview pembacaan</b><p class="field-note">Data kosong tidak akan menimpa isian. Periksa hasil sebelum diterapkan.</p>'+rows;
+ $('#waFocPreview').hidden=false;$('#waFocApply').hidden=false;
+}
+$('#waFocParse').addEventListener('click',()=>{try{waFocParsed=parseWaFoc($('#waFocText').value);renderWaFocPreview(waFocParsed);}catch(err){$('#formStatus').hidden=false;$('#formStatus').textContent=err.message;}});
+$('#waFocApply').addEventListener('click',()=>{
+ if(!waFocParsed)return;
+ const fields=['incident_no','fault_type','impact','fault_location','initial_troubleshooting','measurement_hostname','measurement_port','before_opm_rx','before_opm_tx','before_otdr_rx','before_otdr_tx','after_opm_rx','after_opm_tx','after_otdr_rx','after_otdr_tx','before_wavelength','before_measure_notes','repair_action','repair_detail','link_status','service_status','verification_result','work_status','work_summary'];
+ fields.forEach(name=>{const value=waFocParsed[name],el=$('#focForm').elements[name];if(value&&el)el.value=value;});
+ if(waFocParsed.route){
+  $('#areaInput').value=waFocParsed.route;
+  const first=waFocParsed.route.split(/\s*(?:-|–|sampai|hingga|ke)\s*/i)[0].trim();
+  const match=masterPopRows.find(p=>String(p.nama_pop_lengkap||'').toLowerCase()===first.toLowerCase()||String(p.nama_pop_lengkap||'').toLowerCase().includes(first.toLowerCase()));
+  if(match)chooseMasterPop(match);else chooseExtraPop(first);
+ }
+ queueDraft();
+ $('#formStatus').hidden=false;$('#formStatus').textContent='Data WhatsApp diterapkan. Periksa kembali POP, tanggal, teknisi, status, dan lengkapi foto sebelum menyimpan.';
+ $('#waImportFoc').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('#waFocClear').addEventListener('click',()=>{$('#waFocText').value='';$('#waFocPreview').hidden=true;$('#waFocApply').hidden=true;waFocParsed=null;});
+
 
 async function loadExistingFocReport(id){
  const {data:r,error}=await sb.from('trx_gangguan_foc').select('*').eq('id',id).single();
