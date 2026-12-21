@@ -10,6 +10,7 @@
 @media(max-width:620px){.content{padding:11px}.card{padding:13px}.grid{grid-template-columns:1fr}.full{grid-column:auto}.uploadgrid{grid-template-columns:1fr}.btns{position:sticky;bottom:0;background:#f3f6fb;padding:10px 0 calc(10px + env(safe-area-inset-bottom));z-index:3}.btn{flex:1}.top h1{font-size:20px}}
 
 /* SIPOP Report Harian FOT — refreshed visual layer */
+body:not(.fot-ready) .fot-stepper,body:not(.fot-ready) .fot-progress,body:not(.fot-ready) .fot-summary{display:none}
 .top{padding:18px 16px 22px;background:linear-gradient(118deg,#1e40af 0%,#2563eb 56%,#0ea5e9 100%)}
 .top .wrap{max-width:1100px}
 .toprow{align-items:center}
@@ -360,6 +361,7 @@ async function init(){
   await loadMasterPop();
   await loadTechnicians();
   form.classList.remove('hidden');
+  document.body.classList.add('fot-ready');
   if(editId){await loadExistingReport(editId);}
   else try{await openDraftDb();const restored=await loadDraft();if(!restored){const now=new Date();const local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);form.elements.reported_at.value=local;setDraftIndicator('Draft otomatis aktif. Isian dan foto disimpan di perangkat ini.');}}
   catch(draftError){console.warn('Draft lokal tidak tersedia',draftError);setDraftIndicator('Autosave lokal tidak tersedia pada browser ini: '+draftError.message);}
