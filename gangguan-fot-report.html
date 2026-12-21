@@ -124,8 +124,19 @@ async function main(){
  const actionText=String(report.action_taken||'').trim();
  const configText=String(report.config_change_notes||'').trim();
  const splitLongText=(value,max=1500)=>{
-  const words=String(value||'').split(/\\s+/);const chunks=[];let current='';
-  for(const word of words){if(current&&(current+' '+word).length>max){chunks.push(current);current=word;}else current+=(current?' ':'')+word;}
+  const chunks=[];let current='';
+  const appendLine=line=>{
+   const words=String(line).split(/\\s+/);let part='';
+   for(const word of words){
+    if(part&&(part+' '+word).length>max){current+=(current?'\\n':'')+part;chunks.push(current);current='';part=word;}
+    else part+=(part?' ':'')+word;
+   }
+   if(part)current+=(current?'\\n':'')+part;
+  };
+  String(value||'').split(/\\r?\\n/).forEach(line=>{
+   if((current+'\\n'+line).length>max&&current){chunks.push(current);current='';}
+   appendLine(line);
+  });
   if(current)chunks.push(current);return chunks.length?chunks:['-'];
  };
  const actionChunks=splitLongText(actionText,1500);
