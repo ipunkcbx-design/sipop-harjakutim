@@ -348,7 +348,57 @@ function showLogin(message){
  const button=document.createElement('button');button.type='button';button.className='btn primary';button.style.marginTop='10px';button.textContent='Login dengan Google SIPOP';button.addEventListener('click',loginWithGoogle);
  authStatus.append(text,button);
 }
-async function init(){
+
+// Import resume WhatsApp: parser lokal berbasis pola, tidak mengirim teks ke layanan eksternal.
+let waParsedFields=null;
+function parseWaIncident(raw){
+ const text=String(raw||'').replace(/\\r/g,' ').replace(/[\\t ]+/g,' ').trim();
+ if(!text)throw new Error('Tempel resume WhatsApp terlebih dahulu.');
+ const pick=(re)=>{const m=text.match(re);return m?String(m[1]||m[0]).trim():'';};
+ const incident=pick(/(?:no\\.?\\s*insiden|nomor\\s*insiden|incident\\s*(?:no|number))\\s*[:#-]?\\s*([A-Z0-9-]{6,})/i);
+ const route=pick(/((?:GI|POP)\\s+[A-Z0-9 ._-]+?\\s*(?:-|–|sampai|hingga|ke)\\s*(?:GI|POP)\\s+[A-Z0-9 ._-]+?)(?=,|\\.|;|$)/i);
+ const otdr=pick(/((?:OTDR|OPM|POWER METER)[^,.;\\n]{0,100})/i);
+ const distance=pick(/((?:TX|RX|CORE|PANJANG|JARAK)\\s*[:=]?\\s*\\d+(?:[.,]\\d+)?\\s*(?:km|m|db|dbm)?)/i);
+ const category=/putus|break|kabel.*putus|core.*putus/i.test(text)?'Gangguan FO / Kabel Putus':/loss|redaman|attenuation/i.test(text)?'Redaman Tinggi':/down|los|link/i.test(text)?'Link Down':'Lainnya';
+ const action=pick(/(?:action\\s*(?:pekerjaan|yang dilakukan)?|tindakan|perbaikan)\\s*[:=-]?\\s*(.+?)(?=\\b(?:hasil|status|kendala|kesimpulan)\\s*[:=-]|$)/i);
+ const result=pick(/(?:hasil|kesimpulan|status)\\s*[:=-]?\\s*(.+?)(?=\\b(?:kendala|follow.?up|tindak lanjut)\\s*[:=-]|$)/i);
+ const findings=[otdr,distance].filter(Boolean).join(' | ');
+ return {
+  incident_no:incident,route,category,otdr:findings,
+  symptom_description:text,
+  investigation_checks:findings||'Perlu dilengkapi dari hasil pemeriksaan.',
+  findings_cause:category==='Lainnya'?'':category,
+  action_taken:action||text,
+  verification_result:result,
+  work_status:/selesai|normal|up kembali|recovery/i.test(result+' '+text)?'Selesai':''
+ };
+}
+function renderWaPreview(data){
+ const labels={incident_no:'No. Insiden',route:'Rute / lokasi',category:'Kategori',otdr:'Hasil pengukuran',action_taken:'Tindakan',verification_result:'Hasil akhir'};
+ const rows=Object.entries(labels).map(([key,label])=>'<div style="padding:7px 0;border-bottom:1px solid #e2e8f0"><b>'+label+'</b><div style="margin-top:3px;white-space:pre-wrap">'+escapeWaHtml(data[key]||'Belum terbaca — lengkapi manual')+'</div></div>').join('');
+ $('#waParsePreview').innerHTML='<b>Preview hasil pembacaan</b><p class="field-note">Periksa data berikut. Kolom kosong tidak akan menimpa isian form.</p>'+rows;
+ $('#waParsePreview').classList.remove('hidden');$('#waApplyBtn').classList.remove('hidden');
+}
+function escapeWaHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('#waParseBtn').addEventListener('click',()=>{
+ try{waParsedFields=parseWaIncident($('#waReportText').value);renderWaPreview(waParsedFields);setStatus('Resume berhasil dibaca. Periksa preview sebelum menerapkan.','ok');}
+ catch(err){setStatus(err.message,'error');}
+});
+$('#waApplyBtn').addEventListener('click',()=>{
+ if(!waParsedFields)return;
+ const map={incident_no:'incident_no',fault_category:'category',symptom_description:'symptom_description',investigation_checks:'investigation_checks',findings_cause:'findings_cause',action_taken:'action_taken',verification_result:'verification_result',work_status:'work_status'};
+ Object.entries(map).forEach(([field,key])=>{const value=waParsedFields[key],el=form.elements[field];if(value&&el)el.value=value;});
+ if(waParsedFields.route){form.elements.area.value=waParsedFields.route;}
+ const firstPop=(waParsedFields.route||'').split(/\\s*(?:-|–|sampai|hingga|ke)\\s*/i)[0].trim();
+ if(firstPop){
+  const match=masterPopRows.find(p=>String(p.nama_pop_lengkap||'').toLowerCase()===firstPop.toLowerCase()||String(p.nama_pop_lengkap||'').toLowerCase().includes(firstPop.toLowerCase()));
+  if(match)chooseMasterPop(match);else $('#popSearch').value=firstPop;
+ }
+ scheduleDraftSave();setStatus('Data dari WhatsApp sudah diterapkan. Periksa kembali setiap kolom, pilih POP/teknisi, dan lengkapi foto.','ok');
+ document.getElementById('fotStepper')?.scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('#waClearBtn').addEventListener('click',()=>{$('#waReportText').value='';$('#waParsePreview').classList.add('hidden');$('#waApplyBtn').classList.add('hidden');waParsedFields=null;});
+\nasync function init(){
  try{
   const {data:{session},error}=await sb.auth.getSession();if(error)throw error;
   if(!session?.user?.email){showLogin('Sesi login belum tersedia di domain preview ini. Login Google menggunakan akun yang sudah terdaftar di SIPOP.');return;}
