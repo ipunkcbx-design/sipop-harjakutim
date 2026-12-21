@@ -374,8 +374,8 @@ function parseWaIncident(raw){
  const result=labeled('hasil\\s*akhir|hasil\\s*pekerjaan|kesimpulan|status');
  return {
   incident_no:incident,route,category,otdr:findings,
-  symptom_description:text,
-  investigation_checks:findings||'Perlu dilengkapi dari hasil pemeriksaan.',
+  symptom_description:findings||text,
+  investigation_checks:labeled('pemeriksaan yang dilakukan|investigasi|hasil pengecekan'),
   findings_cause:category==='Lainnya'?'':category,
   action_taken:action,
   verification_result:result,
@@ -389,11 +389,7 @@ function renderWaPreview(data){
  $('#waParsePreview').classList.remove('hidden');$('#waApplyBtn').classList.remove('hidden');
 }
 function escapeWaHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('#waParseBtn').addEventListener('click',()=>{
- try{waParsedFields=parseWaIncident($('#waReportText').value);renderWaPreview(waParsedFields);setStatus('Resume berhasil dibaca. Periksa preview sebelum menerapkan.','ok');}
- catch(err){setStatus(err.message,'error');}
-});
-$('#waApplyBtn').addEventListener('click',()=>{
+function applyWaFieldsToForm(){
  if(!waParsedFields)return;
  const map={incident_no:'incident_no',fault_category:'category',symptom_description:'symptom_description',investigation_checks:'investigation_checks',findings_cause:'findings_cause',action_taken:'action_taken',verification_result:'verification_result',work_status:'work_status'};
  Object.entries(map).forEach(([field,key])=>{const value=waParsedFields[key],el=form.elements[field];if(value&&el)el.value=value;});
@@ -403,9 +399,15 @@ $('#waApplyBtn').addEventListener('click',()=>{
   const match=masterPopRows.find(p=>String(p.nama_pop_lengkap||'').toLowerCase()===firstPop.toLowerCase()||String(p.nama_pop_lengkap||'').toLowerCase().includes(firstPop.toLowerCase()));
   if(match)chooseMasterPop(match);else $('#popSearch').value=firstPop;
  }
- scheduleDraftSave();setStatus('Data dari WhatsApp sudah diterapkan. Periksa kembali setiap kolom, pilih POP/teknisi, dan lengkapi foto.','ok');
+ $('#waParsePreview').classList.add('hidden');$('#waApplyBtn').classList.add('hidden');
+ scheduleDraftSave();setStatus('Data WhatsApp langsung diisikan ke form. Periksa kolom yang terisi, lengkapi yang kosong, lalu simpan.','ok');
  document.getElementById('fotStepper')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#waParseBtn').addEventListener('click',()=>{
+ try{waParsedFields=parseWaIncident($('#waReportText').value);applyWaFieldsToForm();}
+ catch(err){setStatus(err.message,'error');}
 });
+$('#waApplyBtn').addEventListener('click',applyWaFieldsToForm);
 $('#waClearBtn').addEventListener('click',()=>{$('#waReportText').value='';$('#waParsePreview').classList.add('hidden');$('#waApplyBtn').classList.add('hidden');waParsedFields=null;});
 
 async function init(){
