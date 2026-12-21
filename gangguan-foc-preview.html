@@ -171,6 +171,11 @@ function parseWaFoc(raw){
  const otdrBeforeTx=measurement('OTDR\\s*TX\\s*(?:sebelum|before)');
  const otdrAfterRx=measurement('OTDR\\s*RX\\s*(?:sesudah|after)');
  const otdrAfterTx=measurement('OTDR\\s*TX\\s*(?:sesudah|after)');
+ // Bentuk ringkas yang umum di WA: "OTDR TX 9.268 Km".
+ const genericOtdrTx=pick(/OTDR\s*TX\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(km|m)?/i);
+ const genericOtdrRx=pick(/OTDR\s*RX\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(km|m)?/i);
+ const otdrTxValue=otdrBeforeTx||otdrAfterTx||(genericOtdrTx?String(Math.round(parseFloat(genericOtdrTx.replace(',','.'))*(/km/i.test(genericOtdrTx)?1000:1))):'');
+ const otdrRxValue=otdrBeforeRx||otdrAfterRx||(genericOtdrRx?String(Math.round(parseFloat(genericOtdrRx.replace(',','.'))*(/km/i.test(genericOtdrRx)?1000:1))):'');
  const wave=pick(/(?:wavelength|panjang\s*gelombang)\s*[:=]?\s*(1310|1490|1550|1625)/i);
  const hostname=pick(/(?:hostname|perangkat)\s*[:=]?\s*([A-Z0-9._-]+)/i);
  const port=pick(/(?:port|odf)\s*[:=]?\s*([A-Z0-9 /._-]+)/i);
@@ -184,7 +189,7 @@ function parseWaFoc(raw){
  const status=/selesai|normal|up kembali|recovery|clear/i.test(result+' '+text)?'Selesai':/pending|monitoring|progress/i.test(result+' '+text)?'Progress':'';
  return {incident_no:number,route,fault_type:fault,impact,fault_location:route,initial_troubleshooting:text,
  measurement_hostname:hostname,measurement_port:port,before_opm_rx:beforeRx,before_opm_tx:beforeTx,
- before_otdr_rx:otdrBeforeRx,before_otdr_tx:otdrBeforeTx,after_opm_rx:afterRx,after_opm_tx:afterTx,
+ before_otdr_rx:otdrBeforeRx||otdrRxValue,before_otdr_tx:otdrBeforeTx||otdrTxValue,after_opm_rx:afterRx,after_opm_tx:afterTx,
  after_otdr_rx:otdrAfterRx,after_otdr_tx:otdrAfterTx,before_wavelength:wave,before_measure_notes:pick(/(?:OTDR|OPM|power meter)[^\n]*/i),
  repair_action:repair,repair_detail:action,link_status:link,service_status:service,verification_result:result,
  work_status:status,work_summary:result||action||text};
