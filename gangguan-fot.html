@@ -79,7 +79,14 @@ body:not(.fot-ready) .fot-stepper,body:not(.fot-ready) .fot-progress,body:not(.f
 <div class="item"><small>POP / LOKASI</small><b id="sumPop">-</b></div>
 <div class="item"><small>TEKNISI</small><b id="sumTech">-</b></div>
 <div class="item"><small>STATUS</small><b id="sumStatus">Draft</b></div>
-</div><form id="fotForm" class="hidden">
+</div><form id="fotForm" class="hidden"><section class="card" id="waImportFot">
+<h2>Insert Laporan dari WA</h2>
+<p class="hint">Tempel transkrip atau resume WhatsApp. SIPOP membaca nomor insiden, lokasi, kategori, hasil ukur, tindakan, dan hasil akhir. Pemrosesan dilakukan lokal di browser.</p>
+<div class="field full"><label for="waReportText">Resume / transkrip WhatsApp</label><textarea id="waReportText" rows="6" placeholder="Tempel resume laporan WhatsApp di sini..."></textarea></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="btn primary" id="waParseBtn">Proses & Periksa</button><button type="button" class="btn secondary" id="waClearBtn">Bersihkan</button></div>
+<div id="waParsePreview" class="card hidden"></div>
+<button type="button" class="btn primary hidden" id="waApplyBtn">Terapkan ke Form</button>
+</section>
 <section class="card"><h2>1. Identitas laporan</h2><p class="hint">Identitas tiket dan lokasi penanganan.</p><div class="grid">
 <div class="field"><label>No. Insiden / Tiket <span class="required">*</span></label><input name="incident_no" required></div>
 <div class="field"><label>Tanggal & waktu laporan <span class="required">*</span></label><input name="reported_at" type="datetime-local" required></div>
