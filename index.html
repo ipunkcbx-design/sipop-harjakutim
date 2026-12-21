@@ -3932,7 +3932,7 @@ document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementByI
                   <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Resume Pekerjaan<textarea id="harianResume" rows="3" maxlength="6000" placeholder="Hasil akhir, kondisi layanan, dan catatan pekerjaan" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></textarea></label>
                   <label class="block text-xs font-bold text-slate-600">Jam Mulai<input id="harianJamMulai" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
                   <label class="block text-xs font-bold text-slate-600">Jam Selesai<input id="harianJamSelesai" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
-                  <label class="block text-xs font-bold text-slate-600">Status Pekerjaan<select id="harianStatus" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal text-slate-800"><option>On Progress</option><option>Selesai</option><option>Pending</option></select></label>
+                  <label class="block text-xs font-bold text-slate-600">Status Pekerjaan<select id="harianStatus" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal text-slate-800"><option>Belum Selesai</option><option>Selesai</option><option>Monitoring</option></select></label>
                   <label class="block text-xs font-bold text-slate-600">Link Dokumentasi Foto (opsional)<input id="harianFotoUrl" type="text" inputmode="url" maxlength="1000" placeholder="Tempel link atau path dokumentasi foto (opsional)" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
                   <label class="block text-xs font-bold text-slate-600 sm:col-span-2">URL PDF AppSheet (opsional)<input id="harianPdfUrl" type="url" maxlength="2000" placeholder="Tempel link PDF Google Drive" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
                 </div>
@@ -6667,7 +6667,7 @@ function toggleMasterSiteMap(){
       document.getElementById('harianResume').value = value('resume_pekerjaan');
       document.getElementById('harianJamMulai').value = String(value('jam_mulai') || '').slice(0,5);
       document.getElementById('harianJamSelesai').value = String(value('jam_selesai') || '').slice(0,5);
-      document.getElementById('harianStatus').value = value('status_pekerjaan', value('status_akhir', 'On Progress'));
+      document.getElementById('harianStatus').value = value('status_pekerjaan', value('status_akhir', 'Belum Selesai'));
       document.getElementById('harianFotoUrl').value = value('foto_url') || (Array.isArray(row?.dokumentasi_foto?.links) ? row.dokumentasi_foto.links[0] : '');
       document.getElementById('harianPdfUrl').value = value('link_laporan_pdf') || value('pdf_url') || value('link_pdf') || '';
       const options = (appState.data.master_pop || []).map(pop => {
@@ -6928,7 +6928,7 @@ function toggleMasterSiteMap(){
         const normalizedStatus = rawStatusText.trim().toLowerCase();
         const done = normalizedStatus.includes('selesai') || ['closed','done','completed'].includes(normalizedStatus);
         const monitoring = normalizedStatus.includes('monitor');
-        const statusText = monitoring?'MONITORING':(done?'SELESAI':'BELUM SELESAI');
+        const statusText = monitoring?'MONITORING':(done?'SELESAI':'ON PROGRESS');
         const status = escapeHarianCell(statusText);
         const statusClass = done ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : (monitoring?'bg-sky-50 text-sky-700 border-sky-100':'bg-amber-50 text-amber-700 border-amber-100');
         const category = r.__source === 'fot' ? 'Gangguan FOT' : r.__source === 'foc' ? 'Gangguan FOC' : (r.kategori || raw.kategori || 'Report Harian');
