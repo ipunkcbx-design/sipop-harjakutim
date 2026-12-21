@@ -163,13 +163,12 @@ function parseWaFoc(raw){
  const lines=text.split('\n').map(x=>clean(x.replace(/^[-•]\s*/,'').replace(/[_*]/g,''))).filter(Boolean);
  const all=lines.join('\n');
  const getLine=re=>{const x=lines.find(v=>re.test(v));return x?clean(x.replace(re,'')).replace(/^[:：\s]+/,''):'';};
- const section=(title,next)=>{
-  const re=new RegExp('^'+title+'\\s*:?\\s*$','i');
-  const i=lines.findIndex(x=>re.test(x));
+ const section=(prefix,next)=>{
+  const i=lines.findIndex(x=>x.toUpperCase().startsWith(prefix.toUpperCase()));
   if(i<0)return '';
   const out=[];
-  for(let j=i+1;j<lines.length;j++){if(next.some(n=>new RegExp('^'+n,'i').test(lines[j])))break;out.push(lines[j]);}
-  return out.join('\n').trim();
+  for(let j=i+1;j<lines.length;j++){if(next.some(n=>lines[j].toUpperCase().startsWith(n.toUpperCase())))break;out.push(lines[j]);}
+  return out.join('\\n').trim();
  };
  const incidentLine=getLine(/^No\.?\s*Insiden\s*:/i);
  const incident=(incidentLine.match(/[A-Z0-9-]{5,}/ig)||[]).join(', ');
@@ -179,11 +178,11 @@ function parseWaFoc(raw){
  if(dm){const m={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};reportedAt=dm[3]+'-'+m[dm[2].toLowerCase()]+'-'+String(dm[1]).padStart(2,'0')+'T'+String(dm[4]||'00').padStart(2,'0')+':'+(dm[5]||'00');}
  const darkFiber=getLine(/^Dark Fiber\s*:/i);
  const route=getLine(/^(?:📍\s*)?(?:JAGKAN|Rute|Route|Lokasi)\s*:/i);
- const complaint=section('1\.\s*KELUHAN\s*\/\s*ALARM',['2\.\s*HASIL INVESTIGASI','3\.\s*HASIL INVEST','4\.\s*HASIL OPM','5\.\s*TINDAKAN']);
- const inv1=section('2\.\s*HASIL INVESTIGASI[^:]*',['3\.\s*HASIL INVEST','4\.\s*HASIL OPM','5\.\s*TINDAKAN']);
- const inv2=section('3\.\s*HASIL INVEST[^:]*',['4\.\s*HASIL OPM','5\.\s*TINDAKAN']);
- const opm=section('4\.\s*HASIL OPM',['5\.\s*TINDAKAN']);
- const action=section('5\.\s*TINDAKAN\s*&\s*STATUS',['TIM OSP','NAMA TIM']);
+ const complaint=section('1. KELUHAN / ALARM',['2. HASIL INVESTIGASI','3. HASIL INVEST','4. HASIL OPM','5. TINDAKAN']);
+ const inv1=section('2. HASIL INVESTIGASI',['3. HASIL INVEST','4. HASIL OPM','5. TINDAKAN']);
+ const inv2=section('3. HASIL INVEST',['4. HASIL OPM','5. TINDAKAN']);
+ const opm=section('4. HASIL OPM',['5. TINDAKAN']);
+ const action=section('5. TINDAKAN & STATUS',['TIM OSP','NAMA TIM']);
  const teamLine=lines.find(x=>/^NAMA TIM\s*:/i.test(x));
  const teamNames=teamLine?clean(teamLine.replace(/^NAMA TIM\s*:/i,'')).split(/,| dan /i).map(clean):[];
  const distance=(label)=>{const m=all.match(new RegExp(label+'\\s*:\\s*([\\d.,]+)\\s*(km|m)?','i'));if(!m)return '';const n=parseFloat(m[1].replace(/\./g,'').replace(',','.'));return String(Math.round(n/(!m[2]||m[2].toLowerCase()==='km'?1:1000)*1000));};
