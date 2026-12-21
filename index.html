@@ -7299,7 +7299,7 @@ function toggleMasterSiteMap(){
           sb.from('master_pop').select('*').order('kode_pop', { ascending: true }).limit(2500),
           sb.from('trx_form_bb').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_report_harian').select('*').order('id', { ascending: false }).limit(1500),
-          sb.from('trx_gangguan_fot').select('id,incident_no,reported_at,pop_name,technician_name,device_type,hostname,fault_category,action_taken,work_status,created_at').order('reported_at', { ascending: false }).limit(1500),
+          sb.from('trx_gangguan_fot').select('id,incident_no,reported_at,pop_name,technician_name,device_type,hostname,fault_category,action_taken,work_status,service_identity,created_at').order('reported_at', { ascending: false }).limit(1500),
           sb.from('trx_gangguan_foc').select('id,incident_no,reported_at,pop_name,area,technicians,fault_type,impact,fault_location,repair_action,repair_detail,work_status,work_summary,follow_up,created_at').order('reported_at', { ascending: false }).limit(1500),
           sb.from('trx_uji_kapasitas').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_temuan').select('*').order('id', { ascending: false }).limit(1500),
