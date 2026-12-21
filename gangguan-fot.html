@@ -3,35 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SIPOP — Gangguan FOT</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-(function(){
- const sections=[...document.querySelectorAll('#fotForm>section.card')];
- const nav=document.getElementById('fotStepper');
- const progress=document.getElementById('fotProgress');
- const names=['incident_no','popSearch','work_status'];
- function go(n){
-  const idx=Math.max(1,Math.min(7,n))-1;
-  nav.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===idx);b.classList.toggle('done',i<idx)});
-  progress.style.width=((idx+1)/7*100)+'%';
-  if(sections[idx])sections[idx].scrollIntoView({behavior:'smooth',block:'start'});
- }
- nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>go(Number(b.dataset.step))));
- document.addEventListener('click',e=>{if(e.target.closest('#fotForm .card h2')){const s=e.target.closest('section.card');const i=sections.indexOf(s);if(i>=0)go(i+1)}});
- const get=n=>document.querySelector('#fotForm [name="'+n+'"]')?.value?.trim()||'-';
- const update=()=>{
-  document.getElementById('sumIncident').textContent=get('incident_no');
-  document.getElementById('sumPop').textContent=document.getElementById('popSearch')?.value||'-';
-  document.getElementById('sumTech').textContent=[...document.querySelectorAll('#technicianOptions input:checked')].map(x=>x.nextElementSibling?.textContent||'').filter(Boolean).join(', ')||'-';
-  document.getElementById('sumStatus').textContent=get('work_status')==='-'?'Draft':get('work_status');
- };
- document.getElementById('fotForm').addEventListener('input',update);
- document.getElementById('fotForm').addEventListener('change',update);
- update();
- const observer=new IntersectionObserver(entries=>{const visible=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible)go(sections.indexOf(visible.target)+1)},{rootMargin:'-15% 0px -65% 0px',threshold:[0,.2,.5]});
- sections.forEach(s=>observer.observe(s));
-})();
-
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.top{position:relative;overflow:hidden;background:linear-gradient(118deg,#062d50 0%,#075985 58%,#087eb5 100%);color:white;padding:22px 16px 20px;isolation:isolate}.top:before,.top:after{content:"";position:absolute;z-index:-1;border:1px solid #ffffff20;border-radius:50%;pointer-events:none}.top:before{width:260px;height:260px;right:-76px;top:-132px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06}.top:after{width:145px;height:145px;right:42px;bottom:-112px;background:#38bdf812}.wrap{max-width:900px;margin:auto}.toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;position:relative}.brandline{display:flex;align-items:center;gap:9px;margin-bottom:13px}.brandmark{width:34px;height:34px;border-radius:10px;background:#ffffff18;border:1px solid #ffffff45;display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 #ffffff30}.brandmark svg{width:21px;height:21px}.brandtext{font-size:10px;letter-spacing:.14em;font-weight:800;opacity:.9}.top h1{font-size:23px;line-height:1.18;margin:0 0 7px}.top p{font-size:13px;line-height:1.45;color:#dbeafe;margin:0;max-width:430px}.top a{color:white;text-decoration:none;font-size:12px;line-height:1.35;border:1px solid #ffffff66;background:#ffffff10;border-radius:10px;padding:10px 12px;max-width:145px;flex:none}.top a:active{background:#ffffff25}.content{max-width:900px;margin:auto;padding:15px}.notice{padding:11px 13px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:12px;line-height:1.5;margin-bottom:13px}.card{background:white;border:1px solid #e1e8f0;border-radius:15px;padding:16px;margin-bottom:12px}.card h2{font-size:15px;margin:0 0 4px}.hint{font-size:12px;color:#64748b;margin:0 0 14px;line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0}.full{grid-column:1/-1}label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:6px}input,select,textarea{width:100%;border:1px solid #d6dfeb;border-radius:9px;padding:11px 12px;font:inherit;font-size:13px;background:#fff;color:#172033}textarea{min-height:80px;resize:vertical}.sub{margin-top:12px;background:#f8fafc;border:1px solid #e5ebf2;border-radius:11px;padding:12px}.uploadgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.upload{padding:11px;border:1px dashed #b7c5d6;border-radius:10px;background:#fbfdff}.upload b{font-size:12px}.upload small{display:block;font-size:11px;color:#64748b;margin:5px 0 8px}.upload input[type=file]{font-size:11px;padding:8px}.upload input[type=text]{margin-top:8px}.btns{display:flex;gap:9px;justify-content:flex-end;padding:6px 0 25px}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:700;font-size:13px;cursor:pointer}.primary{background:#0877bd;color:white}.secondary{background:#e8eef5;color:#334155}.status{background:#f1f5f9;color:#334155;padding:11px;border-radius:10px;font-size:12px;margin:10px 0}.status.error{background:#fef2f2;color:#991b1b}.status.ok{background:#ecfdf5;color:#065f46}.hidden{display:none!important}.preview{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.preview img{width:76px;height:76px;object-fit:cover;border-radius:7px}.photo-item{width:112px;border:1px solid #d6dfeb;border-radius:9px;padding:5px;background:#fff}.photo-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;color:#475569;margin:4px 0}.photo-actions{display:flex;gap:4px}.photo-actions button{flex:1;border:0;border-radius:6px;padding:6px 3px;font-size:11px;font-weight:700;background:#e7eff8;color:#174a78}.photo-actions .remove-photo{background:#fee2e2;color:#991b1b}.add-photo{margin-top:9px;border:1px dashed #8aa5c2;border-radius:9px;background:#f0f6ff;color:#174a78;padding:9px 13px;font-weight:700}.required{color:#dc2626}.multi-list{border:1px solid #d6dfeb;border-radius:9px;padding:9px;max-height:220px;overflow:auto;background:#fff}.multi-option{display:flex;align-items:center;gap:9px;padding:8px 4px;font-size:13px;border-bottom:1px solid #eef2f7}.multi-option:last-child{border:0}.multi-option input{width:auto;margin:0}.field-note{font-size:11px;color:#64748b;margin-top:5px}.location-extra{margin-top:8px}.search-results{border:1px solid #d6dfeb;border-radius:10px;background:#fff;max-height:240px;overflow:auto;margin-top:5px;box-shadow:0 6px 16px #0f172a12}.search-result{display:block;width:100%;border:0;border-bottom:1px solid #eef2f7;background:#fff;text-align:left;padding:11px 12px;font:inherit;font-size:13px;color:#172033}.search-result:last-child{border-bottom:0}.search-result:active{background:#eff6ff}.search-meta{display:block;font-size:11px;color:#64748b;margin-top:3px}
@@ -50,8 +22,7 @@
 #fotForm{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 #fotForm>section.card{border:1px solid #e8eef6;border-radius:16px;padding:19px;margin-bottom:14px;box-shadow:0 3px 14px rgba(15,23,42,.045);scroll-margin-top:92px}
 #fotForm>section.card h2{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:850;margin-bottom:5px}
-#fotForm>section.card h2:before{content:counter(fotstep);counter-increment:fotstep;display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:#2563eb;color:#fff;font-size:13px}
-#fotForm{counter-reset:fotstep}
+#fotForm>section.card h2{color:#172033}
 #fotForm .hint{margin:0 0 15px 39px}
 #fotForm label{font-size:12px;font-weight:750;color:#334155}
 #fotForm input:not([type=checkbox]):not([type=file]),#fotForm select,#fotForm textarea{border:1px solid #e2e8f0;border-radius:11px;padding:12px 13px;font-size:13px;min-height:43px}
@@ -548,5 +519,30 @@ form.addEventListener('reset',()=>{
 });
 
 init();
+
+ const sections=[...document.querySelectorAll('#fotForm>section.card')];
+ const nav=document.getElementById('fotStepper');
+ const progress=document.getElementById('fotProgress');
+ const names=['incident_no','popSearch','work_status'];
+ function go(n){
+  const idx=Math.max(1,Math.min(7,n))-1;
+  nav.querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('active',i===idx);b.classList.toggle('done',i<idx)});
+  progress.style.width=((idx+1)/7*100)+'%';
+  if(sections[idx])sections[idx].scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ nav.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>go(Number(b.dataset.step))));
+ document.addEventListener('click',e=>{if(e.target.closest('#fotForm .card h2')){const s=e.target.closest('section.card');const i=sections.indexOf(s);if(i>=0)go(i+1)}});
+ const get=n=>document.querySelector('#fotForm [name="'+n+'"]')?.value?.trim()||'-';
+ const update=()=>{
+  document.getElementById('sumIncident').textContent=get('incident_no');
+  document.getElementById('sumPop').textContent=document.getElementById('popSearch')?.value||'-';
+  document.getElementById('sumTech').textContent=[...document.querySelectorAll('#technicianOptions input:checked')].map(x=>x.nextElementSibling?.textContent||'').filter(Boolean).join(', ')||'-';
+  document.getElementById('sumStatus').textContent=get('work_status')==='-'?'Draft':get('work_status');
+ };
+ document.getElementById('fotForm').addEventListener('input',update);
+ document.getElementById('fotForm').addEventListener('change',update);
+ update();
+ const observer=new IntersectionObserver(entries=>{const visible=entries.filter(x=>x.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];if(visible)go(sections.indexOf(visible.target)+1)},{rootMargin:'-15% 0px -65% 0px',threshold:[0,.2,.5]});
+ sections.forEach(s=>observer.observe(s));
 </script>
 </body></html>
