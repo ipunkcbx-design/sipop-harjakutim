@@ -15,7 +15,7 @@ const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const date=v=>v?new Date(v).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}):'—';
 function render(){
  const q=$('#search').value.trim().toLowerCase(),period=$('#period').value;
- const found=rows.filter(r=>(!period||String(r.reported_at||'').slice(0,7)===period)&&(!q||[r.incident_no,r.service_identity,r.pop_name,r.technicians,r.fault_type,r.hostname].join(' ').toLowerCase().includes(q)));
+ const found=rows.filter(r=>(!period||String(r.reported_at||'').slice(0,7)===period)&&(!q||[r.incident_no,r.pop_name,r.technicians,r.fault_type,r.fault_location].join(' ').toLowerCase().includes(q)));
  $('#list').innerHTML=found.length?found.map(r=>'<article class="item"><div><h3>'+esc(r.incident_no)+' · '+esc(r.fault_type||'Gangguan FOC')+'</h3><div class="meta">'+date(r.reported_at)+' · '+esc(r.pop_name)+' · '+esc(r.technicians)+'<br>'+esc(r.fault_type)+' / '+esc(r.fault_location||'—')+' · Status: '+esc(r.work_status)+'</div></div><div class="actions"><a class="secondary" href="gangguan-foc-preview.html?id='+encodeURIComponent(r.id)+'">Edit Laporan</a><a href="gangguan-foc-report.html?id='+encodeURIComponent(r.id)+'&v=20261214-fot-pdf-name-fix'" target="_blank" rel="noopener">Buka / Unduh PDF</a>'+(isAdmin?'<button type="button" class="delete" data-delete="'+esc(r.id)+'">Hapus</button>':'')+'</div></article>').join(''):'<div class="empty">Belum ada laporan yang cocok dengan pencarian.</div>';
 }
 async function load(){
@@ -30,7 +30,7 @@ async function load(){
 async function deleteReport(id){
  if(!isAdmin)return;
  const row=rows.find(r=>r.id===id);if(!row)return;
- if(!confirm('Hapus permanen laporan '+row.incident_no+' · '+(row.service_identity||'tanpa SID')+' beserta seluruh foto dokumentasinya? Tindakan ini tidak dapat dibatalkan.'))return;
+ if(!confirm('Hapus permanen laporan '+row.incident_no+' · '+(row.fault_type||'Gangguan FOC')+' beserta seluruh foto dokumentasinya? Tindakan ini tidak dapat dibatalkan.'))return;
  const status=$('#status');status.textContent='Menghapus foto dan laporan...';
  try{
   const {data:docs,error:readError}=await sb.from('trx_gangguan_foc_dokumentasi').select('file_path').eq('report_id',id);if(readError)throw readError;
