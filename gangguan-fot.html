@@ -362,7 +362,7 @@ function parseWaIncident(raw){
  const source=String(raw||'').replace(/\r/g,'').trim();
  if(!source)throw new Error('Tempel resume WhatsApp terlebih dahulu.');
  const clean=s=>String(s||'').replace(/^[_*\s]+|[_*\s]+$/g,'').trim();
- const lines=source.split('\\n').map(x=>clean(x.replace(/^[-•]\\s*/, '').replace(/[_*]/g,''))).filter(Boolean);
+ const lines=source.split('\n').map(x=>clean(x.replace(/^[-•]\s*/, '').replace(/[_*]/g,''))).filter(Boolean);
  const all=lines.join('\n');
  const getLine=(re)=>{const line=lines.find(x=>re.test(x));return line?clean(line.replace(re,'')).replace(/^[:：\s]+/,''):'';};
  const section=(title,nextTitles)=>{
