@@ -172,10 +172,11 @@ function parseWaFoc(raw){
  const otdrAfterRx=measurement('OTDR\\s*RX\\s*(?:sesudah|after)');
  const otdrAfterTx=measurement('OTDR\\s*TX\\s*(?:sesudah|after)');
  // Bentuk ringkas yang umum di WA: "OTDR TX 9.268 Km".
- const genericOtdrTx=pick(/OTDR\s*TX\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(km|m)?/i);
- const genericOtdrRx=pick(/OTDR\s*RX\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*(km|m)?/i);
- const otdrTxValue=otdrBeforeTx||otdrAfterTx||(genericOtdrTx?String(Math.round(parseFloat((genericOtdrTx.match(/\\d+(?:[.,]\\d+)?/)||['0'])[0].replace(',','.'))*(/km/i.test(genericOtdrTx)?1000:1))):'');
- const otdrRxValue=otdrBeforeRx||otdrAfterRx||(genericOtdrRx?String(Math.round(parseFloat((genericOtdrRx.match(/\\d+(?:[.,]\\d+)?/)||['0'])[0].replace(',','.'))*(/km/i.test(genericOtdrRx)?1000:1))):'');
+ const genericOtdrTx=pick(/OTDR\s*TX\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:km|m)?/i);
+ const genericOtdrRx=pick(/OTDR\s*RX\s*[:=]?\s*\d+(?:[.,]\d+)?\s*(?:km|m)?/i);
+ const genericDistance=(value)=>{const n=(String(value||'').match(/\d+(?:[.,]\d+)?/)||[''])[0];return n?String(Math.round(parseFloat(n.replace(',','.'))*(/km/i.test(value)?1000:1))):'';};
+ const otdrTxValue=otdrBeforeTx||otdrAfterTx||genericDistance(genericOtdrTx);
+ const otdrRxValue=otdrBeforeRx||otdrAfterRx||genericDistance(genericOtdrRx);
  const wave=pick(/(?:wavelength|panjang\s*gelombang)\s*[:=]?\s*(1310|1490|1550|1625)/i);
  const hostname=pick(/(?:hostname|perangkat)\s*[:=]?\s*([A-Z0-9._-]+)/i);
  const port=pick(/(?:port|odf)\s*[:=]?\s*([A-Z0-9 /._-]+)/i);
