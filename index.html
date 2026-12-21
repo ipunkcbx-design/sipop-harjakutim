@@ -6898,7 +6898,7 @@ function toggleMasterSiteMap(){
       const getHarianStatus = row => {
         const value=String(row.status_akhir||row.status_pekerjaan||row.raw_payload?.status_pekerjaan||'').trim().toLowerCase();
         if(value.includes('monitor'))return 'MONITORING';
-        if(value.includes('selesai')||['closed','done','completed'].includes(value))return 'DONE';
+        if((value.includes('selesai')&&!value.includes('belum selesai'))||['closed','done','completed'].includes(value))return 'DONE';
         return 'PROGRESS';
       };
       const rows = harianStatusFilter === 'ALL' ? searchedRows : searchedRows.filter(r => getHarianStatus(r)===harianStatusFilter);
@@ -6926,7 +6926,7 @@ function toggleMasterSiteMap(){
         const editHref = r.__source === 'fot' ? 'gangguan-fot.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-preview.html?id=' + encodeURIComponent(r.id) : 'javascript:void(0)';
         const rawStatusText = String(r.status_akhir||r.status_pekerjaan||r.raw_payload?.status_pekerjaan||'Belum selesai');
         const normalizedStatus = rawStatusText.trim().toLowerCase();
-        const done = normalizedStatus.includes('selesai') || ['closed','done','completed'].includes(normalizedStatus);
+        const done = (normalizedStatus.includes('selesai')&&!normalizedStatus.includes('belum selesai')) || ['closed','done','completed'].includes(normalizedStatus);
         const monitoring = normalizedStatus.includes('monitor');
         const statusText = monitoring?'MONITORING':(done?'SELESAI':'ON PROGRESS');
         const status = escapeHarianCell(statusText);
