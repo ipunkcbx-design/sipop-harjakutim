@@ -3034,11 +3034,16 @@
                 <div class="overflow-x-auto"><table class="w-full min-w-[760px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Nomor WO</th><th class="p-2">Kode POP</th><th class="p-2">Jumlah Record</th><th class="p-2">Tanggal Pelaksanaan</th><th class="p-2">Keterangan</th></tr></thead><tbody id="pmWoAnomalyRows" class="divide-y"></tbody></table></div>
                 <p class="text-[11px] text-slate-500">Status anomali hanya untuk pemeriksaan admin. SIPOP tidak otomatis menghapus, menggabungkan, atau mengubah laporan Form BB.</p>
               </div>
-              <div id="pmReconciliationPanel" class="hidden bg-white border border-sky-200 rounded-2xl p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-bold text-slate-900">Rekonsiliasi Arsip Form BB ↔ Histori PM</h2><p class="text-xs text-slate-500">Pemeriksaan kandidat berdasarkan Kode POP + tanggal realisasi/plan. Hanya baca data; tidak mengubah atau menghubungkan record.</p></div><span id="pmReconciliationCount" class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold">Memeriksa...</span></div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="pmReconciliationSummary"></div>
-                <div class="overflow-x-auto"><table class="w-full min-w-[900px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">ID Form BB</th><th class="p-2">Tanggal Laporan</th><th class="p-2">No. WO</th><th class="p-2">POP</th><th class="p-2">Teknisi</th><th class="p-2">Kandidat Histori</th><th class="p-2">Tanggal Plan / Real</th><th class="p-2">Hasil Audit</th><th class="p-2">Konfirmasi Admin</th></tr></thead><tbody id="pmReconciliationRows" class="divide-y"></tbody></table></div>
-                <p class="text-[11px] text-slate-500">Kandidat satu-ke-satu tetap perlu pemeriksaan Admin sebelum ditautkan. Laporan ganda dan yang tidak memiliki kandidat tidak akan ditautkan otomatis.</p>
+              <div id="pmReconciliationPanel" class="hidden bg-white border border-slate-200 rounded-2xl p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3"><div class="min-w-0"><div class="text-[10px] font-bold uppercase tracking-wider text-sky-700 mb-1">Khusus Admin • Audit Arsip</div><h2 class="font-bold text-slate-900">Audit Kesesuaian Form BB &amp; Histori PM</h2><p class="text-xs text-slate-600 mt-1">Memeriksa apakah laporan Form BB memiliki catatan PM yang mungkin sesuai. Ini alat pemeriksaan data lama, bukan daftar pekerjaan PM.</p></div><div class="flex flex-wrap items-center gap-2"><span id="pmReconciliationCount" class="px-3 py-2 rounded-xl bg-sky-50 text-sky-800 text-xs font-bold">Memeriksa...</span><button id="pmReconciliationToggle" type="button" aria-expanded="false" onclick="togglePmReconciliationDetails()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">Lihat rincian audit</button></div></div>
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><b>Perhatian:</b> “Kandidat 1:1” hanya berarti sistem menemukan satu calon berdasarkan Kode POP dan tanggal Plan/Real. Belum berarti laporan sudah terhubung atau pasangan sudah benar. Periksa Nomor WO dan identitas POP sebelum tindakan konfirmasi. Tidak ada data yang diubah oleh pemeriksaan ini.</div>
+                <div id="pmReconciliationDetails" class="hidden space-y-3">
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="pmReconciliationSummary"></div>
+                  <p class="text-[11px] text-slate-500">Arti status: <b class="text-emerald-700">Calon unik</b> = satu calon histori dan tidak dipakai laporan lain; <b class="text-amber-700">Perlu cek</b> = calon lebih dari satu atau dipakai bersama; <b class="text-rose-700">Belum ditemukan calon</b> = tidak ditemukan calon dengan aturan saat ini.</p>
+                  <div class="text-[11px] text-slate-500">Geser tabel ke samping untuk melihat semua kolom pada layar HP.</div>
+                  <div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full min-w-[900px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">ID Form BB</th><th class="p-2">Tanggal Laporan</th><th class="p-2">No. WO</th><th class="p-2">Kode POP</th><th class="p-2">Teknisi</th><th class="p-2">Calon Histori PM</th><th class="p-2">Plan / Real Histori</th><th class="p-2">Hasil Pemeriksaan</th><th class="p-2">Status Review Admin</th></tr></thead><tbody id="pmReconciliationRows" class="divide-y"></tbody></table></div>
+                  <p class="text-[11px] text-slate-500">SIPOP tidak menghubungkan atau mengubah laporan secara otomatis. Konfirmasi hanya dilakukan setelah Admin memeriksa kecocokan record.</p>
+                </div>
               </div>
               <div class="bg-white border rounded-2xl p-4"><div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3"><div><h2 class="font-bold">Detail Histori / Jadwal PM</h2><span id="pmDetailCount" class="text-xs text-slate-500"></span></div><label class="flex items-center gap-2 text-xs font-semibold text-slate-600">Bulan Plan PM<select id="pmDetailMonthFilter" onchange="renderPmDetailRows()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="ALL">Semua Bulan</option><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option></select></label></div><div class="overflow-x-auto"><table class="w-full min-w-[850px] text-left text-xs"><thead class="bg-slate-50"><tr><th class="p-2">Plan PM</th><th class="p-2">Nomor WO</th><th class="p-2">Nama POP</th><th class="p-2">Area</th><th class="p-2">Real PM</th><th class="p-2">Status Pekerjaan</th><th class="p-2">Laporan</th><th class="p-2 pm-admin-action-col">Aksi</th></tr></thead><tbody id="pmDetailRows" class="divide-y"></tbody></table></div></div>
             </div>
@@ -5837,6 +5842,15 @@ WHERE tanggal_open IS NULL;</pre>
       renderPmReconciliation();
       showToast('Pasangan histori berhasil dikonfirmasi');
     }
+    function togglePmReconciliationDetails(){
+      const details=document.getElementById('pmReconciliationDetails');
+      const button=document.getElementById('pmReconciliationToggle');
+      if(!details||!button)return;
+      const opening=details.classList.contains('hidden');
+      details.classList.toggle('hidden',!opening);
+      button.setAttribute('aria-expanded',String(opening));
+      button.textContent=opening?'Tutup rincian audit':'Lihat rincian audit';
+    }
     function renderPmReconciliation(){
       const panel=document.getElementById('pmReconciliationPanel');
       if(!panel)return;
@@ -5868,19 +5882,19 @@ WHERE tanggal_open IS NULL;</pre>
       const summary=document.getElementById('pmReconciliationSummary');
       if(summary)summary.innerHTML=[
         ['Arsip diperiksa',reports.length,'bg-slate-50 text-slate-800'],
-        ['Kandidat 1:1',unique,'bg-emerald-50 text-emerald-700'],
-        ['Perlu pemeriksaan',ambiguous,'bg-amber-50 text-amber-700'],
-        ['Belum ada pasangan',unmatched,'bg-rose-50 text-rose-700']
+        ['Calon unik (belum tertaut)',unique,'bg-emerald-50 text-emerald-700'],
+        ['Perlu cek / ganda',ambiguous,'bg-amber-50 text-amber-700'],
+        ['Belum ditemukan calon',unmatched,'bg-rose-50 text-rose-700']
       ].map(x=>'<div class="rounded-xl p-3 '+x[2]+'"><div class="text-[10px] font-semibold">'+x[0]+'</div><div class="text-xl font-extrabold">'+x[1]+'</div></div>').join('');
       const count=document.getElementById('pmReconciliationCount');
-      if(count)count.textContent=unique+' kandidat 1:1 • '+(ambiguous+unmatched)+' perlu ditinjau';
+      if(count)count.textContent=unique+' calon unik • '+(ambiguous+unmatched)+' perlu ditinjau';
       const sorted=candidates.sort((a,b)=>(b.reportDate||'').localeCompare(a.reportDate||'')||Number(b.r.id)-Number(a.r.id));
       const body=document.getElementById('pmReconciliationRows');
       if(body)body.innerHTML=sorted.map(x=>{
         const r=x.r,match=x.matches.length===1?x.matches[0]:null;
         const shared=match&&(historyUse[match.pm_history_id]||0)>1;
         const safe=!!match&&!shared;
-        const label=safe?'KANDIDAT 1:1':(x.matches.length?'PERLU CEK / GANDA':'BELUM ADA PASANGAN');
+        const label=safe?'CALON UNIK • BELUM TERTAUT':(x.matches.length?'PERLU CEK / GANDA':'BELUM ADA CALON');
         const cls=safe?'text-emerald-700 bg-emerald-50':(x.matches.length?'text-amber-700 bg-amber-50':'text-rose-700 bg-rose-50');
         const historyLabel=match?(String(match.pm_history_id||'')+' • '+String(match.nama_pop||match.kode_pop||'')):(x.matches.length?x.matches.length+' kandidat':'-');
         const dates=match?String(match.plan_pm||'-')+' / '+String(match.real_pm||'-'):'-';
