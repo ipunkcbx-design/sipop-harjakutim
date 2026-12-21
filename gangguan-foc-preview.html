@@ -208,9 +208,9 @@ function renderWaFocPreview(data){
  $('#waFocPreview').innerHTML='<b>Preview pembacaan</b><p class="field-note">Data kosong tidak akan menimpa isian. Periksa hasil sebelum diterapkan.</p>'+rows;
  $('#waFocPreview').hidden=false;$('#waFocApply').hidden=false;
 }
-$('#waFocParse').addEventListener('click',()=>{try{waFocParsed=parseWaFoc($('#waFocText').value);renderWaFocPreview(waFocParsed);}catch(err){$('#formStatus').hidden=false;$('#formStatus').textContent=err.message;}});
-$('#waFocApply').addEventListener('click',()=>{
+function applyWaFocParsed(){
  if(!waFocParsed)return;
+
  const fields=['incident_no','reported_at','fault_type','impact','fault_location','initial_troubleshooting','measurement_hostname','measurement_port','before_opm_rx','before_opm_tx','before_otdr_rx','before_otdr_tx','after_opm_rx','after_opm_tx','after_otdr_rx','after_otdr_tx','before_wavelength','before_measure_notes','repair_action','repair_detail','link_status','service_status','verification_result','work_status','work_summary','follow_up'];
  fields.forEach(name=>{const value=waFocParsed[name],el=$('#focForm').elements[name];if(value&&el)el.value=value;});
  waFocParsed._team_names?.forEach(name=>{const person=activeTechnicians.find(p=>p.display_name.toLowerCase()===name.toLowerCase()||p.display_name.toLowerCase().includes(name.toLowerCase()));if(person){const cb=$('#technicianOptions').querySelector('input[value="'+CSS.escape(person.id)+'"]');if(cb)cb.checked=true;}});
@@ -224,7 +224,17 @@ $('#waFocApply').addEventListener('click',()=>{
  queueDraft();
  $('#formStatus').hidden=false;$('#formStatus').textContent='Data WhatsApp diterapkan. Periksa kembali POP, tanggal, teknisi, status, dan lengkapi foto sebelum menyimpan.';
  $('#waImportFoc').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#waFocParse').addEventListener('click',()=>{
+ try{
+  waFocParsed=parseWaFoc($('#waFocText').value);
+  renderWaFocPreview(waFocParsed);
+  applyWaFocParsed();
+  $('#formStatus').hidden=false;
+  $('#formStatus').textContent='Data WA langsung dimasukkan ke field Form FOC. Periksa hasilnya; data belum disimpan.';
+ }catch(err){$('#formStatus').hidden=false;$('#formStatus').textContent=err.message;}
 });
+$('#waFocApply').addEventListener('click',applyWaFocParsed);
 $('#waFocClear').addEventListener('click',()=>{$('#waFocText').value='';$('#waFocPreview').hidden=true;$('#waFocApply').hidden=true;waFocParsed=null;});
 
 
