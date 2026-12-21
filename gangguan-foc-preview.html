@@ -217,6 +217,7 @@ $('#waFocApply').addEventListener('click',()=>{
   const first=waFocParsed.route.split(/\s*(?:-|–|sampai|hingga|ke)\s*/i)[0].trim();
   const match=masterPopRows.find(p=>String(p.nama_pop_lengkap||'').toLowerCase()===first.toLowerCase()||String(p.nama_pop_lengkap||'').toLowerCase().includes(first.toLowerCase()));
   if(match)chooseMasterPop(match);else chooseExtraPop(first);
+  $('#areaInput').value=waFocParsed.route;
  }
  queueDraft();
  $('#formStatus').hidden=false;$('#formStatus').textContent='Data WhatsApp diterapkan. Periksa kembali POP, tanggal, teknisi, status, dan lengkapi foto sebelum menyimpan.';
