@@ -2667,7 +2667,7 @@
 #view-harian .harian-filter{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid #e2e8f0;border-radius:999px;background:#f8fafc;color:#475569;font-size:12px;font-weight:750}
 #view-harian .harian-filter.active{background:#155bd6;border-color:#155bd6;color:#fff;box-shadow:0 3px 9px #155bd633}
 #view-harian .filter-dot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
-#view-harian .filter-dot.done{background:#22c55e}#view-harian .filter-dot.pending{background:#ef4444}#view-harian .filter-dot.progress{background:#f59e0b}
+#view-harian .filter-dot.done{background:#22c55e}#view-harian .filter-dot.pending{background:#ef4444}#view-harian .filter-dot.progress{background:#f59e0b}#view-harian .filter-dot.monitoring{background:#0ea5e9}
 #view-harian #harianMobileCards{padding:12px;gap:12px;background:#f8fafc}
 #view-harian #harianMobileCards article{border-radius:17px!important;border-color:#e2e8f0!important;box-shadow:0 4px 14px rgba(15,23,42,.055)!important;padding:15px!important}
 #view-harian #harianMobileCards article a,#view-harian #harianMobileCards article button{min-height:40px}
@@ -3869,11 +3869,11 @@ document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementByI
               </div>
             </div>
 
-            <div id="harianSummaryCards" class="grid grid-cols-2 xl:grid-cols-4 gap-3">
+            <div id="harianSummaryCards" class="grid grid-cols-2 xl:grid-cols-3 gap-3">
               <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Total Laporan</div><div id="harianStatTotal" class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">0</div><div class="mt-1 text-[10px] text-slate-400">Seluruh aktivitas</div></div>
               <div class="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 shadow-sm"><div class="text-[11px] font-bold uppercase tracking-wide text-emerald-700">Selesai</div><div id="harianStatDone" class="mt-2 text-2xl font-extrabold text-emerald-700 tabular-nums">0</div><div class="mt-1 text-[10px] text-emerald-600">Pekerjaan selesai</div></div>
-              <div class="rounded-2xl border border-amber-100 bg-amber-50/60 p-4 shadow-sm"><div class="text-[11px] font-bold uppercase tracking-wide text-amber-700">On Progress</div><div id="harianStatProgress" class="mt-2 text-2xl font-extrabold text-amber-700 tabular-nums">0</div><div class="mt-1 text-[10px] text-amber-600">Sedang dikerjakan</div></div>
-              <div class="rounded-2xl border border-rose-100 bg-rose-50/60 p-4 shadow-sm"><div class="text-[11px] font-bold uppercase tracking-wide text-rose-700">Pending</div><div id="harianStatPending" class="mt-2 text-2xl font-extrabold text-rose-700 tabular-nums">0</div><div class="mt-1 text-[10px] text-rose-600">Belum ditindaklanjuti</div></div>
+              <div class="rounded-2xl border border-amber-100 bg-amber-50/60 p-4 shadow-sm"><div class="text-[11px] font-bold uppercase tracking-wide text-amber-700">On Progress</div><div id="harianStatProgress" class="mt-2 text-2xl font-extrabold text-amber-700 tabular-nums">0</div><div class="mt-1 text-[10px] text-amber-600">Pekerjaan belum selesai</div></div>
+              <div class="rounded-2xl border border-sky-100 bg-sky-50/60 p-4 shadow-sm"><div class="text-[11px] font-bold uppercase tracking-wide text-sky-700">Monitoring</div><div id="harianStatMonitoring" class="mt-2 text-2xl font-extrabold text-sky-700 tabular-nums">0</div><div class="mt-1 text-[10px] text-sky-600">Dalam pemantauan</div></div>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-4 shadow-sm space-y-3">
@@ -3887,8 +3887,8 @@ document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementByI
               <div class="harian-filter-row" role="group" aria-label="Filter status laporan">
 <button type="button" class="harian-filter active" data-harian-filter="ALL" onclick="setHarianStatusFilter('ALL')">Semua</button>
 <button type="button" class="harian-filter" data-harian-filter="DONE" onclick="setHarianStatusFilter('DONE')"><span class="filter-dot done"></span>Selesai</button>
-<button type="button" class="harian-filter" data-harian-filter="PENDING" onclick="setHarianStatusFilter('PENDING')"><span class="filter-dot pending"></span>Pending</button>
-<button type="button" class="harian-filter" data-harian-filter="PROGRESS" onclick="setHarianStatusFilter('PROGRESS')"><span class="filter-dot progress"></span>On Progress</button>
+<button type="button" class="harian-filter" data-harian-filter="PROGRESS" onclick="setHarianStatusFilter('PROGRESS')"><span class="filter-dot progress"></span>Belum Selesai / On Progress</button>
+<button type="button" class="harian-filter" data-harian-filter="MONITORING" onclick="setHarianStatusFilter('MONITORING')"><span class="filter-dot monitoring"></span>Monitoring</button>
 </div><p class="text-[11px] text-slate-500">Pencarian mencakup nomor insiden/SID, nomor WO, tanggal, POP, pelaksana, kategori, kegiatan, dan status.</p>
             </div>
 
@@ -3932,7 +3932,7 @@ document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementByI
                   <label class="block text-xs font-bold text-slate-600 sm:col-span-2">Resume Pekerjaan<textarea id="harianResume" rows="3" maxlength="6000" placeholder="Hasil akhir, kondisi layanan, dan catatan pekerjaan" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></textarea></label>
                   <label class="block text-xs font-bold text-slate-600">Jam Mulai<input id="harianJamMulai" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
                   <label class="block text-xs font-bold text-slate-600">Jam Selesai<input id="harianJamSelesai" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
-                  <label class="block text-xs font-bold text-slate-600">Status Pekerjaan<select id="harianStatus" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal text-slate-800"><option>On Progress</option><option>Selesai</option><option>Pending</option></select></label>
+                  <label class="block text-xs font-bold text-slate-600">Status Pekerjaan<select id="harianStatus" required class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-normal text-slate-800"><option>Belum Selesai</option><option>Selesai</option><option>Monitoring</option></select></label>
                   <label class="block text-xs font-bold text-slate-600">Link Dokumentasi Foto (opsional)<input id="harianFotoUrl" type="text" inputmode="url" maxlength="1000" placeholder="Tempel link atau path dokumentasi foto (opsional)" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
                   <label class="block text-xs font-bold text-slate-600 sm:col-span-2">URL PDF AppSheet (opsional)<input id="harianPdfUrl" type="url" maxlength="2000" placeholder="Tempel link PDF Google Drive" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 text-sm font-normal text-slate-800"></label>
                 </div>
@@ -6667,7 +6667,7 @@ function toggleMasterSiteMap(){
       document.getElementById('harianResume').value = value('resume_pekerjaan');
       document.getElementById('harianJamMulai').value = String(value('jam_mulai') || '').slice(0,5);
       document.getElementById('harianJamSelesai').value = String(value('jam_selesai') || '').slice(0,5);
-      document.getElementById('harianStatus').value = value('status_pekerjaan', value('status_akhir', 'On Progress'));
+      document.getElementById('harianStatus').value = value('status_pekerjaan', value('status_akhir', 'Belum Selesai'));
       document.getElementById('harianFotoUrl').value = value('foto_url') || (Array.isArray(row?.dokumentasi_foto?.links) ? row.dokumentasi_foto.links[0] : '');
       document.getElementById('harianPdfUrl').value = value('link_laporan_pdf') || value('pdf_url') || value('link_pdf') || '';
       const options = (appState.data.master_pop || []).map(pop => {
@@ -6895,23 +6895,24 @@ function toggleMasterSiteMap(){
         ].filter(Boolean).join(' ').toLowerCase();
         return searchable.includes(harianAppliedSearch);
       });
-      const rows = harianStatusFilter === 'ALL' ? searchedRows : searchedRows.filter(r => {
-        const s = String(r.status_akhir || r.status_pekerjaan || r.raw_payload?.status_pekerjaan || 'Open').trim().toLowerCase();
-        if (harianStatusFilter === 'DONE') return s.includes('selesai') || ['closed','done','completed'].includes(s);
-        if (harianStatusFilter === 'PENDING') return s.includes('pending') || s.includes('missed') || s.includes('tertunda');
-        return !(s.includes('selesai') || ['closed','done','completed'].includes(s)) && !(s.includes('pending') || s.includes('missed') || s.includes('tertunda'));
-      });
-      const statusCounts = rows.reduce((counts, row) => {
-        const status = String(row.status_akhir || row.status_pekerjaan || row.raw_payload?.status_pekerjaan || '').trim().toLowerCase();
-        if (status.includes('selesai') || ['closed','done','completed'].includes(status)) counts.done++;
-        else if (status.includes('pending') || status.includes('missed') || status.includes('tertunda')) counts.pending++;
+      const getHarianStatus = row => {
+        const value=String(row.status_akhir||row.status_pekerjaan||row.raw_payload?.status_pekerjaan||'').trim().toLowerCase();
+        if(value.includes('monitor'))return 'MONITORING';
+        if((value.includes('selesai')&&!value.includes('belum selesai'))||['closed','done','completed'].includes(value))return 'DONE';
+        return 'PROGRESS';
+      };
+      const rows = harianStatusFilter === 'ALL' ? searchedRows : searchedRows.filter(r => getHarianStatus(r)===harianStatusFilter);
+      const statusCounts = searchedRows.reduce((counts,row)=>{
+        const status=getHarianStatus(row);
+        if(status==='DONE')counts.done++;
+        else if(status==='MONITORING')counts.monitoring++;
         else counts.progress++;
         return counts;
-      }, {done:0, progress:0, pending:0});
-      document.getElementById('harianStatTotal').textContent = rows.length;
+      },{done:0,progress:0,monitoring:0});
+      document.getElementById('harianStatTotal').textContent = searchedRows.length;
       document.getElementById('harianStatDone').textContent = statusCounts.done;
       document.getElementById('harianStatProgress').textContent = statusCounts.progress;
-      document.getElementById('harianStatPending').textContent = statusCounts.pending;
+      document.getElementById('harianStatMonitoring').textContent = statusCounts.monitoring;
       document.getElementById('harianCountPill').textContent = rows.length + ' Aktivitas';
       const tbody = document.getElementById('harianTableBody');
       const mobile = document.getElementById('harianMobileCards');
@@ -6923,11 +6924,13 @@ function toggleMasterSiteMap(){
         const legacyPdfUrl = r.link_laporan_pdf || r.raw_payload?.link_laporan_pdf || r.raw_payload?.pdf_url || r.raw_payload?.link_pdf || '';
          const pdfHref = r.__source === 'fot' ? 'gangguan-fot-report.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-report.html?id=' + encodeURIComponent(r.id) : legacyPdfUrl;
         const editHref = r.__source === 'fot' ? 'gangguan-fot.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-preview.html?id=' + encodeURIComponent(r.id) : 'javascript:void(0)';
-        const statusText = r.status_akhir || 'Open';
+        const rawStatusText = String(r.status_akhir||r.status_pekerjaan||r.raw_payload?.status_pekerjaan||'Belum selesai');
+        const normalizedStatus = rawStatusText.trim().toLowerCase();
+        const done = (normalizedStatus.includes('selesai')&&!normalizedStatus.includes('belum selesai')) || ['closed','done','completed'].includes(normalizedStatus);
+        const monitoring = normalizedStatus.includes('monitor');
+        const statusText = monitoring?'MONITORING':(done?'SELESAI':'ON PROGRESS');
         const status = escapeHarianCell(statusText);
-        const normalizedStatus = String(statusText).toLowerCase();
-        const done = normalizedStatus.includes('selesai') || ['closed','done','completed'].includes(normalizedStatus);
-        const statusClass = done ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : (String(statusText).toLowerCase().includes('pending') ? 'bg-rose-50 text-rose-700 border-rose-100' : 'bg-amber-50 text-amber-700 border-amber-100');
+        const statusClass = done ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : (monitoring?'bg-sky-50 text-sky-700 border-sky-100':'bg-amber-50 text-amber-700 border-amber-100');
         const category = r.__source === 'fot' ? 'Gangguan FOT' : r.__source === 'foc' ? 'Gangguan FOC' : (r.kategori || raw.kategori || 'Report Harian');
         const dateText = escapeHarianCell(formatDateID(r.tanggal_pelaksanaan));
         const location = escapeHarianCell(r.lokasi_pop || 'Lokasi belum diisi');
