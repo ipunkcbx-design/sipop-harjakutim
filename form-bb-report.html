@@ -330,18 +330,23 @@ $('pdfBtn').onclick=async()=>{const b=$('pdfBtn');b.disabled=true;b.textContent=
    $('status').textContent='PDF berhasil dibuat dan diunggah ke Google Drive • '+uploadResult.folder_path;
    window.parent.postMessage({type:'SIPOP_PM_PDF_UPLOAD_RESULT',ok:true,report_id:d.id,url:uploadResult.web_view_link,folder_path:uploadResult.folder_path},location.origin);
   }else{
-   b.textContent='Mengunduh PDF...';
+   b.textContent='Membuat preview PDF...';
    const compactOptions={...pdfOptions,image:{type:'jpeg',quality:.72},html2canvas:{...pdfOptions.html2canvas,scale:1,windowWidth:1280,windowHeight:720},jsPDF:{unit:'mm',format:[342,192.375],orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy']}};
    const pdfBlob=await html2pdf().set(compactOptions).from(reportSource).outputPdf('blob');
-   if(!pdfBlob||pdfBlob.size<20000)throw new Error('PDF belum terbentuk dengan benar ('+(pdfBlob?.size||0)+' byte). Unduhan dibatalkan.');
-   const blobUrl=URL.createObjectURL(pdfBlob);
-   const link=document.createElement('a');link.href=blobUrl;link.download=compactOptions.filename;
-   document.body.appendChild(link);link.click();link.remove();
-   setTimeout(()=>URL.revokeObjectURL(blobUrl),30000);
-   $('status').textContent='PDF berhasil dibuat • '+(pdfBlob.size/1024/1024).toFixed(2)+' MB';
+   if(!pdfBlob||pdfBlob.size<20000)throw new Error('PDF belum terbentuk dengan benar ('+(pdfBlob?.size||0)+' byte). Preview dibatalkan.');
+   if(window.pmPdfPreviewUrl)URL.revokeObjectURL(window.pmPdfPreviewUrl);
+   window.pmPdfPreviewUrl=URL.createObjectURL(pdfBlob);
+   window.pmPdfDownloadBlob=pdfBlob;
+   window.pmPdfDownloadName=compactOptions.filename;
+   $('pmPdfPreviewFrame').src=window.pmPdfPreviewUrl;
+   $('pmPdfPreviewSize').textContent=(pdfBlob.size/1024/1024).toFixed(2)+' MB';
+   $('pmPdfPreviewModal').classList.add('open');
+   $('status').textContent='Preview PDF siap • '+(pdfBlob.size/1024/1024).toFixed(2)+' MB. Unduh dari tombol di preview.';
   }
  }finally{
   if(originalStyle===null)reportSource.removeAttribute('style');else reportSource.setAttribute('style',originalStyle);
  }}catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr)}finally{b.disabled=false;b.textContent='Export PDF'}}}catch(e){$('status').textContent='Laporan belum dapat dibuka: '+(e.message||e)+' • Muat ulang setelah sesi SIPOP aktif.';console.error('Load PM ISP report:',e)}}
+$('pmPdfCloseBtn').onclick=()=>{$('pmPdfPreviewModal').classList.remove('open');$('pmPdfPreviewFrame').src='about:blank';if(window.pmPdfPreviewUrl){URL.revokeObjectURL(window.pmPdfPreviewUrl);window.pmPdfPreviewUrl=null;}window.pmPdfDownloadBlob=null;};
+$('pmPdfDownloadBtn').onclick=()=>{if(!window.pmPdfDownloadBlob)return;const u=URL.createObjectURL(window.pmPdfDownloadBlob);const a=document.createElement('a');a.href=u;a.download=window.pmPdfDownloadName||'Report-PM-ISP.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);};
 load();
 </script></body></html>
