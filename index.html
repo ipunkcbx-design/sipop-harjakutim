@@ -4710,7 +4710,6 @@ WHERE tanggal_open IS NULL;</pre>
       // Cari seluruh panel halaman di dalam main, tidak hanya direct child.
       // Beberapa halaman SIPOP memiliki wrapper tambahan pada layout desktop.
       const viewSections = Array.from(document.querySelectorAll('main section[id^="view-"]'));
-      const previouslyVisible = viewSections.find(sec => !sec.classList.contains('hidden'));
 
       const viewAliases = {
         master: ['view-master', 'view-mastersite'],
