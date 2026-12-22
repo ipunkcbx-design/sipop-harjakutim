@@ -323,5 +323,6 @@ $('pdfBtn').onclick=async()=>{
  }catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr)}
  finally{if(exportHost)exportHost.remove();b.disabled=false;b.textContent='Export PDF'}
 };
+}catch(e){$('status').textContent='Gagal membuka laporan: '+(e.message||e);console.error('Load PM ISP report:',e)}}
 load();
 </script></body></html>
