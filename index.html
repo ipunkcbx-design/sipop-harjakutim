@@ -4743,6 +4743,21 @@ WHERE tanggal_open IS NULL;</pre>
       }
     }
 
+    // Ekspos fungsi navigasi sebagai API global untuk kompatibilitas handler inline.
+    // Pada desktop, gunakan delegated capture handler agar klik menu tetap ter-route
+    // meskipun handler inline pada elemen menu tidak terikat/tereksekusi.
+    window.navigate = navigate;
+    document.addEventListener('click', function(event) {
+      if (window.innerWidth < 1024) return; // Perilaku navigasi mobile tetap seperti semula.
+      const navButton = event.target && event.target.closest
+        ? event.target.closest('#sidebar .nav-item[data-nav]')
+        : null;
+      if (!navButton) return;
+      event.preventDefault();
+      event.stopPropagation();
+      navigate(navButton.dataset.nav);
+    }, true);
+
     function clearTransientOverlays() {
       // Pulihkan layar jika backdrop menu/modal tertinggal setelah kembali ke tab atau halaman.
       const backdrop = document.getElementById('sidebarBackdrop');
