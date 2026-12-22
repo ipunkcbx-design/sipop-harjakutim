@@ -4707,11 +4707,26 @@ WHERE tanggal_open IS NULL;</pre>
       }
 
       clearTransientOverlays();
+      // Cari seluruh panel halaman di dalam main, tidak hanya direct child.
+      // Beberapa halaman SIPOP memiliki wrapper tambahan pada layout desktop.
+      const viewSections = Array.from(document.querySelectorAll('main section[id^="view-"]'));
+
+      const viewAliases = {
+        master: ['view-master', 'view-mastersite'],
+        masterlokasi: ['view-masterlokasi', 'view-master-lokasi'],
+        smartpop: ['view-smartpop', 'view-smart-pop']
+      };
+      const targetIds = viewAliases[viewId] || [`view-${viewId}`];
+      const target = targetIds.map(id => document.getElementById(id)).find(Boolean);
+      if (!target) {
+        console.warn('[SIPOP NAV] Panel tidak ditemukan untuk:', viewId, targetIds);
+        return;
+      }
+
+      viewSections.forEach(sec => sec.classList.add('hidden'));
+      target.classList.remove('hidden');
       appState.currentView = viewId;
       try { localStorage.setItem(SIPOP_LAST_VIEW_KEY, viewId); } catch (err) { console.warn('Halaman terakhir SIPOP tidak dapat disimpan:', err); }
-      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
-      const target = document.getElementById(`view-${viewId}`);
-      if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('.nav-item').forEach(btn => {
         const isActive = btn.dataset.nav === viewId;
