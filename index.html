@@ -5941,7 +5941,14 @@ WHERE tanggal_open IS NULL;</pre>
           ? (pmIsDone(x)?'':'<button type="button" onclick="closePmHistoryRecord(&quot;'+pmEsc(x.pm_history_id)+'&quot;)" class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100">Selesaikan</button> <button type="button" onclick="reschedulePmHistoryRecord(&quot;'+pmEsc(x.pm_history_id)+'&quot;)" class="inline-flex items-center rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-100">Ubah Jadwal</button>')
           : '';
         const statusLabel=pmIsDone(x)?'SELESAI':(pmIsMissed(x)?'TERLEWAT':(pmIsCancelled(x)?'DIBATALKAN':(pmIsOverdue(x)?'TERLAMBAT':'TERJADWAL')));
-        const pelaksana=x.pelaksana||x.nama_pelaksana||x.technician_name||x.teknisi_pelaksana||'-';
+        const historyWo=String(pmWoForHistory(x)||'').trim().toUpperCase();
+        const historyPop=String(x.kode_pop||'').trim().toUpperCase();
+        const assignedSchedule=(appState.data.pm_schedule||[]).find(s=>
+          String(s.no_wo||'').trim().toUpperCase()===historyWo &&
+          String(s.kode_pop||'').trim().toUpperCase()===historyPop
+        );
+        const pelaksana=x.pelaksana||x.nama_pelaksana||x.technician_name||x.teknisi_pelaksana||
+          assignedSchedule?.pelaksana||assignedSchedule?.nama_pelaksana||assignedSchedule?.technician_name||'-';
         return '<tr><td class="p-2">'+pmEsc(pmPlanDate(x))+'</td><td class="p-2">'+pmEsc(pmWoForHistory(x))+'</td><td class="p-2">'+pmEsc(x.nama_pop)+'</td><td class="p-2">'+pmEsc(pelaksana)+'</td><td class="p-2">'+pmEsc(x.area_sti||x.area)+'</td><td class="p-2">'+pmEsc(x.real_pm||x.tanggal_realisasi||'-')+'</td><td class="p-2 font-semibold">'+statusLabel+'</td><td class="p-2"><div class="flex flex-wrap items-center gap-2"><span class="'+reportClass+'">'+reportLabel+'</span>'+formBbAction+'</div></td>' +(admin?'<td class="p-2 min-w-[190px]"><div class="flex flex-wrap items-center gap-2">'+linkAction+editAction+historyActions+'</div></td>':'<td class="p-2"><div class="flex flex-wrap items-center gap-2">'+linkAction+'</div></td>')+'</tr>';
       }).join('')||'<tr><td colspan="9" class="p-4 text-center text-slate-400">Tidak ada data sesuai filter</td></tr>';
       const count=document.getElementById('pmDetailCount');
