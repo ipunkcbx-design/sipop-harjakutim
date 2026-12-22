@@ -180,8 +180,7 @@ function makeSldPage(sections,num){
  return {html,num:num+1};
 }
 function makePages(title,rows,num){let html='';for(let i=0;i<rows.length;i+=12){html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">'+esc(title)+'</h2><table class="table"><thead><tr><th style="width:34%">Parameter</th><th>Hasil Pemeriksaan</th></tr></thead><tbody>'+rows.slice(i,i+12).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v||'—')+'</td></tr>').join('')+'</tbody></table><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+num+++'</span></div></section>'}return {html,num}}
-async function withTimeout(promise,ms,label){let timer;try{return await Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+' melebihi batas waktu '+Math.round(ms/1000)+' detik.')),ms)})])}finally{clearTimeout(timer)}}
-async function load(){try{if(!id)throw Error('ID laporan tidak ditemukan.');$('status').textContent='Memeriksa sesi login SIPOP...';const authResult=await withTimeout(sb.auth.getUser(),12000,'Pemeriksaan sesi login');const user=authResult?.data?.user;if(authResult?.error)throw new Error('Sesi login gagal diperiksa: '+authResult.error.message);if(!user)throw Error('Sesi login tidak ditemukan. Silakan login ke SIPOP lalu buka ulang laporan.');$('status').textContent='Mengambil data laporan ID '+id+' dari Supabase...';const {data:d,error}=await withTimeout(sb.from('trx_form_bb').select('*').eq('id',id).single(),15000,'Pengambilan data laporan');if(error)throw new Error('Data laporan gagal diambil: '+error.message);const raw=d.raw_payload||{},photos=raw.photos||{},photoManifest=d.photo_manifest||{},sections=d.form_sections||raw.sections||{};const dateParts=String(d.tanggal_pelaksanaan||'').slice(0,10).split('-');const reportDate=dateParts.length===3?new Date(Number(dateParts[0]),Number(dateParts[1])-1,Number(dateParts[2])).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):(d.tanggal_pelaksanaan||'—');const popName=d.nama_pop||'POP';const woName=d.no_wo||'Tanpa-NO-WO';let html='<section class="page cover cover-bb"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Artwork laporan operasional ISP"><div class="cover-shade"></div><div class="cover-copy"><div class="brand">SIPOP • HARJAKUTIM</div><h1>LAPORAN PREVENTIVE<br>MAINTENANCE ISP</h1><div class="subtitle">LAPORAN PEMERIKSAAN INFRASTRUKTUR POP</div></div><div class="cover-meta"><div class="meta-item"><b>NOMOR WO</b>'+esc(woName)+'</div><div class="meta-item"><b>TANGGAL PELAKSANAAN</b>'+esc(reportDate)+'</div><div class="meta-item"><b>NAMA POP</b>'+esc(popName)+'</div></div><div class="cover-foot">DOKUMEN OPERASIONAL INTERNAL • ID LAPORAN '+esc(d.id)+'</div></section>';
+async function load(){try{if(!id)throw Error('ID laporan tidak ditemukan.');const {data:{user}}=await sb.auth.getUser();if(!user)throw Error('Login SIPOP diperlukan untuk membuka laporan.');const {data:d,error}=await sb.from('trx_form_bb').select('*').eq('id',id).single();if(error)throw error;const raw=d.raw_payload||{},photos=raw.photos||{},photoManifest=d.photo_manifest||{},sections=d.form_sections||raw.sections||{};const dateParts=String(d.tanggal_pelaksanaan||'').slice(0,10).split('-');const reportDate=dateParts.length===3?new Date(Number(dateParts[0]),Number(dateParts[1])-1,Number(dateParts[2])).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):(d.tanggal_pelaksanaan||'—');const popName=d.nama_pop||'POP';const woName=d.no_wo||'Tanpa-NO-WO';let html='<section class="page cover cover-bb"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Artwork laporan operasional ISP"><div class="cover-shade"></div><div class="cover-copy"><div class="brand">SIPOP • HARJAKUTIM</div><h1>LAPORAN PREVENTIVE<br>MAINTENANCE ISP</h1><div class="subtitle">LAPORAN PEMERIKSAAN INFRASTRUKTUR POP</div></div><div class="cover-meta"><div class="meta-item"><b>NOMOR WO</b>'+esc(woName)+'</div><div class="meta-item"><b>TANGGAL PELAKSANAAN</b>'+esc(reportDate)+'</div><div class="meta-item"><b>NAMA POP</b>'+esc(popName)+'</div></div><div class="cover-foot">DOKUMEN OPERASIONAL INTERNAL • ID LAPORAN '+esc(d.id)+'</div></section>';
 const docSection=sections.dokumentasi||{};
 const signature=docSection['Tanda Tangan']||docSection['tanda tangan']||raw['Tanda Tangan']||raw.tanda_tangan||'';
 const technicianRaw=d.nama_pelaksana||sections.identitas?.['Nama Pelaksana']||'';
@@ -224,15 +223,6 @@ const sld=makeSldPage(sections,n);html+=sld.html;n=sld.num;
 const photoPathEntries=new Map();
 const documentationSection=sections.dokumentasi||{};
 const pathLabels=new Map(),photoDescriptions=new Map(),photoFileNames=new Map();
-// Sumber utama label dokumentasi Form BB berada di raw_payload pada sejumlah laporan lama.
-// Kaitkan path foto dengan nama field asli agar caption tidak jatuh ke label generik.
-for(const [label,value] of Object.entries(raw)){
- const textValue=typeof value==='string'?value.trim():'';
- if(/^foto/i.test(label)&&textValue&&!textValue.startsWith('data:image/')&&!/^https?:\\/\\//i.test(textValue)){
-  pathLabels.set(textValue,label);
-  photoFileNames.set(textValue.split('/').pop(),label);
- }
-}
 for(const [sectionName,section] of Object.entries(sections)){
  if(!section||typeof section!=='object')continue;
  for(const [label,value] of Object.entries(section)){
@@ -261,29 +251,18 @@ for(const [field,value] of Object.entries(photos)){
 for(const [key,value] of Object.entries(photoManifest)){
  const path=value?.storage_path||value?.path||'';
  const fileName=value?.file_name||path.split('/').pop()||'';
- const manifestField=key.replace(/^f-\\d+-\\d+-/i,'').replace(/[-_]+/g,' ').trim();
- const normalizedField=manifestField?manifestField.replace(/\\bfoto\\b/i,'Foto').replace(/\\bbefore\\b/i,'Before').replace(/\\bproses\\b/i,'Proses').replace(/\\bafter\\b/i,'After'): '';
- addPhotoEntry(pathLabels.get(path)||photoFileNames.get(fileName)||value?.label||(normalizedField||('Foto '+key.replace(/^recovered_/i,'').replace(/_/g,' '))),value);
+ addPhotoEntry(pathLabels.get(path)||photoFileNames.get(fileName)||value?.label||('Foto '+key.replace(/^recovered_/i,'').replace(/_/g,' ')),value);
 }
 const pics=[],photoErrors=[];
-const photoEntries=[...photoPathEntries.entries()];
-$('status').textContent='Data laporan berhasil diambil. Menyiapkan '+photoEntries.length+' foto...';
-for(let start=0;start<photoEntries.length;start+=4){
- const batch=photoEntries.slice(start,start+4);
- $('status').textContent='Menyiapkan foto '+Math.min(start+batch.length,photoEntries.length)+' dari '+photoEntries.length+'...';
- await Promise.all(batch.map(async([path,entry])=>{
-  try{
-   const result=await withTimeout(sb.storage.from('pm-isp-form-bb-dokumentasi').createSignedUrl(path,3600),12000,'Pembuatan URL foto '+entry.label);
-   const signed=result?.data,error=result?.error;
-   if(error||!signed?.signedUrl){photoErrors.push({field:entry.label,path,error:error?.message||'URL foto tidak tersedia'});return;}
-   const numberMatch=entry.label.match(/(\d+)/);
-   const photoNumber=numberMatch?Number(numberMatch[1]):start+pics.length+1;
-   const fieldCaption=String(entry.label||'Dokumentasi Foto').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
-   const caption=entry.caption||photoDescriptions.get(photoNumber)||fieldCaption||('Foto '+String(photoNumber).padStart(2,'0'));
-   pics.push({field:entry.label,caption,number:photoNumber,url:signed.signedUrl});
-  }catch(photoErr){photoErrors.push({field:entry.label,path,error:photoErr.message||'Pembuatan URL foto gagal'});}
- }));
-}
+await Promise.all([...photoPathEntries.entries()].map(async([path,entry])=>{
+ const {data:signed,error}=await sb.storage.from('pm-isp-form-bb-dokumentasi').createSignedUrl(path,3600);
+ if(error||!signed?.signedUrl){photoErrors.push({field:entry.label,path,error:error?.message||'URL foto tidak tersedia'});return;}
+ const numberMatch=entry.label.match(/(\d+)/);
+ const photoNumber=numberMatch?Number(numberMatch[1]):pics.length+1;
+ const fieldCaption=String(entry.label||'Dokumentasi Foto').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+ const caption=entry.caption||photoDescriptions.get(photoNumber)||fieldCaption||('Foto '+String(photoNumber).padStart(2,'0'));
+ pics.push({field:entry.label,caption,number:photoNumber,url:signed.signedUrl});
+}));
 pics.sort((a,b)=>a.number-b.number||a.field.localeCompare(b.field,'id',{numeric:true}));
 for(let i=0;i<pics.length;i+=6){
  html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">DOKUMENTASI FOTO</h2><div class="note" style="margin:-8px 0 14px;color:#315675"><b>Kegiatan PM ISP:</b> '+esc(documentationSection.Progress||d.laporan_progress||'Dokumentasi pemeriksaan dan pemeliharaan POP')+'</div><div class="photos">'+pics.slice(i,i+6).map(p=>'<div class="photo"><img crossorigin="anonymous" loading="eager" src="'+esc(p.url)+'" alt="'+esc(p.caption)+'"><p>'+esc(p.caption)+'</p></div>').join('')+'</div><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+n+++'</span></div></section>';
@@ -339,23 +318,18 @@ $('pdfBtn').onclick=async()=>{const b=$('pdfBtn');b.disabled=true;b.textContent=
    $('status').textContent='PDF berhasil dibuat dan diunggah ke Google Drive • '+uploadResult.folder_path;
    window.parent.postMessage({type:'SIPOP_PM_PDF_UPLOAD_RESULT',ok:true,report_id:d.id,url:uploadResult.web_view_link,folder_path:uploadResult.folder_path},location.origin);
   }else{
-   b.textContent='Membuat preview PDF...';
+   b.textContent='Mengunduh PDF...';
    const compactOptions={...pdfOptions,image:{type:'jpeg',quality:.72},html2canvas:{...pdfOptions.html2canvas,scale:1,windowWidth:1280,windowHeight:720},jsPDF:{unit:'mm',format:[342,192.375],orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy']}};
    const pdfBlob=await html2pdf().set(compactOptions).from(reportSource).outputPdf('blob');
-   if(!pdfBlob||pdfBlob.size<20000)throw new Error('PDF belum terbentuk dengan benar ('+(pdfBlob?.size||0)+' byte). Preview dibatalkan.');
-   if(window.pmPdfPreviewUrl)URL.revokeObjectURL(window.pmPdfPreviewUrl);
-   window.pmPdfPreviewUrl=URL.createObjectURL(pdfBlob);
-   window.pmPdfDownloadBlob=pdfBlob;
-   window.pmPdfDownloadName=compactOptions.filename;
-   $('pmPdfPreviewFrame').src=window.pmPdfPreviewUrl;
-   $('pmPdfPreviewSize').textContent=(pdfBlob.size/1024/1024).toFixed(2)+' MB';
-   $('pmPdfPreviewModal').classList.add('open');
-   $('status').textContent='Preview PDF siap • '+(pdfBlob.size/1024/1024).toFixed(2)+' MB. Unduh dari tombol di preview.';
+   if(!pdfBlob||pdfBlob.size<20000)throw new Error('PDF belum terbentuk dengan benar ('+(pdfBlob?.size||0)+' byte). Unduhan dibatalkan.');
+   const blobUrl=URL.createObjectURL(pdfBlob);
+   const link=document.createElement('a');link.href=blobUrl;link.download=compactOptions.filename;
+   document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(blobUrl),30000);
+   $('status').textContent='PDF berhasil dibuat • '+(pdfBlob.size/1024/1024).toFixed(2)+' MB';
   }
  }finally{
   if(originalStyle===null)reportSource.removeAttribute('style');else reportSource.setAttribute('style',originalStyle);
- }}catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr)}finally{b.disabled=false;b.textContent='Export PDF'}}}catch(e){$('status').textContent='Laporan belum dapat dibuka: '+(e.message||e)+' • Muat ulang setelah sesi SIPOP aktif.';console.error('Load PM ISP report:',e)}}
-$('pmPdfCloseBtn').onclick=()=>{$('pmPdfPreviewModal').classList.remove('open');$('pmPdfPreviewFrame').src='about:blank';if(window.pmPdfPreviewUrl){URL.revokeObjectURL(window.pmPdfPreviewUrl);window.pmPdfPreviewUrl=null;}window.pmPdfDownloadBlob=null;};
-$('pmPdfDownloadBtn').onclick=()=>{if(!window.pmPdfDownloadBlob)return;const u=URL.createObjectURL(window.pmPdfDownloadBlob);const a=document.createElement('a');a.href=u;a.download=window.pmPdfDownloadName||'Report-PM-ISP.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);};
+ }}catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr)}finally{b.disabled=false;b.textContent='Export PDF'}}}catch(e){$('status').textContent='Gagal membuka laporan: '+(e.message||e)}}
 load();
 </script></body></html>
