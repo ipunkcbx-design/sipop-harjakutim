@@ -317,7 +317,7 @@ $('pdfBtn').onclick=async()=>{
   window.pmPdfDownloadBlob=pdfBlob;
   window.pmPdfDownloadName=filename;
   $('pmPdfPreviewFrame').src=window.pmPdfPreviewUrl;
-  $('pmPdfSizeLabel').textContent=(pdfBlob.size/1024/1024).toFixed(2)+' MB';
+  $('pmPdfPreviewSize').textContent=(pdfBlob.size/1024/1024).toFixed(2)+' MB';
   $('pmPdfPreviewModal').classList.add('open');
   $('status').textContent='PDF berhasil dibuat • '+(pdfBlob.size/1024/1024).toFixed(2)+' MB. Preview siap diunduh.';
  }catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr)}
