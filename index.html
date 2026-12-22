@@ -2666,6 +2666,24 @@
 #view-harian .rh-detail-toggle{margin-top:12px;display:inline-flex;align-items:center;gap:7px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800}
 @media(max-width:639px){#view-harian .rh-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+    /* Desktop navigation click recovery: sidebar harus selalu menerima pointer.
+       Backdrop hanya dipakai pada mobile dan tidak boleh menutupi navigasi desktop. */
+    @media (min-width: 1024px) {
+      #sidebar {
+        pointer-events: auto !important;
+      }
+      #sidebar nav,
+      #sidebar nav *,
+      #sidebar .nav-item,
+      #sidebar .nav-item * {
+        pointer-events: auto !important;
+      }
+      #sidebarBackdrop {
+        pointer-events: none !important;
+      }
+    }
+
 </style>
 <style id="reportHarianDashboardPolish">
 #view-harian.harian-dashboard{gap:16px!important;padding-bottom:18px}
