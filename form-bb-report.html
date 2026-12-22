@@ -180,7 +180,8 @@ function makeSldPage(sections,num){
  return {html,num:num+1};
 }
 function makePages(title,rows,num){let html='';for(let i=0;i<rows.length;i+=12){html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">'+esc(title)+'</h2><table class="table"><thead><tr><th style="width:34%">Parameter</th><th>Hasil Pemeriksaan</th></tr></thead><tbody>'+rows.slice(i,i+12).map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v||'—')+'</td></tr>').join('')+'</tbody></table><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+num+++'</span></div></section>'}return {html,num}}
-async function load(){try{if(!id)throw Error('ID laporan tidak ditemukan.');const {data:{user}}=await sb.auth.getUser();if(!user)throw Error('Login SIPOP diperlukan untuk membuka laporan.');const {data:d,error}=await sb.from('trx_form_bb').select('*').eq('id',id).single();if(error)throw error;const raw=d.raw_payload||{},photos=raw.photos||{},photoManifest=d.photo_manifest||{},sections=d.form_sections||raw.sections||{};const dateParts=String(d.tanggal_pelaksanaan||'').slice(0,10).split('-');const reportDate=dateParts.length===3?new Date(Number(dateParts[0]),Number(dateParts[1])-1,Number(dateParts[2])).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):(d.tanggal_pelaksanaan||'—');const popName=d.nama_pop||'POP';const woName=d.no_wo||'Tanpa-NO-WO';let html='<section class="page cover cover-bb"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Artwork laporan operasional ISP"><div class="cover-shade"></div><div class="cover-copy"><div class="brand">SIPOP • HARJAKUTIM</div><h1>LAPORAN PREVENTIVE<br>MAINTENANCE ISP</h1><div class="subtitle">LAPORAN PEMERIKSAAN INFRASTRUKTUR POP</div></div><div class="cover-meta"><div class="meta-item"><b>NOMOR WO</b>'+esc(woName)+'</div><div class="meta-item"><b>TANGGAL PELAKSANAAN</b>'+esc(reportDate)+'</div><div class="meta-item"><b>NAMA POP</b>'+esc(popName)+'</div></div><div class="cover-foot">DOKUMEN OPERASIONAL INTERNAL • ID LAPORAN '+esc(d.id)+'</div></section>';
+function withTimeout(promise,ms,label){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' melewati batas waktu '+Math.round(ms/1000)+' detik. Periksa koneksi atau sesi login SIPOP.')),ms))]);}
+async function load(){try{if(!id)throw Error('ID laporan tidak ditemukan.');$('status').textContent='Memeriksa sesi login SIPOP...';const authResult=await withTimeout(sb.auth.getUser(),12000,'Pemeriksaan sesi login');const user=authResult?.data?.user;if(!user)throw Error('Sesi login tidak ditemukan/kedaluwarsa. Silakan login SIPOP lalu buka kembali laporan.');$('status').textContent='Sesi aktif. Mengambil data laporan ID '+id+' dari Supabase...';const result=await withTimeout(sb.from('trx_form_bb').select('*').eq('id',id).single(),15000,'Pengambilan data laporan');const {data:d,error}=result;if(error)throw error;const raw=d.raw_payload||{},photos=raw.photos||{},photoManifest=d.photo_manifest||{},sections=d.form_sections||raw.sections||{};const dateParts=String(d.tanggal_pelaksanaan||'').slice(0,10).split('-');const reportDate=dateParts.length===3?new Date(Number(dateParts[0]),Number(dateParts[1])-1,Number(dateParts[2])).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):(d.tanggal_pelaksanaan||'—');const popName=d.nama_pop||'POP';const woName=d.no_wo||'Tanpa-NO-WO';let html='<section class="page cover cover-bb"><img class="cover-art" src="assets/cover_gangguan_fot_repo_asset.jpg" alt="Artwork laporan operasional ISP"><div class="cover-shade"></div><div class="cover-copy"><div class="brand">SIPOP • HARJAKUTIM</div><h1>LAPORAN PREVENTIVE<br>MAINTENANCE ISP</h1><div class="subtitle">LAPORAN PEMERIKSAAN INFRASTRUKTUR POP</div></div><div class="cover-meta"><div class="meta-item"><b>NOMOR WO</b>'+esc(woName)+'</div><div class="meta-item"><b>TANGGAL PELAKSANAAN</b>'+esc(reportDate)+'</div><div class="meta-item"><b>NAMA POP</b>'+esc(popName)+'</div></div><div class="cover-foot">DOKUMEN OPERASIONAL INTERNAL • ID LAPORAN '+esc(d.id)+'</div></section>';
 const docSection=sections.dokumentasi||{};
 const signature=docSection['Tanda Tangan']||docSection['tanda tangan']||raw['Tanda Tangan']||raw.tanda_tangan||'';
 const technicianRaw=d.nama_pelaksana||sections.identitas?.['Nama Pelaksana']||'';
@@ -253,16 +254,21 @@ for(const [key,value] of Object.entries(photoManifest)){
  const fileName=value?.file_name||path.split('/').pop()||'';
  addPhotoEntry(pathLabels.get(path)||photoFileNames.get(fileName)||value?.label||('Foto '+key.replace(/^recovered_/i,'').replace(/_/g,' ')),value);
 }
-const pics=[],photoErrors=[];
-await Promise.all([...photoPathEntries.entries()].map(async([path,entry])=>{
- const {data:signed,error}=await sb.storage.from('pm-isp-form-bb-dokumentasi').createSignedUrl(path,3600);
- if(error||!signed?.signedUrl){photoErrors.push({field:entry.label,path,error:error?.message||'URL foto tidak tersedia'});return;}
- const numberMatch=entry.label.match(/(\d+)/);
- const photoNumber=numberMatch?Number(numberMatch[1]):pics.length+1;
- const fieldCaption=String(entry.label||'Dokumentasi Foto').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
- const caption=entry.caption||photoDescriptions.get(photoNumber)||fieldCaption||('Foto '+String(photoNumber).padStart(2,'0'));
- pics.push({field:entry.label,caption,number:photoNumber,url:signed.signedUrl});
-}));
+const pics=[],photoErrors=[],photoEntries=[...photoPathEntries.entries()];
+for(let i=0;i<photoEntries.length;i++){
+ const [path,entry]=photoEntries[i];
+ $('status').textContent='Data laporan ditemukan. Menyiapkan foto '+(i+1)+' dari '+photoEntries.length+'...';
+ try{
+  const result=await withTimeout(sb.storage.from('pm-isp-form-bb-dokumentasi').createSignedUrl(path,3600),12000,'Pembuatan URL foto '+entry.label);
+  const {data:signed,error}=result;
+  if(error||!signed?.signedUrl){photoErrors.push({field:entry.label,path,error:error?.message||'URL foto tidak tersedia'});continue;}
+  const numberMatch=entry.label.match(/(\d+)/);
+  const photoNumber=numberMatch?Number(numberMatch[1]):pics.length+1;
+  const fieldCaption=String(entry.label||'Dokumentasi Foto').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+  const caption=entry.caption||photoDescriptions.get(photoNumber)||fieldCaption||('Foto '+String(photoNumber).padStart(2,'0'));
+  pics.push({field:entry.label,caption,number:photoNumber,url:signed.signedUrl});
+ }catch(photoError){photoErrors.push({field:entry.label,path,error:photoError.message||String(photoError)});}
+}
 pics.sort((a,b)=>a.number-b.number||a.field.localeCompare(b.field,'id',{numeric:true}));
 for(let i=0;i<pics.length;i+=6){
  html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">DOKUMENTASI FOTO</h2><div class="note" style="margin:-8px 0 14px;color:#315675"><b>Kegiatan PM ISP:</b> '+esc(documentationSection.Progress||d.laporan_progress||'Dokumentasi pemeriksaan dan pemeliharaan POP')+'</div><div class="photos">'+pics.slice(i,i+6).map(p=>'<div class="photo"><img crossorigin="anonymous" loading="eager" src="'+esc(p.url)+'" alt="'+esc(p.caption)+'"><p>'+esc(p.caption)+'</p></div>').join('')+'</div><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+n+++'</span></div></section>';
