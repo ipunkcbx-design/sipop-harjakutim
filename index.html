@@ -2873,11 +2873,11 @@
                   <details class="pm-nav-accordion">
                     <summary><span class="sipop-app-art sipop-image-icon sipop-icon-4 pm-nav-group-icon" aria-hidden="true"></span><span class="pm-nav-group-title">PM ISP</span><span class="pm-nav-chevron" aria-hidden="true">⌄</span></summary>
                     <div class="pm-nav-submenu">
-                      <button type="button" class="pm-sub-link" onclick="navigate('pm')"><span class="pm-sub-icon pm-sub-calendar">▦</span><span class="pm-sub-text">Dashboard &amp; Jadwal</span></button>
-                      <button type="button" class="pm-sub-link" onclick="navigate('formbbpreview')"><span class="pm-sub-icon pm-sub-input">↗</span><span class="pm-sub-text">Input</span></button>
-                      <button type="button" class="pm-sub-link" onclick="navigate('formbb')"><span class="pm-sub-icon pm-sub-history">◷</span><span class="pm-sub-text">Data &amp; Riwayat</span><span id="pmTicketNavBadge" class="pm-app-badge">0</span></button>
-                      <button type="button" class="pm-sub-link" onclick="navigate('temuan')"><span class="pm-sub-icon pm-sub-warning">!</span><span class="pm-sub-text">Temuan &amp; TL</span><span id="navTemuanBadge" class="pm-app-badge pm-app-badge-soft">64</span></button>
-                      <button type="button" class="pm-sub-link" onclick="navigate('ujikapasitas')"><span class="pm-sub-icon pm-sub-battery">▣</span><span class="pm-sub-text">Uji Baterai</span></button>
+                      <button type="button" class="pm-sub-link" onclick="openSipopViewTab('pm')"><span class="pm-sub-icon pm-sub-calendar">▦</span><span class="pm-sub-text">Dashboard &amp; Jadwal</span></button>
+                      <button type="button" class="pm-sub-link" onclick="openSipopViewTab('formbbpreview')"><span class="pm-sub-icon pm-sub-input">↗</span><span class="pm-sub-text">Input</span></button>
+                      <button type="button" class="pm-sub-link" onclick="openSipopViewTab('formbb')"><span class="pm-sub-icon pm-sub-history">◷</span><span class="pm-sub-text">Data &amp; Riwayat</span><span id="pmTicketNavBadge" class="pm-app-badge">0</span></button>
+                      <button type="button" class="pm-sub-link" onclick="openSipopViewTab('temuan')"><span class="pm-sub-icon pm-sub-warning">!</span><span class="pm-sub-text">Temuan &amp; TL</span><span id="navTemuanBadge" class="pm-app-badge pm-app-badge-soft">64</span></button>
+                      <button type="button" class="pm-sub-link" onclick="openSipopViewTab('ujikapasitas')"><span class="pm-sub-icon pm-sub-battery">▣</span><span class="pm-sub-text">Uji Baterai</span></button>
                     </div>
                   </details>
                 </li>
@@ -2885,11 +2885,11 @@
                   <details class="pm-nav-accordion">
                     <summary><span class="sipop-app-art sipop-image-icon sipop-icon-5 pm-nav-group-icon" aria-hidden="true"></span><span class="pm-nav-group-title">PM OSP</span><span class="pm-nav-chevron" aria-hidden="true">⌄</span></summary>
                     <div class="pm-nav-submenu">
-                      <button type="button" class="pm-sub-link" onclick="window.location.href='pm-osp.html#dashboard'"><span class="pm-sub-icon pm-sub-calendar">▦</span><span class="pm-sub-text">Dashboard &amp; Jadwal</span></button>
-                      <button type="button" class="pm-sub-link" onclick="window.location.href='pm-osp.html#input'"><span class="pm-sub-icon pm-sub-input">↗</span><span class="pm-sub-text">Input PM OSP</span></button>
-                      <button type="button" class="pm-sub-link" onclick="window.location.href='pm-ritel.html'"><span class="pm-sub-icon pm-sub-input">↗</span><span class="pm-sub-text">Input PM Ritel</span></button>
-                      <button type="button" class="pm-sub-link" onclick="window.location.href='pm-osp-ritel.html#riwayat'"><span class="pm-sub-icon pm-sub-history">◷</span><span class="pm-sub-text">Data &amp; Riwayat</span></button>
-                      <button type="button" class="pm-sub-link" onclick="navigate('temuan')"><span class="pm-sub-icon pm-sub-warning">!</span><span class="pm-sub-text">Temuan &amp; TL</span></button>
+                      <button type="button" class="pm-sub-link" onclick="window.open('pm-osp.html#dashboard','_blank','noopener')"><span class="pm-sub-icon pm-sub-calendar">▦</span><span class="pm-sub-text">Dashboard &amp; Jadwal</span></button>
+                      <button type="button" class="pm-sub-link" onclick="window.open('pm-osp.html#input','_blank','noopener')"><span class="pm-sub-icon pm-sub-input">↗</span><span class="pm-sub-text">Input PM OSP</span></button>
+                      <button type="button" class="pm-sub-link" onclick="window.open('pm-ritel.html','_blank','noopener')"><span class="pm-sub-icon pm-sub-input">↗</span><span class="pm-sub-text">Input PM Ritel</span></button>
+                      <button type="button" class="pm-sub-link" onclick="window.open('pm-osp-ritel.html#riwayat','_blank','noopener')"><span class="pm-sub-icon pm-sub-history">◷</span><span class="pm-sub-text">Data &amp; Riwayat</span></button>
+                      <button type="button" class="pm-sub-link" onclick="openSipopViewTab('temuan')"><span class="pm-sub-icon pm-sub-warning">!</span><span class="pm-sub-text">Temuan &amp; TL</span></button>
                     </div>
                   </details>
                 </li>
@@ -2990,15 +2990,15 @@
                 <span class="overview-kpi-main"><span class="overview-kpi-icon">⌘</span><span class="overview-kpi-copy"><span class="overview-kpi-heading">Total POP</span><span id="kpiTotalSite" class="overview-kpi-number">0</span></span></span>
                 <span class="overview-kpi-foot">Lihat Master Site <b>›</b></span>
               </button>
-              <button type="button" onclick="navigate('pm')" aria-label="Buka Dashboard dan Jadwal PM ISP" class="overview-kpi-card overview-kpi-link">
+              <button type="button" onclick="openSipopViewTab('pm')" aria-label="Buka Dashboard dan Jadwal PM ISP" class="overview-kpi-card overview-kpi-link">
                 <span class="overview-kpi-main"><span class="overview-kpi-icon blue">▣</span><span class="overview-kpi-copy"><span class="overview-kpi-heading">PM Berjalan</span><span id="kpiPmRunning" class="overview-kpi-number">0</span></span></span>
                 <span class="overview-kpi-foot">Lihat Jadwal PM <b>›</b></span>
               </button>
-              <button type="button" onclick="navigate('formbb')" aria-label="Buka Data dan Riwayat PM ISP" class="overview-kpi-card overview-kpi-link">
+              <button type="button" onclick="openSipopViewTab('formbb')" aria-label="Buka Data dan Riwayat PM ISP" class="overview-kpi-card overview-kpi-link">
                 <span class="overview-kpi-main"><span class="overview-kpi-icon green">✓</span><span class="overview-kpi-copy"><span class="overview-kpi-heading">PM Selesai</span><span id="kpiKepatuhanPm" class="overview-kpi-number">0</span></span></span>
                 <span id="kpiPmSub" class="overview-kpi-foot">Lihat Riwayat PM <b>›</b></span>
               </button>
-              <button type="button" onclick="navigate('temuan')" aria-label="Buka riwayat Temuan dan Tindak Lanjut" class="overview-kpi-card overview-kpi-link danger">
+              <button type="button" onclick="openSipopViewTab('temuan')" aria-label="Buka riwayat Temuan dan Tindak Lanjut" class="overview-kpi-card overview-kpi-link danger">
                 <span class="overview-kpi-main"><span class="overview-kpi-icon red">!</span><span class="overview-kpi-copy"><span class="overview-kpi-heading">Temuan Terbuka</span><span id="kpiTemuanOpen" class="overview-kpi-number">0</span></span></span>
                 <span class="overview-kpi-foot">Lihat Riwayat Temuan <b>›</b></span>
               </button>
@@ -3019,15 +3019,15 @@
             <section class="overview-recent-card bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
               <div class="flex items-center justify-between gap-3 px-4 py-4 border-b border-slate-100">
                 <h2 class="font-bold text-slate-900 text-base">PM ISP Terbaru</h2>
-                <button type="button" onclick="navigate('formbb')" class="text-xs font-bold text-blue-700 whitespace-nowrap">Lihat Semua ›</button>
+                <button type="button" onclick="openSipopViewTab('formbb')" class="text-xs font-bold text-blue-700 whitespace-nowrap">Lihat Semua ›</button>
               </div>
               <div id="overviewRecentPm" class="overview-recent-list divide-y divide-slate-100 px-4"></div>
-              <button type="button" onclick="navigate('formbb')" class="overview-recent-footer w-full px-4 py-3 text-sm font-bold text-blue-700">Lihat Semua PM ISP →</button>
+              <button type="button" onclick="openSipopViewTab('formbb')" class="overview-recent-footer w-full px-4 py-3 text-sm font-bold text-blue-700">Lihat Semua PM ISP →</button>
             </section>
           </section>
 
           <section id="view-pm" class="hidden space-y-4">
-            <div id="pmTicketNotice" class="hidden rounded-2xl border border-blue-200 bg-blue-50 p-4"><div class="flex items-start justify-between gap-3"><div><div class="text-sm font-extrabold text-blue-950">Tiket Pekerjaan PM ISP</div><p id="pmTicketNoticeText" class="mt-1 text-xs text-blue-800">Ada pekerjaan yang ditugaskan kepada Anda.</p></div><span id="pmTicketNoticeCount" class="rounded-full bg-blue-700 px-2.5 py-1 text-xs font-bold text-white">0</span></div><button type="button" onclick="navigate('formbb')" class="mt-3 rounded-xl bg-blue-700 px-4 py-2 text-xs font-bold text-white">Buka Pekerjaan Saya →</button></div>
+            <div id="pmTicketNotice" class="hidden rounded-2xl border border-blue-200 bg-blue-50 p-4"><div class="flex items-start justify-between gap-3"><div><div class="text-sm font-extrabold text-blue-950">Tiket Pekerjaan PM ISP</div><p id="pmTicketNoticeText" class="mt-1 text-xs text-blue-800">Ada pekerjaan yang ditugaskan kepada Anda.</p></div><span id="pmTicketNoticeCount" class="rounded-full bg-blue-700 px-2.5 py-1 text-xs font-bold text-white">0</span></div><button type="button" onclick="openSipopViewTab('formbb')" class="mt-3 rounded-xl bg-blue-700 px-4 py-2 text-xs font-bold text-white">Buka Pekerjaan Saya →</button></div>
             <div class="pm-dashboard-hero flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path stroke-linecap="round" d="M16 2.5v4M8 2.5v4M3 9.5h18M8 13h3m-3 4h7"/></svg></div><div><h1 class="text-xl sm:text-2xl font-bold">Dashboard &amp; Kalender PM ISP</h1><p class="text-xs sm:text-sm text-slate-500 mt-1">Histori PM 2026 dan monitoring jadwal berikutnya</p></div></div><div class="flex gap-2"><select id="pmYearFilter" onchange="handlePmYearChange()" class="px-3 py-2 rounded-xl border bg-white text-sm"><option value="2026">Histori 2026</option><option value="2027">Jadwal 2027</option></select><button onclick="exportPmPdf()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Export PDF</button></div></div>
             <div id="pmPdfReport" class="space-y-4">
               <div class="pm-dashboard-kpis grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -4777,19 +4777,27 @@ WHERE tanggal_open IS NULL;</pre>
       }
     }
 
-    // Ekspos fungsi navigasi sebagai API global untuk kompatibilitas handler inline.
-    // Pada desktop, gunakan delegated capture handler agar klik menu tetap ter-route
-    // meskipun handler inline pada elemen menu tidak terikat/tereksekusi.
+    // Buka setiap menu utama pada tab browser baru. Parameter ?view= membuat
+    // tab baru langsung memulihkan panel yang diminta setelah sesi login tervalidasi.
+    function openSipopViewTab(viewId) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('view', viewId);
+      url.hash = '';
+      window.open(url.href, '_blank', 'noopener');
+    }
+
+    // Ekspos fungsi navigasi lama untuk pemanggilan internal aplikasi.
+    // Klik menu sidebar diarahkan ke tab baru, bukan mengganti panel tab aktif.
     window.navigate = navigate;
+    window.openSipopViewTab = openSipopViewTab;
     document.addEventListener('click', function(event) {
-      if (window.innerWidth < 1024) return; // Perilaku navigasi mobile tetap seperti semula.
       const navButton = event.target && event.target.closest
         ? event.target.closest('#sidebar .nav-item[data-nav]')
         : null;
       if (!navButton) return;
       event.preventDefault();
       event.stopPropagation();
-      navigate(navButton.dataset.nav);
+      openSipopViewTab(navButton.dataset.nav);
     }, true);
 
     function clearTransientOverlays() {
