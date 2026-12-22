@@ -1638,29 +1638,6 @@
 }
 
     
-    /* Desktop navigation click-layer hotfix: keep sidebar and its controls above the page content. */
-    @media (min-width: 1024px) {
-      #appShell > .min-h-screen > #sidebar {
-        position: fixed !important;
-        inset: 0 auto 0 0 !important;
-        z-index: 1500 !important;
-        pointer-events: auto !important;
-        isolation: isolate;
-      }
-      #appShell > .min-h-screen > #sidebar > div,
-      #appShell > .min-h-screen > #sidebar nav,
-      #appShell > .min-h-screen > #sidebar nav button,
-      #appShell > .min-h-screen > #sidebar nav summary {
-        pointer-events: auto !important;
-      }
-      #appShell > .min-h-screen > #sidebar nav {
-        position: relative !important;
-        z-index: 1 !important;
-      }
-      #sidebarBackdrop { pointer-events: none !important; }
-      #sidebarBackdrop:not(.hidden) { pointer-events: auto !important; }
-    }
-
     /* Desktop/laptop sidebar correction only. Mobile navigation and login remain unchanged. */
     @media (min-width: 1024px) {
       #sidebar {
@@ -2665,25 +2642,6 @@
 #view-harian .rh-status-final{background:#f0fdf4;border-radius:11px;padding:12px 14px;color:#166534;font-size:12px;font-weight:700;line-height:1.8}
 #view-harian .rh-detail-toggle{margin-top:12px;display:inline-flex;align-items:center;gap:7px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:800}
 @media(max-width:639px){#view-harian .rh-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-
-    /* Desktop navigation click recovery: sidebar harus selalu menerima pointer.
-       Backdrop hanya dipakai pada mobile dan tidak boleh menutupi navigasi desktop. */
-    @media (min-width: 1024px) {
-      #sidebar {
-        pointer-events: auto !important;
-        transform: none !important;
-      }
-      #sidebar nav,
-      #sidebar nav *,
-      #sidebar .nav-item,
-      #sidebar .nav-item * {
-        pointer-events: auto !important;
-      }
-      #sidebarBackdrop {
-        pointer-events: none !important;
-      }
-    }
 
 </style>
 <style id="reportHarianDashboardPolish">
@@ -4726,26 +4684,11 @@ WHERE tanggal_open IS NULL;</pre>
       }
 
       clearTransientOverlays();
-      // Cari seluruh panel halaman di dalam main, tidak hanya direct child.
-      // Beberapa halaman SIPOP memiliki wrapper tambahan pada layout desktop.
-      const viewSections = Array.from(document.querySelectorAll('main section[id^="view-"]'));
-
-      const viewAliases = {
-        master: ['view-master', 'view-mastersite'],
-        masterlokasi: ['view-masterlokasi', 'view-master-lokasi'],
-        smartpop: ['view-smartpop', 'view-smart-pop']
-      };
-      const targetIds = viewAliases[viewId] || [`view-${viewId}`];
-      const target = targetIds.map(id => document.getElementById(id)).find(Boolean);
-      if (!target) {
-        console.warn('[SIPOP NAV] Panel tidak ditemukan untuk:', viewId, targetIds);
-        return;
-      }
-
-      viewSections.forEach(sec => sec.classList.add('hidden'));
-      target.classList.remove('hidden');
       appState.currentView = viewId;
       try { localStorage.setItem(SIPOP_LAST_VIEW_KEY, viewId); } catch (err) { console.warn('Halaman terakhir SIPOP tidak dapat disimpan:', err); }
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('.nav-item').forEach(btn => {
         const isActive = btn.dataset.nav === viewId;
@@ -4776,21 +4719,6 @@ WHERE tanggal_open IS NULL;</pre>
         }, delay));
       }
     }
-
-    // Ekspos fungsi navigasi sebagai API global untuk kompatibilitas handler inline.
-    // Pada desktop, gunakan delegated capture handler agar klik menu tetap ter-route
-    // meskipun handler inline pada elemen menu tidak terikat/tereksekusi.
-    window.navigate = navigate;
-    document.addEventListener('click', function(event) {
-      if (window.innerWidth < 1024) return; // Perilaku navigasi mobile tetap seperti semula.
-      const navButton = event.target && event.target.closest
-        ? event.target.closest('#sidebar .nav-item[data-nav]')
-        : null;
-      if (!navButton) return;
-      event.preventDefault();
-      event.stopPropagation();
-      navigate(navButton.dataset.nav);
-    }, true);
 
     function clearTransientOverlays() {
       // Pulihkan layar jika backdrop menu/modal tertinggal setelah kembali ke tab atau halaman.
