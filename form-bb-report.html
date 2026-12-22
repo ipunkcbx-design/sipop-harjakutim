@@ -223,6 +223,15 @@ const sld=makeSldPage(sections,n);html+=sld.html;n=sld.num;
 const photoPathEntries=new Map();
 const documentationSection=sections.dokumentasi||{};
 const pathLabels=new Map(),photoDescriptions=new Map(),photoFileNames=new Map();
+// Sumber utama label dokumentasi Form BB berada di raw_payload pada sejumlah laporan lama.
+// Kaitkan path foto dengan nama field asli agar caption tidak jatuh ke label generik.
+for(const [label,value] of Object.entries(raw)){
+ const textValue=typeof value==='string'?value.trim():'';
+ if(/^foto/i.test(label)&&textValue&&!textValue.startsWith('data:image/')&&!/^https?:\\/\\//i.test(textValue)){
+  pathLabels.set(textValue,label);
+  photoFileNames.set(textValue.split('/').pop(),label);
+ }
+}
 for(const [sectionName,section] of Object.entries(sections)){
  if(!section||typeof section!=='object')continue;
  for(const [label,value] of Object.entries(section)){
@@ -251,7 +260,9 @@ for(const [field,value] of Object.entries(photos)){
 for(const [key,value] of Object.entries(photoManifest)){
  const path=value?.storage_path||value?.path||'';
  const fileName=value?.file_name||path.split('/').pop()||'';
- addPhotoEntry(pathLabels.get(path)||photoFileNames.get(fileName)||value?.label||('Foto '+key.replace(/^recovered_/i,'').replace(/_/g,' ')),value);
+ const manifestField=key.replace(/^f-\\d+-\\d+-/i,'').replace(/[-_]+/g,' ').trim();
+ const normalizedField=manifestField?manifestField.replace(/\\bfoto\\b/i,'Foto').replace(/\\bbefore\\b/i,'Before').replace(/\\bproses\\b/i,'Proses').replace(/\\bafter\\b/i,'After'): '';
+ addPhotoEntry(pathLabels.get(path)||photoFileNames.get(fileName)||value?.label||(normalizedField||('Foto '+key.replace(/^recovered_/i,'').replace(/_/g,' '))),value);
 }
 const pics=[],photoErrors=[];
 await Promise.all([...photoPathEntries.entries()].map(async([path,entry])=>{
