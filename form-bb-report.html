@@ -263,13 +263,13 @@ $('pdfBtn').onclick=async()=>{const b=$('pdfBtn');b.disabled=true;b.textContent=
  const reportSource=$('report');
  const exportClone=reportSource.cloneNode(true);
  exportClone.removeAttribute('style');
- exportClone.style.cssText='width:1280px;margin:0;transform:none;transform-origin:top left;position:fixed;left:-20000px;top:0;background:#fff';
+ exportClone.style.cssText='width:1280px;margin:0;transform:none;transform-origin:top left;position:fixed;left:0;top:0;z-index:-1;pointer-events:none;background:#fff;visibility:visible;opacity:1';
  exportClone.querySelectorAll('.page').forEach(page=>{page.style.width='1280px';page.style.height='720px';page.style.minHeight='720px';page.style.maxHeight='720px';page.style.transform='none';});
  document.body.appendChild(exportClone);
  try{
   const cloneImages=Array.from(exportClone.querySelectorAll('img'));
   await Promise.all(cloneImages.map(async img=>{if(img.complete&&img.naturalWidth>0)return;await new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,15000)});}));
-  const pdfOptions={margin:0,filename:('Report PM ISP Online - '+safeFilePart(d.no_wo||'Tanpa-NO-WO')+' - '+safeFilePart(reportDate)+' - '+safeFilePart(popName)+'.pdf'),image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'px',format:[1280,720],orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy']}};
+  const pdfOptions={margin:0,filename:('Report PM ISP Online - '+safeFilePart(d.no_wo||'Tanpa-NO-WO')+' - '+safeFilePart(reportDate)+' - '+safeFilePart(popName)+'.pdf'),image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0,logging:true},jsPDF:{unit:'px',format:[1280,720],orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy']}};
   const worker=html2pdf().set(pdfOptions).from(exportClone);
   const autoUpload=new URLSearchParams(location.search).get('autoupload')==='1';
   if(autoUpload){
