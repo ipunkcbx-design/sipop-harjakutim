@@ -61,6 +61,13 @@ End : 16.00 WIB"></textarea>
   <div id="previewSummary" class="grid grid-cols-2 gap-2"></div>
   <div><div class="text-sm font-bold mb-2">Rincian objek dan aktivitas</div><div id="previewObjects" class="space-y-2"></div></div>
   <div><div class="text-sm font-bold mb-2">Ringkasan progres</div><div id="previewMetrics" class="space-y-1 text-sm"></div></div>
+  <div class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-2">
+   <div class="font-bold text-sm text-slate-800">Dokumentasi foto pekerjaan ini</div>
+   <p class="text-xs text-slate-600">Pilih foto lapangan untuk update tanggal ini. Setiap foto dapat diberi keterangan. Foto akan disimpan bersama update harian.</p>
+   <input id="dailyPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple class="field w-full">
+   <div id="dailyPhotoList" class="space-y-2 text-sm"></div>
+   <p id="dailyPhotoStatus" class="text-xs text-slate-600">Belum ada foto dipilih.</p>
+  </div>
   <div class="border-t border-slate-100 pt-3 flex flex-col sm:flex-row gap-2">
    <button id="saveUpdate" class="btn bg-emerald-600 text-white flex-1">Simpan Update Harian</button>
    <button id="reparseButton" class="btn border border-slate-300 text-slate-700">Proses Ulang</button>
@@ -77,7 +84,7 @@ End : 16.00 WIB"></textarea>
 const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co';
 const SUPABASE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const $=id=>document.getElementById(id);
-let sb=null,user=null,role=null,reports=[],objectsByReport={},parsed=null;const editUpdateId=new URLSearchParams(location.search).get('edit_update');
+let sb=null,user=null,role=null,reports=[],objectsByReport={},parsed=null,selectedDailyPhotos=[];const editUpdateId=new URLSearchParams(location.search).get('edit_update');
 const months={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function formatDate(v){if(!v)return '-';const d=new Date(v+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});}
@@ -244,6 +251,28 @@ $('parseButton').onclick=()=>{
 $('reparseButton').onclick=()=>$('parseButton').click();
 $('parentReport').onchange=renderParent;
 $('refreshHistory').onclick=()=>loadHistory().catch(e=>$('historyList').textContent='Gagal memuat histori: '+e.message);
+function renderDailyPhotoQueue(){
+ $('dailyPhotoList').innerHTML='';
+ selectedDailyPhotos.forEach((item,index)=>{
+  const row=document.createElement('div');row.className='rounded-lg bg-white border border-slate-200 p-2 flex gap-2 items-start';
+  const info=document.createElement('div');info.className='min-w-0 flex-1';
+  const name=document.createElement('div');name.className='text-xs font-bold truncate';name.textContent=item.file.name+' ('+(item.file.size/1024).toFixed(0)+' KB)';
+  const caption=document.createElement('input');caption.className='field mt-1 w-full';caption.placeholder='Keterangan foto, contoh: Penarikan kabel MH 01–05';caption.value=item.caption||'';caption.addEventListener('input',()=>item.caption=caption.value);
+  info.append(name,caption);
+  const remove=document.createElement('button');remove.type='button';remove.className='text-xs font-bold text-rose-700 px-2';remove.textContent='Hapus';remove.onclick=()=>{selectedDailyPhotos.splice(index,1);renderDailyPhotoQueue();};
+  row.append(info,remove);$('dailyPhotoList').appendChild(row);
+ });
+ $('dailyPhotoStatus').textContent=selectedDailyPhotos.length?selectedDailyPhotos.length+' foto siap diunggah setelah update disimpan.':'Belum ada foto dipilih.';
+}
+$('dailyPhotoFiles').addEventListener('change',e=>{
+ const files=[...e.target.files||[]];
+ for(const file of files){
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)){ $('dailyPhotoStatus').textContent='Format tidak didukung: '+file.name;continue; }
+  if(file.size>10*1024*1024){$('dailyPhotoStatus').textContent='Ukuran foto melebihi 10 MB: '+file.name;continue;}
+  selectedDailyPhotos.push({file,caption:''});
+ }
+ e.target.value='';renderDailyPhotoQueue();
+});
 $('saveUpdate').onclick=async()=>{
  const reportId=$('parentReport').value;
  if(!reportId){$('saveStatus').textContent='Pilih pekerjaan induk terlebih dahulu.';return;}
@@ -253,14 +282,34 @@ $('saveUpdate').onclick=async()=>{
  try{
   const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary};
   const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:$('whatsappText').value,created_by_email:(user.email||'').toLowerCase()};
-  const result=editUpdateId?await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId):await sb.from('trx_pm_ugc_daily_updates').insert(row);
-  if(result.error)throw result.error;
-  $('saveStatus').innerHTML=(editUpdateId?'Perubahan laporan berhasil disimpan.':'Update harian berhasil disimpan.')+' <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(reportId)+'#stage-process">Lihat Detail Project ↗</a>';
-  $('whatsappText').value='';parsed=null;$('previewCard').classList.add('hidden');$('parseStatus').textContent='';
+  let saved;
+  if(editUpdateId){
+   const result=await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId).select('id').single();
+   if(result.error)throw result.error;saved=result.data;
+  }else{
+   const result=await sb.from('trx_pm_ugc_daily_updates').insert(row).select('id').single();
+   if(result.error)throw result.error;saved=result.data;
+  }
+  const updateId=saved.id;
+  let uploaded=0;
+  for(let i=0;i<selectedDailyPhotos.length;i++){
+   const item=selectedDailyPhotos[i],ext=item.file.type==='image/png'?'png':item.file.type==='image/webp'?'webp':'jpg';
+   const path=reportId+'/'+updateId+'/'+Date.now()+'_'+(i+1)+'.'+ext;
+   $('dailyPhotoStatus').textContent='Mengunggah foto '+(i+1)+' dari '+selectedDailyPhotos.length+'...';
+   const upload=await sb.storage.from('pm-ugc-dokumentasi').upload(path,item.file,{contentType:item.file.type,upsert:false});
+   if(upload.error)throw new Error('Foto '+item.file.name+' gagal diunggah: '+upload.error.message);
+   const photoRow={report_id:reportId,daily_update_id:updateId,storage_path:path,caption:item.caption||item.file.name,mime_type:item.file.type,file_size_bytes:item.file.size,uploaded_by_email:(user.email||'').toLowerCase()};
+   const savedPhoto=await sb.from('trx_pm_ugc_daily_update_photos').insert(photoRow);
+   if(savedPhoto.error)throw new Error('Metadata foto gagal disimpan: '+savedPhoto.error.message);
+   uploaded++;
+  }
+  $('saveStatus').innerHTML=(editUpdateId?'Perubahan laporan berhasil disimpan.':'Update harian berhasil disimpan.')+' '+uploaded+' foto terdokumentasi. <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(reportId)+'#stage-process">Lihat Detail Project ↗</a>';
+  $('whatsappText').value='';parsed=null;selectedDailyPhotos=[];renderDailyPhotoQueue();$('previewCard').classList.add('hidden');$('parseStatus').textContent='';
   await loadHistory();
- }catch(e){$('saveStatus').textContent='Gagal menyimpan: '+(e.message||'Periksa koneksi dan akses SIPOP.');}
- finally{btn.disabled=false;btn.textContent='Simpan Update Harian';}
+ }catch(e){$('saveStatus').textContent='Gagal menyimpan: '+(e.message||'Periksa koneksi dan akses SIPOP. Foto yang sudah terunggah mungkin perlu pemeriksaan admin bila proses terhenti.');}
+ finally{btn.disabled=false;btn.textContent=editUpdateId?'Simpan Perubahan Update':'Simpan Update Harian';}
 };
+
 connect().catch(e=>{$('connectionStatus').textContent='Koneksi gagal: '+e.message;$('connectionStatus').className='text-xs text-rose-700 text-center';});
 </script>
 </body></html>
