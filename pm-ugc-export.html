@@ -150,7 +150,7 @@ function renderStageChooser(record=null){
 const el=x=>document.getElementById(x);
 const dateFmt=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function pointCoords(o){const lat=o?.latitude??o?.lat??o?.latitud;const lng=o?.longitude??o?.lng??o?.long??o?.longitud;return lat!=null&&lng!=null&&Number.isFinite(Number(lat))&&Number.isFinite(Number(lng))?{lat:Number(lat),lng:Number(lng)}:null;}
+function pointCoords(o){const lat=o?.latitude??o?.lat??o?.latitud;const lng=o?.longitude??o?.lng??o?.long??o?.longitud;if(lat==null||lng==null||String(lat).trim()===''||String(lng).trim()==='')return null;const nlat=Number(lat),nlng=Number(lng);return Number.isFinite(nlat)&&Number.isFinite(nlng)&&Math.abs(nlat)<=90&&Math.abs(nlng)<=180?{lat:nlat,lng:nlng}:null;}
 function pointMapsUrl(o){const c=pointCoords(o);if(c)return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.lat+','+c.lng);const code=o?.kode_objek||o?.kode_item||o?.code||o?.lokasi||o?.location||'';return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(code+' Jakarta Timur');}
 function renderFlow(container,objects){
  const wrap=document.createElement('div');wrap.className='ugc-flow-track mt-3';
