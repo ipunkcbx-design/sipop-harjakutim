@@ -370,7 +370,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
  const field=name=>String(values[name]??'').trim()||null;
  const toIso=name=>field(name)?new Date(field(name)).toISOString():null;
  const selectedTeam=selectedTechnicians().map(person=>({display_name:person.display_name}));
- const photos=values._photos||[];
+ const photos=focPhotos.map(p=>({stage:p.stage,file:p.file,caption:p.caption||''}));
  try{
   try{await saveDraft();setProgress('Draft lokal','Salinan aman tersimpan di perangkat',10);}catch(draftError){console.warn('Draft lokal tidak tersedia; lanjut simpan ke Supabase:',draftError);setProgress('Peringatan draft lokal',draftError.message||'Tidak dapat diperbarui',10);}
   reportPayload={
@@ -427,6 +427,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
   const {data:inserted,error:insertError}=editId?await sb.from('trx_gangguan_foc').update(reportPayload).eq('id',reportId).select().single():await sb.from('trx_gangguan_foc').insert(reportPayload).select().single();
   if(insertError)throw new Error('Gagal menyimpan data utama (trx_gangguan_foc): '+insertError.message);
   reportSaved=true;setProgress('Data laporan tersimpan','ID: '+reportId,78);
+  if(photos.length&&!docs.length)throw new Error('Foto dipilih tetapi tidak ada file yang siap diunggah. Draft foto dipertahankan; pilih ulang foto lalu simpan kembali.');
   if(docs.length){
    setProgress('Simpan metadata foto','Mencatat '+docs.length+' foto',85);
    const {error:docsError}=await sb.from('trx_gangguan_foc_dokumentasi').insert(docs);
@@ -438,7 +439,7 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
   }catch(draftError){console.warn('Draft lokal tidak dapat dibersihkan:',draftError);}
   status.replaceChildren();
   const message=document.createElement('p');
-  message.textContent=(editId?'Perubahan laporan Gangguan FOC berhasil disimpan. ':'Laporan Gangguan FOC berhasil tersimpan di Supabase. ')+'Nomor insiden: '+reportPayload.incident_no+'. '+docs.length+' foto baru berhasil diunggah.';
+  message.textContent=(editId?'Perubahan laporan Gangguan FOC berhasil disimpan. ':'Laporan Gangguan FOC berhasil tersimpan di Supabase. ')+'Nomor insiden: '+reportPayload.incident_no+'. '+docs.length+' dari '+photos.length+' foto berhasil diunggah dan dicatat.';
   const exportBtn=document.createElement('button');
   exportBtn.type='button';exportBtn.className='btn';exportBtn.textContent='Export PDF Laporan';
   exportBtn.addEventListener('click',()=>window.open('gangguan-foc-report.html?id='+encodeURIComponent(reportId)+'&v=20261214-foc-pdf-fot-layout','_blank','noopener'));
