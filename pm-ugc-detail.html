@@ -62,6 +62,21 @@ function renderStageChooser(record=null){
 }
 const el=x=>document.getElementById(x);
 const dateFmt=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
+function normalizeUpdatePayload(value){
+ if(value&&typeof value==='object')return value;
+ if(typeof value==='string'){try{const parsed=JSON.parse(value);return parsed&&typeof parsed==='object'?parsed:{}}catch(_){return {};}}
+ return {};
+}
+function updateSummary(payload){
+ const value=payload?.summary;
+ if(value&&typeof value==='object'&&!Array.isArray(value))return value;
+ if(typeof value==='string'){try{const parsed=JSON.parse(value);return parsed&&typeof parsed==='object'?parsed:{}}catch(_){return {};}}
+ return {};
+}
+function updateObjects(payload){
+ const value=payload?.objects;
+ return Array.isArray(value)?value:[];
+}
 function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderFlow(container,objects){
  const wrap=document.createElement('div');wrap.className='mt-3 flex flex-wrap items-center justify-center gap-2';
@@ -161,12 +176,12 @@ async function load(){
  const f=document.createElement('div');f.className='mt-2';const fh=document.createElement('div');fh.className='text-xs font-extrabold text-sky-900';fh.textContent='Flow Jalur UGC • Laporan Utama';f.appendChild(fh);renderFlow(f,objects);base.appendChild(f);
  const map=document.createElement('div');map.className='map mt-3';base.appendChild(map);const googleRoute=section('Jalur Google Maps • Objek Utama');renderGoogleMapsRoute(googleRoute,objects);base.appendChild(googleRoute);el('content').appendChild(base);renderMap(map,objects);
  updates.filter(u=>{
-  const p=u.ringkasan||{},s=p.summary||{};
+  const p=normalizeUpdatePayload(u.ringkasan),s=updateSummary(p);
   const stage=String(p.tahap||p.stage||'').toLowerCase().replaceAll(' ','').replaceAll('_','').replaceAll('-','');
   const job=String(p.job||s.pekerjaan||'').toLowerCase();
   return stage!=='cutover'&&!job.includes('cut over')&&!job.includes('cutover');
  }).forEach(u=>{
-  const payload=u.ringkasan||{},sum=payload.summary||{},list=payload.objects||[];
+  const payload=normalizeUpdatePayload(u.ringkasan),sum=updateSummary(payload),list=updateObjects(payload);
   const box=section('Update '+dateFmt(u.tanggal_update));box.id='update-'+u.id;const team=document.createElement('p');team.className='text-xs text-slate-600';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');box.appendChild(team);
   const stats=document.createElement('p');stats.className='text-xs text-emerald-800';stats.textContent='Pendataan: '+(sum.pendataan||'—')+' • Penarikan: '+(sum.penarikan_kabel||'—')+' • JB: '+(sum.setting_jb||'—')+' • FAT: '+(sum.setting_fat||'—')+' • '+list.length+' titik objek';box.appendChild(stats);
   if(sum.aktivitas_harian?.length){const progress=document.createElement('div');progress.className='rounded-xl bg-slate-50 p-3 space-y-1';const label=document.createElement('div');label.className='text-xs font-extrabold text-slate-700';label.textContent='Ringkasan Pelaksanaan';progress.appendChild(label);sum.aktivitas_harian.forEach(v=>{const line=document.createElement('p');line.className='text-xs text-slate-600';line.textContent='• '+v;progress.appendChild(line)});box.appendChild(progress);}
@@ -190,7 +205,7 @@ async function load(){
  if((incidentImpacts||[]).length){(incidentImpacts||[]).forEach((x,i)=>{const card=document.createElement('div');card.className='rounded-lg border border-rose-100 bg-rose-50/40 p-3';const title=document.createElement('b');title.className='text-sm';title.textContent=(i+1)+'. '+x.incident_id+' • '+(x.status_tiket||'Open');const desc=document.createElement('p');desc.className='text-xs text-slate-600 whitespace-pre-wrap mt-1';desc.textContent=x.deskripsi||'';card.append(title,desc);incidentBox.appendChild(card)});}else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Belum ada tiket ICRM yang diimpor.';incidentBox.appendChild(p);}
  stage3.appendChild(incidentBox);
  const cutoverUpdates=(updates||[]).filter(u=>{
-  const p=u.ringkasan||{},s=p.summary||{};
+  const p=normalizeUpdatePayload(u.ringkasan),s=updateSummary(p);
   const stage=String(p.tahap||p.stage||'').toLowerCase().replaceAll(' ','').replaceAll('_','').replaceAll('-','');
   const job=String(p.job||s.pekerjaan||'').toLowerCase();
   const activityLines=Array.isArray(s.aktivitas_harian)?s.aktivitas_harian.join(' '):'';
