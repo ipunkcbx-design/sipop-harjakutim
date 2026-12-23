@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Master Data Pelanggan OT — SIPOP</title>
+<link rel="icon" type="image/svg+xml" href="assets/sipop-logo.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sipop-ui.css?v=2">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+body{background:#f4f7fb;color:#172b3d}
+.ot-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ot-hero-copy{min-width:0}.ot-eyebrow{display:inline-flex;align-items:center;gap:7px;color:#d9edfb;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.ot-hero h1{margin-top:8px;font-size:clamp(22px,3vw,30px);font-weight:850;letter-spacing:-.035em;line-height:1.2}
+.ot-hero p{margin-top:7px;font-size:12px;line-height:1.6;color:#d9edfb}
+.ot-hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ot-hero-actions a,.ot-hero-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:8px 12px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:750;text-decoration:none}
+.ot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.ot-stat{padding:17px 18px;border:1px solid #dce5ed;border-radius:17px;background:#fff;box-shadow:0 2px 10px rgba(20,55,85,.055)}
+.ot-stat small{display:block;color:#647789;font-size:11px;font-weight:700}.ot-stat strong{display:block;margin-top:7px;color:#12365a;font-size:27px;font-weight:850;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.ot-stat span{display:block;margin-top:4px;color:#91a0ad;font-size:10px}
+.ot-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ot-search{position:relative;flex:1 1 280px;max-width:560px}.ot-search input{padding-left:39px}
+.ot-search svg{position:absolute;left:13px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:#8ca0b2}
+.ot-note{padding:12px 14px;border:1px solid #d9e8f4;border-radius:12px;background:#f2f8fd;color:#315d7e;font-size:11px;line-height:1.6}
+.ot-table th{position:sticky;top:0;z-index:1;white-space:nowrap}.ot-table td{max-width:280px;overflow-wrap:anywhere}
+.ot-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 15px;border-top:1px solid #eaf0f5}
+.ot-page-btn{min-width:38px;min-height:36px;border:1px solid #dce5ed;border-radius:9px;background:white;color:#185b91;font-size:12px;font-weight:750}.ot-page-btn:disabled{opacity:.4;cursor:not-allowed}
+.ot-empty{padding:28px 12px;text-align:center;color:#8393a2;font-size:13px}
+.ot-status{display:inline-flex;padding:4px 8px;border-radius:999px;background:#edf4fa;color:#315d7e;font-size:10px;font-weight:800}
+#otToast{position:fixed;left:50%;bottom:22px;z-index:9999;transform:translateX(-50%);max-width:calc(100% - 28px);padding:12px 16px;border-radius:12px;background:#12365a;color:#fff;box-shadow:0 12px 30px #12365a33;font-size:12px;font-weight:700}
+#otToast.error{background:#9f2d3c}
+#otImportProgress{height:8px;overflow:hidden;border-radius:99px;background:#e8eef4}#otImportProgress>span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#2586c4,#16845b);transition:width .2s}
+@media(max-width:720px){.ot-grid{grid-template-columns:1fr 1fr;gap:9px}.ot-stat{padding:14px}.ot-stat strong{font-size:23px}.ot-grid .ot-stat:last-child{grid-column:1/-1}
+.ot-table-wrap{overflow:visible;border:0;background:transparent}.ot-table{display:block}.ot-table thead{display:none}.ot-table tbody{display:grid;gap:10px}.ot-table tbody tr{display:block;padding:9px 12px;border:1px solid #dce5ed;border-radius:15px;background:#fff;box-shadow:0 3px 12px rgba(20,55,85,.05)}.ot-table tbody td{display:grid;grid-template-columns:minmax(94px,34%) minmax(0,1fr);gap:9px;max-width:none;padding:8px 2px;border:0;border-bottom:1px solid #eef2f6;text-align:left!important;font-size:11px}.ot-table tbody td:last-child{border-bottom:0}.ot-table tbody td:before{content:attr(data-label);color:#8495a4;font-size:9px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}.ot-pagination{border:1px solid #dce5ed;border-radius:13px;background:#fff;margin-top:10px}}
+</style>
+</head>
+<body class="sipop-ops-page">
+<main class="space-y-5">
+<header class="ot-hero">
+ <div class="ot-hero-copy"><span class="ot-eyebrow">SIPOP • ADMINISTRASI • MASTER DATA</span><h1>Master Data Pelanggan OT</h1><p>Database referensi layanan pelanggan untuk administrasi Report Harian FOT, FOC, Migrasi Layanan, dan Improvement ISP.</p></div>
+ <div class="ot-hero-actions"><a href="index.html">← Kembali ke SIPOP</a><button type="button" id="otRefreshBtn">↻ Refresh Data</button></div>
+</header>
+<div id="otAccessState" class="sipop-card p-5 text-sm text-slate-600">Memverifikasi akses Admin SIPOP…</div>
+<div id="otWorkspace" class="hidden space-y-4">
+ <div class="ot-grid">
+  <div class="ot-stat"><small>Total Data Pelanggan</small><strong id="otTotal">—</strong><span>Baris master tersimpan di Supabase</span></div>
+  <div class="ot-stat"><small>SID Unik</small><strong id="otUnique">—</strong><span>Identitas utama: Service ID</span></div>
+  <div class="ot-stat"><small>Sumber Data</small><strong style="font-size:17px;margin-top:12px">OT 2026</strong><span>Rekap sampai 31 Oktober 2026</span></div>
+ </div>
+ <section class="sipop-card">
+  <div class="sipop-card-header"><div><h2 class="font-extrabold text-slate-900">Import / Perbarui Data</h2><p class="sipop-subtitle">Pilih file Excel sumber. Data dicocokkan berdasarkan Service ID agar import ulang tidak membuat duplikasi.</p></div><span class="sipop-badge">ADMIN ONLY</span></div>
+  <div class="sipop-card-body space-y-3">
+   <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-end">
+    <label class="flex-1"><span class="sipop-label">File Excel Master Pelanggan</span><input id="otExcelFile" class="sipop-field" type="file" accept=".xlsx,.xls"></label>
+    <button id="otImportBtn" type="button" class="sipop-btn sipop-btn-primary" disabled>Import Data Excel</button>
+   </div>
+   <div id="otImportProgressWrap" class="hidden space-y-1"><div class="flex justify-between text-[11px] text-slate-500"><span id="otImportStatus">Menyiapkan import…</span><strong id="otImportPercent">0%</strong></div><div id="otImportProgress"><span id="otImportBar"></span></div></div>
+   <div class="ot-note"><strong>Catatan sumber:</strong> nama file yang diterima adalah FINAL DATA OT NOVEMBER 2026.xlsx, sedangkan judul sheet menyatakan rekap sampai dengan 31 Oktober 2026. Tanggal sumber dipertahankan sesuai isi dokumen. Import menggunakan Service ID sebagai kunci unik; data sumber tidak dihapus.</div>
+  </div>
+ </section>
+ <section class="sipop-card">
+  <div class="sipop-card-header"><div><h2 class="font-extrabold text-slate-900">Daftar Pelanggan OT</h2><p class="sipop-subtitle">Cari Service ID, SID ICRM, Unit PLN, unit peminta, atau jalur originating–terminating.</p></div><span id="otCountLabel" class="sipop-badge">Memuat…</span></div>
+  <div class="sipop-card-body space-y-3">
+   <div class="ot-toolbar"><label class="ot-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-4-4"/></svg><input id="otSearch" class="sipop-field" type="search" placeholder="Cari pelanggan / Service ID / SID ICRM…"></label><span class="text-[11px] text-slate-500">Menampilkan 50 data per halaman</span></div>
+   <div class="ot-table-wrap">
+    <table class="sipop-table ot-table"><thead><tr><th>Service ID</th><th>SID ICRM</th><th>Unit PLN</th><th>Zona</th><th>Unit Peminta</th><th>Service</th><th>Originating – Terminating</th><th>Peruntukan Link</th><th>Kapasitas</th><th>Kontrak</th><th>Status</th></tr></thead><tbody id="otTableBody"><tr><td colspan="11" class="ot-empty">Memuat data…</td></tr></tbody></table>
+   </div>
+   <div class="ot-pagination"><span id="otPageInfo" class="text-[11px] text-slate-500">Halaman 1</span><div class="flex gap-2"><button id="otPrev" class="ot-page-btn" type="button" disabled>←</button><button id="otNext" class="ot-page-btn" type="button" disabled>→</button></div></div>
+  </div>
+ </section>
+</div>
+<div id="otToast" class="hidden" role="status" aria-live="polite"></div>
+</main>
+<script>
+(() => {
+ const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+ const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+ const PAGE_SIZE=50;
+ let sb=null, page=0, total=0, searchTimer=null, toastTimer=null, adminName='';
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmt=v=>Number(v||0).toLocaleString('id-ID');
+ function toast(message,error=false){const el=$('otToast');el.textContent=message;el.classList.toggle('error',error);el.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hidden'),3800);}
+ function accessMessage(message,error=false){$('otAccessState').textContent=message;$('otAccessState').className='sipop-card p-5 text-sm '+(error?'text-rose-700 border-rose-200':'text-slate-600');}
+ function excelDate(v){if(v===null||v===undefined||v==='')return null;if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);if(typeof v==='number'){const d=XLSX.SSF.parse_date_code(v);if(d)return [d.y,String(d.m).padStart(2,'0'),String(d.d).padStart(2,'0')].join('-');}const d=new Date(v);return isNaN(d)?null:d.toISOString().slice(0,10);}
+ function str(v){if(v===null||v===undefined||v==='')return null;if(typeof v==='number'&&Number.isInteger(v))return String(v);return String(v).trim()||null;}
+ function num(v){if(v===null||v===undefined||v==='')return null;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:null;}
+ function mapRow(r,fileName){const sid=str(r[7]);if(!sid)return null;return {
+  service_id:sid.replace(/\.0$/,''),source_no:num(r[0]),unit_pln:str(r[1]),status_code:str(r[2]),ba_aktivasi_adm:str(r[3]),
+  tanggal_ba:excelDate(r[4]),tanggal_bai:excelDate(r[5]),tanggal_tagih:excelDate(r[6]),sid_icrm:str(r[8]),zona:str(r[9]),
+  kepemilikan_sub_unit:str(r[10]),unit_peminta_layanan:str(r[11]),surat_permintaan:str(r[12]),service:str(r[13]),
+  topologi_jarak_km:num(r[14]),originating_terminating:str(r[15]),peruntukan_link:str(r[16]),volume:num(r[17]),
+  kapasitas:str(r[18]),sla_standar:str(r[19]),kontrak:str(r[20]),peruntukan:str(r[21]),sti_manager:str(r[22]),
+  asman:str(r[23]),kategori:str(r[24]),sbu:str(r[25]),vp:str(r[26]),al:str(r[27]),keterangan:str(r[28]),
+  catatan_koreksi:str(r[29]),source_file:fileName,source_period:'Sampai dengan 31 Oktober 2026'
+ };}
+ async function verifyAdmin(){
+  if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
+  sb=window.supabase.createClient(SB_URL,SB_KEY);
+  const {data:{session},error}=await sb.auth.getSession();
+  if(error||!session?.user?.email){location.replace('index.html');return false;}
+  const email=session.user.email.toLowerCase();
+  const {data:access,error:accessError}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('email',email).eq('is_active',true).maybeSingle();
+  if(accessError)throw accessError;
+  if(!access||String(access.role).toLowerCase()!=='admin'){accessMessage('Akses ditolak. Master Data Pelanggan hanya dapat dibuka oleh Admin SIPOP.',true);setTimeout(()=>location.replace('index.html'),1800);return false;}
+  adminName=access.display_name||email;$('otAccessState').classList.add('hidden');$('otWorkspace').classList.remove('hidden');return true;
+ }
+ async function loadRows(){
+  const term=$('otSearch').value.trim().replace(/[%,()]/g,' ').replace(/\s+/g,' ');
+  let q=sb.from('master_pelanggan_ot').select('*',{count:'exact'}).order('source_no',{ascending:true}).range(page*PAGE_SIZE,(page+1)*PAGE_SIZE-1);
+  if(term){const f=term.replace(/[%(),]/g,' ');q=q.or(['service_id','sid_icrm','unit_pln','unit_peminta_layanan','originating_terminating','kepemilikan_sub_unit'].map(k=>k+'.ilike.%'+f+'%').join(','));}
+  const {data,error,count}=await q;if(error)throw error;
+  total=count||0;
+  $('otTotal').textContent=fmt(total);$('otUnique').textContent=fmt(total);$('otCountLabel').textContent=fmt(total)+' data';
+  const body=$('otTableBody');
+  if(!data?.length){body.innerHTML='<tr><td colspan="11" class="ot-empty">Belum ada data. Silakan import file Excel sumber.</td></tr>';}
+  else body.innerHTML=data.map(x=>{const cells=[
+   ['Service ID',x.service_id],['SID ICRM',x.sid_icrm],['Unit PLN',x.unit_pln],['Zona',x.zona],['Unit Peminta',x.unit_peminta_layanan],
+   ['Service',x.service],['Originating – Terminating',x.originating_terminating],['Peruntukan Link',x.peruntukan_link],['Kapasitas',x.kapasitas],
+   ['Kontrak',x.kontrak],['Status',x.status_code]
+  ];return '<tr>'+cells.map((c,i)=>'<td data-label="'+esc(c[0])+'">'+(i===0?'<strong class="text-sky-800">'+esc(c[1]||'-')+'</strong>':i===10?'<span class="ot-status">'+esc(c[1]||'-')+'</span>':esc(c[1]||'-'))+'</td>').join('')+'</tr>';}).join('');
+  const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));$('otPageInfo').textContent='Halaman '+(page+1)+' dari '+pages+' • '+fmt(total)+' data';$('otPrev').disabled=page<=0;$('otNext').disabled=(page+1)>=pages;
+ }
+ async function importExcel(){
+  const file=$('otExcelFile').files?.[0];if(!file)return toast('Pilih file Excel terlebih dahulu.',true);
+  if(!/\.xlsx?$/i.test(file.name))return toast('Format file harus .xlsx atau .xls.',true);
+  $('otImportBtn').disabled=true;$('otImportProgressWrap').classList.remove('hidden');$('otImportBar').style.width='0%';$('otImportPercent').textContent='0%';
+  try{
+   const buffer=await file.arrayBuffer();const wb=XLSX.read(buffer,{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];
+   const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+   if(!rows[2]||!String(rows[2][7]||'').toUpperCase().includes('SERVICE'))throw new Error('Format kolom tidak sesuai. Pastikan file yang dipilih adalah file Master Data OT.');
+   const records=rows.slice(3).map(r=>mapRow(r,file.name)).filter(Boolean);
+   if(!records.length)throw new Error('Tidak ditemukan baris pelanggan dengan Service ID.');
+   const ids=new Set(records.map(r=>r.service_id));if(ids.size!==records.length)throw new Error('Terdapat Service ID ganda di file. Import dibatalkan agar data tidak tertimpa.');
+   const batchSize=200;let done=0;
+   for(let i=0;i<records.length;i+=batchSize){
+    const batch=records.slice(i,i+batchSize);
+    const {error}=await sb.from('master_pelanggan_ot').upsert(batch,{onConflict:'service_id'});
+    if(error)throw error;done+=batch.length;
+    const pct=Math.round(done/records.length*100);$('otImportBar').style.width=pct+'%';$('otImportPercent').textContent=pct+'%';$('otImportStatus').textContent='Menyimpan '+fmt(done)+' / '+fmt(records.length)+' data…';
+   }
+   $('otImportStatus').textContent='Import selesai • '+fmt(done)+' data diproses';$('otExcelFile').value='';page=0;await loadRows();toast('Import berhasil: '+fmt(done)+' data pelanggan diproses.');
+  }catch(e){console.error('Import Master Pelanggan:',e);toast('Import gagal: '+(e.message||'Periksa format file dan koneksi.'),true);$('otImportStatus').textContent='Import gagal';}
+  finally{$('otImportBtn').disabled=false;}
+ }
+ $('otSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=0;loadRows().catch(e=>toast(e.message,true));},350);});
+ $('otPrev').addEventListener('click',()=>{if(page>0){page--;loadRows().catch(e=>toast(e.message,true));}});
+ $('otNext').addEventListener('click',()=>{page++;loadRows().catch(e=>toast(e.message,true));});
+ $('otRefreshBtn').addEventListener('click',()=>loadRows().then(()=>toast('Data diperbarui.')).catch(e=>toast(e.message,true)));
+ $('otImportBtn').addEventListener('click',importExcel);
+ $('otExcelFile').addEventListener('change',()=>{$('otImportBtn').disabled=!$('otExcelFile').files?.length;});
+ verifyAdmin().then(ok=>ok&&loadRows()).catch(e=>{console.error(e);accessMessage('Gagal memverifikasi akses Admin: '+e.message,true);});
+})();
+</script>
+</body></html>
