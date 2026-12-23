@@ -130,7 +130,7 @@ body{background:#f4f7fb;color:#172b3d}
   try{
    const buffer=await file.arrayBuffer();const wb=XLSX.read(buffer,{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];
    const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
-   if(!rows[2]||!String(rows[2][7]||'').toUpperCase().includes('SERVICE'))throw new Error('Format kolom tidak sesuai. Pastikan file yang dipilih adalah file Master Data OT.');
+   if(!rows[2]||!/^(SERIVCE|SERVICE)/i.test(String(rows[2][7]||'').trim()))throw new Error('Format kolom tidak sesuai. Pastikan file yang dipilih adalah file Master Data OT.');
    const records=rows.slice(3).map(r=>mapRow(r,file.name)).filter(Boolean);
    if(!records.length)throw new Error('Tidak ditemukan baris pelanggan dengan Service ID.');
    const ids=new Set(records.map(r=>r.service_id));if(ids.size!==records.length)throw new Error('Terdapat Service ID ganda di file. Import dibatalkan agar data tidak tertimpa.');
