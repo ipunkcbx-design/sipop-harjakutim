@@ -232,10 +232,8 @@ function applyWaFocParsed(){
  fields.forEach(name=>{const value=waFocParsed[name],el=$('#focForm').elements[name];if(value&&el)el.value=value;});
  waFocParsed._team_names?.forEach(name=>{const person=activeTechnicians.find(p=>p.display_name.toLowerCase()===name.toLowerCase()||p.display_name.toLowerCase().includes(name.toLowerCase()));if(person){const cb=$('#technicianOptions').querySelector('input[value="'+CSS.escape(person.id)+'"]');if(cb)cb.checked=true;}});
  if(waFocParsed.route){
-  $('#areaInput').value=waFocParsed.route;
-  const first=waFocParsed.route.split(/\s*(?:-|–|sampai|hingga|ke)\s*/i)[0].trim();
-  const match=masterPopRows.find(p=>String(p.nama_pop_lengkap||'').toLowerCase()===first.toLowerCase()||String(p.nama_pop_lengkap||'').toLowerCase().includes(first.toLowerCase()));
-  if(match)chooseMasterPop(match);else chooseExtraPop(first);
+  // JAGKAN berisi rute transport lengkap, bukan nama POP tunggal.
+  // Simpan sebagai teks area/rute; jangan membuat POP tambahan secara otomatis.
   $('#areaInput').value=waFocParsed.route;
  }
  queueDraft();
