@@ -101,8 +101,8 @@ function parseWhatsApp(raw){
    const coordMatch=body.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
    const desc=coordMatch?body.slice(0,coordMatch.index).replace(/[\s:,-]+$/,'').trim():body;
    const tail=coordMatch?body.slice(coordMatch.index+coordMatch[0].length).replace(/^\s*[:：]?\s*/,'').trim():'';
-   const statusMatch=body.match(/(?:^|[\s:：])((?:NOK|OK)\b|Pengecekan\s+lokasi)/i);
-   const pointStatus=statusMatch?( /^NOK$/i.test(statusMatch[1])?'NOK':/^OK$/i.test(statusMatch[1])?'OK':'PERLU CEK'):'BELUM ADA STATUS';
+   const statusMatch=body.match(/(NOK|OK)\b|([❌✅])/i);
+   const pointStatus=statusMatch?((/^NOK$/i.test(statusMatch[1])||statusMatch[2]==='❌')?'NOK':'OK'):'BELUM ADA STATUS';
    const code=(desc.match(/\b(?:CKGJ|TNAJ|CKGS)\s*\d+\b/i)||[])[0]?.replace(/\s+/g,' ').toUpperCase()||'';
    let type='Kabel UGC';
    if(/\bJB\b/i.test(desc))type='JB';
