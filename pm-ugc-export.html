@@ -277,7 +277,10 @@ function pdfRoutePanel(parent,title,points){
    const prev=pts[i-1],cur=pts[i],edge=prev.col===cols-1?990:10;
    const pathPoints=prev.row===cur.row?[prev,cur]:[prev,{x:edge,y:prev.y},{x:edge,y:cur.y},cur];
    const cables=cableLabels(batch[i-1]);
-   cables.forEach((cable,j)=>addCable(pathPoints,'',j,cables.length));
+   // Garis penghubung urutan titik tetap digambar walau jenis kabel belum dicatat.
+   // Jika daftar kabel tersedia, gambar satu strand untuk setiap kabel.
+   if(cables.length)cables.forEach((cable,j)=>addCable(pathPoints,'',j,cables.length));
+   else addCable(pathPoints,'',0,1);
   }
   // Nama kabel berasal dari laporan titik yang sama dan diletakkan di atas marker.
   batch.forEach((o,i)=>{
