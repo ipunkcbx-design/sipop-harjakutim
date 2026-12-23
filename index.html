@@ -3356,12 +3356,26 @@ function ensureUgcLeaflet(){
  });
  return ugcLeafletLoading;
 }
+function normalizeUgcCoordinates(lat,lng){
+ let a=Number(lat),b=Number(lng);
+ if(!Number.isFinite(a)||!Number.isFinite(b))return null;
+ if(Math.abs(a)>90&&Math.abs(b)<=90){const t=a;a=b;b=t;}
+ if(a < -90 || a > 90 || b < -180 || b > 180)return null;
+ return {lat:a,lng:b};
+}
 async function renderUgcLeafletMap(el){
- try{const points=JSON.parse(el.dataset.points||'[]');if(!points.length)return;await ensureUgcLeaflet();if(!el.isConnected)return;
+ try{
+  const raw=JSON.parse(el.dataset.points||'[]');
+  const points=raw.map(p=>{const c=normalizeUgcCoordinates(p.lat,p.lng);return c?{...p,...c}:null;}).filter(Boolean);
+  if(!points.length){el.textContent='Tidak ada koordinat valid untuk ditampilkan.';return;}
+  await ensureUgcLeaflet();if(!el.isConnected)return;
   const map=L.map(el,{scrollWheelZoom:false});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
-  const latlngs=points.map(p=>[p.lat,p.lng]);points.forEach((p,i)=>L.marker([p.lat,p.lng]).addTo(map).bindPopup('<b>'+(i+1)+'. '+String(p.label).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</b><br>'+p.lat+', '+p.lng));
+  const latlngs=points.map(p=>[p.lat,p.lng]);
+  points.forEach((p,i)=>L.marker([p.lat,p.lng]).addTo(map).bindPopup('<b>'+(i+1)+'. '+String(p.label||'Titik').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</b><br>'+p.lat+', '+p.lng));
   if(points.length>1)L.polyline(latlngs,{color:'#087ca5',weight:4,opacity:.85}).addTo(map);
-  map.fitBounds(latlngs,{padding:[24,24]});setTimeout(()=>map.invalidateSize(),150);
+  const bounds=L.latLngBounds(latlngs);
+  map.fitBounds(bounds,{padding:[24,24],maxZoom:17});
+  setTimeout(()=>{map.invalidateSize();map.fitBounds(bounds,{padding:[24,24],maxZoom:17});},180);
  }catch(e){console.warn('Peta PM UGC:',e);el.textContent='Peta tidak dapat dimuat. Gunakan tautan Google Maps.';}
 }
 async function loadUgcPdfLibrary(){
@@ -3698,7 +3712,7 @@ async function loadUgcDashboard(){
      const flowNote=document.createElement('div');flowNote.textContent='Flow jalur baru • '+technicalPoints.length+' titik • urutan mengikuti laporan Progress tanggal '+(u.tanggal_update||'');flowNote.style.cssText='font-size:10px;color:#92400e;margin-top:5px;';flowFrame.appendChild(flowNote);progressSection.appendChild(flowFrame);
      const activities=pts.flatMap(p=>Array.isArray(p.activities)?p.activities:[]);
      if(activities.length){const activity=document.createElement('ul');activity.style.cssText='font-size:10px;color:#78350f;padding-left:18px;margin:4px 0 8px;';activities.forEach(a=>{const li=document.createElement('li');li.textContent=a;activity.appendChild(li);});progressSection.appendChild(activity);}
-     const updateRoute=technicalPoints.filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)));
+     const updateRoute=technicalPoints.map(p=>{const c=normalizeUgcCoordinates(p.latitude,p.longitude);return c?{...p,latitude:c.lat,longitude:c.lng}:null;}).filter(Boolean);
      if(updateRoute.length){
       const updateMap=document.createElement('div');updateMap.style.cssText='height:230px;width:100%;border:1px solid #fcd9a5;border-radius:9px;overflow:hidden;background:#e2e8f0;margin:6px 0;';updateMap.dataset.points=JSON.stringify(updateRoute.map(p=>({lat:Number(p.latitude),lng:Number(p.longitude),label:[p.kode_objek,p.lokasi].filter(Boolean).join(' • ')})));progressSection.appendChild(updateMap);renderUgcLeafletMap(updateMap);
       const rc=updateRoute.map(p=>Number(p.latitude)+','+Number(p.longitude)),rp=new URLSearchParams({api:'1',origin:rc[0],destination:rc[rc.length-1],travelmode:'driving'});if(rc.length>2)rp.set('waypoints',rc.slice(1,-1).join('|'));
