@@ -293,6 +293,7 @@ function isCutoverUpdate(u){
 }
 function isProcessUpdate(u){return !isCutoverUpdate(u);}
 async function createProjectReport(r,selectedDate='ALL'){
+ window.ugcSelectedExportDate=selectedDate;
  showPdfLoading('CREATING PDF','Menyusun halaman laporan, peta, dan dokumentasi foto...');
  try{
  const area=el('previewArea'),toolbar=el('exportToolbar');
@@ -590,7 +591,11 @@ async function downloadProjectPdf(){
  showPdfLoading('CREATING PDF','Merender halaman dan menyimpan dokumen PDF...');
  try{
   if(!window.html2pdf)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PDF tidak dapat dimuat.'));document.head.appendChild(sc);});
-  const filename=('Report_Project_UGC_'+(window.ugcCurrentReport?.nama_project||'SIPOP')).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf';
+  const currentReport=window.ugcCurrentReport||{},selectedId=window.ugcSelectedExportDate||'ALL';
+  const selectedUpdate=(window.ugcPdfData?.updates||[]).find(u=>String(u.id)===String(selectedId));
+  const datePart=selectedUpdate?.tanggal_update||'Seluruh Project';
+  const cleanPart=value=>String(value||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9 -]+/g,'').trim().replace(/\\s+/g,' ');
+  const filename='Report UGC Harian - '+cleanPart(currentReport.nama_project||'SIPOP')+' - '+cleanPart(datePart)+'.pdf';
   // Render at the original 1280px report width; mobile preview scaling must not shrink the exported PDF.
   await Promise.all([...ugcPdfHost.querySelectorAll('.ugc-photo-card img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
   const previewFrame=ugcPdfHost.parentElement,oldTransform=ugcPdfHost.style.transform,oldFrameHeight=previewFrame?.style.height,oldFrameWidth=previewFrame?.style.width;
