@@ -213,7 +213,7 @@ async function load(){
  });
  const workTitle=document.createElement('h3');workTitle.className='font-extrabold text-sm mt-4';workTitle.textContent='Pelaksanaan Cut Over dari WhatsApp ('+cutoverUpdates.length+' update)';stage3.appendChild(workTitle);
  if(cutoverUpdates.length){cutoverUpdates.forEach(u=>{
-  const payload=u.ringkasan||{},sum=payload.summary||{},list=payload.objects||[];
+  const payload=normalizeUpdatePayload(u.ringkasan),sum=updateSummary(payload),list=updateObjects(payload);
   const box=section('Cut Over • '+dateFmt(u.tanggal_update));box.className+=' mt-2';
   const team=document.createElement('p');team.className='text-xs text-slate-600';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');box.appendChild(team);
   if(sum.pekerjaan){const job=document.createElement('p');job.className='text-sm font-semibold text-slate-700 mt-1';job.textContent=sum.pekerjaan;box.appendChild(job);}
