@@ -32,6 +32,7 @@
 .panel .body{overflow-wrap:anywhere;word-break:break-word;font-size:13px;line-height:1.3}
 /* FOC PDF refinement: readable long-form sections, predictable table wrapping and photo captions. */
 .narrative-page .narrative-panel{min-height:0}
+.outcome-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.outcome-column{min-width:0}.outcome-page .narrative-panel{margin-bottom:14px}.outcome-page .narrative-panel .body{min-height:0;font-size:14px;line-height:1.38;padding:15px 17px;overflow-wrap:anywhere;white-space:pre-wrap}.outcome-page .narrative-panel h3{font-size:15px;padding:10px 13px}
 .narrative-page .narrative-panel .body{min-height:0;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;padding:22px 24px}
 .verification-page .verification-panel .body{min-height:0;font-size:15px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;padding:22px 24px}
 .measurement-note{font-size:13px;color:#60748b;margin:0 0 12px;line-height:1.45}
@@ -163,15 +164,20 @@ async function main(){
    ['TINDAK LANJUT',report.follow_up],
    ['WAKTU PENANGANAN','Mulai: '+(report.start_time||'—')+'\\nSelesai: '+(report.end_time||'—')+'\\nStatus: '+status]
   ];
-  const outcomePages=[];
+  const outcomeCards=[];
   for(const [title,text] of outcomeSections){
    const lines=wrapLongText(text);
-   for(let offset=0;offset<lines.length;offset+=20){
-    const chunk=lines.slice(offset,offset+20).join('\\n');
+   for(let offset=0;offset<lines.length;offset+=16){
+    const chunk=lines.slice(offset,offset+16).join('\\n');
     const continuation=offset>0?' · LANJUTAN':'';
-    const panel='<div class="panel narrative-panel"><h3>'+title+continuation+'</h3><div class="body">'+esc(chunk)+'</div></div>';
-    outcomePages.push(page('PENANGANAN & TINDAK LANJUT',panel,'').replace('<section class="page">','<section class="page narrative-page">'));
+    outcomeCards.push('<div class="panel narrative-panel"><h3>'+title+continuation+'</h3><div class="body">'+esc(chunk)+'</div></div>');
    }
+  }
+  const outcomePages=[];
+  for(let i=0;i<outcomeCards.length;i+=2){
+   const columns=outcomeCards.slice(i,i+2).map(card=>'<div class="outcome-column">'+card+'</div>').join('');
+   const panel='<div class="outcome-grid">'+columns+'</div>';
+   outcomePages.push(page('PENANGANAN & TINDAK LANJUT',panel,'').replace('<section class="page">','<section class="page narrative-page outcome-page">'));
   }
   const verificationText=[
    'HASIL VERIFIKASI',
