@@ -292,7 +292,16 @@ async function createProjectReport(r,selectedDate='ALL'){
   const photoPage=pdfPage('DOKUMENTASI EVENT');pdfHeading(photoPage.body,'Dokumentasi Foto Event','Foto yang terhubung langsung dengan event terpilih • '+(dailyPhotos||[]).length+' foto');const gallery=document.createElement('div');gallery.className='ugc-photo-grid';photoPage.body.appendChild(gallery);
   for(const photo of (dailyPhotos||[])){const card=document.createElement('figure');card.className='ugc-photo-card';const img=document.createElement('img');img.alt=photo.caption||'Dokumentasi event';const cap=document.createElement('figcaption');cap.textContent=photo.caption||'Dokumentasi pekerjaan';card.append(img,cap);gallery.appendChild(card);const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(photo.storage_path,3600);if(signed.error)throw signed.error;img.crossOrigin='anonymous';img.src=signed.data.signedUrl;}
   if(!(dailyPhotos||[]).length){const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Belum ada foto yang terhubung ke event ini.';photoPage.body.appendChild(note)}host.appendChild(photoPage.page);
-  if(ugcPdfHost)ugcPdfHost.remove();ugcPdfHost=host;area.replaceChildren(host);const frame=document.createElement('div');frame.className='ugc-preview-frame';frame.appendChild(host);area.appendChild(frame);fitPdfPreview();el('status').textContent='Preview PDF event siap. Cover dan identitas project dipertahankan; konten berikutnya hanya event terpilih.';hidePdfLoading();if(downloadButton){downloadButton.disabled=false;downloadButton.textContent='Unduh PDF';}return;
+  if(ugcPdfHost)ugcPdfHost.remove();ugcPdfHost=host;area.replaceChildren();const frame=document.createElement('div');frame.className='ugc-preview-frame';frame.appendChild(host);area.appendChild(frame);
+  let eventScale=1,eventMode='fit';
+  const applyEventScale=()=>{const available=Math.max(280,Math.min(window.innerWidth-12,1280));if(eventMode==='fit')eventScale=Math.min(1,available/1280);host.style.transform='scale('+eventScale+')';frame.style.width=(1280*eventScale)+'px';frame.style.height=(host.scrollHeight*eventScale)+'px';const label=el('zoomLevel');if(label)label.textContent=eventMode==='fit'?'Fit layar':Math.round(eventScale*100)+'%';const preview=el('previewArea');if(preview)preview.style.overflowX=eventScale*1280>window.innerWidth-12?'auto':'hidden';};
+  el('zoomOutButton').onclick=()=>{eventMode='manual';eventScale=Math.max(.35,eventScale-.1);applyEventScale();};
+  el('zoomInButton').onclick=()=>{eventMode='manual';eventScale=Math.min(1.5,eventScale+.1);applyEventScale();};
+  el('fitPreviewButton').onclick=()=>{eventMode='fit';applyEventScale();el('previewArea').scrollLeft=0;};
+  applyEventScale();if(window.ugcPreviewResizeHandler)window.removeEventListener('resize',window.ugcPreviewResizeHandler);window.ugcPreviewResizeHandler=applyEventScale;window.addEventListener('resize',applyEventScale,{passive:true});
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));applyEventScale();
+  if(downloadButton){downloadButton.disabled=false;downloadButton.textContent='Unduh PDF';}
+  el('status').textContent='Preview PDF event siap. Cover dan identitas project dipertahankan; konten berikutnya hanya event terpilih.';hidePdfLoading();return;
  }
  const cutovers=updates.filter(isCutoverUpdate);
  const processUpdates=updates.filter(isProcessUpdate);
