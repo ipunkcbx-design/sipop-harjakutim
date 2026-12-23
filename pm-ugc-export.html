@@ -87,6 +87,7 @@ body.ugc-preview-only>main>div:first-child,body.ugc-preview-only>main>header,bod
 body.ugc-preview-only #exportToolbar{position:sticky;top:0;margin:0 auto 10px;max-width:1280px}
 body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justify-content:center}
 #previewArea .ugc-preview-frame{position:relative;flex:0 0 auto;margin:0 auto;overflow:visible}#previewArea .ugc-preview-frame>.ugc-pdf-export{position:absolute;top:0;left:0;transform-origin:top left;will-change:transform}@media(max-width:767px){body.ugc-preview-only>main{padding:6px 0!important}body.ugc-preview-only #exportToolbar{margin:0 6px 8px!important}body.ugc-preview-only #previewArea{width:100%;overflow-x:auto!important;overflow-y:visible!important;display:block!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}}
+.ugc-numbered-map-marker{background:transparent!important;border:0!important}.ugc-numbered-map-marker span{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px solid #fff;border-radius:50%;background:#0877e0;color:#fff;font-size:12px;font-weight:900;box-shadow:0 1px 5px #1238}
 .ugc-technical-flow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:92px;gap:0;width:100%;padding:0;box-sizing:border-box}.ugc-flow-connectors{position:absolute!important;inset:0;width:100%;height:100%;z-index:2!important;overflow:visible;pointer-events:none}.ugc-flow-html-connectors{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.ugc-flow-html-line{position:absolute;box-sizing:border-box;border-color:#172b3b!important;border-style:solid!important;border-width:0}.ugc-flow-html-line.horizontal{height:0;border-top-width:4px!important}.ugc-flow-html-line.vertical{width:0;border-left-width:4px!important}.ugc-technical-flow .ugc-technical-node{z-index:1;justify-self:center;align-self:start;width:94%;min-width:0;max-width:245px;min-height:0;height:88px;padding:0 3px;gap:1px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden}
 .ugc-technical-flow .ugc-technical-node{flex:0 1 145px;min-width:118px;max-width:165px;min-height:88px}
 .ugc-technical-flow .ugc-technical-arrow{flex:0 0 auto;min-width:18px}
@@ -162,22 +163,25 @@ function renderFlow(container,objects){
  });
  container.appendChild(wrap);
 }
-function renderMap(container,objects){
- if(!window.L){container.textContent='Peta tidak dapat dimuat karena layanan peta belum tersedia. Flow dan data koordinat tetap ditampilkan.';container.className+=' flex items-center justify-center text-sm text-slate-500 p-3';return;}
- const pts=(objects||[]).map(o=>({o,c:pointCoords(o)})).filter(x=>x.c);
- if(!pts.length){container.textContent='Koordinat belum tersedia untuk update ini.';container.className+=' flex items-center justify-center text-sm text-slate-500';return;}
- const map=L.map(container,{scrollWheelZoom:false,zoomSnap:.25,zoomDelta:.5});container._leaflet_map=map;container._ugc_map_points=pts;
- const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics'}).addTo(map);
- L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,opacity:.9,attribution:'Labels © Esri'}).addTo(map);
- const ll=pts.map(x=>[x.c.lat,x.c.lng]);
- pts.forEach((x,i)=>{
-  const code=x.o.kode_objek||x.o.kode_item||x.o.code||x.o.jenis_objek||x.o.type||('Titik '+(i+1));
-  const maps=pointMapsUrl(x.o);
-  const popup='<b>'+(i+1)+'. '+safe(code)+'</b><br>'+safe(x.o.lokasi||x.o.location||'')+'<br>'+x.c.lat+', '+x.c.lng+'<br><a href="'+maps+'" target="_blank" rel="noopener">Buka titik ini di Google Maps ↗</a>';
-  L.marker(ll[i]).addTo(map).bindPopup(popup);
+function renderEventMap(container,objects){
+ const pts=(objects||[]).map((o,i)=>({o,c:pointCoords(o),i})).filter(x=>x.c);
+ if(!window.L){container.textContent='Peta interaktif tidak tersedia. Gunakan tautan segmen Google Maps di bawah untuk membuka semua titik.';return;}
+ if(!pts.length){container.textContent='Tidak ada koordinat valid untuk event ini.';return;}
+ if(container._leaflet_map){container._leaflet_map.remove();container._leaflet_map=null;}
+ const map=L.map(container,{scrollWheelZoom:false,zoomControl:true,preferCanvas:true});container._leaflet_map=map;
+ L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'}).addTo(map);
+ const latlngs=pts.map(x=>[x.c.lat,x.c.lng]);
+ pts.forEach(({o,c,i})=>{
+  const label=String(i+1);
+  const icon=L.divIcon({className:'ugc-numbered-map-marker',html:'<span>'+label+'</span>',iconSize:[30,30],iconAnchor:[15,15]});
+  const marker=L.marker([c.lat,c.lng],{icon}).addTo(map);
+  marker.bindPopup('<b>Titik '+label+'</b><br>'+safe(o.kode_objek||o.code||o.jenis_objek||o.type||'MH')+'<br>'+safe(o.lokasi||o.location||'')+'<br>'+c.lat.toFixed(6)+', '+c.lng.toFixed(6)+'<br><a href="'+pointMapsUrl(o)+'" target="_blank" rel="noopener">Buka titik di Google Maps ↗</a>');
  });
- if(ll.length>1)L.polyline(ll,{color:'#0877e0',weight:5,opacity:.95}).addTo(map);
- const bounds=L.latLngBounds(ll);container._ugc_map_bounds=bounds;map.fitBounds(bounds,{paddingTopLeft:[64,64],paddingBottomRight:[64,64],maxZoom:16,animate:false});
+ L.polyline(latlngs,{color:'#0877e0',weight:5,opacity:.9}).addTo(map);
+ const bounds=L.latLngBounds(latlngs);container._ugc_map_bounds=bounds;
+ map.fitBounds(bounds,{padding:[45,45],maxZoom:19,animate:false});
+ container._ugc_map_points=pts;
+ return map;
 }
 function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
 function renderGoogleMapsRoute(container,points){
@@ -256,7 +260,7 @@ function pdfRoutePanel(parent,title,points){
   mapPage.body.appendChild(routeLinks);
  }else{mapWrap.textContent='Koordinat event belum tersedia untuk ditampilkan pada peta.';mapWrap.style.padding='24px';mapPage.body.appendChild(mapWrap);}
  host.appendChild(mapPage.page);
- if(coords.length){requestAnimationFrame(()=>requestAnimationFrame(()=>{try{renderMap(mapWrap,valid);if(mapWrap._leaflet_map){mapWrap._leaflet_map.invalidateSize({animate:false});if(mapWrap._ugc_map_bounds?.isValid())mapWrap._leaflet_map.fitBounds(mapWrap._ugc_map_bounds,{padding:[35,35],maxZoom:16,animate:false});}}catch(e){console.error('Peta titik event gagal:',e);mapWrap.textContent='Peta gagal dimuat. Gunakan tautan Google Maps per segmen di bawah.';}}));}
+ mapWrap.dataset.eventMap='pending';
  return mapWrap;
 }
 function normalizeUpdateObjects(u){const p=updatePayload(u);return (Array.isArray(p.objects)?p.objects:[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m}));}
@@ -301,6 +305,7 @@ async function createProjectReport(r,selectedDate='ALL'){
   for(const photo of dailyPhotos){const card=document.createElement('figure');card.className='ugc-photo-card';const img=document.createElement('img');img.alt=photo.caption||'Dokumentasi event';const cap=document.createElement('figcaption');cap.textContent=photo.caption||'Dokumentasi pekerjaan';card.append(img,cap);gallery.appendChild(card);try{const signedResult=await Promise.race([sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(photo.storage_path,3600),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membuat URL foto habis')),10000))]);if(signedResult.error)throw signedResult.error;img.crossOrigin='anonymous';img.src=signedResult.data.signedUrl;}catch(imageError){console.warn('URL foto event gagal:',imageError);img.alt='Foto tidak dapat dimuat';}}
   if(!dailyPhotos.length){const note=document.createElement('p');note.className='ugc-slide-note';note.textContent=photoLoadWarning||'Belum ada foto yang terhubung ke event ini.';photoPage.body.appendChild(note)}host.appendChild(photoPage.page);
   if(ugcPdfHost)ugcPdfHost.remove();ugcPdfHost=host;area.replaceChildren();const frame=document.createElement('div');frame.className='ugc-preview-frame';frame.appendChild(host);area.appendChild(frame);
+  const eventMap=host.querySelector('.ugc-slide-map[data-event-map="pending"]');if(eventMap){try{renderEventMap(eventMap,points);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(eventMap._leaflet_map){eventMap._leaflet_map.invalidateSize({animate:false});if(eventMap._ugc_map_bounds?.isValid())eventMap._leaflet_map.fitBounds(eventMap._ugc_map_bounds,{padding:[45,45],maxZoom:19,animate:false});}}));}catch(mapError){console.error('Peta event gagal dirender:',mapError);eventMap.textContent='Peta gagal dimuat. Gunakan tautan segmen Google Maps di bawah.';}}
   let eventScale=1,eventMode='fit';
   const applyEventScale=()=>{const available=Math.max(280,Math.min(window.innerWidth-12,1280));if(eventMode==='fit')eventScale=Math.min(1,available/1280);host.style.transform='scale('+eventScale+')';frame.style.width=(1280*eventScale)+'px';frame.style.height=(host.scrollHeight*eventScale)+'px';const label=el('zoomLevel');if(label)label.textContent=eventMode==='fit'?'Fit layar':Math.round(eventScale*100)+'%';const preview=el('previewArea');if(preview)preview.style.overflowX=eventScale*1280>window.innerWidth-12?'auto':'hidden';};
   el('zoomOutButton').onclick=()=>{eventMode='manual';eventScale=Math.max(.35,eventScale-.1);applyEventScale();};
