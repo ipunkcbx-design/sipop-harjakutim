@@ -152,9 +152,16 @@ function renderPreview(data){
   const card=document.createElement('div');card.className='rounded-xl border border-slate-200 p-3';
   const title=document.createElement('div');title.className='font-bold text-slate-800 text-sm';title.textContent=(i+1)+'. '+o.type+' '+(o.code||'')+' • '+o.location;
   const coord=document.createElement('div');coord.className='text-[11px] text-slate-500 mt-1';coord.textContent=(o.latitude&&o.longitude)?o.latitude+', '+o.longitude:'Koordinat belum tersedia';
-  const status=document.createElement('div');status.className='inline-flex mt-2 rounded-full px-3 py-1 text-xs font-extrabold '+(o.status==='OK'?'bg-emerald-100 text-emerald-800':o.status==='NOK'?'bg-rose-100 text-rose-800':o.status==='PERLU CEK'?'bg-amber-100 text-amber-800':'bg-slate-100 text-slate-700');status.textContent=o.status||'BELUM ADA STATUS';
+  const statusWrap=document.createElement('div');statusWrap.className='mt-3';
+  const statusLabel=document.createElement('label');statusLabel.className='block text-xs font-bold text-slate-500 mb-1';statusLabel.textContent='Hasil pemeriksaan vendor';
+  const status=document.createElement('select');status.className='field w-full';status.setAttribute('aria-label','Status pemeriksaan titik '+(i+1));
+  [['','Pilih status...'],['OK','✅ OK'],['NOK','❌ NOK']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;status.appendChild(option);});
+  status.value=o.status==='OK'||o.status==='NOK'?o.status:'';
+  status.addEventListener('change',()=>{o.status=status.value||'BELUM ADA STATUS';status.className='field w-full '+(o.status==='OK'?'border-emerald-400 bg-emerald-50':o.status==='NOK'?'border-rose-400 bg-rose-50':'');const count=data.objects.filter(x=>x.status==='OK').length,nok=data.objects.filter(x=>x.status==='NOK').length,missing=data.objects.length-count-nok;$('saveStatus').textContent='Status diperbarui: '+count+' OK • '+nok+' NOK • '+missing+' belum dipilih. Status akan tersimpan bersama update harian.';});
+  status.className='field w-full '+(status.value==='OK'?'border-emerald-400 bg-emerald-50':status.value==='NOK'?'border-rose-400 bg-rose-50':'');
+  statusWrap.append(statusLabel,status);
   const acts=document.createElement('ul');acts.className='list-disc pl-5 mt-2 space-y-1 text-xs text-slate-600';o.activities.forEach(a=>{const li=document.createElement('li');li.textContent=a;acts.appendChild(li);});
-  card.append(title,coord,status,acts);$('previewObjects').appendChild(card);
+  card.append(title,coord,statusWrap,acts);$('previewObjects').appendChild(card);
  });
  $('previewMetrics').innerHTML='';
  Object.entries(data.summary).filter(([k,v])=>v&&k!=='pekerjaan').forEach(([k,v])=>{const line=document.createElement('div');line.className='flex justify-between gap-3 border-b border-slate-100 py-1';const a=document.createElement('span');a.className='text-slate-500';a.textContent=k.replaceAll('_',' ');const b=document.createElement('span');b.className='text-right font-semibold text-slate-800';b.textContent=v;$('previewMetrics').append(line,a,b);});
