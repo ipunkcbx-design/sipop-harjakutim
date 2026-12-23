@@ -165,23 +165,30 @@ function renderFlow(container,objects){
 }
 function renderEventMap(container,objects){
  const pts=(objects||[]).map((o,i)=>({o,c:pointCoords(o),i})).filter(x=>x.c);
- if(!window.L){container.textContent='Peta interaktif tidak tersedia. Gunakan tautan segmen Google Maps di bawah untuk membuka semua titik.';return;}
  if(!pts.length){container.textContent='Tidak ada koordinat valid untuk event ini.';return;}
- if(container._leaflet_map){container._leaflet_map.remove();container._leaflet_map=null;}
- const map=L.map(container,{scrollWheelZoom:false,zoomControl:true,preferCanvas:true});container._leaflet_map=map;
- L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'}).addTo(map);
- const latlngs=pts.map(x=>[x.c.lat,x.c.lng]);
- pts.forEach(({o,c,i})=>{
-  const label=String(i+1);
-  const icon=L.divIcon({className:'ugc-numbered-map-marker',html:'<span>'+label+'</span>',iconSize:[30,30],iconAnchor:[15,15]});
-  const marker=L.marker([c.lat,c.lng],{icon}).addTo(map);
-  marker.bindPopup('<b>Titik '+label+'</b><br>'+safe(o.kode_objek||o.code||o.jenis_objek||o.type||'MH')+'<br>'+safe(o.lokasi||o.location||'')+'<br>'+c.lat.toFixed(6)+', '+c.lng.toFixed(6)+'<br><a href="'+pointMapsUrl(o)+'" target="_blank" rel="noopener">Buka titik di Google Maps ↗</a>');
+ // Render peta koordinat statis terlebih dahulu agar PDF tidak bergantung pada tile Google/Esri yang terlambat dimuat.
+ // Posisi marker diproyeksikan dari latitude/longitude asli; setiap marker tetap membuka titik di Google Maps.
+ const minLat=Math.min(...pts.map(x=>x.c.lat)),maxLat=Math.max(...pts.map(x=>x.c.lat));
+ const minLng=Math.min(...pts.map(x=>x.c.lng)),maxLng=Math.max(...pts.map(x=>x.c.lng));
+ const spanLat=Math.max(maxLat-minLat,0.00005),spanLng=Math.max(maxLng-minLng,0.00005);
+ const pad=7,svgNS='http://www.w3.org/2000/svg';
+ const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 1200 500');svg.setAttribute('role','img');svg.setAttribute('aria-label','Peta koordinat '+pts.length+' titik event');svg.style.cssText='display:block;width:100%;height:100%;min-height:500px;background:#edf3f7';
+ const bg=document.createElementNS(svgNS,'rect');bg.setAttribute('width','1200');bg.setAttribute('height','500');bg.setAttribute('fill','#edf3f7');svg.appendChild(bg);
+ for(let x=0;x<=1200;x+=100){const l=document.createElementNS(svgNS,'path');l.setAttribute('d','M '+x+' 0 V 500');l.setAttribute('stroke','#d8e2e9');l.setAttribute('stroke-width','2');svg.appendChild(l);}
+ for(let y=0;y<=500;y+=80){const l=document.createElementNS(svgNS,'path');l.setAttribute('d','M 0 '+y+' H 1200');l.setAttribute('stroke','#d8e2e9');l.setAttribute('stroke-width','2');svg.appendChild(l);}
+ const xy=pts.map(x=>({ ...x,x:pad*10+(x.c.lng-minLng)/spanLng*(1200-pad*20),y:pad*10+(maxLat-x.c.lat)/spanLat*(500-pad*20)}));
+ const route=document.createElementNS(svgNS,'polyline');route.setAttribute('points',xy.map(p=>p.x+','+p.y).join(' '));route.setAttribute('fill','none');route.setAttribute('stroke','#0877b9');route.setAttribute('stroke-width','5');route.setAttribute('stroke-linejoin','round');route.setAttribute('stroke-linecap','round');route.setAttribute('opacity','.8');svg.appendChild(route);
+ xy.forEach(({o,c,i,x,y})=>{
+  const g=document.createElementNS(svgNS,'g');
+  const circle=document.createElementNS(svgNS,'circle');circle.setAttribute('cx',x);circle.setAttribute('cy',y);circle.setAttribute('r','18');circle.setAttribute('fill','#075985');circle.setAttribute('stroke','#fff');circle.setAttribute('stroke-width','5');g.appendChild(circle);
+  const label=document.createElementNS(svgNS,'text');label.setAttribute('x',x);label.setAttribute('y',y+6);label.setAttribute('text-anchor','middle');label.setAttribute('font-size','16');label.setAttribute('font-weight','700');label.setAttribute('fill','#fff');label.textContent=String(i+1);g.appendChild(label);
+  const title=document.createElementNS(svgNS,'title');title.textContent='Titik '+(i+1)+' • '+(o.kode_objek||o.code||o.jenis_objek||o.type||'Objek')+' • '+c.lat.toFixed(6)+', '+c.lng.toFixed(6);g.appendChild(title);svg.appendChild(g);
  });
- L.polyline(latlngs,{color:'#0877e0',weight:5,opacity:.9}).addTo(map);
- const bounds=L.latLngBounds(latlngs);container._ugc_map_bounds=bounds;
- map.fitBounds(bounds,{padding:[45,45],maxZoom:19,animate:false});
- container._ugc_map_points=pts;
- return map;
+ container.replaceChildren(svg);
+ container.style.position='relative';container.style.background='#edf3f7';
+ const mapInfo=document.createElement('div');mapInfo.style.cssText='position:absolute;left:12px;right:12px;bottom:10px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.92);color:#23445e;font-size:11px;font-weight:700;text-align:center;';mapInfo.textContent=pts.length+' titik koordinat • marker bernomor mengikuti urutan event • klik link Google Maps di bawah untuk navigasi';container.appendChild(mapInfo);
+ container._ugc_map_points=pts;container._ugc_map_bounds=null;
+ return null;
 }
 function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
 function renderGoogleMapsRoute(container,points){
