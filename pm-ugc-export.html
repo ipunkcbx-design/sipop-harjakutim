@@ -224,32 +224,29 @@ function pdfPage(title,kicker='SIPOP • PROJECT UGC'){
 function pdfHeading(parent,title,sub=''){const h=document.createElement('h2');h.className='ugc-slide-title';h.textContent=title;parent.appendChild(h);if(sub){const p=document.createElement('p');p.className='ugc-slide-sub';p.textContent=sub;parent.appendChild(p)}}
 function pdfGrid(parent,items){const grid=document.createElement('div');grid.className='ugc-slide-grid';items.forEach(([k,v])=>{if(v==null||String(v).trim()==='')return;const d=document.createElement('div');d.className='ugc-slide-field';d.innerHTML='<small>'+safe(k)+'</small><b>'+safe(v)+'</b>';grid.appendChild(d)});parent.appendChild(grid)}
 function pdfRoutePanel(parent,title,points){
- const panel=document.createElement('div');panel.className='ugc-route-panel';const h=document.createElement('h3');h.textContent=title;panel.appendChild(h);
- const flow=document.createElement('div');flow.className='ugc-slide-flow';
+ const host=parent.closest('.ugc-pdf-export')||parent;
  const valid=(points||[]).filter(p=>p&&((p.kode_objek||p.kode_item||p.code||p.jenis_objek||p.type||p.lokasi||p.location)));
- if(!valid.length){flow.textContent='Data flow titik belum tersedia.';panel.appendChild(flow);parent.appendChild(panel);return null;}
- const cols=3,rows=Math.ceil(valid.length/cols),cellW=1000/cols,rowH=92;
- const grid=document.createElement('div');grid.className='ugc-technical-flow';grid.style.height=(rows*rowH)+'px';
- const connectors=document.createElement('div');connectors.className='ugc-flow-html-connectors';connectors.style.height=(rows*rowH)+'px';
- const pts=valid.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:cellW*(col+.5),y:row*rowH+19,row,col};});
- const addH=(x1,x2,y)=>{const line=document.createElement('div');line.className='ugc-flow-html-line horizontal';line.style.left=(Math.min(x1,x2)/10)+'%';line.style.top=y+'px';line.style.width=(Math.abs(x2-x1)/10)+'%';connectors.appendChild(line);};
- const addV=(x,y1,y2)=>{const line=document.createElement('div');line.className='ugc-flow-html-line vertical';line.style.left=(x/10)+'%';line.style.top=Math.min(y1,y2)+'px';line.style.height=Math.abs(y2-y1)+'px';connectors.appendChild(line);};
- if(pts.length>1){for(let i=1;i<pts.length;i++){const prev=pts[i-1],cur=pts[i];if(prev.row===cur.row)addH(prev.x,cur.x,prev.y);else{const edge=prev.col===cols-1?990:10;addH(prev.x,edge,prev.y);addV(edge,prev.y,cur.y);addH(edge,cur.x,cur.y);}}}
- valid.forEach((o,i)=>{
-  const pos=pts[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',c=pointCoords(o);
-  const node=document.createElement('a');node.className='ugc-technical-node';node.href=pointMapsUrl(o);node.target='_blank';node.rel='noopener noreferrer';node.title='Buka '+code+' di Google Maps';node.style.gridColumn=String(pos.col+1);node.style.gridRow=String(pos.row+1);
-  const marker=document.createElement('span');marker.className='ugc-flow-marker';marker.innerHTML='<i></i>';
-  const name=document.createElement('b');name.textContent=code;
-  const loc=document.createElement('span');loc.textContent=o.lokasi||o.location||'Lokasi belum diisi';
-  const coord=document.createElement('em');coord.textContent=c?c.lat.toFixed(6)+', '+c.lng.toFixed(6):'Koordinat belum diisi';
-  const kindLabel=document.createElement('small');kindLabel.textContent=kind;
-  node.append(marker,name,kindLabel,loc,coord);node.style.position='relative';node.style.zIndex='3';grid.appendChild(node);
- });
- connectors.style.position='absolute';connectors.style.inset='0';connectors.style.width='100%';connectors.style.height='100%';connectors.style.zIndex='2';connectors.style.pointerEvents='none';
- grid.appendChild(connectors);
- flow.appendChild(grid);panel.appendChild(flow);
- const map=document.createElement('div');map.className='ugc-slide-map';panel.appendChild(map);renderMap(map,valid);
- parent.appendChild(panel);return map;
+ if(!valid.length){const page=pdfPage(title);pdfHeading(page.body,title,'Data flow titik belum tersedia.');const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Belum ada objek atau koordinat yang dapat ditampilkan.';page.body.appendChild(note);host.appendChild(page.page);return null;}
+ // Flow dipisah menjadi beberapa halaman, maksimal 9 titik per halaman.
+ const perFlowPage=9;
+ for(let offset=0;offset<valid.length;offset+=perFlowPage){
+  const batch=valid.slice(offset,offset+perFlowPage),page=pdfPage('FLOW TEKNIS • '+title);
+  pdfHeading(page.body,title+' • Titik '+(offset+1)+'–'+(offset+batch.length),'Urutan titik pekerjaan • '+valid.length+' titik total');
+  const flow=document.createElement('div');flow.className='ugc-slide-flow';flow.style.cssText='height:500px;overflow:hidden;display:block;padding:14px';
+  const cols=3,rows=Math.ceil(batch.length/cols),cellW=1000/cols,rowH=145;
+  const grid=document.createElement('div');grid.className='ugc-technical-flow';grid.style.height=(rows*rowH)+'px';
+  const connectors=document.createElement('div');connectors.className='ugc-flow-html-connectors';connectors.style.height=(rows*rowH)+'px';
+  const pts=batch.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:cellW*(col+.5),y:row*rowH+34,row,col};});
+  const addH=(x1,x2,y)=>{const line=document.createElement('div');line.className='ugc-flow-html-line horizontal';line.style.left=(Math.min(x1,x2)/10)+'%';line.style.top=y+'px';line.style.width=(Math.abs(x2-x1)/10)+'%';connectors.appendChild(line);};
+  const addV=(x,y1,y2)=>{const line=document.createElement('div');line.className='ugc-flow-html-line vertical';line.style.left=(x/10)+'%';line.style.top=Math.min(y1,y2)+'px';line.style.height=Math.abs(y2-y1)+'px';connectors.appendChild(line);};
+  if(pts.length>1){for(let i=1;i<pts.length;i++){const prev=pts[i-1],cur=pts[i];if(prev.row===cur.row)addH(prev.x,cur.x,prev.y);else{const edge=prev.col===cols-1?990:10;addH(prev.x,edge,prev.y);addV(edge,prev.y,cur.y);addH(edge,cur.x,cur.y);}}}
+  batch.forEach((o,i)=>{const pos=pts[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(offset+i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',coord=pointCoords(o);const node=document.createElement('a');node.className='ugc-technical-node';node.href=pointMapsUrl(o);node.target='_blank';node.rel='noopener noreferrer';node.title='Buka '+code+' di Google Maps';node.style.gridColumn=String(pos.col+1);node.style.gridRow=String(pos.row+1);node.style.position='relative';node.style.zIndex='3';const marker=document.createElement('span');marker.className='ugc-flow-marker';marker.innerHTML='<i></i>';const name=document.createElement('b');name.textContent=code;const loc=document.createElement('span');loc.textContent=o.lokasi||o.location||'Lokasi belum diisi';const c=document.createElement('em');c.textContent=coord?coord.lat.toFixed(6)+', '+coord.lng.toFixed(6):'Koordinat belum diisi';const kindLabel=document.createElement('small');kindLabel.textContent=kind;node.append(marker,name,kindLabel,loc,c);grid.appendChild(node);});
+  connectors.style.position='absolute';connectors.style.inset='0';connectors.style.width='100%';connectors.style.height='100%';connectors.style.zIndex='2';connectors.style.pointerEvents='none';grid.appendChild(connectors);flow.appendChild(grid);page.body.appendChild(flow);host.appendChild(page.page);
+ }
+ // Peta ditempatkan pada halaman tersendiri agar tidak terpotong oleh diagram flow.
+ const mapPage=pdfPage('PETA JALUR • '+title);pdfHeading(mapPage.body,'Peta Lokasi dan Jalur','Peta seluruh '+valid.length+' titik pada event / tahapan ini');
+ const map=document.createElement('div');map.className='ugc-slide-map';map.style.cssText='height:520px;min-height:520px;width:100%';mapPage.body.appendChild(map);host.appendChild(mapPage.page);renderMap(map,valid);
+ return map;
 }
 function normalizeUpdateObjects(u){const p=updatePayload(u);return (Array.isArray(p.objects)?p.objects:[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m}));}
 function updatePayload(u){let p=u?.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}return p&&typeof p==='object'?p:{};}
