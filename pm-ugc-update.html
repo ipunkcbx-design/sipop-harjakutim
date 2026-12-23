@@ -100,7 +100,9 @@ function parseWhatsApp(raw){
    const body=numbered[2].trim();
    const coordMatch=body.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
    const desc=coordMatch?body.slice(0,coordMatch.index).replace(/[\s:,-]+$/,'').trim():body;
-   const tail=coordMatch?body.slice(coordMatch.index+coordMatch[0].length).replace(/^\s*:?\s*/,'').trim():'';
+   const tail=coordMatch?body.slice(coordMatch.index+coordMatch[0].length).replace(/^\s*[:：]?\s*/,'').trim():'';
+   const statusMatch=body.match(/(?:^|[\s:：])((?:NOK|OK)\b|Pengecekan\s+lokasi)/i);
+   const pointStatus=statusMatch?( /^NOK$/i.test(statusMatch[1])?'NOK':/^OK$/i.test(statusMatch[1])?'OK':'PERLU CEK'):'BELUM ADA STATUS';
    const code=(desc.match(/\b(?:CKGJ|TNAJ|CKGS)\s*\d+\b/i)||[])[0]?.replace(/\s+/g,' ').toUpperCase()||'';
    let type='Kabel UGC';
    if(/\bJB\b/i.test(desc))type='JB';
@@ -108,8 +110,9 @@ function parseWhatsApp(raw){
    else if(/\bFAT\b/i.test(desc))type='FAT';
    else if(/\bFDT\b/i.test(desc))type='FDT';
    const location=desc.replace(/^\s*(?:JB|MH|FAT|FDT)\s*/i,'').replace(code,'').trim().replace(/\s{2,}/g,' ');
-   current={number:Number(numbered[1]),type,code,location,latitude:coordMatch?coordMatch[1]:'',longitude:coordMatch?coordMatch[2]:'',activities:[]};
+   current={number:Number(numbered[1]),type,code,location,latitude:coordMatch?coordMatch[1]:'',longitude:coordMatch?coordMatch[2]:'',status:pointStatus,activities:[]};
    if(tail)current.activities.push(tail);
+   else if(statusMatch)current.activities.push(statusMatch[1]);
    objects.push(current);
    continue;
   }
@@ -148,9 +151,10 @@ function renderPreview(data){
  data.objects.forEach((o,i)=>{
   const card=document.createElement('div');card.className='rounded-xl border border-slate-200 p-3';
   const title=document.createElement('div');title.className='font-bold text-slate-800 text-sm';title.textContent=(i+1)+'. '+o.type+' '+(o.code||'')+' • '+o.location;
-  const coord=document.createElement('div');coord.className='text-[11px] text-slate-500 mt-1';coord.textContent=o.latitude+', '+o.longitude;
+  const coord=document.createElement('div');coord.className='text-[11px] text-slate-500 mt-1';coord.textContent=(o.latitude&&o.longitude)?o.latitude+', '+o.longitude:'Koordinat belum tersedia';
+  const status=document.createElement('div');status.className='inline-flex mt-2 rounded-full px-3 py-1 text-xs font-extrabold '+(o.status==='OK'?'bg-emerald-100 text-emerald-800':o.status==='NOK'?'bg-rose-100 text-rose-800':o.status==='PERLU CEK'?'bg-amber-100 text-amber-800':'bg-slate-100 text-slate-700');status.textContent=o.status||'BELUM ADA STATUS';
   const acts=document.createElement('ul');acts.className='list-disc pl-5 mt-2 space-y-1 text-xs text-slate-600';o.activities.forEach(a=>{const li=document.createElement('li');li.textContent=a;acts.appendChild(li);});
-  card.append(title,coord,acts);$('previewObjects').appendChild(card);
+  card.append(title,coord,status,acts);$('previewObjects').appendChild(card);
  });
  $('previewMetrics').innerHTML='';
  Object.entries(data.summary).filter(([k,v])=>v&&k!=='pekerjaan').forEach(([k,v])=>{const line=document.createElement('div');line.className='flex justify-between gap-3 border-b border-slate-100 py-1';const a=document.createElement('span');a.className='text-slate-500';a.textContent=k.replaceAll('_',' ');const b=document.createElement('span');b.className='text-right font-semibold text-slate-800';b.textContent=v;$('previewMetrics').append(line,a,b);});
