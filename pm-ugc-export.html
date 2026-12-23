@@ -277,9 +277,21 @@ function pdfRoutePanel(parent,title,points){
    const prev=pts[i-1],cur=pts[i],edge=prev.col===cols-1?990:10;
    const pathPoints=prev.row===cur.row?[prev,cur]:[prev,{x:edge,y:prev.y},{x:edge,y:cur.y},cur];
    const cableList=Array.isArray(batch[i-1].activities)?batch[i-1].activities.filter(Boolean):[];
-   const cables=cableList.length?cableList:['Kabel (jenis belum dicatat)'];
-   cables.forEach((cable,j)=>addCable(pathPoints,cable,j,cables.length));
+   const cables=cableList.length?cableList:['Kabel belum dicatat'];
+   cables.forEach((cable,j)=>addCable(pathPoints,'',j,cables.length));
   }
+  // Nama kabel berasal dari laporan titik yang sama dan diletakkan di atas marker.
+  batch.forEach((o,i)=>{
+   const cableList=Array.isArray(o.activities)?o.activities.filter(Boolean):[];
+   if(!cableList.length)return;
+   const pos=pts[i],ns='http://www.w3.org/2000/svg';
+   cableList.forEach((label,j)=>{
+    const txt=document.createElementNS(ns,'text');
+    txt.setAttribute('x',String(pos.x));txt.setAttribute('y',String(pos.y-17-(cableList.length-1-j)*11));
+    txt.setAttribute('text-anchor','middle');txt.setAttribute('font-size','9');txt.setAttribute('font-weight','700');txt.setAttribute('fill','#075985');
+    txt.textContent=label;connectors.appendChild(txt);
+   });
+  });
   batch.forEach((o,i)=>{
    const pos=pts[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(offset+i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',coord=pointCoords(o);
    const node=document.createElement('a');node.className='ugc-technical-node';node.href=pointMapsUrl(o);node.target='_blank';node.rel='noopener noreferrer';node.title='Buka '+code+' di Google Maps';
@@ -305,7 +317,7 @@ function pdfRoutePanel(parent,title,points){
  }else{mapWrap.textContent='Koordinat event belum tersedia untuk ditampilkan pada peta.';mapWrap.style.padding='24px';mapPage.body.appendChild(mapWrap);}
  host.appendChild(mapPage.page);mapWrap.dataset.eventMap='pending';return mapWrap;
 }
-function normalizeUpdateObjects(u){const p=updatePayload(u);return (Array.isArray(p.objects)?p.objects:[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m}));}
+function normalizeUpdateObjects(u){const p=updatePayload(u);return (Array.isArray(p.objects)?p.objects:[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m,activities:Array.isArray(o.activities)?o.activities.filter(Boolean):[]}));}
 function updatePayload(u){let p=u?.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}return p&&typeof p==='object'?p:{};}
 function isCutoverUpdate(u){
  const p=updatePayload(u),s=p.summary||{};
