@@ -22,6 +22,10 @@ body{background:#f4f7fb;color:#172b3d}
 .ot-stat{padding:17px 18px;border:1px solid #dce5ed;border-radius:17px;background:#fff;box-shadow:0 2px 10px rgba(20,55,85,.055)}
 .ot-stat small{display:block;color:#647789;font-size:11px;font-weight:700}.ot-stat strong{display:block;margin-top:7px;color:#12365a;font-size:27px;font-weight:850;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.ot-stat span{display:block;margin-top:4px;color:#91a0ad;font-size:10px}
 .ot-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ot-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:9px;align-items:end}
+.ot-filter-label{display:block;margin-bottom:5px;color:#647789;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.ot-reset-filter{min-height:42px;padding:8px 12px;border:1px solid #dce5ed;border-radius:10px;background:#fff;color:#315d7e;font-size:11px;font-weight:800;white-space:nowrap}
+@media(max-width:720px){.ot-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ot-reset-filter{grid-column:1/-1}}
 .ot-search{position:relative;flex:1 1 280px;max-width:560px}.ot-search input{padding-left:39px}
 .ot-search svg{position:absolute;left:13px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:#8ca0b2}
 .ot-note{padding:12px 14px;border:1px solid #d9e8f4;border-radius:12px;background:#f2f8fd;color:#315d7e;font-size:11px;line-height:1.6}
@@ -65,6 +69,13 @@ body{background:#f4f7fb;color:#172b3d}
   <div class="sipop-card-header"><div><h2 class="font-extrabold text-slate-900">Daftar Pelanggan OT</h2><p class="sipop-subtitle">Cari Service ID, SID ICRM, Unit PLN, unit peminta, atau jalur originating–terminating.</p></div><span id="otCountLabel" class="sipop-badge">Memuat…</span></div>
   <div class="sipop-card-body space-y-3">
    <div class="ot-toolbar"><label class="ot-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-4-4"/></svg><input id="otSearch" class="sipop-field" type="search" placeholder="Cari pelanggan / Service ID / SID ICRM…"></label><span class="text-[11px] text-slate-500">Menampilkan 50 data per halaman</span></div>
+   <div class="ot-filter-grid">
+    <label><span class="ot-filter-label">Area / SBU</span><select id="otAreaFilter" class="sipop-field"><option value="">Semua Area</option></select></label>
+    <label><span class="ot-filter-label">Zona</span><select id="otZonaFilter" class="sipop-field"><option value="">Semua Zona</option></select></label>
+    <label><span class="ot-filter-label">Unit Peminta</span><select id="otUnitFilter" class="sipop-field"><option value="">Semua Unit</option></select></label>
+    <label><span class="ot-filter-label">Kontrak</span><select id="otKontrakFilter" class="sipop-field"><option value="">Semua Kontrak</option></select></label>
+    <button id="otResetFilters" type="button" class="ot-reset-filter">↺ Reset Filter</button>
+   </div>
    <div class="ot-table-wrap">
     <table class="sipop-table ot-table"><thead><tr><th>Service ID</th><th>SID ICRM</th><th>Unit PLN</th><th>Zona</th><th>Unit Peminta</th><th>Service</th><th>Originating – Terminating</th><th>Peruntukan Link</th><th>Kapasitas</th><th>Kontrak</th><th>Status</th></tr></thead><tbody id="otTableBody"><tr><td colspan="11" class="ot-empty">Memuat data…</td></tr></tbody></table>
    </div>
@@ -111,6 +122,8 @@ body{background:#f4f7fb;color:#172b3d}
  async function loadRows(){
   const term=$('otSearch').value.trim().replace(/[%,()]/g,' ').replace(/\s+/g,' ');
   let q=sb.from('master_pelanggan_ot').select('*',{count:'exact'}).order('source_no',{ascending:true}).range(page*PAGE_SIZE,(page+1)*PAGE_SIZE-1);
+  const area=$('otAreaFilter').value,zona=$('otZonaFilter').value,unit=$('otUnitFilter').value,kontrak=$('otKontrakFilter').value;
+  if(area)q=q.eq('sbu',area);if(zona)q=q.eq('zona',zona);if(unit)q=q.eq('unit_peminta_layanan',unit);if(kontrak)q=q.eq('kontrak',kontrak);
   if(term){const f=term.replace(/[%(),]/g,' ');q=q.or(['service_id','sid_icrm','unit_pln','unit_peminta_layanan','originating_terminating','kepemilikan_sub_unit'].map(k=>k+'.ilike.%'+f+'%').join(','));}
   const {data,error,count}=await q;if(error)throw error;
   total=count||0;
@@ -123,6 +136,12 @@ body{background:#f4f7fb;color:#172b3d}
    ['Kontrak',x.kontrak],['Status',x.status_code]
   ];return '<tr>'+cells.map((c,i)=>'<td data-label="'+esc(c[0])+'">'+(i===0?'<strong class="text-sky-800">'+esc(c[1]||'-')+'</strong>':i===10?'<span class="ot-status">'+esc(c[1]||'-')+'</span>':esc(c[1]||'-'))+'</td>').join('')+'</tr>';}).join('');
   const pages=Math.max(1,Math.ceil(total/PAGE_SIZE));$('otPageInfo').textContent='Halaman '+(page+1)+' dari '+pages+' • '+fmt(total)+' data';$('otPrev').disabled=page<=0;$('otNext').disabled=(page+1)>=pages;
+ }
+ async function loadFilterOptions(){
+  const {data,error}=await sb.from('master_pelanggan_ot').select('sbu,zona,unit_peminta_layanan,kontrak').order('source_no',{ascending:true}).range(0,9999);
+  if(error)throw error;
+  const configs=[['otAreaFilter','sbu','Semua Area'],['otZonaFilter','zona','Semua Zona'],['otUnitFilter','unit_peminta_layanan','Semua Unit'],['otKontrakFilter','kontrak','Semua Kontrak']];
+  for(const [id,key,label] of configs){const select=$(id),values=[...new Set((data||[]).map(r=>r[key]).filter(v=>v!==null&&String(v).trim()).map(v=>String(v).trim()))].sort((a,b)=>a.localeCompare(b,'id'));select.innerHTML='<option value="">'+label+'</option>'+values.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');}
  }
  async function importExcel(){
   const file=$('otExcelFile').files?.[0];if(!file)return toast('Pilih file Excel terlebih dahulu.',true);
@@ -147,12 +166,14 @@ body{background:#f4f7fb;color:#172b3d}
   finally{$('otImportBtn').disabled=false;}
  }
  $('otSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{page=0;loadRows().catch(e=>toast(e.message,true));},350);});
+ ['otAreaFilter','otZonaFilter','otUnitFilter','otKontrakFilter'].forEach(id=>$(id).addEventListener('change',()=>{page=0;loadRows().catch(e=>toast(e.message,true));}));
+ $('otResetFilters').addEventListener('click',()=>{['otAreaFilter','otZonaFilter','otUnitFilter','otKontrakFilter'].forEach(id=>$(id).value='');$('otSearch').value='';page=0;loadRows().catch(e=>toast(e.message,true));});
  $('otPrev').addEventListener('click',()=>{if(page>0){page--;loadRows().catch(e=>toast(e.message,true));}});
  $('otNext').addEventListener('click',()=>{page++;loadRows().catch(e=>toast(e.message,true));});
  $('otRefreshBtn').addEventListener('click',()=>loadRows().then(()=>toast('Data diperbarui.')).catch(e=>toast(e.message,true)));
  $('otImportBtn').addEventListener('click',importExcel);
  $('otExcelFile').addEventListener('change',()=>{$('otImportBtn').disabled=!$('otExcelFile').files?.length;});
- verifyAdmin().then(ok=>ok&&loadRows()).catch(e=>{console.error(e);accessMessage('Gagal memverifikasi akses Admin: '+e.message,true);});
+ verifyAdmin().then(async ok=>{if(!ok)return;await loadFilterOptions();await loadRows();}).catch(e=>{console.error(e);accessMessage('Gagal memverifikasi akses Admin: '+e.message,true);});
 })();
 </script>
 </body></html>
