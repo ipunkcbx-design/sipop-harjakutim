@@ -357,7 +357,7 @@ async function uploadFocPhotoWithRetry(path,file,item,index,total){
 document.querySelector('#focForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const status=$('#formStatus'),saveBtn=$('#saveFocBtn');
- status.hidden=false;status.className='status';status.replaceChildren();const progressText=document.createElement('div');const progressTrack=document.createElement('div');progressTrack.style.cssText='height:9px;background:#dbe5ef;border-radius:20px;overflow:hidden;margin:8px 0';const progressFill=document.createElement('div');progressFill.style.cssText='height:100%;width:2%;background:#0877bd;transition:width .2s';progressTrack.appendChild(progressFill);const progressList=document.createElement('ol');progressList.style.cssText='margin:8px 0;padding-left:20px;font-size:12px;line-height:1.7';status.append(progressText,progressTrack,progressList);const setProgress=(label,detail,percent)=>{progressText.textContent=label+(detail?' — '+detail:'');progressFill.style.width=Math.max(2,Math.min(100,percent))+'%';const li=document.createElement('li');li.textContent=label+(detail?' — '+detail:'');progressList.appendChild(li);};
+ status.hidden=false;status.className='status';status.replaceChildren();status.style.cssText='display:block!important;position:fixed;z-index:99999;top:calc(env(safe-area-inset-top, 0px) + 12px);left:12px;right:12px;max-height:48vh;overflow:auto;margin:0;padding:16px;background:#ffffff;border:2px solid #0877bd;border-radius:14px;box-shadow:0 10px 35px rgba(0,0,0,.24);color:#172b3a';let currentSaveStep='Memulai penyimpanan';const progressText=document.createElement('div');const progressTrack=document.createElement('div');progressTrack.style.cssText='height:9px;background:#dbe5ef;border-radius:20px;overflow:hidden;margin:8px 0';const progressFill=document.createElement('div');progressFill.style.cssText='height:100%;width:2%;background:#0877bd;transition:width .2s';progressTrack.appendChild(progressFill);const progressList=document.createElement('ol');progressList.style.cssText='margin:8px 0;padding-left:20px;font-size:12px;line-height:1.7';status.append(progressText,progressTrack,progressList);const setProgress=(label,detail,percent)=>{currentSaveStep=label;progressText.textContent=label+(detail?' — '+detail:'');progressFill.style.width=Math.max(2,Math.min(100,percent))+'%';const li=document.createElement('li');li.textContent=new Date().toLocaleTimeString('id-ID')+' · '+label+(detail?' — '+detail:'');progressList.appendChild(li);progressList.scrollIntoView({block:'nearest'});};
  const team=[...document.querySelectorAll('input[name=technician_ids]:checked')];
  if(!activeUser){status.textContent='Sesi login SIPOP tidak tersedia. Silakan login kembali.';return;}
  if(!team.length){status.textContent='Pilih minimal satu pelaksana.';return;}
@@ -445,13 +445,14 @@ document.querySelector('#focForm').addEventListener('submit',async e=>{
   status.append(message,exportBtn);
   status.className='status saved';
  }catch(err){
+  setProgress('GAGAL: '+currentSaveStep,err.message||'Kesalahan tidak diketahui',100);
   if(!reportSaved&&uploadedPaths.length){
    try{const {error:cleanupError}=await sb.storage.from(FOC_BUCKET).remove(uploadedPaths);if(cleanupError)console.warn('Pembersihan foto gagal:',cleanupError);}catch(cleanupError){console.warn('Pembersihan foto gagal:',cleanupError);}
   }
   status.className='status';status.replaceChildren();const errorTitle=document.createElement('strong');errorTitle.textContent=reportSaved?'Data utama tersimpan, tahap berikutnya gagal':'Penyimpanan gagal';const errorDetail=document.createElement('p');errorDetail.textContent=(reportSaved?'Laporan utama sudah tersimpan; dokumentasi perlu dilanjutkan. ':'Draft dan isian dipertahankan. ')+(err.message||'Periksa koneksi dan hak akses SIPOP.');status.append(errorTitle,errorDetail);
  }
- finally{saveBtn.disabled=false;saveBtn.textContent=editId?'Simpan Perubahan':'Simpan Laporan';}
- status.scrollIntoView({behavior:'smooth',block:'center'});
+ finally{saveBtn.disabled=false;saveBtn.textContent=editId?'Simpan Perubahan':'Simpan Laporan';if(status.classList.contains('saved')){progressFill.style.width='100%';progressText.textContent='BERHASIL · Laporan dan dokumentasi selesai disimpan';}else if(!status.querySelector('strong')){progressText.textContent='Proses penyimpanan selesai';}}
+ status.scrollIntoView({behavior:'smooth',block:'start'});
 });
 </script>
 </body></html>
