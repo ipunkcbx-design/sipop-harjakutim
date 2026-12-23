@@ -125,7 +125,14 @@ body{background:#f4f7fb;color:#172b3d}
   let q=sb.from('master_pelanggan_ot').select('*',{count:'exact'}).order('source_no',{ascending:true}).range(page*PAGE_SIZE,(page+1)*PAGE_SIZE-1);
   const area=$('otAreaFilter').value,zona=$('otZonaFilter').value,unitPln=$('otUnitPlnFilter').value,unit=$('otUnitFilter').value,kontrak=$('otKontrakFilter').value;
   if(area)q=q.eq('sbu',area);if(zona)q=q.eq('zona',zona);if(unitPln)q=q.eq('unit_pln',unitPln);if(unit)q=q.eq('unit_peminta_layanan',unit);if(kontrak)q=q.eq('kontrak',kontrak);
-  if(term){const f=term.replace(/[%(),]/g,' ');q=q.or(['service_id','sid_icrm','unit_pln','unit_peminta_layanan','originating_terminating','kepemilikan_sub_unit'].map(k=>k+'.ilike.%'+f+'%').join(','));}
+  if(term){
+   const tokens=[...new Set(term.toLocaleLowerCase('id').replace(/[%(),.*]/g,' ').split(/\\s+/).filter(Boolean))];
+   const fields=['service_id','sid_icrm','unit_pln','zona','unit_peminta_layanan','service','originating_terminating','peruntukan_link','peruntukan','kepemilikan_sub_unit','kontrak','sbu','vp','al'];
+   if(tokens.length){
+    const groups=tokens.map(token=>'or('+fields.map(k=>k+'.ilike.*'+token+'*').join(',')+')');
+    q=q.or('and('+groups.join(',')+')');
+   }
+  }
   const {data,error,count}=await q;if(error)throw error;
   total=count||0;
   $('otTotal').textContent=fmt(total);$('otUnique').textContent=fmt(total);$('otCountLabel').textContent=fmt(total)+' data';
