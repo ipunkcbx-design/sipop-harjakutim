@@ -110,7 +110,7 @@ body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justi
 .ugc-photo-missing{height:160px;display:grid;place-items:center;background:#f1f5f9;color:#9f1239;font-size:12px}
 .ugc-slide{break-after:page!important;page-break-after:always!important}
 .ugc-slide:last-child{break-after:auto!important;page-break-after:auto!important}
-</style></head>
+.ugc-osm-marker{background:transparent;border:0}.ugc-osm-marker span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#075985;border:3px solid #fff;color:#fff;font:800 14px Arial,sans-serif;box-shadow:0 2px 7px #0f294866}.ugc-slide-map .leaflet-container{font-family:Arial,Helvetica,sans-serif}.ugc-slide-map .leaflet-control-attribution{font-size:10px}</style></head>
 <body><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
 <div class="flex items-center justify-between"><a href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke PM UGC</a><span class="text-[10px] font-bold text-slate-400">SIPOP • PM UGC</span></div>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Preview PDF Project</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
@@ -166,29 +166,33 @@ function renderFlow(container,objects){
 function renderEventMap(container,objects){
  const pts=(objects||[]).map((o,i)=>({o,c:pointCoords(o),i})).filter(x=>x.c);
  if(!pts.length){container.textContent='Tidak ada koordinat valid untuk event ini.';return;}
- // Render peta koordinat statis terlebih dahulu agar PDF tidak bergantung pada tile Google/Esri yang terlambat dimuat.
- // Posisi marker diproyeksikan dari latitude/longitude asli; setiap marker tetap membuka titik di Google Maps.
- const minLat=Math.min(...pts.map(x=>x.c.lat)),maxLat=Math.max(...pts.map(x=>x.c.lat));
- const minLng=Math.min(...pts.map(x=>x.c.lng)),maxLng=Math.max(...pts.map(x=>x.c.lng));
- const spanLat=Math.max(maxLat-minLat,0.00005),spanLng=Math.max(maxLng-minLng,0.00005);
- const pad=7,svgNS='http://www.w3.org/2000/svg';
- const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 1200 500');svg.setAttribute('role','img');svg.setAttribute('aria-label','Peta koordinat '+pts.length+' titik event');svg.style.cssText='display:block;width:100%;height:100%;min-height:500px;background:#edf3f7';
- const bg=document.createElementNS(svgNS,'rect');bg.setAttribute('width','1200');bg.setAttribute('height','500');bg.setAttribute('fill','#edf3f7');svg.appendChild(bg);
- for(let x=0;x<=1200;x+=100){const l=document.createElementNS(svgNS,'path');l.setAttribute('d','M '+x+' 0 V 500');l.setAttribute('stroke','#d8e2e9');l.setAttribute('stroke-width','2');svg.appendChild(l);}
- for(let y=0;y<=500;y+=80){const l=document.createElementNS(svgNS,'path');l.setAttribute('d','M 0 '+y+' H 1200');l.setAttribute('stroke','#d8e2e9');l.setAttribute('stroke-width','2');svg.appendChild(l);}
- const xy=pts.map(x=>({ ...x,x:pad*10+(x.c.lng-minLng)/spanLng*(1200-pad*20),y:pad*10+(maxLat-x.c.lat)/spanLat*(500-pad*20)}));
- const route=document.createElementNS(svgNS,'polyline');route.setAttribute('points',xy.map(p=>p.x+','+p.y).join(' '));route.setAttribute('fill','none');route.setAttribute('stroke','#0877b9');route.setAttribute('stroke-width','5');route.setAttribute('stroke-linejoin','round');route.setAttribute('stroke-linecap','round');route.setAttribute('opacity','.8');svg.appendChild(route);
- xy.forEach(({o,c,i,x,y})=>{
-  const g=document.createElementNS(svgNS,'g');
-  const circle=document.createElementNS(svgNS,'circle');circle.setAttribute('cx',x);circle.setAttribute('cy',y);circle.setAttribute('r','18');circle.setAttribute('fill','#075985');circle.setAttribute('stroke','#fff');circle.setAttribute('stroke-width','5');g.appendChild(circle);
-  const label=document.createElementNS(svgNS,'text');label.setAttribute('x',x);label.setAttribute('y',y+6);label.setAttribute('text-anchor','middle');label.setAttribute('font-size','16');label.setAttribute('font-weight','700');label.setAttribute('fill','#fff');label.textContent=String(i+1);g.appendChild(label);
-  const title=document.createElementNS(svgNS,'title');title.textContent='Titik '+(i+1)+' • '+(o.kode_objek||o.code||o.jenis_objek||o.type||'Objek')+' • '+c.lat.toFixed(6)+', '+c.lng.toFixed(6);g.appendChild(title);svg.appendChild(g);
+ // OpenStreetMap + Leaflet: no Google Maps API key required.
+ if(!window.L){container.textContent='Library peta belum termuat. Silakan muat ulang preview.';return;}
+ if(container._leaflet_map){try{container._leaflet_map.remove();}catch(e){}}
+ container.replaceChildren();
+ container.style.cssText+=';height:500px;min-height:500px;width:100%;position:relative;background:#e8eef3';
+ const map=L.map(container,{zoomControl:true,scrollWheelZoom:false,preferCanvas:true,attributionControl:true});
+ const bounds=L.latLngBounds(pts.map(p=>[p.c.lat,p.c.lng]));
+ map.setView(bounds.getCenter(),16);
+ const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19,subdomains:'abc',
+  attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
  });
- container.replaceChildren(svg);
- container.style.position='relative';container.style.background='#edf3f7';
- const mapInfo=document.createElement('div');mapInfo.style.cssText='position:absolute;left:12px;right:12px;bottom:10px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.92);color:#23445e;font-size:11px;font-weight:700;text-align:center;';mapInfo.textContent=pts.length+' titik koordinat • marker bernomor mengikuti urutan event • klik link Google Maps di bawah untuk navigasi';container.appendChild(mapInfo);
- container._ugc_map_points=pts;container._ugc_map_bounds=null;
- return null;
+ tiles.addTo(map);
+ const route=L.polyline(pts.map(p=>[p.c.lat,p.c.lng]),{color:'#0877b9',weight:5,opacity:.9,lineJoin:'round'}).addTo(map);
+ pts.forEach(({o,c,i})=>{
+  const numberIcon=L.divIcon({className:'ugc-osm-marker',html:'<span>'+(i+1)+'</span>',iconSize:[34,34],iconAnchor:[17,17]});
+  const marker=L.marker([c.lat,c.lng],{icon:numberIcon}).addTo(map);
+  const name=o.kode_objek||o.code||o.jenis_objek||o.type||o.lokasi||('Titik '+(i+1));
+  marker.bindPopup('<b>'+safe(name)+'</b><br>'+safe(o.lokasi||o.location||'')+'<br>'+c.lat.toFixed(6)+', '+c.lng.toFixed(6));
+  marker.bindTooltip(String(i+1),{permanent:false,direction:'top'});
+ });
+ map.fitBounds(bounds,{padding:[35,35],maxZoom:18});
+ container._leaflet_map=map;
+ container._ugc_map_bounds=bounds;
+ container._ugc_map_points=pts;
+ container._ugc_tile_layer=tiles;
+ return map;
 }
 
 function renderMap(container,objects){
@@ -596,6 +600,15 @@ async function downloadProjectPdf(){
   const datePart=selectedUpdate?.tanggal_update||'Seluruh Project';
   const cleanPart=value=>String(value||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9 -]+/g,'').trim().replace(/\\s+/g,' ');
   const filename='Report UGC Harian - '+cleanPart(currentReport.nama_project||'SIPOP')+' - '+cleanPart(datePart)+'.pdf';
+  // Wait for OpenStreetMap tiles before html2canvas captures the PDF page.
+  const eventMapEl=ugcPdfHost.querySelector('.ugc-slide-map');
+  if(eventMapEl?._leaflet_map){
+   const map=eventMapEl._leaflet_map,layer=eventMapEl._ugc_tile_layer;
+   map.invalidateSize({animate:false});
+   if(eventMapEl._ugc_map_bounds?.isValid())map.fitBounds(eventMapEl._ugc_map_bounds,{padding:[35,35],maxZoom:18,animate:false});
+   if(layer)await Promise.race([new Promise(resolve=>{if(layer._tiles&&Object.values(layer._tiles).some(t=>t.loaded))resolve();else layer.once('load',resolve);}),new Promise(resolve=>setTimeout(resolve,12000))]);
+   await new Promise(resolve=>setTimeout(resolve,500));
+  }
   // Render at the original 1280px report width; mobile preview scaling must not shrink the exported PDF.
   await Promise.all([...ugcPdfHost.querySelectorAll('.ugc-photo-card img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
   const previewFrame=ugcPdfHost.parentElement,oldTransform=ugcPdfHost.style.transform,oldFrameHeight=previewFrame?.style.height,oldFrameWidth=previewFrame?.style.width;
