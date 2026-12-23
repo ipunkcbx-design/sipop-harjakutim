@@ -190,6 +190,17 @@ function renderEventMap(container,objects){
  container._ugc_map_points=pts;container._ugc_map_bounds=null;
  return null;
 }
+
+function renderMap(container,objects){
+ // Adapter for the shared PM UGC detail renderer: use the export-safe coordinate map.
+ try{
+  renderEventMap(container,objects||[]);
+ }catch(error){
+  console.error('PM UGC map render:',error);
+  container.textContent='Peta belum dapat dirender. Data flow dan koordinat tetap tersedia.';
+ }
+}
+
 function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
 function renderGoogleMapsRoute(container,points){
  const valid=(points||[]).filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)));
