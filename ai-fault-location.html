@@ -201,6 +201,22 @@
  $('sourceName').addEventListener('change',loadHistory);
  $('historyQuery').addEventListener('change',loadHistory);
  
+ function parseCoordinateLine(line){
+  const text=line.text||'',matches=[],re=/(-?\d{1,2}\.\d+)\s*°?\s*([NS])?\s*[,;]\s*(-?\d{2,3}\.\d+)\s*°?\s*([EW])?/gi;
+  let m;
+  while((m=re.exec(text))!==null){
+   let latitude=Number(m[1]),longitude=Number(m[3]);
+   if(String(m[2]||'').toUpperCase()==='S')latitude=-Math.abs(latitude);
+   if(String(m[2]||'').toUpperCase()==='N')latitude=Math.abs(latitude);
+   if(String(m[4]||'').toUpperCase()==='W')longitude=-Math.abs(longitude);
+   if(String(m[4]||'').toUpperCase()==='E')longitude=Math.abs(longitude);
+   if(Math.abs(latitude)>90||Math.abs(longitude)>180)continue;
+   const start=m.index,end=m.index+m[0].length,overlap=line.wordRanges.filter(w=>w.end>start&&w.start<end);
+   const x=overlap.length?overlap.reduce((s,w)=>s+w.word.cx,0)/overlap.length:line.x;
+   matches.push({latitude,longitude,x});
+  }
+  return matches;
+ }
  function pairSpatialReferences(wordPages){
   const output=[],codePattern=/\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\b/i;
   for(const words of wordPages){
@@ -209,10 +225,17 @@
    const lines=[];
    sorted.forEach(w=>{let line=lines.find(row=>Math.abs(row.cy-w.cy)<=Math.max(5,Math.min(row.h,w.h)*.7));if(!line){line={cy:w.cy,h:w.h,words:[]};lines.push(line);}line.words.push(w);line.cy=line.words.reduce((s,x)=>s+x.cy,0)/line.words.length;line.h=Math.max(line.h,w.h);});
    lines.sort((a,b)=>a.cy-b.cy);
-   lines.forEach(line=>{line.words.sort((a,b)=>a.cx-b.cx);line.text=line.words.map(w=>String(w.text).trim()).join(' ');line.codes=line.words.map(w=>{const m=String(w.text).match(codePattern);return m?{code:m[0].toUpperCase(),x:w.cx}:null;}).filter(Boolean);line.coords=extractCoordinates(line.text);line.x=line.words.filter(w=>/[0-9]/.test(String(w.text))).reduce((s,w,i,a)=>s+w.cx/a.length,0);});
+   lines.forEach(line=>{
+    line.words.sort((a,b)=>a.cx-b.cx);line.wordRanges=[];let cursor=0;
+    line.words.forEach(w=>{const value=String(w.text).trim();line.wordRanges.push({word:w,start:cursor,end:cursor+value.length});cursor+=value.length+1;});
+    line.text=line.words.map(w=>String(w.text).trim()).join(' ');
+    line.codes=line.words.map(w=>{const m=String(w.text).match(codePattern);return m?{code:m[0].toUpperCase(),x:w.cx}:null;}).filter(Boolean);
+    line.x=line.words.length?line.words.reduce((s,w)=>s+w.cx,0)/line.words.length:0;
+    line.coords=parseCoordinateLine(line);
+   });
    const codeRows=lines.flatMap((line,lineIndex)=>line.codes.map(item=>({code:item.code,lineIndex,x:item.x,y:line.cy,h:line.h}))),used=new Set();
    lines.forEach((line,lineIndex)=>line.coords.forEach(pt=>{
-    const ranked=codeRows.map(row=>({...row,dy:Math.abs(row.y-line.cy),dx:Math.abs(row.x-line.x),sameLine:row.lineIndex===lineIndex})).filter(row=>!used.has(row.lineIndex+':'+row.code)).sort((a,b)=>(a.sameLine?0:1)-(b.sameLine?0:1)||(a.dy*1.4+a.dx*.12)-(b.dy*1.4+b.dx*.12));
+    const ranked=codeRows.map(row=>({...row,dy:Math.abs(row.y-line.cy),dx:Math.abs(row.x-pt.x),sameLine:row.lineIndex===lineIndex})).filter(row=>!used.has(row.lineIndex+':'+row.code)).sort((a,b)=>(a.sameLine?0:1)-(b.sameLine?0:1)||(a.dy*1.4+a.dx*.12)-(b.dy*1.4+b.dx*.12));
     const best=ranked[0],matched=best&&(best.sameLine||best.dy<=Math.max(70,line.h*3.2));
     if(matched)used.add(best.lineIndex+':'+best.code);
     output.push({latitude:pt.latitude,longitude:pt.longitude,code:matched?best.code:'Objek belum teridentifikasi',matchType:matched?(best.sameLine?'baris yang sama':'baris terdekat'):'tidak ada pasangan meyakinkan',matchDistance:matched?Math.round(best.dy):null});
