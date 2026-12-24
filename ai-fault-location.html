@@ -50,6 +50,10 @@
             <div class="field"><label for="historyDistance">Panjang berdasarkan history (meter)</label><input id="historyDistance" type="number" min="1" step="1" required placeholder="1900"></div>
             <div class="field"><label for="otdrDistance">Hasil ukur OTDR saat ini (meter)</label><input id="otdrDistance" type="number" min="1" step="1" required placeholder="1730"></div>
             <div class="field"><label for="measurementDirection">Arah pengukuran</label><select id="measurementDirection"><option value="Dari GH/ODC menuju jalur">Dari GH/ODC menuju jalur</option><option value="Dari sisi seberang menuju GH/ODC">Dari sisi seberang menuju GH/ODC</option><option value="Belum diketahui">Belum diketahui</option></select></div>
+            <div class="field"><label for="eventDistance">Jarak event OTDR (meter)</label><input id="eventDistance" type="number" min="0" step="0.1" placeholder="Contoh: 1730"><div class="hint">Isi jika jarak event/indikasi gangguan berbeda dari total panjang trace.</div></div>
+            <div class="field"><label for="eventType">Jenis event</label><select id="eventType"><option value="">Belum ditentukan</option><option>Reflective / konektor atau putus</option><option>Non-reflective / loss</option><option>High loss / spanloss</option><option>End of fiber / ujung kabel</option><option>Multiple event</option></select></div>
+            <div class="field"><label for="wavelength">Panjang gelombang</label><select id="wavelength"><option value="">Tidak dicantumkan</option><option>1310 nm</option><option>1550 nm</option><option>1625 nm</option></select></div>
+            <div class="field"><label for="coreNumber">Core / serat</label><input id="coreNumber" placeholder="Contoh: Core 12 / TX"></div>
             <div class="field"><label for="historyDate">Tanggal history / pekerjaan terakhir</label><input id="historyDate" type="date"></div>
             <div class="field full"><label for="lastWork">Resume pekerjaan terakhir / perubahan jalur</label><textarea id="lastWork" placeholder="Tuliskan relokasi, manuver, JB/MH, penarikan kabel, atau informasi pekerjaan terakhir."></textarea></div>
             <div class="field full"><label for="referenceObjects">Objek referensi dan koordinat (opsional)</label><textarea id="referenceObjects" placeholder="Contoh: JB Temporer -6.134354, 106.792941&#10;JB Baru TJPJ20607 -6.134371, 106.792794"></textarea><div class="hint">Masukkan objek dari laporan history. Koordinat dipakai sebagai referensi, bukan bukti jalur kabel aktual.</div></div>
@@ -177,7 +181,11 @@
   const delta=Math.abs(history-current);
   $('deltaValue').textContent=delta.toLocaleString('id-ID')+' m';
   $('distanceSummary').textContent='History '+history.toLocaleString('id-ID')+' m · OTDR '+current.toLocaleString('id-ID')+' m';
-  $('directionText').textContent='Arah ukur: '+$('measurementDirection').value+'. Selisih ini adalah jarak optik, bukan jarak lurus di peta.';
+  const eventDistance=$('eventDistance').value.trim();
+  const eventType=$('eventType').value||'Belum ditentukan';
+  const wave=$('wavelength').value||'Tidak dicantumkan';
+  const core=$('coreNumber').value.trim()||'Tidak dicantumkan';
+  $('directionText').textContent='Arah ukur: '+$('measurementDirection').value+'. Event: '+(eventDistance?eventDistance+' m':'belum diisi')+' · '+eventType+'. Wavelength: '+wave+'. Core: '+core+'. Selisih ini adalah jarak optik, bukan jarak lurus di peta.';
   empty.style.display='none';result.classList.add('show');
  });
  form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';});
