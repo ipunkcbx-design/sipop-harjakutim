@@ -31,7 +31,7 @@
 @media(max-width:430px){.hero-icon{display:none}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.topbar{padding:8px 12px}.logo img{width:100px;height:42px}}
 
 .advanced-fields,.advanced-panel{border:1px solid #dce7ef;border-radius:12px;background:#f8fbfe;padding:12px}.advanced-fields summary,.advanced-panel summary{cursor:pointer;color:#185b91;font-size:12px;font-weight:800;list-style:none}.advanced-fields summary::-webkit-details-marker,.advanced-panel summary::-webkit-details-marker{display:none}.advanced-fields summary:after,.advanced-panel summary:after{content:"＋";float:right;font-size:16px}.advanced-fields[open] summary:after,.advanced-panel[open] summary:after{content:"−"}.advanced-inner{margin-top:14px}.advanced-panel>.card{margin-top:12px}.map-result-head{display:flex;flex-direction:column;gap:4px;margin:12px 0 8px}.map-result-head strong{color:#12365a;font-size:14px}.map-result-head span{color:#647789;font-size:11px;line-height:1.5}.map-wrap.map-result{height:390px;border-radius:14px}.map-caption{margin-top:7px}@media(max-width:760px){.map-wrap.map-result{height:340px}}
-</style>
+.analysis-report{padding:14px;border:1px solid #cfe1ef;border-radius:13px;background:#f5faff;color:#304b61;font-size:12px;line-height:1.7}.analysis-report h4{margin:0 0 8px;color:#16436f;font-size:14px}.analysis-report p{margin:7px 0}.analysis-report .analysis-warning{padding:10px;margin-top:10px;border:1px solid #f0d7a6;border-radius:10px;background:#fff8e8;color:#805b18}.analysis-report .analysis-ok{padding:10px;margin-top:10px;border:1px solid #b8e4d2;border-radius:10px;background:#effbf5;color:#176044}.analysis-report ul{margin:6px 0;padding-left:18px}</style>
 </head>
 <body>
 <header class="topbar">
@@ -54,6 +54,19 @@
             <div class="field"><label for="otdrDistance">Hasil OTDR (meter)</label><input id="otdrDistance" type="number" min="1" step="1" required placeholder="1730"></div>
             <div class="field"><label for="eventDistance">Jarak event (meter)</label><input id="eventDistance" type="number" min="0" step="0.1" placeholder="Contoh: 1730"></div>
             <div class="field"><label for="measurementDirection">Arah pengukuran</label><select id="measurementDirection"><option value="Dari GH/ODC menuju jalur">Dari GH/ODC menuju jalur</option><option value="Dari sisi seberang menuju GH/ODC">Dari sisi seberang menuju GH/ODC</option><option value="Belum diketahui">Belum diketahui</option></select></div>
+            <div class="field full"><details class="advanced-fields"><summary>Pengukuran balik dari sisi JB/MH (disarankan)</summary><div class="fields advanced-inner">
+              <div class="field"><label for="reverseStart">Titik awal ukur balik (JB/MH)</label><input id="reverseStart" placeholder="Contoh: TJPJ20607"></div>
+              <div class="field"><label for="reverseDistance">Jarak OTDR dari sisi JB/MH (meter)</label><input id="reverseDistance" type="number" min="0" step="0.01" placeholder="371.66"></div>
+              <div class="field"><label for="reverseLatitude">Latitude titik JB/MH</label><input id="reverseLatitude" type="number" step="any" placeholder="-6.13437695"></div>
+              <div class="field"><label for="reverseLongitude">Longitude titik JB/MH</label><input id="reverseLongitude" type="number" step="any" placeholder="106.79268396"></div>
+              <div class="field"><label for="reverseWavelength">Wavelength ukur balik</label><select id="reverseWavelength"><option value="">Tidak dicantumkan</option><option>1310 nm</option><option>1550 nm</option><option>1625 nm</option></select></div>
+              <div class="field"><label for="reverseCore">Core ukur balik</label><input id="reverseCore" placeholder="Contoh: C35"></div>
+              <div class="field"><label for="reverseEvent1">Event 1 (meter)</label><input id="reverseEvent1" type="number" min="0" step="0.01" placeholder="77.00"></div>
+              <div class="field"><label for="reverseLoss1">Loss event 1 (dB)</label><input id="reverseLoss1" type="number" min="0" step="0.001" placeholder="0.332"></div>
+              <div class="field"><label for="reverseEvent2">Event 2 (meter)</label><input id="reverseEvent2" type="number" min="0" step="0.01" placeholder="297.74"></div>
+              <div class="field"><label for="reverseLoss2">Loss event 2 (dB)</label><input id="reverseLoss2" type="number" min="0" step="0.001" placeholder="0.144"></div>
+              <div class="field full"><label for="reverseEndType">Kondisi akhir trace</label><select id="reverseEndType"><option value="End of fiber / trace berakhir">End of fiber / trace berakhir</option><option value="Reflective event">Reflective event</option><option value="Non-reflective loss">Non-reflective loss</option><option value="Belum teridentifikasi">Belum teridentifikasi</option></select></div>
+            </div><div class="hint">Isi jika tersedia pengukuran dari arah berlawanan. Cocokkan core, port, wavelength, IOR, dan kondisi launch sebelum membandingkan kedua hasil.</div></details></div>
             <div class="field full"><details class="advanced-fields"><summary>Data teknis tambahan (opsional)</summary><div class="fields advanced-inner">
             <div class="field"><label for="cableType">Jenis / identitas kabel</label><input id="cableType" placeholder="Contoh: Voksel 8T/48C"></div>
             <div class="field"><label for="eventType">Jenis event</label><select id="eventType"><option value="">Belum ditentukan</option><option>Reflective / konektor atau putus</option><option>Non-reflective / loss</option><option>High loss / spanloss</option><option>End of fiber / ujung kabel</option><option>Multiple event</option></select></div>
@@ -75,6 +88,7 @@
         <div id="result" class="result" aria-live="polite">
           <span class="status">ANALISIS AWAL · BELUM TERVERIFIKASI</span>
           <div class="map-result-head"><strong>Peta lokasi & objek jaringan</strong><span id="mapResultStatus">Peta referensi menunggu data.</span></div><div id="faultMap" class="map-wrap map-result"></div><div class="hint map-caption">Titik dan jalur hanya ditampilkan sesuai data koordinat serta segmen yang sudah diverifikasi.</div><div class="metric" style="margin-top:12px"><small>Selisih history dan hasil ukur</small><strong id="deltaValue">—</strong><small id="distanceSummary"></small></div>
+          <div id="bidirectionalAnalysis" class="analysis-report" style="display:none;margin-top:14px"></div>
           <h3>Catatan pemeriksaan</h3>
           <ul><li id="directionText"></li><li>Gunakan urutan objek dan resume pekerjaan terakhir untuk menyusun kandidat segmen pemeriksaan.</li><li>Verifikasi kondisi jalur aktual di lapangan; histori koordinat tidak otomatis menunjukkan lintasan kabel saat ini.</li></ul>
           <div class="result-note">Selisih panjang OTDR tidak dapat langsung diubah menjadi koordinat geografis. Prediksi titik putus membutuhkan pencocokan histori objek, urutan pekerjaan, perubahan jalur, dan bukti lapangan.</div>
@@ -198,6 +212,25 @@
   const pins=[...(startPoint&&validCoord(startPoint)?[startPoint]:[]),...masterHits.filter(validCoord),...obj.filter(validCoord),...coordPins];
   drawPins(pins);
  }
+ function renderBidirectionalAnalysis(history,current){
+  const reverse=Number($('reverseDistance').value),hasReverse=$('reverseDistance').value.trim()!==''&&Number.isFinite(reverse)&&reverse>0;
+  const box=$('bidirectionalAnalysis');
+  if(!hasReverse){box.style.display='none';box.innerHTML='';return;}
+  const sum=current+reverse,delta=sum-history,abs=Math.abs(delta),name=$('reverseStart').value.trim()||'JB/MH sisi seberang';
+  const lat=Number($('reverseLatitude').value),lng=Number($('reverseLongitude').value),hasCoord=$('reverseLatitude').value.trim()!==''&&$('reverseLongitude').value.trim()!==''&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
+  const e1=$('reverseEvent1').value.trim(),e2=$('reverseEvent2').value.trim(),l1=$('reverseLoss1').value.trim(),l2=$('reverseLoss2').value.trim(),end=$('reverseEndType').value;
+  const fmt=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:2});
+  const sameCore=$('coreNumber').value.trim()&&$('reverseCore').value.trim()?($('coreNumber').value.trim().toLowerCase()===$('reverseCore').value.trim().toLowerCase()):null;
+  const sameWave=$('wavelength').value&&$('reverseWavelength').value?$('wavelength').value===$('reverseWavelength').value:null;
+  let html='<h4>Analisis dua arah OTDR</h4><p><b>Arah GH/ODC:</b> '+fmt(current)+' m menuju jalur.</p><p><b>Arah balik dari '+esc(name)+':</b> '+fmt(reverse)+' m menuju GH/ODC.</p><p><b>Total dua arah:</b> '+fmt(sum)+' m · <b>History:</b> '+fmt(history)+' m.</p><p><b>Selisih terhadap history:</b> '+fmt(abs)+' m '+(delta>0?'lebih panjang':delta<0?'lebih pendek':'sesuai')+'.</p>';
+  html+='<p><b>Event ukur balik:</b> '+(e1?fmt(e1)+' m':'—')+(l1?' (loss '+fmt(l1)+' dB)':'')+'; '+(e2?fmt(e2)+' m':'—')+(l2?' (loss '+fmt(l2)+' dB)':'')+'; akhir trace '+esc(end)+'.</p>';
+  if(hasCoord)html+='<p><b>Titik awal ukur balik:</b> '+lat.toFixed(8)+', '+lng.toFixed(8)+' · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+lat+','+lng+'">Buka Google Maps</a></p>';
+  const checks=[];if(sameCore!==null)checks.push('Core '+(sameCore?'sama':'BERBEDA'));if(sameWave!==null)checks.push('Wavelength '+(sameWave?'sama':'BERBEDA'));
+  if(checks.length)html+='<p><b>Pemeriksaan konsistensi:</b> '+checks.join(' · ')+'.</p>';
+  html+='<div class="analysis-warning"><b>Interpretasi:</b> Jarak event akhir dari sisi '+esc(name)+' menunjukkan indikasi gangguan/ujung trace sekitar '+fmt(reverse)+' m dari titik ukur, bila event tersebut memang titik putus dan core/rute pengukuran cocok. Namun hasil dua arah berjumlah '+fmt(sum)+' m, berbeda '+fmt(abs)+' m dari history. Perbedaan ini perlu ditelusuri sebagai kemungkinan perubahan rute, slack, manuver, perbedaan core/port, IOR, atau kondisi pengukuran. Jangan memindahkan jarak optik langsung ke koordinat peta.</div>';
+  html+='<p><b>Langkah pemeriksaan:</b></p><ul><li>Pastikan core, port/JOSS, arah ukur, wavelength, IOR, dan pulse width kedua pengukuran sama/tercatat.</li><li>Telusuri jalur dari '+esc(name)+' pada kisaran '+fmt(reverse)+' m sebagai area pencarian awal, bukan titik koordinat final.</li><li>Lakukan OTDR silang dari sisi GH/ODC dan cocokkan event sebelum menetapkan titik gangguan.</li></ul>';
+  box.innerHTML=html;box.style.display='block';
+ }
  form.addEventListener('submit',function(event){
   event.preventDefault();
   const history=Number($('historyDistance').value),current=Number($('otdrDistance').value);
@@ -210,6 +243,7 @@
   const wave=$('wavelength').value||'Tidak dicantumkan';
   const core=$('coreNumber').value.trim()||'Tidak dicantumkan';
   $('directionText').textContent='Arah ukur: '+$('measurementDirection').value+'. Event: '+(eventDistance?eventDistance+' m':'belum diisi')+' · '+eventType+'. Wavelength: '+wave+'. Core: '+core+'. Selisih ini adalah jarak optik, bukan jarak lurus di peta.';
+  renderBidirectionalAnalysis(history,current);
   empty.style.display='none';result.classList.add('show');$('mapResultStatus').textContent='Selisih '+delta.toLocaleString('id-ID')+' m berhasil dihitung. Koordinat titik putus belum dapat ditentukan sebelum urutan segmen dan jalur aktual diverifikasi.';if(sb&&master.length){loadHistory();}else{initMap();$('mapResultStatus').textContent='Peta menunggu sesi dan referensi koordinat SIPOP.';}setTimeout(()=>{if(map)map.invalidateSize();},180);
  });
  form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';});
