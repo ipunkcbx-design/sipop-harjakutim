@@ -4762,16 +4762,23 @@ WHERE tanggal_open IS NULL;</pre>
       const sb = document.getElementById('sidebar');
       const bd = document.getElementById('sidebarBackdrop');
       if (!sb || !bd) return;
+
       if (window.innerWidth < 1024) {
+        // Mobile: sidebar remains a toggleable full-screen navigation sheet.
         sb.classList.toggle('mobile-sheet-open', !!open);
         sb.classList.toggle('mobile-sheet-closed', !open);
         sb.classList.toggle('-translate-x-full', !open);
         sb.classList.toggle('translate-x-0', !!open);
+        bd.classList.toggle('hidden', !open);
+        bd.setAttribute('aria-hidden', open ? 'false' : 'true');
       } else {
-        sb.classList.toggle('-translate-x-full', !open);
+        // Desktop: keep the persistent sidebar visible. navigate() calls
+        // toggleSidebar(false) after changing views, but that must not hide it.
+        sb.classList.remove('-translate-x-full', 'mobile-sheet-closed');
+        sb.classList.add('translate-x-0');
+        bd.classList.add('hidden');
+        bd.setAttribute('aria-hidden', 'true');
       }
-      bd.classList.toggle('hidden', !open);
-      bd.setAttribute('aria-hidden', open ? 'false' : 'true');
     }
 
     function showToast(msg) {
