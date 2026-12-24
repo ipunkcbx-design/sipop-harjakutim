@@ -93,7 +93,7 @@
  const form=$('faultForm'),result=$('result'),empty=$('emptyState');
  let sb=null,master=[],ugcReports=[],asbuilt=[],survey=[],foc=[],harian=[],map=null,markers=[];
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const validCoord=o=>Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))&&Math.abs(Number(o.latitude))<=90&&Math.abs(Number(o.longitude))<=180;
+ const validCoord=o=>o&&o.latitude!==null&&o.latitude!==undefined&&String(o.latitude).trim()!==''&&o.longitude!==null&&o.longitude!==undefined&&String(o.longitude).trim()!==''&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))&&Math.abs(Number(o.latitude))<=90&&Math.abs(Number(o.longitude))<=180;
  function setStatus(msg,isError=false){$('dataStatus').textContent=msg;$('dataStatus').style.background=isError?'#fff1f2':'#eff7fd';$('dataStatus').style.color=isError?'#9f1239':'#28516d';}
  function initMap(){if(map||!window.L)return;map=L.map('faultMap').setView([-6.2,106.88],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);}
  function drawPins(items){initMap();if(!map)return;markers.forEach(m=>map.removeLayer(m));markers=[];const pts=items.filter(validCoord);pts.forEach(o=>{const label=[o.kode_item||o.kode_site||o.kode||o.jenis_item||o.jenis_lokasi,o.lokasi||o.nama_lokasi||''].filter(Boolean).join(' · ');const m=L.marker([Number(o.latitude),Number(o.longitude)]).addTo(map).bindPopup('<b>'+esc(label)+'</b><br>'+Number(o.latitude).toFixed(6)+', '+Number(o.longitude).toFixed(6));markers.push(m);});if(pts.length){const bounds=L.latLngBounds(pts.map(o=>[Number(o.latitude),Number(o.longitude)]));map.fitBounds(bounds.pad(.18),{maxZoom:15});}else map.setView([-6.2,106.88],11);setTimeout(()=>map.invalidateSize(),150);}
@@ -136,6 +136,14 @@
   return {obj,focRows,harianRows,reports};
  }
  function itemCard(title,sub,body,meta=''){return '<article class="history-item"><strong>'+esc(title)+'</strong>'+(sub?'<p>'+esc(sub)+'</p>':'')+(body?'<p>'+esc(body)+'</p>':'')+(meta?'<div class="history-meta">'+meta+'</div>':'')+'</article>';}
+ function extractCoordinates(text){
+  const found=[];const re=/(-?\\d{1,2}\\.\\d+)\\s*°?\\s*([NS])?\\s*[,;]\\s*(-?\\d{2,3}\\.\\d+)\\s*°?\\s*([EW])?/gi;let m;
+  while((m=re.exec(String(text||'')))!==null){
+   let lat=Number(m[1]),lng=Number(m[3]);if(String(m[2]||'').toUpperCase()==='S')lat=-Math.abs(lat);if(String(m[2]||'').toUpperCase()==='N')lat=Math.abs(lat);if(String(m[4]||'').toUpperCase()==='W')lng=-Math.abs(lng);if(String(m[4]||'').toUpperCase()==='E')lng=Math.abs(lng);
+   if(Math.abs(lat)<=90&&Math.abs(lng)<=180)found.push({latitude:lat,longitude:lng});
+  }
+  return found;
+ }
  function loadHistory(){
   if(!sb||!master.length){setStatus('Data belum siap atau sesi belum valid.',true);return;}
   const q=$('sourceName').value.trim().toLowerCase();if(!q){$('historyList').innerHTML='<div class="history-item">Pilih atau ketik kode GH/ODC terlebih dahulu.</div>';return;}
@@ -145,11 +153,21 @@
   masterHits.forEach(x=>cards.push(itemCard((x.jenis_lokasi||'Lokasi')+' · '+(x.kode_site||'-'),x.nama_lokasi||'Nama lokasi belum tersedia','Status koordinat: '+(x.status_koordinat||'Tidak diketahui'),validCoord(x)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>':'Koordinat belum tersedia')));
   obj.slice(0,40).forEach(x=>{const r=ugcReports.find(y=>y.id===x.report_id);cards.push(itemCard((x.jenis_item||'Objek')+' · '+(x.kode_item||'Tanpa kode'),x.lokasi||'',(r?.nama_project||'Project UGC')+' · '+(x.keterangan||x.kondisi_akhir||x.status||'') ,validCoord(x)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>':'Koordinat belum tersedia'));});
   reports.slice(0,15).forEach(x=>cards.push(itemCard('Project UGC · '+x.nama_project,x.tanggal_pelaksanaan||'', 'Jalur lama: '+(x.jalur_lama||'-')+' | Jalur baru: '+(x.jalur_baru||'-')+' | As-built: '+(x.jalur_asbuilt||'-'))));
-  focRows.slice(0,20).forEach(x=>cards.push(itemCard('Gangguan FOC · '+(x.incident_no||'-'),x.reported_at||x.created_at,(x.fault_type||'')+' · '+(x.fault_location||'')+'\nOTDR RX: '+(x.before_otdr_rx||'-')+' · OTDR TX: '+(x.before_otdr_tx||'-')+'\n'+(x.work_summary||''))));
-  harianRows.slice(0,20).forEach(x=>cards.push(itemCard('Report Harian FOC · '+(x.id||'-'),x.tanggal_pelaksanaan||'',(x.lokasi_pop||'')+'\n'+(x.troubleshooting_awal||'')+'\n'+(x.resume_pekerjaan||''))));
+  const coordPins=[];
+  focRows.slice(0,20).forEach(x=>{
+   const body=(x.work_summary||'');const coords=extractCoordinates(body);
+   coords.forEach((pt,i)=>coordPins.push({...pt,kode_item:'FOC '+(x.incident_no||'')+' · Tikor '+(i+1),lokasi:x.fault_location||x.pop_name||''}));
+   cards.push(itemCard('Gangguan FOC · '+(x.incident_no||'-'),x.reported_at||x.created_at,(x.fault_type||'')+' · '+(x.fault_location||'')+'\nOTDR RX: '+(x.before_otdr_rx||'-')+' · OTDR TX: '+(x.before_otdr_tx||'-')+'\n'+body,coords.length?coords.length+' koordinat terdeteksi dari resume':'Tidak ada koordinat yang terbaca'));
+  });
+  harianRows.slice(0,20).forEach(x=>{
+   const body=(x.resume_pekerjaan||'');const coords=extractCoordinates(body);
+   coords.forEach((pt,i)=>coordPins.push({...pt,kode_item:'Report Harian '+x.id+' · Tikor '+(i+1),lokasi:x.lokasi_pop||''}));
+   cards.push(itemCard('Report Harian FOC · '+(x.id||'-'),x.tanggal_pelaksanaan||'',(x.lokasi_pop||'')+'\n'+(x.troubleshooting_awal||'')+'\n'+body,coords.length?coords.length+' koordinat terdeteksi dari resume':'Tidak ada koordinat yang terbaca'));
+  });
+  coordPins.forEach(x=>cards.push(itemCard('Koordinat dari resume · '+x.kode_item,x.lokasi,Number(x.latitude).toFixed(6)+', '+Number(x.longitude).toFixed(6),'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>')));
   $('historyCount').textContent=cards.length+' referensi ditemukan';
   $('historyList').innerHTML=cards.length?cards.join(''):'<div class="history-item">Belum ditemukan histori yang cocok dengan kata kunci ini. Coba nama project, kode JB/MH, atau nama lokasi.</div>';
-  const pins=[...masterHits.filter(validCoord),...obj.filter(validCoord)];
+  const pins=[...masterHits.filter(validCoord),...obj.filter(validCoord),...coordPins];
   drawPins(pins);
  }
  form.addEventListener('submit',function(event){
