@@ -7397,7 +7397,7 @@ function toggleMasterSiteMap(){
           logBox.textContent = `Terhubung Live! Ditarik: ${appState.data.master_pop.length} Master POP, ${appState.data.trx_form_bb.length} Form BB, ${appState.data.trx_report_harian.length} Report Harian, ${appState.data.trx_uji_kapasitas.length} Uji Kapasitas, ${appState.data.trx_temuan.length} Temuan.`;
         }
         renderAllViews();
-        showToast('Data live Supabase berhasil dimuat');
+        // Sinkronisasi rutin sukses tidak menampilkan toast agar tidak menutupi navigasi/menu mobile.
       } catch (err) {
         const detail=String(err?.message||err||'Kesalahan tidak diketahui');
         console.error('SIPOP Supabase sync gagal:',err);
