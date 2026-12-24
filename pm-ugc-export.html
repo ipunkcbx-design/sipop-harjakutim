@@ -648,9 +648,9 @@ async function downloadProjectPdf(){
   if(!window.html2pdf)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PDF tidak dapat dimuat.'));document.head.appendChild(sc);});
   const currentReport=window.ugcCurrentReport||{},selectedId=window.ugcSelectedExportDate||'ALL';
   const selectedUpdate=(window.ugcPdfData?.updates||[]).find(u=>String(u.id)===String(selectedId));
-  const datePart=selectedUpdate?.tanggal_update||'Seluruh Project';
+  const datePart=selectedUpdate?.tanggal_update||currentReport.tanggal_pelaksanaan||'Seluruh Tanggal';
   const cleanPart=value=>String(value||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9 -]+/g,'').trim().replace(/\\s+/g,' ');
-  const filename='Report UGC Harian - '+cleanPart(currentReport.nama_project||'SIPOP')+' - '+cleanPart(datePart)+'.pdf';
+  const filename=cleanPart(datePart)+' - Report Harian UGC - '+cleanPart(currentReport.nama_project||'SIPOP')+'.pdf';
   // Wait for OpenStreetMap tiles before html2canvas captures the PDF page.
   const eventMapEl=ugcPdfHost.querySelector('.ugc-slide-map');
   if(eventMapEl?._leaflet_map){
