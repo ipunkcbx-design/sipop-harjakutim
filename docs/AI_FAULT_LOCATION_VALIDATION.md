@@ -52,9 +52,7 @@ Catat untuk setiap objek: kode OCR, kode hasil koreksi, koordinat pada dokumen a
 | C9 | Ekspor draft yang ada | JSON memuat dokumen sumber, waktu ekspor, status belum terverifikasi, dan urutan segmen |
 | C10 | Muat ulang halaman | Draft sementara hilang; UI tidak boleh mengklaim draft tersimpan |
 
-**Catatan temuan kode untuk diperiksa sebelum uji browser:** properti `sequence` saat ini ditetapkan dari jumlah draft ketika draft baru ditambahkan, sedangkan tampilan memakai indeks daftar. Setelah draft tengah dihapus, penambahan berikutnya berpotensi membuat nilai `sequence` duplikat di JSON ekspor. Perlu dinormalisasi berdasarkan urutan daftar sebelum ekspor atau setiap kali daftar berubah.
-
-**Catatan traceability:** kolom catatan sumber/halaman dokumen saat ini belum diwajibkan. Sebelum draft dipakai sebagai referensi resmi, setiap segmen harus memiliki bukti sumber yang dapat ditelusuri (nama dokumen dan halaman/rujukan). Draft tetap non-resmi sampai Admin mengesahkan.
+**Perbaikan kode diterapkan:** nomor `sequence` dinormalisasi berdasarkan urutan daftar saat segmen ditambahkan dan kembali dinormalisasi saat ekspor. Catatan sumber/halaman kini wajib diisi sebelum segmen dapat ditambahkan. Tetap lakukan uji browser untuk memastikan perilaku aktual sesuai kriteria.
 
 ## D. Gerbang sebelum rancangan penyimpanan permanen
 
