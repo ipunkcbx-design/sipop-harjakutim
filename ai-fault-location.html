@@ -126,7 +126,8 @@
    results.forEach((r,i)=>{if(r.error)throw new Error(labels[i]+': '+r.error.message);});
    [master,ugcReports,asbuilt,survey,foc,harian]=results.map(r=>r.data||[]);
    $('ghOptions').innerHTML=master.filter(x=>x.kode_site).map(x=>'<option value="'+esc(x.kode_site)+'">'+esc(x.jenis_lokasi+' · '+(x.nama_lokasi||''))+'</option>').join('');
-   const missingCableLength=asbuilt.filter(x=>x.panjang_kabel_m===null||x.panjang_kabel_m===undefined).length;const unverifiedAsbuilt=asbuilt.filter(x=>String(x.status_verifikasi||'').toLowerCase()!=='terverifikasi').length;\n   setStatus('Data siap: '+master.length+' titik Master Lokasi, '+foc.length+' laporan FOC, '+harian.length+' Report Harian FOC, '+(asbuilt.length+survey.length)+' objek PM UGC. Kualitas as-built: '+unverifiedAsbuilt+' belum terverifikasi; '+missingCableLength+' belum memiliki panjang segmen. Data hanya dibaca.');
+   const missingCableLength=asbuilt.filter(x=>x.panjang_kabel_m===null||x.panjang_kabel_m===undefined).length;const unverifiedAsbuilt=asbuilt.filter(x=>String(x.status_verifikasi||'').toLowerCase()!=='terverifikasi').length;
+   setStatus('Data siap: '+master.length+' titik Master Lokasi, '+foc.length+' laporan FOC, '+harian.length+' Report Harian FOC, '+(asbuilt.length+survey.length)+' objek PM UGC. Kualitas as-built: '+unverifiedAsbuilt+' belum terverifikasi; '+missingCableLength+' belum memiliki panjang segmen. Data hanya dibaca.');
    initMap();
   }catch(e){setStatus(e.message||'Koneksi data gagal.',true);}
  }
