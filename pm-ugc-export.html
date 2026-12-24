@@ -342,7 +342,7 @@ async function createProjectReport(r,selectedDate='ALL'){
  const objects=d.objects||[],survey=d.surveyItems||[],allUpdates=d.updates||[],updates=selectedDate==='ALL'?allUpdates:allUpdates.filter(u=>String(u.id)===String(selectedDate)),asbuilt=d.asbuiltItems||[];
  if(selectedDate!=='ALL'){
   if(!updates.length)throw new Error('Event pekerjaan yang dipilih tidak ditemukan.');
-  const u=updates[0],payload=updatePayload(u),sum=payload.summary||{},host=document.createElement('div');host.className='ugc-pdf-export';host.id='ugcPdfPreview';
+  const u=updates[0],payload=updatePayload(u),sum=payload.summary||{},host=document.createElement('div');window.ugcSelectedExportDateLabel=u.tanggal_update||'';host.className='ugc-pdf-export';host.id='ugcPdfPreview';
   // Cover asli project dipertahankan untuk export event.
   const cover=document.createElement('section');cover.className='ugc-pdf-cover';
   const art=document.createElement('img');art.src='assets/cover_gangguan_fot_repo_asset.jpg';art.alt='Cover laporan operasional SIPOP';cover.appendChild(art);
@@ -648,8 +648,8 @@ async function downloadProjectPdf(){
   if(!window.html2pdf)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PDF tidak dapat dimuat.'));document.head.appendChild(sc);});
   const currentReport=window.ugcCurrentReport||{},selectedId=window.ugcSelectedExportDate||'ALL';
   const selectedUpdate=(window.ugcPdfData?.updates||[]).find(u=>String(u.id)===String(selectedId));
-  const datePart=selectedUpdate?.tanggal_update||currentReport.tanggal_pelaksanaan||'Seluruh Tanggal';
-  const cleanPart=value=>String(value||'').normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-zA-Z0-9 -]+/g,'').trim().replace(/\\s+/g,' ');
+  const datePart=window.ugcSelectedExportDateLabel||selectedUpdate?.tanggal_update||currentReport.tanggal_pelaksanaan||'Seluruh Tanggal';
+  const cleanPart=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9 -]+/g,' ').trim().replace(/\s+/g,' ');
   const filename=cleanPart(datePart)+' - Report Harian UGC - '+cleanPart(currentReport.nama_project||'SIPOP')+'.pdf';
   // Wait for OpenStreetMap tiles before html2canvas captures the PDF page.
   const eventMapEl=ugcPdfHost.querySelector('.ugc-slide-map');
