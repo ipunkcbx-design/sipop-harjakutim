@@ -99,7 +99,7 @@
  const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
  const $=id=>document.getElementById(id);
  const form=$('faultForm'),result=$('result'),empty=$('emptyState');
- let sb=null,master=[],ugcReports=[],asbuilt=[],survey=[],foc=[],harian=[],map=null,markers=[];
+ let sb=null,currentRole='',master=[],ugcReports=[],asbuilt=[],survey=[],foc=[],harian=[],map=null,markers=[];
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const validCoord=o=>o&&o.latitude!==null&&o.latitude!==undefined&&String(o.latitude).trim()!==''&&o.longitude!==null&&o.longitude!==undefined&&String(o.longitude).trim()!==''&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))&&Math.abs(Number(o.latitude))<=90&&Math.abs(Number(o.longitude))<=180;
  function setStatus(msg,isError=false){$('dataStatus').textContent=msg;$('dataStatus').style.background=isError?'#fff1f2':'#eff7fd';$('dataStatus').style.color=isError?'#9f1239':'#28516d';}
@@ -116,6 +116,8 @@
    const {data:access,error:accessError}=await sb.from('sipop_user_access').select('email,role,is_active').eq('email',String(session.user.email).toLowerCase()).eq('is_active',true).maybeSingle();
    if(accessError)throw accessError;
    if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak memiliki akses aktif SIPOP.');
+   currentRole=String(access.role||'').toLowerCase();
+   if(currentRole!=='admin')$('activationImportCard').style.display='none';
    setStatus('Terhubung sebagai '+access.role+'. Mengambil referensi jaringan (read-only)…');
    const results=await Promise.all([
     sb.from('master_lokasi').select('id,jenis_lokasi,kode_site,nama_lokasi,latitude,longitude,status_koordinat').order('kode_site').limit(1500),
