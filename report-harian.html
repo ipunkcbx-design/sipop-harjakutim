@@ -83,7 +83,7 @@
       <h2 id="categoryTitle">Pilih kategori pekerjaan</h2>
       <p>Setiap kategori memiliki form, detail pemeriksaan, dan dokumentasi yang disesuaikan dengan jenis pekerjaan.</p>
     </div>
-    <article class="cat-card ready" style="margin-bottom:14px;border-color:#bfdbfe;background:linear-gradient(135deg,#ffffff,#f0f7ff)">
+    <article id="adminHistoryCard" class="cat-card ready" hidden style="margin-bottom:14px;border-color:#bfdbfe;background:linear-gradient(135deg,#ffffff,#f0f7ff)">
       <div class="cat-top">
         <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>
         <div><h3>Histori Pekerjaan Semester II 2026</h3><p>Arsip 116 pekerjaan semester, dilengkapi pencocokan dengan laporan Gangguan FOC, FOT, dan Migrasi yang sudah terdaftar di SIPOP. Arsip yang belum memiliki laporan tetap ditampilkan tanpa membuat transaksi baru.</p></div>
@@ -137,5 +137,19 @@
 
   <aside class="note-box"><b>Catatan implementasi:</b> halaman ini menjadi pintu masuk tunggal Report Harian. Form Gangguan FOT dan arsipnya tersedia di website SIPOP. Form FOC sudah memiliki rancangan field dan preview untuk ditinjau, tetapi belum terhubung ke database. Survey dan Migrasi masih dalam tahap penentuan field.</aside>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+ const card=document.getElementById('adminHistoryCard');if(!card)return;
+ try{
+  const local=JSON.parse(localStorage.getItem('sipop_auth_session_v5')||'null');
+  if(!local||String(local.role).toLowerCase()!=='admin')return;
+  const client=window.supabase.createClient('https://engyuzaleykweuymexso.supabase.co','sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e');
+  const {data:{session}}=await client.auth.getSession();if(!session?.user?.email)return;
+  const {data,error}=await client.from('sipop_user_access').select('role,is_active').eq('email',session.user.email.toLowerCase()).eq('is_active',true).maybeSingle();
+  if(!error&&data&&String(data.role).toLowerCase()==='admin')card.hidden=false;
+ }catch(e){console.warn('Admin history menu hidden:',e)}
+})();
+</script>
 </body>
 </html>
