@@ -137,7 +137,7 @@
  }
  function itemCard(title,sub,body,meta=''){return '<article class="history-item"><strong>'+esc(title)+'</strong>'+(sub?'<p>'+esc(sub)+'</p>':'')+(body?'<p>'+esc(body)+'</p>':'')+(meta?'<div class="history-meta">'+meta+'</div>':'')+'</article>';}
  function extractCoordinates(text){
-  const found=[];const re=/(-?\\d{1,2}\\.\\d+)\\s*°?\\s*([NS])?\\s*[,;]\\s*(-?\\d{2,3}\\.\\d+)\\s*°?\\s*([EW])?/gi;let m;
+  const found=[];const re=/(-?\d{1,2}\.\d+)\s*°?\s*([NS])?\s*[,;]\s*(-?\d{2,3}\.\d+)\s*°?\s*([EW])?/gi;let m;
   while((m=re.exec(String(text||'')))!==null){
    let lat=Number(m[1]),lng=Number(m[3]);if(String(m[2]||'').toUpperCase()==='S')lat=-Math.abs(lat);if(String(m[2]||'').toUpperCase()==='N')lat=Math.abs(lat);if(String(m[4]||'').toUpperCase()==='W')lng=-Math.abs(lng);if(String(m[4]||'').toUpperCase()==='E')lng=Math.abs(lng);
    if(Math.abs(lat)<=90&&Math.abs(lng)<=180)found.push({latitude:lat,longitude:lng});
