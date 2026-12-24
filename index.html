@@ -3620,7 +3620,7 @@ async function loadUgcDashboard(){
  if(!results)return;
  if(status)status.textContent='Mengambil laporan PM UGC dari Supabase...';
  try{
-  const sb=appState.supabaseClient||window.supabase.createClient(DEFAULT_SB_URL,DEFAULT_SB_KEY);
+  const sb=appState.supabaseClient||(appState.supabaseClient=window.supabase.createClient(DEFAULT_SB_URL,DEFAULT_SB_KEY));
   const {data:reports,error:rErr}=await sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(100);
   if(rErr)throw rErr;
   const ids=(reports||[]).map(r=>r.id);let objects=[],progressRows=[],actions=[],cables=[],dailyUpdates=[],surveyItems=[],incidentImpacts=[];
@@ -4521,12 +4521,12 @@ WHERE tanggal_open IS NULL;</pre>
           throw new Error('Library Supabase belum termuat. Muat ulang halaman dan coba kembali.');
         }
         if (button) { button.disabled = true; button.textContent = 'Menghubungkan ke Google...'; }
-        const sb = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+        const sb = appState.supabaseClient || window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+        appState.supabaseClient = sb;
         const { error } = await sb.auth.signInWithOAuth({
           provider: 'google',
           options: {
             redirectTo: window.location.origin + window.location.pathname,
-            queryParams: { prompt: 'select_account' }
           }
         });
         if (error) throw error;
@@ -7861,7 +7861,8 @@ function toggleMasterSiteMap(){
       // Pulihkan sesi OAuth Google dan validasi role Admin/Teknisi aktif setiap kali aplikasi dibuka.
       try {
         if (typeof window.supabase !== 'undefined') {
-          const authClient = window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+          const authClient = appState.supabaseClient || window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+          appState.supabaseClient = authClient;
           const { data: authData } = await authClient.auth.getSession();
           if (authData?.session) {
             const accepted = await acceptGoogleAdminSession(authClient, authData.session);
