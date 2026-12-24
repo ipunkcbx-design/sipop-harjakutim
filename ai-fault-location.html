@@ -209,8 +209,8 @@
    const lines=[];
    sorted.forEach(w=>{let line=lines.find(row=>Math.abs(row.cy-w.cy)<=Math.max(5,Math.min(row.h,w.h)*.7));if(!line){line={cy:w.cy,h:w.h,words:[]};lines.push(line);}line.words.push(w);line.cy=line.words.reduce((s,x)=>s+x.cy,0)/line.words.length;line.h=Math.max(line.h,w.h);});
    lines.sort((a,b)=>a.cy-b.cy);
-   lines.forEach(line=>{line.words.sort((a,b)=>a.cx-b.cx);line.text=line.words.map(w=>String(w.text).trim()).join(' ');line.codes=[...line.text.matchAll(new RegExp(codePattern.source,'gi'))].map(m=>m[0].toUpperCase());line.coords=extractCoordinates(line.text);line.x=line.words.length?line.words.reduce((s,w)=>s+w.cx,0)/line.words.length:0;});
-   const codeRows=lines.flatMap((line,lineIndex)=>line.codes.map(code=>({code,lineIndex,x:line.x,y:line.cy,h:line.h}))),used=new Set();
+   lines.forEach(line=>{line.words.sort((a,b)=>a.cx-b.cx);line.text=line.words.map(w=>String(w.text).trim()).join(' ');line.codes=line.words.map(w=>{const m=String(w.text).match(codePattern);return m?{code:m[0].toUpperCase(),x:w.cx}:null;}).filter(Boolean);line.coords=extractCoordinates(line.text);line.x=line.words.filter(w=>/[0-9]/.test(String(w.text))).reduce((s,w,i,a)=>s+w.cx/a.length,0);});
+   const codeRows=lines.flatMap((line,lineIndex)=>line.codes.map(item=>({code:item.code,lineIndex,x:item.x,y:line.cy,h:line.h}))),used=new Set();
    lines.forEach((line,lineIndex)=>line.coords.forEach(pt=>{
     const ranked=codeRows.map(row=>({...row,dy:Math.abs(row.y-line.cy),dx:Math.abs(row.x-line.x),sameLine:row.lineIndex===lineIndex})).filter(row=>!used.has(row.lineIndex+':'+row.code)).sort((a,b)=>(a.sameLine?0:1)-(b.sameLine?0:1)||(a.dy*1.4+a.dx*.12)-(b.dy*1.4+b.dx*.12));
     const best=ranked[0],matched=best&&(best.sameLine||best.dy<=Math.max(70,line.h*3.2));
