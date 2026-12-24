@@ -1,4 +1,4 @@
-# AI Fault Location — Checklist Validasi Tahap OCR & Draft Segmen
+# Analisis Gangguan FO — Checklist Validasi Tahap OCR & Draft Segmen
 
 Dokumen ini adalah prosedur uji untuk branch `feature/ai-fault-location-menu`. Ini bukan persetujuan untuk mengaktifkan prediksi atau menyimpan data ke Supabase.
 
