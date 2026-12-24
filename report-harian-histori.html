@@ -40,8 +40,10 @@ function openRowDetail(i){const r=allRows[i];if(!r)return;const data=r.rawData||
 function closeRowDetail(){$('detailModal').classList.remove('open')}
 function getFilteredRows(){const q=norm($('q').value),terms=q.split(/\\s+/).filter(Boolean),cat=$('category').value,src=$('source').value,emp=$('employee').value,year=$('year').value;return allRows.filter(r=>{const d=r.work_date||'';const month=Number(d.slice(5,7));const searchable=norm([r.search_text,r.work_date,r.date_display,r.ref_no,r.description,r.pop,r.category,r.employee,r.status,r.source].join(' '));return d.startsWith(year+'-')&&month>0&&(semester===1?month<=6:month>=7)&&(!cat||r.category===cat)&&(!src||r.source_group===src)&&(!emp||r.employee===emp)&&terms.every(t=>searchable.includes(t))});}
 function exportHistoryExcel(){const rows=getFilteredRows();if(!rows.length){alert('Tidak ada data untuk diekspor pada filter yang dipilih.');return;}if(!window.XLSX){alert('Komponen Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.');return;}
-const data=rows.map((r,i)=>({'No':i+1,'Tanggal Pekerjaan':r.work_date||'','No. WO / Incident':r.ref_no||'','Deskripsi / POP':r.description||'','Kategori':r.category||'','Pelaksana':r.employee||'','Status':r.status||'','Sumber':r.source_group||'','Link PDF':r.pdf||''}));
-const ws=XLSX.utils.json_to_sheet(data);ws['!cols']=[{wch:6},{wch:16},{wch:24},{wch:48},{wch:22},{wch:34},{wch:18},{wch:22},{wch:55}];
+const sipopUrl='https://ipunkcbx-design.github.io/sipop-harjakutim/';
+const noPdfHistory='WAG WA PM OSP 3 JAKUTIM & WAG WA HAR KETENAGALISTRIKAN';
+const data=rows.map((r,i)=>{const isSipop=r.source_group==='SIPOP';const link=isSipop?sipopUrl:(r.pdf||noPdfHistory);return {'No':i+1,'Tanggal Pekerjaan':r.work_date||'','No. WO / Incident':r.ref_no||'','Deskripsi / POP':r.description||'','Kategori':r.category||'','Pelaksana':r.employee||'','Status':r.status||'','Sumber':r.source_group||'','Link Detail / PDF / WAG':link};});
+const ws=XLSX.utils.json_to_sheet(data);ws['!cols']=[{wch:6},{wch:16},{wch:24},{wch:48},{wch:22},{wch:34},{wch:18},{wch:22},{wch:65}];
 const kpi=[
 ['RANGKUMAN KPI / PENILAIAN KINERJA SEMESTER'],['Periode','JUNI 2026 (SMT 2)'],['Nama','Purnomosidi'],['NIP','01 April 1902'],['Jabatan','Junior Engineer Aktivasi'],['Bidang','HAR Ketenagalistrikan'],['Divisi','Wilayah Jakarta Timur & Utara'],[],
 ['REKAPITULASI KEHADIRAN'],['Kriteria','SLA','Bobot','Satuan','Formula','Target','Realisasi','Pencapaian'],
