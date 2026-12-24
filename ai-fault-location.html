@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="assets/sipop-ui.css?v=2">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172b3d;font-family:Inter,system-ui,sans-serif}
@@ -76,7 +78,8 @@
       </div>
     </section>
   </div>
-  <section class="card" style="margin-top:16px">
+  <section class="card" style="margin-top:16px" id="activationImportCard"><div class="card-head"><h2>Import Dokumen Aktivasi</h2><p>Unggah JPEG/JPG, PNG, atau PDF untuk membaca referensi objek dan spesifikasi jalur.</p></div><div class="card-body"><div class="field"><label for="activationFile">Dokumen aktivasi</label><input id="activationFile" type="file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><div class="hint">Maksimal 15 MB. PDF diproses hingga 5 halaman pertama. OCR berjalan di browser; file tidak diunggah otomatis.</div></div><div class="actions"><button type="button" class="btn" id="readActivationBtn">Baca dokumen</button><button type="button" class="btn secondary" id="clearActivationBtn">Hapus hasil</button></div><div id="activationStatus" class="data-status" style="margin-top:12px">Belum ada dokumen dipilih.</div><div id="activationExtract" style="display:none;margin-top:12px"><div class="fields"><div class="field"><label>Nama file</label><div id="activationFileName" class="history-item"></div></div><div class="field"><label>Kode objek</label><div id="activationCodes" class="history-item"></div></div><div class="field"><label>Koordinat</label><div id="activationCoords" class="history-item"></div></div><div class="field"><label>Panjang kabel</label><div id="activationLengths" class="history-item"></div></div><div class="field full"><label>Spesifikasi kabel</label><div id="activationCable" class="history-item"></div></div><div class="field full"><label for="activationRawText">Teks hasil OCR (dapat dikoreksi)</label><textarea id="activationRawText" rows="8" style="min-height:180px"></textarea></div></div><div class="actions"><button type="button" class="btn" id="applyActivationBtn">Terapkan referensi ke form analisis</button></div><div class="notice"><b>Validasi Admin:</b> periksa kode, tanda minus koordinat, satuan, jenis kabel, dan urutan objek. Hasil OCR belum disimpan dan bukan jalur resmi.</div></div></div></section>
+<section class="card" style="margin-top:16px">
     <div class="card-head"><h2>Histori jaringan & objek berkoordinat</h2><p>Referensi dari Master Lokasi, laporan Gangguan FOC, Report Harian, dan as-built PM UGC. Semua data hanya dibaca.</p></div>
     <div class="card-body">
       <div id="dataStatus" class="data-status">Memeriksa sesi SIPOP dan menyiapkan koneksi data…</div>
@@ -195,7 +198,30 @@
  $('loadHistoryBtn').addEventListener('click',loadHistory);
  $('sourceName').addEventListener('change',loadHistory);
  $('historyQuery').addEventListener('change',loadHistory);
- connect();
+ 
+ async function readActivation(){
+  const file=$('activationFile').files&&$('activationFile').files[0];
+  if(!file){$('activationStatus').textContent='Pilih file terlebih dahulu.';return;}
+  if(file.size>15*1024*1024){$('activationStatus').textContent='Ukuran file melebihi 15 MB.';return;}
+  const isPdf=file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf');
+  const isImage=/^image\/(jpeg|png)$/.test(file.type)||/\.(jpe?g|png)$/i.test(file.name);
+  if(!isPdf&&!isImage){$('activationStatus').textContent='Format tidak didukung.';return;}
+  if(!window.Tesseract||!window.pdfjsLib){$('activationStatus').textContent='Mesin OCR/PDF belum termuat. Periksa koneksi lalu muat ulang.';return;}
+  $('readActivationBtn').disabled=true;$('readActivationBtn').textContent='Sedang membaca…';$('activationStatus').textContent='Menyiapkan dokumen…';$('activationExtract').style.display='none';
+  try{
+   let pages=[];
+   if(isPdf){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;for(let n=1;n<=Math.min(pdf.numPages,5);n++){const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.8}),canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;pages.push(canvas.toDataURL('image/png'));}}else pages=[file];
+   const parts=[];for(let i=0;i<pages.length;i++){ $('activationStatus').textContent='OCR halaman '+(i+1)+' dari '+pages.length+'…';const out=await Tesseract.recognize(pages[i],'eng',{logger:m=>{if(m.status==='recognizing text')$('activationStatus').textContent='Membaca halaman '+(i+1)+'… '+Math.round((m.progress||0)*100)+'%';}});parts.push(out.data.text||'');}
+   const raw=parts.join('\n\n--- HALAMAN BERIKUTNYA ---\n\n').trim();if(!raw)throw Error('Teks tidak terbaca. Gunakan dokumen dengan resolusi lebih jelas.');
+   const codes=[...new Set((raw.match(/\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\b/gi)||[]).map(x=>x.toUpperCase()))],coords=extractCoordinates(raw),lengths=[...new Set([...raw.matchAll(/\b(\d+(?:[.,]\d+)?)\s*(?:M|METER|METERS)\b/gi)].map(m=>m[1]+' m'))],cable=raw.split(/\r?\n/).filter(x=>/ADSS|FOC|FIBER|FIBRE|CORE|BACKBONE|SHORT\s*SPAN|DUCT/i.test(x)).map(x=>x.trim()).filter(Boolean);
+   $('activationFileName').textContent=file.name+' · '+(file.size/1048576).toFixed(2)+' MB';$('activationCodes').textContent=codes.join(' · ')||'Tidak terdeteksi';$('activationCoords').textContent=coords.map(x=>x.latitude.toFixed(6)+', '+x.longitude.toFixed(6)).join('\n')||'Tidak terdeteksi';$('activationLengths').textContent=lengths.join(' · ')||'Tidak terdeteksi';$('activationCable').textContent=cable.slice(0,12).join('\n')||'Tidak terdeteksi';$('activationRawText').value=raw;$('activationExtract').style.display='block';$('activationStatus').textContent='Selesai: '+codes.length+' kode, '+coords.length+' koordinat, '+lengths.length+' kandidat panjang. Wajib verifikasi.';
+  }catch(e){$('activationStatus').textContent='Gagal membaca: '+(e.message||e);}finally{$('readActivationBtn').disabled=false;$('readActivationBtn').textContent='Baca dokumen';}
+ }
+ $('readActivationBtn').addEventListener('click',readActivation);
+ $('clearActivationBtn').addEventListener('click',()=>{$('activationFile').value='';$('activationExtract').style.display='none';$('activationRawText').value='';$('activationStatus').textContent='Hasil pembacaan dihapus.';});
+ $('applyActivationBtn').addEventListener('click',()=>{const raw=$('activationRawText').value.trim();if(!raw)return;const coords=extractCoordinates(raw),codes=[...new Set((raw.match(/\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\b/gi)||[]).map(x=>x.toUpperCase()))],refs=codes.map((code,i)=>code+(coords[i]?' '+coords[i].latitude.toFixed(6)+', '+coords[i].longitude.toFixed(6):''));if(!refs.length)coords.forEach((pt,i)=>refs.push('Objek '+(i+1)+' '+pt.latitude.toFixed(6)+', '+pt.longitude.toFixed(6)));refs.push('Sumber dokumen: '+$('activationFileName').textContent);$('referenceObjects').value=refs.join('\n');const cable=raw.split(/\r?\n/).filter(x=>/ADSS|FOC|FIBER|FIBRE|CORE|BACKBONE|SHORT\s*SPAN/i.test(x)).join(' | ');if(cable)$('cableType').value=cable.slice(0,240);$('lastWork').value='Referensi OCR dokumen aktivasi (perlu validasi Admin):\n'+raw.slice(0,3500);$('faultForm').scrollIntoView({behavior:'smooth',block:'start'});$('activationStatus').textContent='Referensi sementara diterapkan ke form. Belum disimpan ke database.';});
+
+connect();
 })();
 </script>
 </body>
