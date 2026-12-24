@@ -307,12 +307,16 @@
   if(!Number.isFinite(length)||length<=0){$('segmentDraftStatus').textContent='Isi panjang segmen dalam meter dengan nilai lebih dari nol.';return;}
   const duplicate=activationSegmentDrafts.some(x=>x.from===from&&x.to===to);
   if(duplicate){$('segmentDraftStatus').textContent='Pasangan segmen yang sama sudah ada. Periksa daftar draft.';return;}
-  activationSegmentDrafts.push({sequence:activationSegmentDrafts.length+1,from,to,length_m:length,cable_type:$('segmentCableType').value.trim(),evidence:$('segmentEvidence').value.trim(),status:'MENUNGGU_VERIFIKASI_ADMIN',source_file:$('activationFileName').textContent,created_at:new Date().toISOString()});
+  const evidence=$('segmentEvidence').value.trim();
+  if(!evidence){$('segmentDraftStatus').textContent='Catatan sumber wajib diisi (nama dokumen dan halaman/rujukan).';return;}
+  activationSegmentDrafts.push({from,to,length_m:length,cable_type:$('segmentCableType').value.trim(),evidence,status:'MENUNGGU_VERIFIKASI_ADMIN',source_file:$('activationFileName').textContent,created_at:new Date().toISOString()});
+  activationSegmentDrafts.forEach((item,index)=>{item.sequence=index+1;});
   $('segmentLength').value='';$('segmentEvidence').value='';renderSegmentDrafts();
  });
  $('exportSegmentsBtn').addEventListener('click',()=>{
   if(!activationSegmentDrafts.length){$('segmentDraftStatus').textContent='Belum ada draft untuk diekspor.';return;}
-  const payload={document:$('activationFileName').textContent,exported_at:new Date().toISOString(),status:'DRAFT_NOT_VERIFIED',warning:'Belum merupakan data resmi. Verifikasi Admin dan pemeriksaan dokumen asli wajib dilakukan.',segments:activationSegmentDrafts};
+  const orderedSegments=activationSegmentDrafts.map((item,index)=>({...item,sequence:index+1}));
+  const payload={document:$('activationFileName').textContent,exported_at:new Date().toISOString(),status:'DRAFT_NOT_VERIFIED',warning:'Belum merupakan data resmi. Verifikasi Admin dan pemeriksaan dokumen asli wajib dilakukan.',segments:orderedSegments};
   const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='draft-segmen-aktivasi-'+Date.now()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);$('segmentDraftStatus').textContent='Draft JSON berhasil disiapkan untuk diunduh. Belum dikirim ke Supabase.';
  });
 
