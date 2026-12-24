@@ -202,7 +202,7 @@
  $('historyQuery').addEventListener('change',loadHistory);
  
  function pairSpatialReferences(wordPages){
-  const output=[],codePattern=/\\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\\b/i;
+  const output=[],codePattern=/\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\b/i;
   for(const words of wordPages){
    const valid=(words||[]).filter(w=>w&&String(w.text||'').trim()&&w.bbox&&Number.isFinite(Number(w.bbox.x0))&&Number.isFinite(Number(w.bbox.y0)));
    const sorted=valid.map(w=>({...w,cx:(Number(w.bbox.x0)+Number(w.bbox.x1))/2,cy:(Number(w.bbox.y0)+Number(w.bbox.y1))/2,h:Math.max(1,Number(w.bbox.y1)-Number(w.bbox.y0))})).sort((a,b)=>a.cy-b.cy||a.cx-b.cx);
@@ -221,7 +221,7 @@
   return output;
  }
  function pairTextLines(text){
-  const lines=String(text||'').split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),pattern=/\\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\\b/gi,rows=[];
+  const lines=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),pattern=/\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\b/gi,rows=[];
   lines.forEach((line,index)=>[...line.matchAll(pattern)].forEach(m=>rows.push({code:m[0].toUpperCase(),index})));
   const used=new Set(),out=[];
   lines.forEach((line,index)=>extractCoordinates(line).forEach(pt=>{
