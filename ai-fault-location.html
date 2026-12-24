@@ -202,18 +202,34 @@
  $('historyQuery').addEventListener('change',loadHistory);
  
  function pairSpatialReferences(wordPages){
-  const output=[],codePattern=/\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\b/i;
+  const output=[],codePattern=/\\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\\b/i;
   for(const words of wordPages){
-   const valid=(words||[]).filter(w=>w&&w.text&&w.bbox);
-   const codes=valid.map(w=>{const m=String(w.text).match(codePattern);return m?{code:m[0].toUpperCase(),x:(w.bbox.x0+w.bbox.x1)/2,y:(w.bbox.y0+w.bbox.y1)/2}:null;}).filter(Boolean);
-   const coordWords=valid.map(w=>{const pts=extractCoordinates(w.text);return pts.length?{...pts[0],x:(w.bbox.x0+w.bbox.x1)/2,y:(w.bbox.y0+w.bbox.y1)/2}:null;}).filter(Boolean);
-   coordWords.forEach(pt=>{
-    if(!codes.length){output.push({latitude:pt.latitude,longitude:pt.longitude,code:'Objek belum teridentifikasi'});return;}
-    const ranked=codes.map(c=>({...c,score:Math.abs(c.x-pt.x)+Math.abs(c.y-pt.y)*.55})).sort((a,b)=>a.score-b.score);
-    const best=ranked[0];output.push({latitude:pt.latitude,longitude:pt.longitude,code:best.score<520?best.code:'Objek belum teridentifikasi',matchScore:Math.round(best.score)});
-   });
+   const valid=(words||[]).filter(w=>w&&String(w.text||'').trim()&&w.bbox&&Number.isFinite(Number(w.bbox.x0))&&Number.isFinite(Number(w.bbox.y0)));
+   const sorted=valid.map(w=>({...w,cx:(Number(w.bbox.x0)+Number(w.bbox.x1))/2,cy:(Number(w.bbox.y0)+Number(w.bbox.y1))/2,h:Math.max(1,Number(w.bbox.y1)-Number(w.bbox.y0))})).sort((a,b)=>a.cy-b.cy||a.cx-b.cx);
+   const lines=[];
+   sorted.forEach(w=>{let line=lines.find(row=>Math.abs(row.cy-w.cy)<=Math.max(5,Math.min(row.h,w.h)*.7));if(!line){line={cy:w.cy,h:w.h,words:[]};lines.push(line);}line.words.push(w);line.cy=line.words.reduce((s,x)=>s+x.cy,0)/line.words.length;line.h=Math.max(line.h,w.h);});
+   lines.sort((a,b)=>a.cy-b.cy);
+   lines.forEach(line=>{line.words.sort((a,b)=>a.cx-b.cx);line.text=line.words.map(w=>String(w.text).trim()).join(' ');line.codes=[...line.text.matchAll(new RegExp(codePattern.source,'gi'))].map(m=>m[0].toUpperCase());line.coords=extractCoordinates(line.text);line.x=line.words.length?line.words.reduce((s,w)=>s+w.cx,0)/line.words.length:0;});
+   const codeRows=lines.flatMap((line,lineIndex)=>line.codes.map(code=>({code,lineIndex,x:line.x,y:line.cy,h:line.h}))),used=new Set();
+   lines.forEach((line,lineIndex)=>line.coords.forEach(pt=>{
+    const ranked=codeRows.map(row=>({...row,dy:Math.abs(row.y-line.cy),dx:Math.abs(row.x-line.x),sameLine:row.lineIndex===lineIndex})).filter(row=>!used.has(row.lineIndex+':'+row.code)).sort((a,b)=>(a.sameLine?0:1)-(b.sameLine?0:1)||(a.dy*1.4+a.dx*.12)-(b.dy*1.4+b.dx*.12));
+    const best=ranked[0],matched=best&&(best.sameLine||best.dy<=Math.max(70,line.h*3.2));
+    if(matched)used.add(best.lineIndex+':'+best.code);
+    output.push({latitude:pt.latitude,longitude:pt.longitude,code:matched?best.code:'Objek belum teridentifikasi',matchType:matched?(best.sameLine?'baris yang sama':'baris terdekat'):'tidak ada pasangan meyakinkan',matchDistance:matched?Math.round(best.dy):null});
+   }));
   }
   return output;
+ }
+ function pairTextLines(text){
+  const lines=String(text||'').split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean),pattern=/\\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\\b/gi,rows=[];
+  lines.forEach((line,index)=>[...line.matchAll(pattern)].forEach(m=>rows.push({code:m[0].toUpperCase(),index})));
+  const used=new Set(),out=[];
+  lines.forEach((line,index)=>extractCoordinates(line).forEach(pt=>{
+   const ranked=rows.filter(r=>!used.has(r.index+':'+r.code)).map(r=>({...r,distance:Math.abs(r.index-index)})).sort((a,b)=>a.distance-b.distance),best=ranked[0],matched=best&&(best.distance===0||best.distance<=2);
+   if(matched)used.add(best.index+':'+best.code);
+   out.push({latitude:pt.latitude,longitude:pt.longitude,code:matched?best.code:'Objek belum teridentifikasi',matchType:matched?(best.distance===0?'baris yang sama':'baris terdekat'):'tidak ada pasangan meyakinkan'});
+  }));
+  return out;
  }
  async function readActivation(){
   const file=$('activationFile').files&&$('activationFile').files[0];
@@ -236,9 +252,8 @@
   }catch(e){$('activationStatus').textContent='Gagal membaca: '+(e.message||e);}finally{$('readActivationBtn').disabled=false;$('readActivationBtn').textContent='Baca dokumen';}
  }
  $('readActivationBtn').addEventListener('click',readActivation);
- $('clearActivationBtn').addEventListener('click',()=>{$('activationFile').value='';$('activationExtract').style.display='none';$('activationRawText').value='';$('activationStatus').textContent='Hasil pembacaan dihapus.';});
- $('applyActivationBtn').addEventListener('click',()=>{const raw=$('activationRawText').value.trim();if(!raw)return;const refs=activationSpatialRefs.map(x=>x.code+' '+x.latitude.toFixed(6)+', '+x.longitude.toFixed(6));if(!refs.length)extractCoordinates(raw).forEach((pt,i)=>refs.push('Objek '+(i+1)+' '+pt.latitude.toFixed(6)+', '+pt.longitude.toFixed(6)));refs.push('Sumber dokumen: '+$('activationFileName').textContent);$('referenceObjects').value=refs.join('\n');const cable=raw.split(/\r?\n/).filter(x=>/ADSS|FOC|FIBER|FIBRE|CORE|BACKBONE|SHORT\s*SPAN/i.test(x)).join(' | ');if(cable)$('cableType').value=cable.slice(0,240);$('lastWork').value='Referensi OCR dokumen aktivasi (perlu validasi Admin):\n'+raw.slice(0,3500);$('faultForm').scrollIntoView({behavior:'smooth',block:'start'});$('activationStatus').textContent='Referensi sementara diterapkan ke form. Belum disimpan ke database.';});
-
+ $('clearActivationBtn').addEventListener('click',()=>{$('activationFile').value='';$('activationExtract').style.display='none';$('activationRawText').value='';activationSpatialRefs=[];$('activationStatus').textContent='Hasil pembacaan dihapus.';});
+ $('applyActivationBtn').addEventListener('click',()=>{const raw=$('activationRawText').value.trim();if(!raw)return;const correctedPairs=pairTextLines(raw),pairs=correctedPairs.length?correctedPairs:activationSpatialRefs,refs=pairs.map(x=>x.code+' '+x.latitude.toFixed(6)+', '+x.longitude.toFixed(6)+' ['+x.matchType+']');if(!refs.length)extractCoordinates(raw).forEach((pt,i)=>refs.push('Objek '+(i+1)+' '+pt.latitude.toFixed(6)+', '+pt.longitude.toFixed(6)+' [belum dipasangkan]'));refs.push('Sumber dokumen: '+$('activationFileName').textContent);$('referenceObjects').value=refs.join('\\n');const cable=raw.split(/\\r?\\n/).filter(x=>/ADSS|FOC|FIBER|FIBRE|CORE|BACKBONE|SHORT\\s*SPAN/i.test(x)).join(' | ');if(cable)$('cableType').value=cable.slice(0,240);$('lastWork').value='Referensi OCR dokumen aktivasi (perlu validasi Admin):\\n'+raw.slice(0,3500);$('faultForm').scrollIntoView({behavior:'smooth',block:'start'});$('activationStatus').textContent='Referensi sementara diterapkan ke form. Belum disimpan ke database.';});
 connect();
 })();
 </script>
