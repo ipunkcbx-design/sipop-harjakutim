@@ -256,33 +256,10 @@ function pdfRoutePanel(parent,title,points){
  const perFlowPage=9;
  for(let offset=0;offset<valid.length;offset+=perFlowPage){
   const batch=valid.slice(offset,offset+perFlowPage),page=pdfPage('FLOW TEKNIS • '+title);
-  pdfHeading(page.body,title+' • Titik '+(offset+1)+'–'+(offset+batch.length),'Urutan titik pekerjaan • '+valid.length+' titik total. Setiap garis mewakili satu kabel.');
+  pdfHeading(page.body,title+' • Titik '+(offset+1)+'–'+(offset+batch.length),'Sebaran objek pendataan • '+valid.length+' titik total. Nomor titik hanya sebagai identitas, bukan urutan jalur survei.');
   const flow=document.createElement('div');flow.className='ugc-slide-flow';flow.style.cssText='height:500px;overflow:hidden;display:block;padding:14px';
   const cols=3,rows=Math.ceil(batch.length/cols),cellW=1000/cols,rowH=145;
   const grid=document.createElement('div');grid.className='ugc-technical-flow';grid.style.height=(rows*rowH)+'px';grid.style.gridTemplateRows='repeat('+rows+','+rowH+'px)';grid.style.gridAutoRows='unset';
-  const connectors=document.createElementNS('http://www.w3.org/2000/svg','svg');connectors.setAttribute('class','ugc-flow-connectors');connectors.setAttribute('viewBox','0 0 1000 '+(rows*rowH));connectors.setAttribute('preserveAspectRatio','none');connectors.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:2;overflow:visible;pointer-events:none';
-  const pts=batch.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:cellW*(col+.5),y:row*rowH+18,row,col};});
-  const addCable=(pathPoints,label,index,total)=>{
-   const ns='http://www.w3.org/2000/svg';
-   const offsetLine=(index-(total-1)/2)*4;
-   const adjusted=pathPoints.map(p=>({x:p.x,y:p.y+offsetLine}));
-   const d=adjusted.map((p,j)=>(j?'L':'M')+' '+p.x+' '+p.y).join(' ');
-   const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#172b3b');path.setAttribute('stroke-width','2.4');path.setAttribute('stroke-linecap','round');connectors.appendChild(path);
-   if(label){
-    const mid=adjusted[Math.floor(adjusted.length/2)],txt=document.createElementNS(ns,'text');
-    txt.setAttribute('x',String(mid.x));txt.setAttribute('y',String(mid.y+13+index*2));txt.setAttribute('text-anchor','middle');txt.setAttribute('font-size','9');txt.setAttribute('font-weight','700');txt.setAttribute('fill','#31536d');txt.textContent=label;connectors.appendChild(txt);
-   }
-  };
-  for(let i=1;i<pts.length;i++){
-   const prev=pts[i-1],cur=pts[i],edge=prev.col===cols-1?990:10;
-   const pathPoints=prev.row===cur.row?[prev,cur]:[prev,{x:edge,y:prev.y},{x:edge,y:cur.y},cur];
-   const cables=cableLabels(batch[i-1]);
-   // Garis penghubung urutan titik tetap digambar walau jenis kabel belum dicatat.
-   // Jika daftar kabel tersedia, gambar satu strand untuk setiap kabel.
-   if(cables.length)cables.forEach((cable,j)=>addCable(pathPoints,'',j,cables.length));
-   else addCable(pathPoints,'',0,1);
-  }
-  // Nama kabel berasal dari laporan titik yang sama dan diletakkan di atas marker.
   batch.forEach((o,i)=>{
    const cableList=cableLabels(o);
    if(!cableList.length)return;
@@ -310,11 +287,11 @@ function pdfRoutePanel(parent,title,points){
    const loc=document.createElement('span');loc.textContent=o.lokasi||o.location||'Lokasi belum diisi';
    const c=document.createElement('em');c.textContent=coord?coord.lat.toFixed(6)+', '+coord.lng.toFixed(6):'Koordinat belum diisi';
    const kindLabel=document.createElement('small');kindLabel.textContent=kind;
-   node.append(markerRow,name,kindLabel,loc,c);grid.appendChild(node);
+   node.append(markerRow,name,kindLabel,loc,c);const cableList=cableLabels(o);if(cableList.length){const cables=document.createElement('span');cables.style.cssText='display:block;margin-top:3px;font-size:7px;line-height:1.2;color:#31536d;white-space:normal;overflow-wrap:anywhere';cables.textContent=cableList.join(' • ');node.appendChild(cables);}grid.appendChild(node);
   });
-  grid.appendChild(connectors);flow.appendChild(grid);page.body.appendChild(flow);host.appendChild(page.page);
+  flow.appendChild(grid);page.body.appendChild(flow);host.appendChild(page.page);
  }
- const mapPage=pdfPage('PETA JALUR • '+title);pdfHeading(mapPage.body,'Peta Lokasi dan Jalur','Peta seluruh '+valid.length+' titik pada event / tahapan ini');
+ const mapPage=pdfPage('PETA SEBARAN • '+title);pdfHeading(mapPage.body,'Peta Sebaran Lokasi','Sebaran '+valid.length+' titik berdasarkan koordinat GPS. Marker tidak dihubungkan sebagai jalur survei.');
  const coords=valid.map(pointCoords).filter(Boolean);
  const mapWrap=document.createElement('div');mapWrap.className='ugc-slide-map';mapWrap.style.cssText='height:500px;min-height:500px;width:100%;border:1px solid #d4e0eb;border-radius:10px;overflow:hidden;background:#eef4f8';
  if(coords.length){
