@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#16436f">
+<title>Analisis Gangguan FO | SIPOP</title>
+<link rel="icon" type="image/svg+xml" href="assets/sipop-logo.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sipop-ui.css?v=2">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172b3d;font-family:Inter,system-ui,sans-serif}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:10px max(16px,calc((100vw - 1180px)/2));background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.07)}
+.logo img{width:116px;height:48px;object-fit:contain}.top-label{margin-left:auto;padding:7px 12px;border-radius:999px;background:#e7f2fb;color:#16436f;font-size:11px;font-weight:800}
+.wrap{width:min(1180px,100% - 32px);margin:22px auto 48px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 28px;border-radius:22px;background:linear-gradient(120deg,#12365a,#185b91 58%,#2586c4);color:white;box-shadow:0 12px 28px rgba(22,67,111,.17)}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;color:#d7eafa}.hero h1{margin:7px 0;font-size:clamp(24px,3vw,34px);letter-spacing:-.035em}.hero p{max-width:700px;margin:0;color:#e1f0fb;font-size:13px;line-height:1.65}.hero-icon{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border:1px solid #ffffff40;border-radius:22px;background:#ffffff1c}.hero-icon svg{width:42px;height:42px;stroke:white;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:16px;margin-top:18px}.card{min-width:0;border:1px solid #dce5ed;border-radius:18px;background:white;box-shadow:0 2px 10px rgba(20,55,85,.055)}.card-head{padding:17px 19px;border-bottom:1px solid #edf1f5}.card-head h2{margin:0;color:#12365a;font-size:16px;font-weight:800}.card-head p{margin:5px 0 0;color:#647789;font-size:12px;line-height:1.5}.card-body{padding:18px 19px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field.full{grid-column:1/-1}.field label{display:block;margin-bottom:6px;color:#42576a;font-size:11px;font-weight:750}.field input,.field select,.field textarea{width:100%;min-height:42px;border:1px solid #cbd7e1;border-radius:10px;padding:10px 11px;background:#fff;color:#172b3d;font:inherit;font-size:13px}.field textarea{min-height:82px;resize:vertical}.hint{margin-top:5px;color:#8293a2;font-size:10px;line-height:1.45}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:1px solid #185b91;border-radius:10px;background:#185b91;color:white;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}.btn.secondary{border-color:#dce5ed;background:white;color:#16436f}.result-empty{display:grid;min-height:250px;place-items:center;padding:24px;text-align:center;color:#8293a2}.result-empty svg{width:42px;height:42px;margin-bottom:10px;stroke:#8aa8bf;fill:none;stroke-width:1.5}.result-empty strong{display:block;margin-bottom:5px;color:#42576a;font-size:13px}.result-empty p{max-width:290px;margin:0;font-size:11px;line-height:1.6}
+.result{display:none}.result.show{display:block}.metric{padding:15px;border-radius:14px;background:#eff6fb}.metric small{display:block;color:#647789;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.metric strong{display:block;margin-top:5px;color:#a16207;font-size:30px;letter-spacing:-.03em}.result-note{margin-top:12px;padding:12px;border:1px solid #f1d8a8;border-radius:12px;background:#fff8e8;color:#805b18;font-size:11px;line-height:1.6}.result h3{margin:16px 0 8px;color:#12365a;font-size:13px}.result ul{margin:0;padding-left:18px;color:#42576a;font-size:12px;line-height:1.8}
+.status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#fff4d9;color:#93631a;font-size:10px;font-weight:800}.history-list{display:grid;gap:9px}.history-item{padding:11px 12px;border:1px solid #e5edf4;border-radius:12px;background:#fbfdff}.history-item strong{display:block;color:#16436f;font-size:12px}.history-item p{margin:5px 0 0;color:#526174;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.history-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px;color:#8293a2;font-size:10px}.history-meta a{color:#1674b8;font-weight:800}.map-wrap{height:310px;border:1px solid #dce5ed;border-radius:13px;overflow:hidden;background:#edf3f7}.data-status{margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#eff7fd;color:#28516d;font-size:11px;line-height:1.5}.notice{margin-top:16px;padding:13px 15px;border:1px solid #cfe5f5;border-radius:13px;background:#eff7fd;color:#28516d;font-size:11px;line-height:1.65}.notice b{color:#173f5b}
+@media(max-width:760px){.wrap{width:calc(100% - 24px);margin-top:14px}.hero{padding:20px;border-radius:18px}.hero-icon{width:54px;height:54px;flex-basis:54px;border-radius:16px}.hero-icon svg{width:31px;height:31px}.grid{grid-template-columns:1fr;gap:12px}.card-body{padding:15px}.card-head{padding:15px}.fields{gap:11px}}
+@media(max-width:430px){.hero-icon{display:none}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.topbar{padding:8px 12px}.logo img{width:100px;height:42px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="index.html" aria-label="Kembali ke SIPOP"><img src="assets/sipop-logo.svg?v=2" alt="Logo SIPOP"></a>
+  <span class="top-label">ANALISIS GANGGUAN FO</span>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div><div class="eyebrow">SIPOP · INTELLIGENCE NETWORK</div><h1>Analisis Gangguan FO</h1><p>Analisis awal perkiraan lokasi gangguan FO berdasarkan hasil ukur OTDR, histori titik GH/JB/MH, dan resume pekerjaan terakhir. Sistem akan mempertimbangkan kemungkinan perubahan atau relokasi jalur.</p></div>
+    <div class="hero-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="m30.5 30.5 10 10M21 14v14M14 21h14M35 7v8M31 11h8"/></svg></div>
+  </section>
+  <div class="grid">
+    <section class="card">
+      <div class="card-head"><h2>Input analisis gangguan</h2><p>Masukkan referensi lokasi dan data pengukuran terbaru.</p></div>
+      <div class="card-body">
+        <form id="faultForm">
+          <div class="fields">
+            <div class="field"><label for="sourceName">Titik awal pengukuran (GH/ODC)</label><input id="sourceName" list="ghOptions" required placeholder="Cari kode GH/ODC"><datalist id="ghOptions"></datalist><div class="hint">Pilihan diambil dari Master Lokasi SIPOP. Bisa tetap mengetik kode secara manual.</div></div>
+            <div class="field"><label for="cableType">Jenis / identitas kabel</label><input id="cableType" placeholder="Contoh: Voksel 8T/48C"></div>
+            <div class="field"><label for="historyDistance">Panjang berdasarkan history (meter)</label><input id="historyDistance" type="number" min="1" step="1" required placeholder="1900"></div>
+            <div class="field"><label for="otdrDistance">Hasil ukur OTDR saat ini (meter)</label><input id="otdrDistance" type="number" min="1" step="1" required placeholder="1730"></div>
+            <div class="field"><label for="measurementDirection">Arah pengukuran</label><select id="measurementDirection"><option value="Dari GH/ODC menuju jalur">Dari GH/ODC menuju jalur</option><option value="Dari sisi seberang menuju GH/ODC">Dari sisi seberang menuju GH/ODC</option><option value="Belum diketahui">Belum diketahui</option></select></div>
+            <div class="field"><label for="eventDistance">Jarak event OTDR (meter)</label><input id="eventDistance" type="number" min="0" step="0.1" placeholder="Contoh: 1730"><div class="hint">Isi jika jarak event/indikasi gangguan berbeda dari total panjang trace.</div></div>
+            <div class="field"><label for="eventType">Jenis event</label><select id="eventType"><option value="">Belum ditentukan</option><option>Reflective / konektor atau putus</option><option>Non-reflective / loss</option><option>High loss / spanloss</option><option>End of fiber / ujung kabel</option><option>Multiple event</option></select></div>
+            <div class="field"><label for="wavelength">Panjang gelombang</label><select id="wavelength"><option value="">Tidak dicantumkan</option><option>1310 nm</option><option>1550 nm</option><option>1625 nm</option></select></div>
+            <div class="field"><label for="coreNumber">Core / serat</label><input id="coreNumber" placeholder="Contoh: Core 12 / TX"></div>
+            <div class="field"><label for="historyDate">Tanggal history / pekerjaan terakhir</label><input id="historyDate" type="date"></div>
+            <div class="field full"><label for="lastWork">Resume pekerjaan terakhir / perubahan jalur</label><textarea id="lastWork" placeholder="Tuliskan relokasi, manuver, JB/MH, penarikan kabel, atau informasi pekerjaan terakhir."></textarea></div>
+            <div class="field full"><label for="referenceObjects">Objek referensi dan koordinat (opsional)</label><textarea id="referenceObjects" placeholder="Contoh: JB Temporer -6.134354, 106.792941&#10;JB Baru TJPJ20607 -6.134371, 106.792794"></textarea><div class="hint">Masukkan objek dari laporan history. Koordinat dipakai sebagai referensi, bukan bukti jalur kabel aktual.</div></div>
+          </div>
+          <div class="actions"><button class="btn" type="submit">Hitung selisih pengukuran</button><button class="btn secondary" type="reset" id="resetBtn">Reset</button></div>
+        </form>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Hasil analisis awal</h2><p>Ringkasan perbandingan pengukuran, bukan penetapan titik putus.</p></div>
+      <div class="card-body">
+        <div id="emptyState" class="result-empty"><div><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="m30.5 30.5 10 10M21 14v14M14 21h14"/></svg><strong>Belum ada data analisis</strong><p>Isi panjang history dan hasil ukur OTDR untuk melihat selisih pengukuran serta catatan pemeriksaan awal.</p></div></div>
+        <div id="result" class="result" aria-live="polite">
+          <span class="status">ANALISIS AWAL · BELUM TERVERIFIKASI</span>
+          <div class="metric" style="margin-top:12px"><small>Selisih history dan hasil ukur</small><strong id="deltaValue">—</strong><small id="distanceSummary"></small></div>
+          <h3>Catatan pemeriksaan</h3>
+          <ul><li id="directionText"></li><li>Gunakan urutan objek dan resume pekerjaan terakhir untuk menyusun kandidat segmen pemeriksaan.</li><li>Verifikasi kondisi jalur aktual di lapangan; histori koordinat tidak otomatis menunjukkan lintasan kabel saat ini.</li></ul>
+          <div class="result-note">Selisih panjang OTDR tidak dapat langsung diubah menjadi koordinat geografis. Prediksi titik putus membutuhkan pencocokan histori objek, urutan pekerjaan, perubahan jalur, dan bukti lapangan.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="card" style="margin-top:16px" id="activationImportCard"><div class="card-head"><h2>Import Dokumen Aktivasi</h2><p>Unggah JPEG/JPG, PNG, atau PDF untuk membaca referensi objek dan spesifikasi jalur.</p></div><div class="card-body"><div class="field"><label for="activationFile">Pilih foto atau dokumen aktivasi dari perangkat</label><input id="activationFile" type="file" accept="image/*,.jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"><div class="hint">Pilih foto yang sudah tersimpan melalui Galeri atau File di HP (bukan Ambil Foto/Buka Kamera). Mendukung JPG, JPEG, PNG, dan PDF. Maksimal 15 MB. Untuk PDF, pilih halaman yang diproses (contoh: 1-5, 2,4,15-16). Kosongkan untuk 5 halaman pertama. OCR berjalan di browser; file tidak diunggah otomatis.</div><div class="field" style="margin-top:10px"><label for="activationPageSelection">Halaman PDF (opsional)</label><input id="activationPageSelection" type="text" inputmode="text" placeholder="Contoh: 1-5, 15" aria-describedby="activationPageHint"><div class="hint" id="activationPageHint">Berlaku untuk PDF saja. Maksimal 10 halaman per proses agar browser tetap responsif.</div></div></div><div class="actions"><button type="button" class="btn" id="readActivationBtn">Baca dokumen</button><button type="button" class="btn secondary" id="clearActivationBtn">Hapus hasil</button></div><div id="activationStatus" class="data-status" style="margin-top:12px">Belum ada dokumen dipilih.</div><div id="activationExtract" style="display:none;margin-top:12px"><div class="fields"><div class="field"><label>Nama file</label><div id="activationFileName" class="history-item"></div></div><div class="field"><label>Kode objek</label><div id="activationCodes" class="history-item"></div></div><div class="field"><label>Koordinat</label><div id="activationCoords" class="history-item"></div></div><div class="field full"><label>Pasangan kode–koordinat berdasarkan posisi OCR (kandidat)</label><div id="activationAssociations" class="history-item"></div></div><div class="field"><label>Panjang kabel</label><div id="activationLengths" class="history-item"></div></div><div class="field full"><label>Spesifikasi kabel</label><div id="activationCable" class="history-item"></div></div><div class="field full"><label for="activationRawText">Teks hasil OCR (dapat dikoreksi)</label><textarea id="activationRawText" rows="8" style="min-height:180px"></textarea></div></div><div class="actions"><button type="button" class="btn" id="applyActivationBtn">Terapkan referensi ke form analisis</button></div><div class="notice"><b>Validasi Admin:</b> periksa kode, tanda minus koordinat, satuan, jenis kabel, dan urutan objek. Hasil OCR belum disimpan dan bukan jalur resmi.</div>
+<div class="divider" style="margin:18px 0;border-top:1px solid #e8eef3"></div>
+<h3 style="margin:0 0 6px;color:#16436f;font-size:14px">Draft Segmen Kabel</h3>
+<p class="hint" style="margin:0 0 12px">Susun hubungan objek satu per satu. Panjang segmen wajib diisi dari dokumen aktivasi/as-built yang sudah diperiksa, bukan dihitung dari jarak peta.</p>
+<div class="fields">
+<div class="field"><label for="segmentFrom">Objek awal</label><select id="segmentFrom"><option value="">Baca dokumen terlebih dahulu</option></select></div>
+<div class="field"><label for="segmentTo">Objek tujuan</label><select id="segmentTo"><option value="">Baca dokumen terlebih dahulu</option></select></div>
+<div class="field"><label for="segmentLength">Panjang segmen (meter)</label><input id="segmentLength" type="number" min="0.1" step="0.1" placeholder="Contoh: 200"></div>
+<div class="field"><label for="segmentCableType">Jenis kabel</label><input id="segmentCableType" type="text" placeholder="Contoh: FOC ADSS 6F/1T"></div>
+<div class="field full"><label for="segmentEvidence">Catatan sumber / halaman dokumen</label><input id="segmentEvidence" type="text" placeholder="Contoh: Gambar aktivasi halaman 1, segmen SPLC–ODF"></div>
+</div>
+<div class="actions"><button type="button" class="btn" id="addSegmentBtn">Tambah draft segmen</button><button type="button" class="btn secondary" id="exportSegmentsBtn">Ekspor draft JSON</button></div>
+<div id="segmentDraftStatus" class="hint" style="margin-top:10px">Belum ada segmen yang disusun.</div>
+<div id="segmentDraftList" style="margin-top:10px"></div>
+<div class="notice" style="margin-top:12px">Draft hanya tersimpan sementara selama halaman ini terbuka. Ekspor JSON untuk menyimpan salinan. Belum ada data yang ditulis ke Supabase atau dijadikan referensi prediksi.</div></div></div></section>
+<section class="card" style="margin-top:16px">
+    <div class="card-head"><h2>Histori jaringan & objek berkoordinat</h2><p>Referensi dari Master Lokasi, laporan Gangguan FOC, Report Harian, dan as-built PM UGC. Semua data hanya dibaca.</p></div>
+    <div class="card-body">
+      <div id="dataStatus" class="data-status">Memeriksa sesi SIPOP dan menyiapkan koneksi data…</div>
+      <div class="field" style="margin-bottom:12px"><label for="historyQuery">Kata kunci histori (opsional)</label><input id="historyQuery" placeholder="Cari kode JB/MH, nomor insiden, project, atau nama lokasi"><div class="hint">Gunakan kata kunci yang muncul di laporan lama. Jika kosong, sistem memakai kode GH/ODC yang dipilih.</div></div>
+      <div class="actions" style="margin-top:0;margin-bottom:12px"><button type="button" class="btn" id="loadHistoryBtn">Muat histori terkait</button><span class="hint" id="historyCount"></span></div>
+      <div id="historyList" class="history-list"><div class="result-empty" style="min-height:110px"><p>Masukkan titik awal GH/ODC, lalu muat histori untuk mencari laporan dan objek jaringan terkait.</p></div></div>
+      <h3 style="margin:18px 0 9px;color:#12365a;font-size:13px">Peta referensi objek</h3>
+      <div id="faultMap" class="map-wrap"></div>
+      <div class="hint" style="margin-top:8px">Peta menampilkan titik objek yang memiliki koordinat tersimpan. Garis jalur kabel tidak digambar karena lintasan aktual dapat berubah akibat relokasi.</div>
+    </div>
+  </section>
+  <aside class="notice"><b>Status pengembangan:</b> Tahap 2 menghubungkan pembacaan Master Lokasi, histori FOC/Report Harian, dan objek survei/as-built PM UGC. Integrasi ini bersifat read-only; tidak mengubah data operasional. Rekomendasi titik putus berbasis pencocokan jalur dan perhitungan confidence akan disempurnakan setelah sumber histori dan hasil pengukuran tervalidasi.</aside>
+</main>
+<script>
+(function(){
+ const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+ const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+ const $=id=>document.getElementById(id);
+ const form=$('faultForm'),result=$('result'),empty=$('emptyState');
+ let sb=null,currentRole='',activationSpatialRefs=[],master=[],ugcReports=[],asbuilt=[],survey=[],foc=[],harian=[],map=null,markers=[];
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const validCoord=o=>o&&o.latitude!==null&&o.latitude!==undefined&&String(o.latitude).trim()!==''&&o.longitude!==null&&o.longitude!==undefined&&String(o.longitude).trim()!==''&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))&&Math.abs(Number(o.latitude))<=90&&Math.abs(Number(o.longitude))<=180;
+ function setStatus(msg,isError=false){$('dataStatus').textContent=msg;$('dataStatus').style.background=isError?'#fff1f2':'#eff7fd';$('dataStatus').style.color=isError?'#9f1239':'#28516d';}
+ function initMap(){if(map||!window.L)return;map=L.map('faultMap').setView([-6.2,106.88],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);}
+ function drawPins(items){initMap();if(!map)return;markers.forEach(m=>map.removeLayer(m));markers=[];const pts=items.filter(validCoord);pts.forEach(o=>{const label=[o.kode_item||o.kode_site||o.kode||o.jenis_item||o.jenis_lokasi,o.lokasi||o.nama_lokasi||''].filter(Boolean).join(' · ');const m=L.marker([Number(o.latitude),Number(o.longitude)]).addTo(map).bindPopup('<b>'+esc(label)+'</b><br>'+Number(o.latitude).toFixed(6)+', '+Number(o.longitude).toFixed(6));markers.push(m);});if(pts.length){const bounds=L.latLngBounds(pts.map(o=>[Number(o.latitude),Number(o.longitude)]));map.fitBounds(bounds.pad(.18),{maxZoom:15});}else map.setView([-6.2,106.88],11);setTimeout(()=>map.invalidateSize(),150);}
+ async function connect(){
+  try{
+   const local=JSON.parse(localStorage.getItem('sipop_auth_session_v5')||'null');
+   if(!local||!['admin','technician'].includes(String(local.role||'').toLowerCase()))throw new Error('Sesi SIPOP tidak ditemukan. Silakan login melalui halaman utama.');
+   sb=window.supabase.createClient(SB_URL,SB_KEY);
+   const {data:{session},error:authError}=await sb.auth.getSession();
+   if(authError)throw authError;
+   if(!session||String(session.user?.email||'').toLowerCase()!==String(local.username||'').toLowerCase())throw new Error('Sesi Google tidak aktif atau tidak sesuai. Silakan login ulang dari SIPOP.');
+   const {data:access,error:accessError}=await sb.from('sipop_user_access').select('email,role,is_active').eq('email',String(session.user.email).toLowerCase()).eq('is_active',true).maybeSingle();
+   if(accessError)throw accessError;
+   if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak memiliki akses aktif SIPOP.');
+   currentRole=String(access.role||'').toLowerCase();
+   if(currentRole!=='admin')$('activationImportCard').style.display='none';
+   setStatus('Terhubung sebagai '+access.role+'. Mengambil referensi jaringan (read-only)…');
+   const results=await Promise.all([
+    sb.from('master_lokasi').select('id,jenis_lokasi,kode_site,nama_lokasi,latitude,longitude,status_koordinat').order('kode_site').limit(1500),
+    sb.from('trx_pm_ugc_reports').select('id,nama_project,tanggal_pelaksanaan,jalur_lama,jalur_baru,jalur_asbuilt,status_project').order('tanggal_pelaksanaan',{ascending:false}).limit(100),
+    sb.from('trx_pm_ugc_asbuilt_items').select('id,report_id,urutan,jenis_item,kode_item,lokasi,latitude,longitude,panjang_kabel_m,kondisi_akhir,status_verifikasi,keterangan').order('created_at',{ascending:false}).limit(500),
+    sb.from('trx_pm_ugc_survey_items').select('id,report_id,urutan,jenis_item,kode_item,lokasi,latitude,longitude,panjang_kabel_m,status,keterangan').order('created_at',{ascending:false}).limit(500),
+    sb.from('trx_gangguan_foc').select('id,incident_no,reported_at,pop_code,pop_name,fault_type,fault_location,before_otdr_rx,before_otdr_tx,work_summary,follow_up,created_at').order('created_at',{ascending:false}).limit(100),
+    sb.from('trx_report_harian').select('id,tanggal_pelaksanaan,kategori,lokasi_pop,troubleshooting_awal,resume_pekerjaan,action_tindak_lanjut,status_akhir').eq('kategori','Gangguan FOC').order('tanggal_pelaksanaan',{ascending:false}).limit(100)
+   ]);
+   const labels=['Master Lokasi','PM UGC reports','As-built UGC','Survey UGC','Gangguan FOC','Report Harian FOC'];
+   results.forEach((r,i)=>{if(r.error)throw new Error(labels[i]+': '+r.error.message);});
+   [master,ugcReports,asbuilt,survey,foc,harian]=results.map(r=>r.data||[]);
+   $('ghOptions').innerHTML=master.filter(x=>x.kode_site).map(x=>'<option value="'+esc(x.kode_site)+'">'+esc(x.jenis_lokasi+' · '+(x.nama_lokasi||''))+'</option>').join('');
+   const missingCableLength=asbuilt.filter(x=>x.panjang_kabel_m===null||x.panjang_kabel_m===undefined).length;const unverifiedAsbuilt=asbuilt.filter(x=>String(x.status_verifikasi||'').toLowerCase()!=='terverifikasi').length;
+   setStatus('Data siap: '+master.length+' titik Master Lokasi, '+foc.length+' laporan FOC, '+harian.length+' Report Harian FOC, '+(asbuilt.length+survey.length)+' objek PM UGC. Kualitas as-built: '+unverifiedAsbuilt+' belum terverifikasi; '+missingCableLength+' belum memiliki panjang segmen. Data hanya dibaca.');
+   initMap();
+  }catch(e){setStatus(e.message||'Koneksi data gagal.',true);}
+ }
+ function relatedItems(){
+  const q=($('historyQuery').value.trim()||$('sourceName').value.trim()).toLowerCase();
+  const text=x=>[x.kode_site,x.nama_lokasi,x.kode_item,x.lokasi,x.nama_project,x.jalur_lama,x.jalur_baru,x.jalur_asbuilt,x.keterangan].filter(Boolean).join(' ').toLowerCase();
+  const obj=[...asbuilt,...survey].filter(x=>!q||text(x).includes(q));
+  const focRows=foc.filter(x=>!q||[x.pop_code,x.pop_name,x.fault_location,x.work_summary,x.follow_up,x.incident_no].filter(Boolean).join(' ').toLowerCase().includes(q));
+  const harianRows=harian.filter(x=>!q||[x.lokasi_pop,x.troubleshooting_awal,x.resume_pekerjaan,x.action_tindak_lanjut].filter(Boolean).join(' ').toLowerCase().includes(q));
+  const reportIds=new Set(obj.map(x=>x.report_id));
+  const reports=ugcReports.filter(x=>reportIds.has(x.id)||(!q&&true)||[x.nama_project,x.jalur_lama,x.jalur_baru,x.jalur_asbuilt].filter(Boolean).join(' ').toLowerCase().includes(q));
+  return {obj,focRows,harianRows,reports};
+ }
+ function itemCard(title,sub,body,meta=''){return '<article class="history-item"><strong>'+esc(title)+'</strong>'+(sub?'<p>'+esc(sub)+'</p>':'')+(body?'<p>'+esc(body)+'</p>':'')+(meta?'<div class="history-meta">'+meta+'</div>':'')+'</article>';}
+ function extractCoordinates(text){
+  const found=[];const re=/(-?\d{1,2}\.\d+)\s*°?\s*([NS])?\s*[,;]\s*(-?\d{2,3}\.\d+)\s*°?\s*([EW])?/gi;let m;
+  while((m=re.exec(String(text||'')))!==null){
+   let lat=Number(m[1]),lng=Number(m[3]);if(String(m[2]||'').toUpperCase()==='S')lat=-Math.abs(lat);if(String(m[2]||'').toUpperCase()==='N')lat=Math.abs(lat);if(String(m[4]||'').toUpperCase()==='W')lng=-Math.abs(lng);if(String(m[4]||'').toUpperCase()==='E')lng=Math.abs(lng);
+   if(Math.abs(lat)<=90&&Math.abs(lng)<=180)found.push({latitude:lat,longitude:lng});
+  }
+  return found;
+ }
+ function loadHistory(){
+  if(!sb||!master.length){setStatus('Data belum siap atau sesi belum valid.',true);return;}
+  const q=($('historyQuery').value.trim()||$('sourceName').value.trim()).toLowerCase();if(!q){$('historyList').innerHTML='<div class="history-item">Pilih atau ketik kode GH/ODC terlebih dahulu.</div>';return;}
+  const {obj,focRows,harianRows,reports}=relatedItems();
+  const cards=[];
+  const masterHits=master.filter(x=>[x.kode_site,x.nama_lokasi].filter(Boolean).join(' ').toLowerCase().includes(q)).slice(0,25);
+  masterHits.forEach(x=>cards.push(itemCard((x.jenis_lokasi||'Lokasi')+' · '+(x.kode_site||'-'),x.nama_lokasi||'Nama lokasi belum tersedia','Status koordinat: '+(x.status_koordinat||'Tidak diketahui'),validCoord(x)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>':'Koordinat belum tersedia')));
+  obj.slice(0,40).forEach(x=>{const r=ugcReports.find(y=>y.id===x.report_id);cards.push(itemCard((x.jenis_item||'Objek')+' · '+(x.kode_item||'Tanpa kode'),x.lokasi||'',(r?.nama_project||'Project UGC')+' · Status: '+(x.status_verifikasi||x.status||'Tidak diketahui')+' · Panjang segmen: '+(x.panjang_kabel_m??'belum tersedia')+' m · '+(x.keterangan||x.kondisi_akhir||''),validCoord(x)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>':'Koordinat belum tersedia'));});
+  reports.slice(0,15).forEach(x=>cards.push(itemCard('Project UGC · '+x.nama_project,x.tanggal_pelaksanaan||'', 'Jalur lama: '+(x.jalur_lama||'-')+' | Jalur baru: '+(x.jalur_baru||'-')+' | As-built: '+(x.jalur_asbuilt||'-'))));
+  const coordPins=[];
+  focRows.slice(0,20).forEach(x=>{
+   const body=(x.work_summary||'');const coords=extractCoordinates(body);
+   coords.forEach((pt,i)=>coordPins.push({...pt,kode_item:'FOC '+(x.incident_no||'')+' · Tikor '+(i+1),lokasi:x.fault_location||x.pop_name||''}));
+   cards.push(itemCard('Gangguan FOC · '+(x.incident_no||'-'),x.reported_at||x.created_at,(x.fault_type||'')+' · '+(x.fault_location||'')+'\nOTDR RX: '+(x.before_otdr_rx||'-')+' · OTDR TX: '+(x.before_otdr_tx||'-')+'\n'+body,coords.length?coords.length+' koordinat terdeteksi dari resume':'Tidak ada koordinat yang terbaca'));
+  });
+  harianRows.slice(0,20).forEach(x=>{
+   const body=(x.resume_pekerjaan||'');const coords=extractCoordinates(body);
+   coords.forEach((pt,i)=>coordPins.push({...pt,kode_item:'Report Harian '+x.id+' · Tikor '+(i+1),lokasi:x.lokasi_pop||''}));
+   cards.push(itemCard('Report Harian FOC · '+(x.id||'-'),x.tanggal_pelaksanaan||'',(x.lokasi_pop||'')+'\n'+(x.troubleshooting_awal||'')+'\n'+body,coords.length?coords.length+' koordinat terdeteksi dari resume':'Tidak ada koordinat yang terbaca'));
+  });
+  coordPins.forEach(x=>cards.push(itemCard('Koordinat dari resume · '+x.kode_item,x.lokasi,Number(x.latitude).toFixed(6)+', '+Number(x.longitude).toFixed(6),'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>')));
+  $('historyCount').textContent=cards.length+' referensi ditemukan';
+  $('historyList').innerHTML=cards.length?cards.join(''):'<div class="history-item">Belum ditemukan histori yang cocok dengan kata kunci ini. Coba nama project, kode JB/MH, atau nama lokasi.</div>';
+  const startCode=$('sourceName').value.trim().toLowerCase();const startPoint=master.find(x=>String(x.kode_site||'').toLowerCase()===startCode);
+  const pins=[...(startPoint&&validCoord(startPoint)?[startPoint]:[]),...masterHits.filter(validCoord),...obj.filter(validCoord),...coordPins];
+  drawPins(pins);
+ }
+ form.addEventListener('submit',function(event){
+  event.preventDefault();
+  const history=Number($('historyDistance').value),current=Number($('otdrDistance').value);
+  if(!Number.isFinite(history)||!Number.isFinite(current)||history<=0||current<=0)return;
+  const delta=Math.abs(history-current);
+  $('deltaValue').textContent=delta.toLocaleString('id-ID')+' m';
+  $('distanceSummary').textContent='History '+history.toLocaleString('id-ID')+' m · OTDR '+current.toLocaleString('id-ID')+' m';
+  const eventDistance=$('eventDistance').value.trim();
+  const eventType=$('eventType').value||'Belum ditentukan';
+  const wave=$('wavelength').value||'Tidak dicantumkan';
+  const core=$('coreNumber').value.trim()||'Tidak dicantumkan';
+  $('directionText').textContent='Arah ukur: '+$('measurementDirection').value+'. Event: '+(eventDistance?eventDistance+' m':'belum diisi')+' · '+eventType+'. Wavelength: '+wave+'. Core: '+core+'. Selisih ini adalah jarak optik, bukan jarak lurus di peta.';
+  empty.style.display='none';result.classList.add('show');
+ });
+ form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';});
+ $('loadHistoryBtn').addEventListener('click',loadHistory);
+ $('sourceName').addEventListener('change',loadHistory);
+ $('historyQuery').addEventListener('change',loadHistory);
+ 
+ function parseCoordinateLine(line){
+  const text=line.text||'',matches=[],re=/(-?\d{1,2}\.\d+)\s*°?\s*([NS])?\s*[,;]\s*(-?\d{2,3}\.\d+)\s*°?\s*([EW])?/gi;
+  let m;
+  while((m=re.exec(text))!==null){
+   let latitude=Number(m[1]),longitude=Number(m[3]);
+   if(String(m[2]||'').toUpperCase()==='S')latitude=-Math.abs(latitude);
+   if(String(m[2]||'').toUpperCase()==='N')latitude=Math.abs(latitude);
+   if(String(m[4]||'').toUpperCase()==='W')longitude=-Math.abs(longitude);
+   if(String(m[4]||'').toUpperCase()==='E')longitude=Math.abs(longitude);
+   if(Math.abs(latitude)>90||Math.abs(longitude)>180)continue;
+   const start=m.index,end=m.index+m[0].length,overlap=line.wordRanges.filter(w=>w.end>start&&w.start<end);
+   const x=overlap.length?overlap.reduce((s,w)=>s+w.word.cx,0)/overlap.length:line.x;
+   matches.push({latitude,longitude,x});
+  }
+  return matches;
+ }
+ function pairSpatialReferences(wordPages){
+  const output=[],codePattern=/\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\b/i;
+  for(const words of wordPages){
+   const valid=(words||[]).filter(w=>w&&String(w.text||'').trim()&&w.bbox&&Number.isFinite(Number(w.bbox.x0))&&Number.isFinite(Number(w.bbox.y0)));
+   const sorted=valid.map(w=>({...w,cx:(Number(w.bbox.x0)+Number(w.bbox.x1))/2,cy:(Number(w.bbox.y0)+Number(w.bbox.y1))/2,h:Math.max(1,Number(w.bbox.y1)-Number(w.bbox.y0))})).sort((a,b)=>a.cy-b.cy||a.cx-b.cx);
+   const lines=[];
+   sorted.forEach(w=>{let line=lines.find(row=>Math.abs(row.cy-w.cy)<=Math.max(5,Math.min(row.h,w.h)*.7));if(!line){line={cy:w.cy,h:w.h,words:[]};lines.push(line);}line.words.push(w);line.cy=line.words.reduce((s,x)=>s+x.cy,0)/line.words.length;line.h=Math.max(line.h,w.h);});
+   lines.sort((a,b)=>a.cy-b.cy);
+   lines.forEach(line=>{
+    line.words.sort((a,b)=>a.cx-b.cx);line.wordRanges=[];let cursor=0;
+    line.words.forEach(w=>{const value=String(w.text).trim();line.wordRanges.push({word:w,start:cursor,end:cursor+value.length});cursor+=value.length+1;});
+    line.text=line.words.map(w=>String(w.text).trim()).join(' ');
+    line.codes=line.words.map(w=>{const m=String(w.text).match(codePattern);return m?{code:m[0].toUpperCase(),x:w.cx}:null;}).filter(Boolean);
+    line.x=line.words.length?line.words.reduce((s,w)=>s+w.cx,0)/line.words.length:0;
+    line.coords=parseCoordinateLine(line);
+   });
+   const codeRows=lines.flatMap((line,lineIndex)=>line.codes.map(item=>({code:item.code,lineIndex,x:item.x,y:line.cy,h:line.h}))),used=new Set();
+   lines.forEach((line,lineIndex)=>line.coords.forEach(pt=>{
+    const ranked=codeRows.map(row=>({...row,dy:Math.abs(row.y-line.cy),dx:Math.abs(row.x-pt.x),sameLine:row.lineIndex===lineIndex})).filter(row=>!used.has(row.lineIndex+':'+row.code)).sort((a,b)=>(a.sameLine?0:1)-(b.sameLine?0:1)||(a.dy*1.4+a.dx*.12)-(b.dy*1.4+b.dx*.12));
+    const best=ranked[0],matched=best&&(best.sameLine||best.dy<=Math.max(70,line.h*3.2));
+    if(matched)used.add(best.lineIndex+':'+best.code);
+    output.push({latitude:pt.latitude,longitude:pt.longitude,code:matched?best.code:'Objek belum teridentifikasi',matchType:matched?(best.sameLine?'baris yang sama':'baris terdekat'):'tidak ada pasangan meyakinkan',matchDistance:matched?Math.round(best.dy):null});
+   }));
+  }
+  return output;
+ }
+ function pairTextLines(text){
+  const lines=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean),pattern=/\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\b/gi,rows=[];
+  lines.forEach((line,index)=>[...line.matchAll(pattern)].forEach(m=>rows.push({code:m[0].toUpperCase(),index})));
+  const used=new Set(),out=[];
+  lines.forEach((line,index)=>extractCoordinates(line).forEach(pt=>{
+   const ranked=rows.filter(r=>!used.has(r.index+':'+r.code)).map(r=>({...r,distance:Math.abs(r.index-index)})).sort((a,b)=>a.distance-b.distance),best=ranked[0],matched=best&&(best.distance===0||best.distance<=2);
+   if(matched)used.add(best.index+':'+best.code);
+   out.push({latitude:pt.latitude,longitude:pt.longitude,code:matched?best.code:'Objek belum teridentifikasi',matchType:matched?(best.distance===0?'baris yang sama':'baris terdekat'):'tidak ada pasangan meyakinkan'});
+  }));
+  return out;
+ }
+ async function readActivation(){
+  const file=$('activationFile').files&&$('activationFile').files[0];
+  if(!file){$('activationStatus').textContent='Pilih file terlebih dahulu.';return;}
+  if(file.size>15*1024*1024){$('activationStatus').textContent='Ukuran file melebihi 15 MB.';return;}
+  const isPdf=file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf');
+  const isImage=/^image\/(jpeg|png)$/.test(file.type)||/\.(jpe?g|png)$/i.test(file.name);
+  if(!isPdf&&!isImage){$('activationStatus').textContent='Format tidak didukung.';return;}
+  if(!window.Tesseract||!window.pdfjsLib){$('activationStatus').textContent='Mesin OCR/PDF belum termuat. Periksa koneksi lalu muat ulang.';return;}
+  $('readActivationBtn').disabled=true;$('readActivationBtn').textContent='Sedang membaca…';$('activationStatus').textContent='Menyiapkan dokumen…';$('activationExtract').style.display='none';
+  try{
+   let pages=[];let selectedPageNumbers=[];let totalPdfPages=1;
+   if(isPdf){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;totalPdfPages=pdf.numPages;const selection=$('activationPageSelection').value.trim();if(selection){const chosen=new Set();selection.split(',').forEach(token=>{const part=token.trim();if(!part)return;const m=part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error('Format halaman tidak valid. Gunakan contoh 1-5, 2,4,15.');const start=Number(m[1]),end=Number(m[2]||m[1]);if(start<1||end<start||end>pdf.numPages)throw Error('Nomor halaman harus berada pada rentang 1 sampai '+pdf.numPages+'.');for(let n=start;n<=end;n++)chosen.add(n);});selectedPageNumbers=[...chosen].sort((a,b)=>a-b);}else selectedPageNumbers=Array.from({length:Math.min(pdf.numPages,5)},(_,i)=>i+1);if(!selectedPageNumbers.length)throw Error('Pilih minimal satu halaman PDF.');if(selectedPageNumbers.length>10)throw Error('Maksimal 10 halaman per proses OCR.');for(const n of selectedPageNumbers){const page=await pdf.getPage(n),viewport=page.getViewport({scale:1.8}),canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;pages.push({number:n,source:canvas.toDataURL('image/png')});}}else{pages=[{number:1,source:file}];selectedPageNumbers=[1];}
+   const parts=[],wordPages=[];
+   for(let i=0;i<pages.length;i++){const pageNumber=pages[i].number;$('activationStatus').textContent='OCR halaman PDF '+pageNumber+' ('+(i+1)+' dari '+pages.length+')…';const out=await Tesseract.recognize(pages[i].source,'eng',{logger:m=>{if(m.status==='recognizing text')$('activationStatus').textContent='Membaca halaman PDF '+pageNumber+'… '+Math.round((m.progress||0)*100)+'%';}});parts.push('HALAMAN PDF '+pageNumber+'\\n'+(out.data.text||''));wordPages.push(out.data.words||[]);}
+   const raw=parts.join('\n\n--- HALAMAN BERIKUTNYA ---\n\n').trim();if(!raw)throw Error('Teks tidak terbaca. Gunakan dokumen dengan resolusi lebih jelas.');
+   const codes=[...new Set((raw.match(/\b(?:POP|ODF|JB|MH|FAT|FDT|SPLC)[-_]?[A-Z0-9_-]{3,}\b/gi)||[]).map(x=>x.toUpperCase()))],coords=extractCoordinates(raw),lengths=[...new Set([...raw.matchAll(/\b(\d+(?:[.,]\d+)?)\s*(?:M|METER|METERS)\b/gi)].map(m=>m[1]+' m'))],cable=raw.split(/\r?\n/).filter(x=>/ADSS|FOC|FIBER|FIBRE|CORE|BACKBONE|SHORT\s*SPAN|DUCT/i.test(x)).map(x=>x.trim()).filter(Boolean);
+   activationSpatialRefs=pairSpatialReferences(wordPages);refreshSegmentChoices();
+   $('activationFileName').textContent=file.name+' · '+(file.size/1048576).toFixed(2)+' MB · Halaman diproses: '+selectedPageNumbers.join(', ')+(isPdf?' dari '+totalPdfPages+' halaman':'');$('activationCodes').textContent=codes.join(' · ')||'Tidak terdeteksi';$('activationCoords').textContent=coords.map(x=>x.latitude.toFixed(6)+', '+x.longitude.toFixed(6)).join('\n')||'Tidak terdeteksi';$('activationAssociations').textContent=activationSpatialRefs.map(x=>x.code+' → '+x.latitude.toFixed(6)+', '+x.longitude.toFixed(6)+' · '+x.matchType).join('\n')||'Belum dapat dipasangkan; periksa manual.';$('activationLengths').textContent=lengths.join(' · ')||'Tidak terdeteksi';$('activationCable').textContent=cable.slice(0,12).join('\n')||'Tidak terdeteksi';$('activationRawText').value=raw;$('activationExtract').style.display='block';$('activationStatus').textContent='Selesai: '+codes.length+' kode, '+coords.length+' koordinat, '+lengths.length+' kandidat panjang. Pasangan kode–koordinat masih kandidat OCR; wajib verifikasi.';
+  }catch(e){$('activationStatus').textContent='Gagal membaca: '+(e.message||e);}finally{$('readActivationBtn').disabled=false;$('readActivationBtn').textContent='Baca dokumen';}
+ }
+
+ let activationSegmentDrafts=[];
+ function refreshSegmentChoices(){
+  const selectIds=['segmentFrom','segmentTo'];
+  const objects=[...new Map(activationSpatialRefs.filter(x=>x.code&&x.code!=='Objek belum teridentifikasi').map(x=>[x.code,{code:x.code,latitude:x.latitude,longitude:x.longitude}])).values()];
+  selectIds.forEach(id=>{const el=$(id),previous=el.value;el.innerHTML='<option value="">Pilih objek</option>'+objects.map(x=>'<option value="'+esc(x.code)+'">'+esc(x.code)+' · '+x.latitude.toFixed(6)+', '+x.longitude.toFixed(6)+'</option>').join('');if(objects.some(x=>x.code===previous))el.value=previous;});
+ }
+ function renderSegmentDrafts(){
+  $('segmentDraftStatus').textContent=activationSegmentDrafts.length+' draft segmen · belum tersimpan ke database.';
+  $('segmentDraftList').innerHTML=activationSegmentDrafts.length?activationSegmentDrafts.map((x,i)=>'<article class="history-item" style="margin-bottom:8px"><strong>Segmen '+(i+1)+': '+esc(x.from)+' → '+esc(x.to)+'</strong><p>'+esc(String(x.length_m))+' m · '+esc(x.cable_type||'Jenis kabel belum diisi')+'</p><div class="history-meta">'+esc(x.evidence||'Sumber belum dicatat')+' · '+esc(x.status)+'</div><button type="button" class="btn secondary" data-remove-segment="'+i+'" style="margin-top:8px">Hapus draft</button></article>').join(''):'<div class="history-item">Belum ada segmen. Tambahkan setelah objek dan panjang diperiksa.</div>';
+  $('segmentDraftList').querySelectorAll('[data-remove-segment]').forEach(btn=>btn.addEventListener('click',()=>{activationSegmentDrafts.splice(Number(btn.dataset.removeSegment),1);renderSegmentDrafts();}));
+ }
+ $('addSegmentBtn').addEventListener('click',()=>{
+  const from=$('segmentFrom').value,to=$('segmentTo').value,length=Number($('segmentLength').value);
+  if(!from||!to){$('segmentDraftStatus').textContent='Pilih objek awal dan tujuan.';return;}
+  if(from===to){$('segmentDraftStatus').textContent='Objek awal dan tujuan tidak boleh sama.';return;}
+  if(!Number.isFinite(length)||length<=0){$('segmentDraftStatus').textContent='Isi panjang segmen dalam meter dengan nilai lebih dari nol.';return;}
+  const duplicate=activationSegmentDrafts.some(x=>x.from===from&&x.to===to);
+  if(duplicate){$('segmentDraftStatus').textContent='Pasangan segmen yang sama sudah ada. Periksa daftar draft.';return;}
+  const evidence=$('segmentEvidence').value.trim();
+  if(!evidence){$('segmentDraftStatus').textContent='Catatan sumber wajib diisi (nama dokumen dan halaman/rujukan).';return;}
+  activationSegmentDrafts.push({from,to,length_m:length,cable_type:$('segmentCableType').value.trim(),evidence,status:'MENUNGGU_VERIFIKASI_ADMIN',source_file:$('activationFileName').textContent,created_at:new Date().toISOString()});
+  activationSegmentDrafts.forEach((item,index)=>{item.sequence=index+1;});
+  $('segmentLength').value='';$('segmentEvidence').value='';renderSegmentDrafts();
+ });
+ $('exportSegmentsBtn').addEventListener('click',()=>{
+  if(!activationSegmentDrafts.length){$('segmentDraftStatus').textContent='Belum ada draft untuk diekspor.';return;}
+  const orderedSegments=activationSegmentDrafts.map((item,index)=>({...item,sequence:index+1}));
+  const payload={document:$('activationFileName').textContent,exported_at:new Date().toISOString(),status:'DRAFT_NOT_VERIFIED',warning:'Belum merupakan data resmi. Verifikasi Admin dan pemeriksaan dokumen asli wajib dilakukan.',segments:orderedSegments};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='draft-segmen-aktivasi-'+Date.now()+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);$('segmentDraftStatus').textContent='Draft JSON berhasil disiapkan untuk diunduh. Belum dikirim ke Supabase.';
+ });
+
+ $('readActivationBtn').addEventListener('click',readActivation);
+ $('activationFile').addEventListener('change',()=>{activationSpatialRefs=[];activationSegmentDrafts=[];refreshSegmentChoices();renderSegmentDrafts();$('activationExtract').style.display='none';$('activationStatus').textContent='Dokumen dipilih. Draft dokumen sebelumnya dikosongkan. Tekan Baca dokumen untuk memulai OCR.';});
+ $('clearActivationBtn').addEventListener('click',()=>{$('activationFile').value='';$('activationExtract').style.display='none';$('activationRawText').value='';activationSpatialRefs=[];activationSegmentDrafts=[];refreshSegmentChoices();renderSegmentDrafts();$('activationStatus').textContent='Hasil pembacaan dihapus.';});
+ $('applyActivationBtn').addEventListener('click',()=>{const raw=$('activationRawText').value.trim();if(!raw)return;const correctedPairs=pairTextLines(raw),pairs=correctedPairs.length?correctedPairs:activationSpatialRefs;if(correctedPairs.length){activationSpatialRefs=correctedPairs;refreshSegmentChoices();}const refs=pairs.map(x=>x.code+' '+x.latitude.toFixed(6)+', '+x.longitude.toFixed(6)+' ['+x.matchType+']');if(!refs.length)extractCoordinates(raw).forEach((pt,i)=>refs.push('Objek '+(i+1)+' '+pt.latitude.toFixed(6)+', '+pt.longitude.toFixed(6)+' [belum dipasangkan]'));refs.push('Sumber dokumen: '+$('activationFileName').textContent);$('referenceObjects').value=refs.join('\\n');const cable=raw.split(/\\r?\\n/).filter(x=>/ADSS|FOC|FIBER|FIBRE|CORE|BACKBONE|SHORT\s*SPAN/i.test(x)).join(' | ');if(cable)$('cableType').value=cable.slice(0,240);$('lastWork').value='Referensi OCR dokumen aktivasi (perlu validasi Admin):\\n'+raw.slice(0,3500);$('faultForm').scrollIntoView({behavior:'smooth',block:'start'});$('activationStatus').textContent='Referensi sementara diterapkan ke form. Belum disimpan ke database.';});
+connect();
+})();
+</script>
+</body>
+</html>
