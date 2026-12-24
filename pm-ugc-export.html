@@ -379,6 +379,14 @@ async function createProjectReport(r,selectedDate='ALL'){
    for(const photo of batch){const card=document.createElement('figure');card.className='ugc-photo-card';const img=document.createElement('img');img.alt=photo.caption||'Dokumentasi event';const cap=document.createElement('figcaption');cap.textContent=photo.caption||'Dokumentasi pekerjaan';card.append(img,cap);gallery.appendChild(card);try{const signedResult=await Promise.race([sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(photo.storage_path,3600),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membuat URL foto habis')),10000))]);if(signedResult.error)throw signedResult.error;img.crossOrigin='anonymous';img.src=signedResult.data.signedUrl;}catch(imageError){console.warn('URL foto event gagal:',imageError);img.alt='Foto tidak dapat dimuat';}}
    host.appendChild(photoPage.page);
   }
+  const eventClosing=pdfPage('PENUTUP','SIPOP • PROJECT UGC');eventClosing.page.classList.add('ugc-closing-page');
+  const eventClosingBody=document.createElement('div');eventClosingBody.className='ugc-closing-content';
+  const eventClosingRule=document.createElement('div');eventClosingRule.className='ugc-closing-rule';
+  const eventClosingTitle=document.createElement('h1');eventClosingTitle.textContent='TERIMA KASIH';
+  const eventClosingText=document.createElement('p');eventClosingText.textContent='Atas dukungan dan kerja sama seluruh pihak dalam pelaksanaan pekerjaan harian relokasi dan penataan jalur jaringan fiber optik.';
+  const eventClosingProject=document.createElement('b');eventClosingProject.textContent=r.nama_project||'PROJECT UGC';
+  const eventClosingArea=document.createElement('span');eventClosingArea.textContent=dateFmt(u.tanggal_update)+' • '+(r.area||'HAR JAKARTA TIMUR');
+  eventClosingBody.append(eventClosingRule,eventClosingTitle,eventClosingText,eventClosingProject,eventClosingArea);eventClosing.page.appendChild(eventClosingBody);host.appendChild(eventClosing.page);
   if(ugcPdfHost)ugcPdfHost.remove();ugcPdfHost=host;area.replaceChildren();const frame=document.createElement('div');frame.className='ugc-preview-frame';frame.appendChild(host);area.appendChild(frame);
   const eventMap=host.querySelector('.ugc-slide-map[data-event-map="pending"]');if(eventMap){try{renderEventMap(eventMap,points);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(eventMap._leaflet_map){eventMap._leaflet_map.invalidateSize({animate:false});if(eventMap._ugc_map_bounds?.isValid())eventMap._leaflet_map.fitBounds(eventMap._ugc_map_bounds,{padding:[45,45],maxZoom:19,animate:false});}}));}catch(mapError){console.error('Peta event gagal dirender:',mapError);eventMap.textContent='Peta gagal dimuat. Gunakan tautan segmen Google Maps di bawah.';}}
   let eventScale=1,eventMode='fit';
