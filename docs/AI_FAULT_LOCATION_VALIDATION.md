@@ -18,7 +18,7 @@ Untuk setiap dokumen, catat nama file, jenis (JPG/PNG/PDF), jumlah halaman, dan 
 |---|---|---|
 | A1 | JPG/PNG yang jelas | OCR selesai; teks dan kandidat ekstraksi tampil |
 | A2 | PDF 1 halaman | Halaman terbaca dan teks tampil |
-| A3 | PDF lebih dari 5 halaman | Hanya 5 halaman pertama diproses dan batas ini diinformasikan |
+| A3 | PDF lebih dari 5 halaman tanpa pilihan | Default 5 halaman pertama diproses dan batas ini diinformasikan |\n| A3a | Pilih halaman spesifik (contoh 2-3,15) | Hanya halaman terpilih diproses; nomor halaman asli dicantumkan pada teks OCR dan metadata dokumen |\n| A3b | Rentang halaman tidak valid / lebih dari 10 halaman | Ditolak dengan pesan yang jelas; tidak memulai OCR |
 | A4 | File di atas 15 MB | Ditolak dengan pesan ukuran |
 | A5 | Format tidak didukung | Ditolak tanpa menjalankan OCR |
 | A6 | Dokumen tanpa koordinat | Tidak membuat pasangan koordinat palsu |
@@ -80,3 +80,4 @@ Isi setelah pengujian browser dengan dokumen nyata:
 - Jumlah segmen benar:
 - Temuan / screenshot:
 - Keputusan Admin:
+\n## E. Catatan uji dokumen contoh 18 halaman\n\nDokumen `A821401002960_1755577226_FOC_261224_102621.pdf` memiliki 18 halaman. Untuk pengujian browser, pilih halaman `2-3,15` agar BOM, Management Route, dan hasil OTDR dapat diuji tanpa memproses seluruh dokumen. Halaman 15 adalah referensi OTDR dokumen aktivasi; jangan menggabungkannya dengan foto OTDR lapangan dari kasus lain. OCR browser dan hasil pasangan kode–koordinat tetap harus dibandingkan manual dengan halaman asli.\n
