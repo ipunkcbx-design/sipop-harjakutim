@@ -10,6 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/sipop-ui.css?v=2">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172b3d;font-family:Inter,system-ui,sans-serif}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:10px max(16px,calc((100vw - 1180px)/2));background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.07)}
@@ -21,7 +24,7 @@
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field.full{grid-column:1/-1}.field label{display:block;margin-bottom:6px;color:#42576a;font-size:11px;font-weight:750}.field input,.field select,.field textarea{width:100%;min-height:42px;border:1px solid #cbd7e1;border-radius:10px;padding:10px 11px;background:#fff;color:#172b3d;font:inherit;font-size:13px}.field textarea{min-height:82px;resize:vertical}.hint{margin-top:5px;color:#8293a2;font-size:10px;line-height:1.45}
 .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:1px solid #185b91;border-radius:10px;background:#185b91;color:white;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}.btn.secondary{border-color:#dce5ed;background:white;color:#16436f}.result-empty{display:grid;min-height:250px;place-items:center;padding:24px;text-align:center;color:#8293a2}.result-empty svg{width:42px;height:42px;margin-bottom:10px;stroke:#8aa8bf;fill:none;stroke-width:1.5}.result-empty strong{display:block;margin-bottom:5px;color:#42576a;font-size:13px}.result-empty p{max-width:290px;margin:0;font-size:11px;line-height:1.6}
 .result{display:none}.result.show{display:block}.metric{padding:15px;border-radius:14px;background:#eff6fb}.metric small{display:block;color:#647789;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.metric strong{display:block;margin-top:5px;color:#a16207;font-size:30px;letter-spacing:-.03em}.result-note{margin-top:12px;padding:12px;border:1px solid #f1d8a8;border-radius:12px;background:#fff8e8;color:#805b18;font-size:11px;line-height:1.6}.result h3{margin:16px 0 8px;color:#12365a;font-size:13px}.result ul{margin:0;padding-left:18px;color:#42576a;font-size:12px;line-height:1.8}
-.status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#fff4d9;color:#93631a;font-size:10px;font-weight:800}.notice{margin-top:16px;padding:13px 15px;border:1px solid #cfe5f5;border-radius:13px;background:#eff7fd;color:#28516d;font-size:11px;line-height:1.65}.notice b{color:#173f5b}
+.status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#fff4d9;color:#93631a;font-size:10px;font-weight:800}.history-list{display:grid;gap:9px}.history-item{padding:11px 12px;border:1px solid #e5edf4;border-radius:12px;background:#fbfdff}.history-item strong{display:block;color:#16436f;font-size:12px}.history-item p{margin:5px 0 0;color:#526174;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.history-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px;color:#8293a2;font-size:10px}.history-meta a{color:#1674b8;font-weight:800}.map-wrap{height:310px;border:1px solid #dce5ed;border-radius:13px;overflow:hidden;background:#edf3f7}.data-status{margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#eff7fd;color:#28516d;font-size:11px;line-height:1.5}.notice{margin-top:16px;padding:13px 15px;border:1px solid #cfe5f5;border-radius:13px;background:#eff7fd;color:#28516d;font-size:11px;line-height:1.65}.notice b{color:#173f5b}
 @media(max-width:760px){.wrap{width:calc(100% - 24px);margin-top:14px}.hero{padding:20px;border-radius:18px}.hero-icon{width:54px;height:54px;flex-basis:54px;border-radius:16px}.hero-icon svg{width:31px;height:31px}.grid{grid-template-columns:1fr;gap:12px}.card-body{padding:15px}.card-head{padding:15px}.fields{gap:11px}}
 @media(max-width:430px){.hero-icon{display:none}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.topbar{padding:8px 12px}.logo img{width:100px;height:42px}}
 </style>
@@ -42,7 +45,7 @@
       <div class="card-body">
         <form id="faultForm">
           <div class="fields">
-            <div class="field"><label for="sourceName">Titik awal pengukuran (GH/ODC)</label><input id="sourceName" required placeholder="Contoh: GH B145"></div>
+            <div class="field"><label for="sourceName">Titik awal pengukuran (GH/ODC)</label><input id="sourceName" list="ghOptions" required placeholder="Cari kode GH/ODC"><datalist id="ghOptions"></datalist><div class="hint">Pilihan diambil dari Master Lokasi SIPOP. Bisa tetap mengetik kode secara manual.</div></div>
             <div class="field"><label for="cableType">Jenis / identitas kabel</label><input id="cableType" placeholder="Contoh: Voksel 8T/48C"></div>
             <div class="field"><label for="historyDistance">Panjang berdasarkan history (meter)</label><input id="historyDistance" type="number" min="1" step="1" required placeholder="1900"></div>
             <div class="field"><label for="otdrDistance">Hasil ukur OTDR saat ini (meter)</label><input id="otdrDistance" type="number" min="1" step="1" required placeholder="1730"></div>
@@ -69,26 +72,100 @@
       </div>
     </section>
   </div>
-  <aside class="notice"><b>Status pengembangan:</b> Tahap 1 menyediakan menu dan formulir input analisis awal. Pembacaan histori Supabase, pencocokan resume pekerjaan, pemetaan kandidat titik, dan rekomendasi AI akan diintegrasikan pada tahap berikutnya setelah struktur data dan sumber histori divalidasi. Tidak ada data operasional yang diubah oleh halaman ini.</aside>
+  <section class="card" style="margin-top:16px">
+    <div class="card-head"><h2>Histori jaringan & objek berkoordinat</h2><p>Referensi dari Master Lokasi, laporan Gangguan FOC, Report Harian, dan as-built PM UGC. Semua data hanya dibaca.</p></div>
+    <div class="card-body">
+      <div id="dataStatus" class="data-status">Memeriksa sesi SIPOP dan menyiapkan koneksi data…</div>
+      <div class="actions" style="margin-top:0;margin-bottom:12px"><button type="button" class="btn" id="loadHistoryBtn">Muat histori terkait</button><span class="hint" id="historyCount"></span></div>
+      <div id="historyList" class="history-list"><div class="result-empty" style="min-height:110px"><p>Masukkan titik awal GH/ODC, lalu muat histori untuk mencari laporan dan objek jaringan terkait.</p></div></div>
+      <h3 style="margin:18px 0 9px;color:#12365a;font-size:13px">Peta referensi objek</h3>
+      <div id="faultMap" class="map-wrap"></div>
+      <div class="hint" style="margin-top:8px">Peta menampilkan titik objek yang memiliki koordinat tersimpan. Garis jalur kabel tidak digambar karena lintasan aktual dapat berubah akibat relokasi.</div>
+    </div>
+  </section>
+  <aside class="notice"><b>Status pengembangan:</b> Tahap 2 menghubungkan pembacaan Master Lokasi, histori FOC/Report Harian, dan objek survei/as-built PM UGC. Integrasi ini bersifat read-only; tidak mengubah data operasional. Rekomendasi titik putus berbasis pencocokan jalur dan perhitungan confidence akan disempurnakan setelah sumber histori dan hasil pengukuran tervalidasi.</aside>
 </main>
 <script>
 (function(){
-  const form=document.getElementById('faultForm');
-  const result=document.getElementById('result');
-  const empty=document.getElementById('emptyState');
-  form.addEventListener('submit',function(event){
-    event.preventDefault();
-    const history=Number(document.getElementById('historyDistance').value);
-    const current=Number(document.getElementById('otdrDistance').value);
-    if(!Number.isFinite(history)||!Number.isFinite(current)||history<=0||current<=0){return;}
-    const delta=Math.abs(history-current);
-    document.getElementById('deltaValue').textContent=delta.toLocaleString('id-ID')+' m';
-    document.getElementById('distanceSummary').textContent='History '+history.toLocaleString('id-ID')+' m · OTDR '+current.toLocaleString('id-ID')+' m';
-    const direction=document.getElementById('measurementDirection').value;
-    document.getElementById('directionText').textContent='Arah ukur: '+direction+'. Selisih ini adalah jarak optik, bukan jarak lurus di peta.';
-    empty.style.display='none';result.classList.add('show');
-  });
-  form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';});
+ const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+ const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+ const $=id=>document.getElementById(id);
+ const form=$('faultForm'),result=$('result'),empty=$('emptyState');
+ let sb=null,master=[],ugcReports=[],asbuilt=[],survey=[],foc=[],harian=[],map=null,markers=[];
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const validCoord=o=>Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))&&Math.abs(Number(o.latitude))<=90&&Math.abs(Number(o.longitude))<=180;
+ function setStatus(msg,isError=false){$('dataStatus').textContent=msg;$('dataStatus').style.background=isError?'#fff1f2':'#eff7fd';$('dataStatus').style.color=isError?'#9f1239':'#28516d';}
+ function initMap(){if(map||!window.L)return;map=L.map('faultMap').setView([-6.2,106.88],11);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);}
+ function drawPins(items){initMap();if(!map)return;markers.forEach(m=>map.removeLayer(m));markers=[];const pts=items.filter(validCoord);pts.forEach(o=>{const label=[o.kode_item||o.kode_site||o.kode||o.jenis_item||o.jenis_lokasi,o.lokasi||o.nama_lokasi||''].filter(Boolean).join(' · ');const m=L.marker([Number(o.latitude),Number(o.longitude)]).addTo(map).bindPopup('<b>'+esc(label)+'</b><br>'+Number(o.latitude).toFixed(6)+', '+Number(o.longitude).toFixed(6));markers.push(m);});if(pts.length){const bounds=L.latLngBounds(pts.map(o=>[Number(o.latitude),Number(o.longitude)]));map.fitBounds(bounds.pad(.18),{maxZoom:15});}else map.setView([-6.2,106.88],11);setTimeout(()=>map.invalidateSize(),150);}
+ async function connect(){
+  try{
+   const local=JSON.parse(localStorage.getItem('sipop_auth_session_v5')||'null');
+   if(!local||!['admin','technician'].includes(String(local.role||'').toLowerCase()))throw new Error('Sesi SIPOP tidak ditemukan. Silakan login melalui halaman utama.');
+   sb=window.supabase.createClient(SB_URL,SB_KEY);
+   const {data:{session},error:authError}=await sb.auth.getSession();
+   if(authError)throw authError;
+   if(!session||String(session.user?.email||'').toLowerCase()!==String(local.username||'').toLowerCase())throw new Error('Sesi Google tidak aktif atau tidak sesuai. Silakan login ulang dari SIPOP.');
+   const {data:access,error:accessError}=await sb.from('sipop_user_access').select('email,role,is_active').eq('email',String(session.user.email).toLowerCase()).eq('is_active',true).maybeSingle();
+   if(accessError)throw accessError;
+   if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak memiliki akses aktif SIPOP.');
+   setStatus('Terhubung sebagai '+access.role+'. Mengambil referensi jaringan (read-only)…');
+   const results=await Promise.all([
+    sb.from('master_lokasi').select('id,jenis_lokasi,kode_site,nama_lokasi,latitude,longitude,status_koordinat').order('kode_site').limit(1500),
+    sb.from('trx_pm_ugc_reports').select('id,nama_project,tanggal_pelaksanaan,jalur_lama,jalur_baru,jalur_asbuilt,status_project').order('tanggal_pelaksanaan',{ascending:false}).limit(100),
+    sb.from('trx_pm_ugc_asbuilt_items').select('id,report_id,urutan,jenis_item,kode_item,lokasi,latitude,longitude,kondisi_akhir,status_verifikasi,keterangan').order('created_at',{ascending:false}).limit(500),
+    sb.from('trx_pm_ugc_survey_items').select('id,report_id,urutan,jenis_item,kode_item,lokasi,latitude,longitude,status,keterangan').order('created_at',{ascending:false}).limit(500),
+    sb.from('trx_gangguan_foc').select('id,incident_no,reported_at,pop_code,pop_name,fault_type,fault_location,before_otdr_rx,before_otdr_tx,work_summary,follow_up,created_at').order('created_at',{ascending:false}).limit(100),
+    sb.from('trx_report_harian').select('id,tanggal_pelaksanaan,kategori,lokasi_pop,troubleshooting_awal,resume_pekerjaan,action_tindak_lanjut,status_akhir').eq('kategori','Gangguan FOC').order('tanggal_pelaksanaan',{ascending:false}).limit(100)
+   ]);
+   const labels=['Master Lokasi','PM UGC reports','As-built UGC','Survey UGC','Gangguan FOC','Report Harian FOC'];
+   results.forEach((r,i)=>{if(r.error)throw new Error(labels[i]+': '+r.error.message);});
+   [master,ugcReports,asbuilt,survey,foc,harian]=results.map(r=>r.data||[]);
+   $('ghOptions').innerHTML=master.filter(x=>x.kode_site).map(x=>'<option value="'+esc(x.kode_site)+'">'+esc(x.jenis_lokasi+' · '+(x.nama_lokasi||''))+'</option>').join('');
+   setStatus('Data siap: '+master.length+' titik Master Lokasi, '+foc.length+' laporan FOC, '+harian.length+' Report Harian FOC, '+(asbuilt.length+survey.length)+' objek PM UGC. Data hanya dibaca.');
+   initMap();
+  }catch(e){setStatus(e.message||'Koneksi data gagal.',true);}
+ }
+ function relatedItems(){
+  const q=$('sourceName').value.trim().toLowerCase();
+  const text=x=>[x.kode_site,x.nama_lokasi,x.kode_item,x.lokasi,x.nama_project,x.jalur_lama,x.jalur_baru,x.jalur_asbuilt,x.keterangan].filter(Boolean).join(' ').toLowerCase();
+  const obj=[...asbuilt,...survey].filter(x=>!q||text(x).includes(q));
+  const focRows=foc.filter(x=>!q||[x.pop_code,x.pop_name,x.fault_location,x.work_summary,x.follow_up,x.incident_no].filter(Boolean).join(' ').toLowerCase().includes(q));
+  const harianRows=harian.filter(x=>!q||[x.lokasi_pop,x.troubleshooting_awal,x.resume_pekerjaan,x.action_tindak_lanjut].filter(Boolean).join(' ').toLowerCase().includes(q));
+  const reportIds=new Set(obj.map(x=>x.report_id));
+  const reports=ugcReports.filter(x=>reportIds.has(x.id)||(!q&&true)||[x.nama_project,x.jalur_lama,x.jalur_baru,x.jalur_asbuilt].filter(Boolean).join(' ').toLowerCase().includes(q));
+  return {obj,focRows,harianRows,reports};
+ }
+ function itemCard(title,sub,body,meta=''){return '<article class="history-item"><strong>'+esc(title)+'</strong>'+(sub?'<p>'+esc(sub)+'</p>':'')+(body?'<p>'+esc(body)+'</p>':'')+(meta?'<div class="history-meta">'+meta+'</div>':'')+'</article>';}
+ function loadHistory(){
+  if(!sb||!master.length){setStatus('Data belum siap atau sesi belum valid.',true);return;}
+  const q=$('sourceName').value.trim().toLowerCase();if(!q){$('historyList').innerHTML='<div class="history-item">Pilih atau ketik kode GH/ODC terlebih dahulu.</div>';return;}
+  const {obj,focRows,harianRows,reports}=relatedItems();
+  const cards=[];
+  const masterHits=master.filter(x=>[x.kode_site,x.nama_lokasi].filter(Boolean).join(' ').toLowerCase().includes(q)).slice(0,25);
+  masterHits.forEach(x=>cards.push(itemCard((x.jenis_lokasi||'Lokasi')+' · '+(x.kode_site||'-'),x.nama_lokasi||'Nama lokasi belum tersedia','Status koordinat: '+(x.status_koordinat||'Tidak diketahui'),validCoord(x)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>':'Koordinat belum tersedia')));
+  obj.slice(0,40).forEach(x=>{const r=ugcReports.find(y=>y.id===x.report_id);cards.push(itemCard((x.jenis_item||'Objek')+' · '+(x.kode_item||'Tanpa kode'),x.lokasi||'',(r?.nama_project||'Project UGC')+' · '+(x.keterangan||x.kondisi_akhir||x.status||'') ,validCoord(x)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>':'Koordinat belum tersedia'));});
+  reports.slice(0,15).forEach(x=>cards.push(itemCard('Project UGC · '+x.nama_project,x.tanggal_pelaksanaan||'', 'Jalur lama: '+(x.jalur_lama||'-')+' | Jalur baru: '+(x.jalur_baru||'-')+' | As-built: '+(x.jalur_asbuilt||'-'))));
+  focRows.slice(0,20).forEach(x=>cards.push(itemCard('Gangguan FOC · '+(x.incident_no||'-'),x.reported_at||x.created_at,(x.fault_type||'')+' · '+(x.fault_location||'')+'\nOTDR RX: '+(x.before_otdr_rx||'-')+' · OTDR TX: '+(x.before_otdr_tx||'-')+'\n'+(x.work_summary||''))));
+  harianRows.slice(0,20).forEach(x=>cards.push(itemCard('Report Harian FOC · '+(x.id||'-'),x.tanggal_pelaksanaan||'',(x.lokasi_pop||'')+'\n'+(x.troubleshooting_awal||'')+'\n'+(x.resume_pekerjaan||''))));
+  $('historyCount').textContent=cards.length+' referensi ditemukan';
+  $('historyList').innerHTML=cards.length?cards.join(''):'<div class="history-item">Belum ditemukan histori yang cocok dengan kata kunci ini. Coba nama project, kode JB/MH, atau nama lokasi.</div>';
+  const pins=[...masterHits.filter(validCoord),...obj.filter(validCoord)];
+  drawPins(pins);
+ }
+ form.addEventListener('submit',function(event){
+  event.preventDefault();
+  const history=Number($('historyDistance').value),current=Number($('otdrDistance').value);
+  if(!Number.isFinite(history)||!Number.isFinite(current)||history<=0||current<=0)return;
+  const delta=Math.abs(history-current);
+  $('deltaValue').textContent=delta.toLocaleString('id-ID')+' m';
+  $('distanceSummary').textContent='History '+history.toLocaleString('id-ID')+' m · OTDR '+current.toLocaleString('id-ID')+' m';
+  $('directionText').textContent='Arah ukur: '+$('measurementDirection').value+'. Selisih ini adalah jarak optik, bukan jarak lurus di peta.';
+  empty.style.display='none';result.classList.add('show');
+ });
+ form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';});
+ $('loadHistoryBtn').addEventListener('click',loadHistory);
+ $('sourceName').addEventListener('change',loadHistory);
+ connect();
 })();
 </script>
 </body>
