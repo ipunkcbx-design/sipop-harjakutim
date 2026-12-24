@@ -124,7 +124,8 @@ function parseWhatsApp(raw){
    continue;
   }
   if(current){
-   if(/^(?:PROGRES\s+PEKERJAAN|Kendala\s*:|Waktu\s+Pelaksanaan\s*:|Start\s*:|End\s*:|Balik\s+kanan|NOTE\b)/i.test(line)){current=null;continue;}
+   const cleanActivityLine=line.replace(/^[▪◦●•-]\s*/,'').trim();
+   if(/^(?:PROGRES\s+PEKERJAAN|Pendataan\s+Kabel|Penarikan\s+Kabel|Setting\s*&\s*Jointing|Cut\s*Over|Kendala\s*:|Waktu\s+Pelaksanaan\s*:|Start\s*:|End\s*:|Balik\s+kanan|NOTE\b)/i.test(cleanActivityLine)){current=null;continue;}
    const separateCoord=line.match(/^(?:Koordinat|Koord\.?|GPS)\s*:\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)$/i);
    if(separateCoord){current.latitude=separateCoord[1];current.longitude=separateCoord[2];continue;}
    if(/^[a-z]\s*\./i.test(line)||/^[▪◦●•-]\s*/.test(line)){
