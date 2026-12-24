@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#16436f">
+<title>AI Fault Location | SIPOP</title>
+<link rel="icon" type="image/svg+xml" href="assets/sipop-logo.svg?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sipop-ui.css?v=2">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#172b3d;font-family:Inter,system-ui,sans-serif}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:10px max(16px,calc((100vw - 1180px)/2));background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.07)}
+.logo img{width:116px;height:48px;object-fit:contain}.top-label{margin-left:auto;padding:7px 12px;border-radius:999px;background:#e7f2fb;color:#16436f;font-size:11px;font-weight:800}
+.wrap{width:min(1180px,100% - 32px);margin:22px auto 48px}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 28px;border-radius:22px;background:linear-gradient(120deg,#12365a,#185b91 58%,#2586c4);color:white;box-shadow:0 12px 28px rgba(22,67,111,.17)}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:.14em;color:#d7eafa}.hero h1{margin:7px 0;font-size:clamp(24px,3vw,34px);letter-spacing:-.035em}.hero p{max-width:700px;margin:0;color:#e1f0fb;font-size:13px;line-height:1.65}.hero-icon{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border:1px solid #ffffff40;border-radius:22px;background:#ffffff1c}.hero-icon svg{width:42px;height:42px;stroke:white;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:16px;margin-top:18px}.card{min-width:0;border:1px solid #dce5ed;border-radius:18px;background:white;box-shadow:0 2px 10px rgba(20,55,85,.055)}.card-head{padding:17px 19px;border-bottom:1px solid #edf1f5}.card-head h2{margin:0;color:#12365a;font-size:16px;font-weight:800}.card-head p{margin:5px 0 0;color:#647789;font-size:12px;line-height:1.5}.card-body{padding:18px 19px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field.full{grid-column:1/-1}.field label{display:block;margin-bottom:6px;color:#42576a;font-size:11px;font-weight:750}.field input,.field select,.field textarea{width:100%;min-height:42px;border:1px solid #cbd7e1;border-radius:10px;padding:10px 11px;background:#fff;color:#172b3d;font:inherit;font-size:13px}.field textarea{min-height:82px;resize:vertical}.hint{margin-top:5px;color:#8293a2;font-size:10px;line-height:1.45}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:1px solid #185b91;border-radius:10px;background:#185b91;color:white;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}.btn.secondary{border-color:#dce5ed;background:white;color:#16436f}.result-empty{display:grid;min-height:250px;place-items:center;padding:24px;text-align:center;color:#8293a2}.result-empty svg{width:42px;height:42px;margin-bottom:10px;stroke:#8aa8bf;fill:none;stroke-width:1.5}.result-empty strong{display:block;margin-bottom:5px;color:#42576a;font-size:13px}.result-empty p{max-width:290px;margin:0;font-size:11px;line-height:1.6}
+.result{display:none}.result.show{display:block}.metric{padding:15px;border-radius:14px;background:#eff6fb}.metric small{display:block;color:#647789;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.metric strong{display:block;margin-top:5px;color:#a16207;font-size:30px;letter-spacing:-.03em}.result-note{margin-top:12px;padding:12px;border:1px solid #f1d8a8;border-radius:12px;background:#fff8e8;color:#805b18;font-size:11px;line-height:1.6}.result h3{margin:16px 0 8px;color:#12365a;font-size:13px}.result ul{margin:0;padding-left:18px;color:#42576a;font-size:12px;line-height:1.8}
+.status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#fff4d9;color:#93631a;font-size:10px;font-weight:800}.notice{margin-top:16px;padding:13px 15px;border:1px solid #cfe5f5;border-radius:13px;background:#eff7fd;color:#28516d;font-size:11px;line-height:1.65}.notice b{color:#173f5b}
+@media(max-width:760px){.wrap{width:calc(100% - 24px);margin-top:14px}.hero{padding:20px;border-radius:18px}.hero-icon{width:54px;height:54px;flex-basis:54px;border-radius:16px}.hero-icon svg{width:31px;height:31px}.grid{grid-template-columns:1fr;gap:12px}.card-body{padding:15px}.card-head{padding:15px}.fields{gap:11px}}
+@media(max-width:430px){.hero-icon{display:none}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.topbar{padding:8px 12px}.logo img{width:100px;height:42px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="index.html" aria-label="Kembali ke SIPOP"><img src="assets/sipop-logo.svg?v=2" alt="Logo SIPOP"></a>
+  <span class="top-label">AI FAULT LOCATION</span>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div><div class="eyebrow">SIPOP · INTELLIGENCE NETWORK</div><h1>AI Fault Location</h1><p>Analisis awal perkiraan lokasi gangguan FO berdasarkan hasil ukur OTDR, histori titik GH/JB/MH, dan resume pekerjaan terakhir. Sistem akan mempertimbangkan kemungkinan perubahan atau relokasi jalur.</p></div>
+    <div class="hero-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="m30.5 30.5 10 10M21 14v14M14 21h14M35 7v8M31 11h8"/></svg></div>
+  </section>
+  <div class="grid">
+    <section class="card">
+      <div class="card-head"><h2>Input analisis gangguan</h2><p>Masukkan referensi lokasi dan data pengukuran terbaru.</p></div>
+      <div class="card-body">
+        <form id="faultForm">
+          <div class="fields">
+            <div class="field"><label for="sourceName">Titik awal pengukuran (GH/ODC)</label><input id="sourceName" required placeholder="Contoh: GH B145"></div>
+            <div class="field"><label for="cableType">Jenis / identitas kabel</label><input id="cableType" placeholder="Contoh: Voksel 8T/48C"></div>
+            <div class="field"><label for="historyDistance">Panjang berdasarkan history (meter)</label><input id="historyDistance" type="number" min="1" step="1" required placeholder="1900"></div>
+            <div class="field"><label for="otdrDistance">Hasil ukur OTDR saat ini (meter)</label><input id="otdrDistance" type="number" min="1" step="1" required placeholder="1730"></div>
+            <div class="field"><label for="measurementDirection">Arah pengukuran</label><select id="measurementDirection"><option value="Dari GH/ODC menuju jalur">Dari GH/ODC menuju jalur</option><option value="Dari sisi seberang menuju GH/ODC">Dari sisi seberang menuju GH/ODC</option><option value="Belum diketahui">Belum diketahui</option></select></div>
+            <div class="field"><label for="historyDate">Tanggal history / pekerjaan terakhir</label><input id="historyDate" type="date"></div>
+            <div class="field full"><label for="lastWork">Resume pekerjaan terakhir / perubahan jalur</label><textarea id="lastWork" placeholder="Tuliskan relokasi, manuver, JB/MH, penarikan kabel, atau informasi pekerjaan terakhir."></textarea></div>
+            <div class="field full"><label for="referenceObjects">Objek referensi dan koordinat (opsional)</label><textarea id="referenceObjects" placeholder="Contoh: JB Temporer -6.134354, 106.792941&#10;JB Baru TJPJ20607 -6.134371, 106.792794"></textarea><div class="hint">Masukkan objek dari laporan history. Koordinat dipakai sebagai referensi, bukan bukti jalur kabel aktual.</div></div>
+          </div>
+          <div class="actions"><button class="btn" type="submit">Hitung selisih pengukuran</button><button class="btn secondary" type="reset" id="resetBtn">Reset</button></div>
+        </form>
+      </div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h2>Hasil analisis awal</h2><p>Ringkasan perbandingan pengukuran, bukan penetapan titik putus.</p></div>
+      <div class="card-body">
+        <div id="emptyState" class="result-empty"><div><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="m30.5 30.5 10 10M21 14v14M14 21h14"/></svg><strong>Belum ada data analisis</strong><p>Isi panjang history dan hasil ukur OTDR untuk melihat selisih pengukuran serta catatan pemeriksaan awal.</p></div></div>
+        <div id="result" class="result" aria-live="polite">
+          <span class="status">ANALISIS AWAL · BELUM TERVERIFIKASI</span>
+          <div class="metric" style="margin-top:12px"><small>Selisih history dan hasil ukur</small><strong id="deltaValue">—</strong><small id="distanceSummary"></small></div>
+          <h3>Catatan pemeriksaan</h3>
+          <ul><li id="directionText"></li><li>Gunakan urutan objek dan resume pekerjaan terakhir untuk menyusun kandidat segmen pemeriksaan.</li><li>Verifikasi kondisi jalur aktual di lapangan; histori koordinat tidak otomatis menunjukkan lintasan kabel saat ini.</li></ul>
+          <div class="result-note">Selisih panjang OTDR tidak dapat langsung diubah menjadi koordinat geografis. Prediksi titik putus membutuhkan pencocokan histori objek, urutan pekerjaan, perubahan jalur, dan bukti lapangan.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <aside class="notice"><b>Status pengembangan:</b> Tahap 1 menyediakan menu dan formulir input analisis awal. Pembacaan histori Supabase, pencocokan resume pekerjaan, pemetaan kandidat titik, dan rekomendasi AI akan diintegrasikan pada tahap berikutnya setelah struktur data dan sumber histori divalidasi. Tidak ada data operasional yang diubah oleh halaman ini.</aside>
+</main>
+<script>
+(function(){
+  const form=document.getElementById('faultForm');
+  const result=document.getElementById('result');
+  const empty=document.getElementById('emptyState');
+  form.addEventListener('submit',function(event){
+    event.preventDefault();
+    const history=Number(document.getElementById('historyDistance').value);
+    const current=Number(document.getElementById('otdrDistance').value);
+    if(!Number.isFinite(history)||!Number.isFinite(current)||history<=0||current<=0){return;}
+    const delta=Math.abs(history-current);
+    document.getElementById('deltaValue').textContent=delta.toLocaleString('id-ID')+' m';
+    document.getElementById('distanceSummary').textContent='History '+history.toLocaleString('id-ID')+' m · OTDR '+current.toLocaleString('id-ID')+' m';
+    const direction=document.getElementById('measurementDirection').value;
+    document.getElementById('directionText').textContent='Arah ukur: '+direction+'. Selisih ini adalah jarak optik, bukan jarak lurus di peta.';
+    empty.style.display='none';result.classList.add('show');
+  });
+  form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';});
+})();
+</script>
+</body>
+</html>
