@@ -80,6 +80,7 @@
     <div class="card-head"><h2>Histori jaringan & objek berkoordinat</h2><p>Referensi dari Master Lokasi, laporan Gangguan FOC, Report Harian, dan as-built PM UGC. Semua data hanya dibaca.</p></div>
     <div class="card-body">
       <div id="dataStatus" class="data-status">Memeriksa sesi SIPOP dan menyiapkan koneksi data…</div>
+      <div class="field" style="margin-bottom:12px"><label for="historyQuery">Kata kunci histori (opsional)</label><input id="historyQuery" placeholder="Cari kode JB/MH, nomor insiden, project, atau nama lokasi"><div class="hint">Gunakan kata kunci yang muncul di laporan lama. Jika kosong, sistem memakai kode GH/ODC yang dipilih.</div></div>
       <div class="actions" style="margin-top:0;margin-bottom:12px"><button type="button" class="btn" id="loadHistoryBtn">Muat histori terkait</button><span class="hint" id="historyCount"></span></div>
       <div id="historyList" class="history-list"><div class="result-empty" style="min-height:110px"><p>Masukkan titik awal GH/ODC, lalu muat histori untuk mencari laporan dan objek jaringan terkait.</p></div></div>
       <h3 style="margin:18px 0 9px;color:#12365a;font-size:13px">Peta referensi objek</h3>
@@ -130,7 +131,7 @@
   }catch(e){setStatus(e.message||'Koneksi data gagal.',true);}
  }
  function relatedItems(){
-  const q=$('sourceName').value.trim().toLowerCase();
+  const q=($('historyQuery').value.trim()||$('sourceName').value.trim()).toLowerCase();
   const text=x=>[x.kode_site,x.nama_lokasi,x.kode_item,x.lokasi,x.nama_project,x.jalur_lama,x.jalur_baru,x.jalur_asbuilt,x.keterangan].filter(Boolean).join(' ').toLowerCase();
   const obj=[...asbuilt,...survey].filter(x=>!q||text(x).includes(q));
   const focRows=foc.filter(x=>!q||[x.pop_code,x.pop_name,x.fault_location,x.work_summary,x.follow_up,x.incident_no].filter(Boolean).join(' ').toLowerCase().includes(q));
@@ -150,7 +151,7 @@
  }
  function loadHistory(){
   if(!sb||!master.length){setStatus('Data belum siap atau sesi belum valid.',true);return;}
-  const q=$('sourceName').value.trim().toLowerCase();if(!q){$('historyList').innerHTML='<div class="history-item">Pilih atau ketik kode GH/ODC terlebih dahulu.</div>';return;}
+  const q=($('historyQuery').value.trim()||$('sourceName').value.trim()).toLowerCase();if(!q){$('historyList').innerHTML='<div class="history-item">Pilih atau ketik kode GH/ODC terlebih dahulu.</div>';return;}
   const {obj,focRows,harianRows,reports}=relatedItems();
   const cards=[];
   const masterHits=master.filter(x=>[x.kode_site,x.nama_lokasi].filter(Boolean).join(' ').toLowerCase().includes(q)).slice(0,25);
@@ -171,7 +172,7 @@
   coordPins.forEach(x=>cards.push(itemCard('Koordinat dari resume · '+x.kode_item,x.lokasi,Number(x.latitude).toFixed(6)+', '+Number(x.longitude).toFixed(6),'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>')));
   $('historyCount').textContent=cards.length+' referensi ditemukan';
   $('historyList').innerHTML=cards.length?cards.join(''):'<div class="history-item">Belum ditemukan histori yang cocok dengan kata kunci ini. Coba nama project, kode JB/MH, atau nama lokasi.</div>';
-  const pins=[...masterHits.filter(validCoord),...obj.filter(validCoord),...coordPins];
+  const startCode=$('sourceName').value.trim().toLowerCase();const startPoint=master.find(x=>String(x.kode_site||'').toLowerCase()===startCode);\n  const pins=[...(startPoint&&validCoord(startPoint)?[startPoint]:[]),...masterHits.filter(validCoord),...obj.filter(validCoord),...coordPins];
   drawPins(pins);
  }
  form.addEventListener('submit',function(event){
@@ -190,7 +191,7 @@
  });
  form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';});
  $('loadHistoryBtn').addEventListener('click',loadHistory);
- $('sourceName').addEventListener('change',loadHistory);
+ $('sourceName').addEventListener('change',loadHistory);\n $('historyQuery').addEventListener('change',loadHistory);
  connect();
 })();
 </script>
