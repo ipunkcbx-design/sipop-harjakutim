@@ -117,8 +117,8 @@
    const results=await Promise.all([
     sb.from('master_lokasi').select('id,jenis_lokasi,kode_site,nama_lokasi,latitude,longitude,status_koordinat').order('kode_site').limit(1500),
     sb.from('trx_pm_ugc_reports').select('id,nama_project,tanggal_pelaksanaan,jalur_lama,jalur_baru,jalur_asbuilt,status_project').order('tanggal_pelaksanaan',{ascending:false}).limit(100),
-    sb.from('trx_pm_ugc_asbuilt_items').select('id,report_id,urutan,jenis_item,kode_item,lokasi,latitude,longitude,kondisi_akhir,status_verifikasi,keterangan').order('created_at',{ascending:false}).limit(500),
-    sb.from('trx_pm_ugc_survey_items').select('id,report_id,urutan,jenis_item,kode_item,lokasi,latitude,longitude,status,keterangan').order('created_at',{ascending:false}).limit(500),
+    sb.from('trx_pm_ugc_asbuilt_items').select('id,report_id,urutan,jenis_item,kode_item,lokasi,latitude,longitude,panjang_kabel_m,kondisi_akhir,status_verifikasi,keterangan').order('created_at',{ascending:false}).limit(500),
+    sb.from('trx_pm_ugc_survey_items').select('id,report_id,urutan,jenis_item,kode_item,lokasi,latitude,longitude,panjang_kabel_m,status,keterangan').order('created_at',{ascending:false}).limit(500),
     sb.from('trx_gangguan_foc').select('id,incident_no,reported_at,pop_code,pop_name,fault_type,fault_location,before_otdr_rx,before_otdr_tx,work_summary,follow_up,created_at').order('created_at',{ascending:false}).limit(100),
     sb.from('trx_report_harian').select('id,tanggal_pelaksanaan,kategori,lokasi_pop,troubleshooting_awal,resume_pekerjaan,action_tindak_lanjut,status_akhir').eq('kategori','Gangguan FOC').order('tanggal_pelaksanaan',{ascending:false}).limit(100)
    ]);
@@ -126,7 +126,7 @@
    results.forEach((r,i)=>{if(r.error)throw new Error(labels[i]+': '+r.error.message);});
    [master,ugcReports,asbuilt,survey,foc,harian]=results.map(r=>r.data||[]);
    $('ghOptions').innerHTML=master.filter(x=>x.kode_site).map(x=>'<option value="'+esc(x.kode_site)+'">'+esc(x.jenis_lokasi+' · '+(x.nama_lokasi||''))+'</option>').join('');
-   setStatus('Data siap: '+master.length+' titik Master Lokasi, '+foc.length+' laporan FOC, '+harian.length+' Report Harian FOC, '+(asbuilt.length+survey.length)+' objek PM UGC. Data hanya dibaca.');
+   const missingCableLength=asbuilt.filter(x=>x.panjang_kabel_m===null||x.panjang_kabel_m===undefined).length;const unverifiedAsbuilt=asbuilt.filter(x=>String(x.status_verifikasi||'').toLowerCase()!=='terverifikasi').length;\n   setStatus('Data siap: '+master.length+' titik Master Lokasi, '+foc.length+' laporan FOC, '+harian.length+' Report Harian FOC, '+(asbuilt.length+survey.length)+' objek PM UGC. Kualitas as-built: '+unverifiedAsbuilt+' belum terverifikasi; '+missingCableLength+' belum memiliki panjang segmen. Data hanya dibaca.');
    initMap();
   }catch(e){setStatus(e.message||'Koneksi data gagal.',true);}
  }
@@ -156,7 +156,7 @@
   const cards=[];
   const masterHits=master.filter(x=>[x.kode_site,x.nama_lokasi].filter(Boolean).join(' ').toLowerCase().includes(q)).slice(0,25);
   masterHits.forEach(x=>cards.push(itemCard((x.jenis_lokasi||'Lokasi')+' · '+(x.kode_site||'-'),x.nama_lokasi||'Nama lokasi belum tersedia','Status koordinat: '+(x.status_koordinat||'Tidak diketahui'),validCoord(x)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>':'Koordinat belum tersedia')));
-  obj.slice(0,40).forEach(x=>{const r=ugcReports.find(y=>y.id===x.report_id);cards.push(itemCard((x.jenis_item||'Objek')+' · '+(x.kode_item||'Tanpa kode'),x.lokasi||'',(r?.nama_project||'Project UGC')+' · '+(x.keterangan||x.kondisi_akhir||x.status||'') ,validCoord(x)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>':'Koordinat belum tersedia'));});
+  obj.slice(0,40).forEach(x=>{const r=ugcReports.find(y=>y.id===x.report_id);cards.push(itemCard((x.jenis_item||'Objek')+' · '+(x.kode_item||'Tanpa kode'),x.lokasi||'',(r?.nama_project||'Project UGC')+' · Status: '+(x.status_verifikasi||x.status||'Tidak diketahui')+' · Panjang segmen: '+(x.panjang_kabel_m??'belum tersedia')+' m · '+(x.keterangan||x.kondisi_akhir||''),validCoord(x)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+x.latitude+','+x.longitude+'">Buka Google Maps</a>':'Koordinat belum tersedia'));});
   reports.slice(0,15).forEach(x=>cards.push(itemCard('Project UGC · '+x.nama_project,x.tanggal_pelaksanaan||'', 'Jalur lama: '+(x.jalur_lama||'-')+' | Jalur baru: '+(x.jalur_baru||'-')+' | As-built: '+(x.jalur_asbuilt||'-'))));
   const coordPins=[];
   focRows.slice(0,20).forEach(x=>{
