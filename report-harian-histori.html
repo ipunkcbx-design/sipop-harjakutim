@@ -17,6 +17,23 @@ const $=id=>document.getElementById(id),esc=v=>String(v??'—').replace(/[&<>"']
 const norm=s=>String(s??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const dateOnly=v=>{if(!v)return '';if(/^\d{4}-\d{2}-\d{2}$/.test(String(v)))return String(v);const d=new Date(v);return isNaN(d)?'':new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)};
 let allRows=[],semester=1;
+function formatPeople(value){
+ if(value===null||value===undefined||value==='')return '—';
+ const nameKeys=['nama','name','display_name','full_name','nama_teknisi','technician_name','pelaksana','teknisi','label','title'];
+ const one=v=>{
+  if(v===null||v===undefined)return '';
+  if(typeof v==='string'||typeof v==='number')return String(v).trim();
+  if(Array.isArray(v))return v.map(one).filter(Boolean).join(', ');
+  if(typeof v==='object'){
+   for(const k of nameKeys){if(v[k]!==undefined&&v[k]!==null&&String(v[k]).trim())return one(v[k]);}
+   const candidates=Object.entries(v).filter(([k,x])=>typeof x==='string'&&x.trim()&&!/(^id$|_id$|email|phone|created|updated|uuid|token)/i.test(k));
+   if(candidates.length)return candidates.map(([,x])=>x.trim()).join(' ');
+   return '';
+  }
+  return '';
+ };
+ return one(value)||'Nama pelaksana tidak tersedia';
+}
 const detailLabels={id:'ID Laporan',no_wo:'No. WO',incident_no:'No. Insiden',insiden_no:'No. Insiden',report_code:'Kode Laporan',tanggal_pelaksanaan:'Tanggal Pelaksanaan',reported_at:'Waktu Laporan',nama_pop:'Nama POP',kode_pop:'Kode POP',pop_name:'Nama POP',pop_code:'Kode POP',nama_pelaksana:'Pelaksana',pelaksana:'Pelaksana',technician_name:'Teknisi',technicians:'Teknisi',status_pm:'Status PM',status_akhir:'Status Akhir',work_status:'Status Pekerjaan',status_pekerjaan:'Status Pekerjaan',deskripsi_pekerjaan:'Deskripsi Pekerjaan',lokasi_pop:'Lokasi POP',fault_location:'Lokasi Gangguan',fault_type:'Jenis Gangguan',hostname:'Hostname',device_type:'Perangkat',kategori:'Kategori',kategori_improvement:'Kategori Improvement',keterangan:'Keterangan',kesimpulan:'Kesimpulan',created_at:'Dibuat Pada',updated_at:'Diperbarui Pada'};
 function openRowDetail(i){const r=allRows[i];if(!r)return;const data=r.rawData||{};const entries=Object.entries(data).filter(([k,v])=>v!==null&&v!==''&&typeof v!=='object'&&!/password|token|secret|payload|photo|image|base64/i.test(k));const rows=[['Tanggal pekerjaan',r.work_date],['Kategori',r.category],['Nomor referensi',r.ref_no],['Pelaksana',r.employee],['Status',r.status],...entries.map(([k,v])=>[detailLabels[k]||k.replace(/_/g,' ').replace(/\\b\\w/g,m=>m.toUpperCase()),String(v)])];$('detailBody').innerHTML=rows.map(([k,v])=>'<div class="detail-key">'+esc(k)+'</div><div>'+esc(v)+'</div>').join('');$('detailTitle').textContent=r.category+' · '+(r.ref_no||r.pop||'Detail pekerjaan');$('detailModal').classList.add('open')}
 function closeRowDetail(){$('detailModal').classList.remove('open')}
@@ -34,17 +51,17 @@ const specs=[
 ];
 const fetched=await Promise.all(specs.map(async s=>{const {data,error}=await sb.from(s[0]).select(s[1]).limit(1000);if(error)throw new Error(s[0]+': '+error.message);return data||[]}));
 const [archive,bb,pmhist,foc,fot,imp,daily]=fetched;
-archive.forEach(x=>add({work_date:dateOnly(x.work_date),ref_no:x.incident_no,description:x.work_description,category:x.category||'Arsip pekerjaan',employee:x.employee_name,status:x.status,pdf:x.report_pdf_url,source:'ARSIP SEMESTER',rawData:x}));
+archive.forEach(x=>add({work_date:dateOnly(x.work_date),ref_no:x.incident_no,description:x.work_description,category:x.category||'Arsip pekerjaan',employee:formatPeople(x.employee_name),status:x.status,pdf:x.report_pdf_url,source:'ARSIP SEMESTER',rawData:x}));
 // PM ISP Form BB + arsip histori: reconcile exact WO first, then POP + same execution date.
 const pmRows=[];
-bb.forEach(x=>pmRows.push({work_date:dateOnly(x.tanggal_pelaksanaan),ref_no:x.no_wo,description:'PM ISP · '+(x.nama_pop||x.kode_pop||'POP tidak tercantum'),category:'PM ISP',employee:x.nama_pelaksana,status:x.status_pm,pdf:null,source:'SIPOP · FORM BB',pop:x.kode_pop||x.nama_pop,rawData:x}));
+bb.forEach(x=>pmRows.push({work_date:dateOnly(x.tanggal_pelaksanaan),ref_no:x.no_wo,description:'PM ISP · '+(x.nama_pop||x.kode_pop||'POP tidak tercantum'),category:'PM ISP',employee:formatPeople(x.nama_pelaksana),status:x.status_pm,pdf:null,source:'SIPOP · FORM BB',pop:x.kode_pop||x.nama_pop,rawData:x}));
 let pmArchiveOnly=0,pmMatched=0;
 pmhist.forEach(x=>{const d=dateOnly(x.real_pm);if(!d)return;const k=norm(x.wp),pop=norm(x.kode_pop||x.nama_pop);let idx=pmRows.findIndex(y=>k&&norm(y.ref_no)===k);if(idx<0)idx=pmRows.findIndex(y=>y.work_date===d&&pop&&norm(y.pop)===pop);if(idx>=0){pmRows[idx].source='SIPOP + ARSIP PM';pmRows[idx].pdf=pmRows[idx].pdf||x.link_laporan_pm;pmMatched++}else{const archiveIdx=archive.findIndex(y=>{const sameRef=k&&norm(y.incident_no)===k;const sameDate=y.work_date===d;const popMatch=pop&&(norm(y.work_description).includes(pop)||norm(y.incident_no)===pop);return sameRef||(sameDate&&popMatch)});if(archiveIdx>=0){archive[archiveIdx].source='ARSIP SEMESTER + ARSIP PM';archive[archiveIdx].pdf=archive[archiveIdx].pdf||x.link_laporan_pm;archive[archiveIdx].category=archive[archiveIdx].category||'PM ISP';pmMatched++}else{pmRows.push({work_date:d,ref_no:x.wp,description:'PM ISP · '+(x.nama_pop||x.kode_pop||'POP tidak tercantum'),category:'PM ISP',employee:null,status:x.status_pm,pdf:x.link_laporan_pm,source:'ARSIP PM 2026',pop:x.kode_pop||x.nama_pop,rawData:x});pmArchiveOnly++}}});
 pmRows.forEach(add);
-foc.forEach(x=>add({work_date:dateOnly(x.reported_at),ref_no:x.incident_no,description:'Gangguan FOC · '+(x.pop_name||x.pop_code||'')+' · '+(x.fault_location||x.fault_type||''),category:'Gangguan FOC',employee:x.technicians,status:x.work_status,pdf:null,source:'SIPOP FOC',rawData:x}));
-fot.forEach(x=>add({work_date:dateOnly(x.reported_at),ref_no:x.incident_no,description:'Gangguan FOT · '+(x.pop_name||'')+' · '+(x.hostname||x.device_type||''),category:'Gangguan FOT',employee:x.technician_name,status:x.work_status,pdf:null,source:'SIPOP FOT',rawData:x}));
-imp.forEach(x=>add({work_date:dateOnly(x.tanggal_pelaksanaan),ref_no:x.no_wo||x.report_code,description:'Improvement ISP · '+(x.nama_pop||x.kode_pop||'')+' · '+(x.kategori_improvement||''),category:'Improvement ISP',employee:x.pelaksana,status:x.status_akhir,pdf:null,source:'SIPOP IMPROVEMENT',rawData:x}));
-daily.forEach(x=>{const c=String(x.kategori||'').toLowerCase();if(!c.includes('migrasi'))return;add({work_date:dateOnly(x.tanggal_pelaksanaan),ref_no:x.insiden_no,description:x.deskripsi_pekerjaan||x.lokasi_pop,category:'Migrasi',employee:x.pelaksana,status:x.status_pekerjaan,pdf:x.link_laporan_pdf,source:'SIPOP REPORT HARIAN',rawData:x})});
+foc.forEach(x=>add({work_date:dateOnly(x.reported_at),ref_no:x.incident_no,description:'Gangguan FOC · '+(x.pop_name||x.pop_code||'')+' · '+(x.fault_location||x.fault_type||''),category:'Gangguan FOC',employee:formatPeople(x.technicians),status:x.work_status,pdf:null,source:'SIPOP FOC',rawData:x}));
+fot.forEach(x=>add({work_date:dateOnly(x.reported_at),ref_no:x.incident_no,description:'Gangguan FOT · '+(x.pop_name||'')+' · '+(x.hostname||x.device_type||''),category:'Gangguan FOT',employee:formatPeople(x.technician_name),status:x.work_status,pdf:null,source:'SIPOP FOT',rawData:x}));
+imp.forEach(x=>add({work_date:dateOnly(x.tanggal_pelaksanaan),ref_no:x.no_wo||x.report_code,description:'Improvement ISP · '+(x.nama_pop||x.kode_pop||'')+' · '+(x.kategori_improvement||''),category:'Improvement ISP',employee:formatPeople(x.pelaksana),status:x.status_akhir,pdf:null,source:'SIPOP IMPROVEMENT',rawData:x}));
+daily.forEach(x=>{const c=String(x.kategori||'').toLowerCase();if(!c.includes('migrasi'))return;add({work_date:dateOnly(x.tanggal_pelaksanaan),ref_no:x.insiden_no,description:x.deskripsi_pekerjaan||x.lokasi_pop,category:'Migrasi',employee:formatPeople(x.pelaksana),status:x.status_pekerjaan,pdf:x.link_laporan_pdf,source:'SIPOP REPORT HARIAN',rawData:x})});
 $('summary').textContent='Sumber dibaca: '+archive.length+' arsip pekerjaan • '+bb.length+' Form BB • '+pmhist.length+' histori PM 2026 ('+pmMatched+' terindikasi cocok dengan Form BB; '+pmArchiveOnly+' histori PM tambahan) • '+foc.length+' FOC • '+fot.length+' FOT • '+imp.length+' Improvement • '+daily.length+' Report Harian (kategori Migrasi difilter). Data hanya dibaca.';
 const groups=[['Arsip pekerjaan',archive.length],['PM ISP Form BB',bb.length],['Histori PM 2026',pmhist.length],['FOC',foc.length],['FOT',fot.length],['Improvement',imp.length],['Report Harian',daily.length]];$('sourceCounts').innerHTML=groups.map(x=>'<span>'+esc(x[0])+': <b>'+x[1]+'</b></span>').join('');
 const cats=[...new Set(allRows.map(x=>x.category).filter(Boolean))].sort();$('category').innerHTML='<option value="">Semua kategori</option>'+cats.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');const srcs=[...new Set(allRows.map(x=>x.source).filter(Boolean))].sort();$('source').innerHTML='<option value="">Semua sumber</option>'+srcs.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');const employees=[...new Set(allRows.map(x=>x.employee).filter(x=>x&&String(x).trim()))].sort();$('employee').innerHTML='<option value="">Semua pelaksana</option>'+employees.map(x=>'<option value="'+esc(x)+'">'+esc(x)+'</option>').join('');
