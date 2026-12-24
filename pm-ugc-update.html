@@ -281,13 +281,13 @@ $('saveUpdate').onclick=async()=>{
  const btn=$('saveUpdate');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
   const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary};
-  const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:$('whatsappText').value,created_by_email:(user.email||'').toLowerCase()};
+  const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:$('whatsappText').value};
   let saved;
   if(editUpdateId){
    const result=await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId).select('id').single();
    if(result.error)throw result.error;saved=result.data;
   }else{
-   const result=await sb.from('trx_pm_ugc_daily_updates').insert(row).select('id').single();
+   const result=await sb.from('trx_pm_ugc_daily_updates').insert({...row,created_by_email:(user.email||'').toLowerCase()}).select('id').single();
    if(result.error)throw result.error;saved=result.data;
   }
   const updateId=saved.id;
