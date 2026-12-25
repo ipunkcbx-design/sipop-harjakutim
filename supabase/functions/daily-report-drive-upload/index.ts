@@ -72,7 +72,15 @@ Deno.serve(async (req: Request) => {
       pdf_file_name:drive.file_name || filename, pdf_generated_at:new Date().toISOString()
     }).eq("id",reportId);
     if (updateError) return reply({ error:"PDF sudah tersimpan di Drive, tetapi metadata SIPOP gagal diperbarui. Hubungi Admin.", drive_url:drive.web_view_link, partial:true }, 500);
-    return reply({ ok:true, file_name:drive.file_name || filename, pdf_drive_url:drive.web_view_link, folder_path:drive.folder_path });
+    return reply({
+      ok:true,
+      duplicate:drive.duplicate===true,
+      uploaded:drive.uploaded===true,
+      message:drive.message || (drive.duplicate ? "File dengan nama yang sama sudah ada. Upload baru dilewati." : "PDF berhasil diarsipkan."),
+      file_name:drive.file_name || filename,
+      pdf_drive_url:drive.web_view_link,
+      folder_path:drive.folder_path
+    });
   } catch (error) {
     console.error("daily-report-drive-upload:", error);
     return reply({ error: String((error as Error)?.message || error || "Internal error") }, 500);
