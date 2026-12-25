@@ -2689,6 +2689,11 @@
 }
 @media(min-width:640px){#view-harian #harianMobileCards{display:none!important}}
 </style>
+<style id="sipop-view-visibility-fix">
+  /* Top-level main sections are separate pages. Keep hidden authoritative
+     over page-specific #view-* display rules. */
+  #appShell main > section.hidden { display: none !important; }
+</style>
 </head>
 <body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
