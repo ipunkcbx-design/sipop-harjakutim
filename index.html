@@ -4478,19 +4478,21 @@ WHERE tanggal_open IS NULL;</pre>
       tabAdmin.className = role === 'admin' ? activeClass : idleClass;
 
       if (role === 'user') {
-        hint.innerHTML = 'Akses <strong>NOC / Viewer</strong>: login menggunakan username dan kata sandi NOC.';
-        if (loginForm) loginForm.classList.remove('hidden');
-        if (googlePanel) googlePanel.classList.add('hidden');
-        const btn = document.getElementById('loginSubmitBtn');
-        if (btn) btn.textContent = 'Masuk sebagai NOC / Viewer';
-        document.getElementById('loginUsername').required = true;
-        document.getElementById('loginPassword').required = true;
+        hint.innerHTML = 'Akses <strong>NOC / Viewer</strong>: gunakan akun Google yang sudah didaftarkan Admin dengan role NOC agar dapat membaca data live secara aman.';
+        if (loginForm) loginForm.classList.add('hidden');
+        if (googlePanel) googlePanel.classList.remove('hidden');
+        const googleButton = googlePanel?.querySelector('button');
+        if (googleButton) googleButton.innerHTML = '<span>Masuk dengan Google NOC</span>';
+        document.getElementById('loginUsername').required = false;
+        document.getElementById('loginPassword').required = false;
       } else {
         hint.innerHTML = role === 'technician'
           ? 'Akses <strong>Teknisi</strong>: masuk menggunakan akun Google Teknisi yang sudah terdaftar.'
           : 'Akses <strong>Admin ISP</strong>: masuk menggunakan akun Google Admin yang sudah terdaftar.';
         if (loginForm) loginForm.classList.add('hidden');
         if (googlePanel) googlePanel.classList.remove('hidden');
+        const googleButton = googlePanel?.querySelector('button');
+        if (googleButton) googleButton.innerHTML = '<span>Masuk dengan Google</span>';
         document.getElementById('loginUsername').required = false;
         document.getElementById('loginPassword').required = false;
       }
@@ -4540,7 +4542,7 @@ WHERE tanggal_open IS NULL;</pre>
           errBox.textContent = 'Login Google gagal: ' + (err?.message || 'Periksa konfigurasi Google OAuth Supabase.');
           errBox.classList.remove('hidden');
         }
-        if (button) { button.disabled = false; button.innerHTML = '<span>Masuk dengan Google</span>'; }
+        if (button) { button.disabled = false; button.innerHTML = appState.selectedLoginRole === 'user' ? '<span>Masuk dengan Google NOC</span>' : '<span>Masuk dengan Google</span>'; }
         console.error('SIPOP Google OAuth:', err);
       }
     }
@@ -4563,7 +4565,7 @@ WHERE tanggal_open IS NULL;</pre>
         .eq('is_active', true)
         .maybeSingle();
       const role = String(access?.role || '').toLowerCase();
-      if (accessError || !access || !['admin','technician'].includes(role)) {
+      if (accessError || !access || !['admin','technician','noc'].includes(role)) {
         await sb.auth.signOut();
         appState.authSession = null;
         localStorage.removeItem('sipop_auth_session_v5');
@@ -4572,7 +4574,8 @@ WHERE tanggal_open IS NULL;</pre>
         return false;
       }
       const displayName = access.display_name || email;
-      const googleSession = { username: email, displayName: (role === 'admin' ? 'Admin ISP • ' : 'Teknisi • ') + displayName, role, authProvider: 'google', userId: session.user.id };
+      const roleLabel = role === 'admin' ? 'Admin ISP' : role === 'technician' ? 'Teknisi' : 'NOC / Viewer';
+      const googleSession = { username: email, displayName: roleLabel + ' • ' + displayName, role, authProvider: 'google', userId: session.user.id };
       appState.supabaseClient = sb;
       completeLogin(googleSession);
       return true;
@@ -4614,7 +4617,7 @@ WHERE tanggal_open IS NULL;</pre>
       const sidebarProfileName = document.getElementById('sidebarProfileName');
       const sidebarProfileMeta = document.getElementById('sidebarProfileMeta');
       if (sidebarProfileName) sidebarProfileName.textContent = String(session.displayName || 'Pengguna SIPOP').split('•').pop().trim() || 'Pengguna SIPOP';
-      if (sidebarProfileMeta) sidebarProfileMeta.textContent = (session.role === 'admin' ? 'Admin SIPOP' : session.role === 'technician' ? 'Teknisi SIPOP' : 'User SIPOP') + ' • HARJAKUTIM';
+      if (sidebarProfileMeta) sidebarProfileMeta.textContent = (session.role === 'admin' ? 'Admin SIPOP' : session.role === 'technician' ? 'Teknisi SIPOP' : session.role === 'noc' ? 'NOC Viewer' : 'User SIPOP') + ' • HARJAKUTIM';
       const harianCreateBtn = document.getElementById('harianCreateBtn');
       if (harianCreateBtn) harianCreateBtn.classList.toggle('hidden', !['admin', 'technician'].includes(session.role));
 
@@ -4627,7 +4630,7 @@ WHERE tanggal_open IS NULL;</pre>
         adminMenu.classList.add('hidden');
         sidebarCta.classList.add('hidden');
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200/80';
-        label.textContent = session.role === 'technician' ? 'Teknisi' : 'User / Viewer';
+        label.textContent = session.role === 'technician' ? 'Teknisi' : session.role === 'noc' ? 'NOC / Viewer' : 'User / Viewer';
       }
     }
 
