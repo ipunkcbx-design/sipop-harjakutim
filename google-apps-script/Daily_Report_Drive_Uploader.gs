@@ -28,9 +28,21 @@ function doPost(e) {
     const yearFolder = getOrCreateFolder_(root, year);
     const monthFolder = getOrCreateFolder_(yearFolder, month);
     const typeFolder = getOrCreateFolder_(monthFolder, TYPES[type]);
-    const blob = Utilities.newBlob(bytes, 'application/pdf', filename);
-    const file = typeFolder.createFile(blob);
-    return json_({ok:true,file_id:file.getId(),file_name:file.getName(),web_view_link:file.getUrl(),folder_path:year+'/'+month+'/'+TYPES[type]});
+    // Prevent duplicate files, including near-simultaneous uploads.
+    const lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    try {
+      const existing = typeFolder.getFilesByName(filename);
+      if (existing.hasNext()) {
+        const file = existing.next();
+        return json_({ok:true,duplicate:true,uploaded:false,file_id:file.getId(),file_name:file.getName(),web_view_link:file.getUrl(),folder_path:year+'/'+month+'/'+TYPES[type],message:'File dengan nama yang sama sudah ada. Upload dilewati.'});
+      }
+      const blob = Utilities.newBlob(bytes, 'application/pdf', filename);
+      const file = typeFolder.createFile(blob);
+      return json_({ok:true,duplicate:false,uploaded:true,file_id:file.getId(),file_name:file.getName(),web_view_link:file.getUrl(),folder_path:year+'/'+month+'/'+TYPES[type]});
+    } finally {
+      lock.releaseLock();
+    }
   } catch (err) {
     return json_({ok:false,error:String(err && err.message || err)});
   }
