@@ -3279,6 +3279,8 @@
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <button id="formBbCreateReportBtn" type="button" class="hidden">＋ Buat Laporan PM</button>
+                <button id="pmBulkPdfUploadBtn" type="button" onclick="startPmPdfBulkUpload()" class="hidden inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm whitespace-nowrap">Upload PDF Belum Ada</button>
+                <span id="pmBulkPdfUploadStatus" class="hidden text-[11px] font-semibold text-slate-500"></span>
                 <span id="formBbCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">5 Laporan PM</span>
                 <a href="https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder PDF PM ISP ↗</a>
               </div>
@@ -5821,6 +5823,141 @@ WHERE tanggal_open IS NULL;</pre>
       const url=String(row.link_laporan_pm||'').trim();
       return /^https:\/\//i.test(url)&&/(drive\.google\.com|docs\.google\.com)/i.test(url);
     }
+    function isPmDrivePdfUrl(value){
+      const url=String(value||'').trim();
+      return /^https:\/\//i.test(url)&&/(drive\.google\.com|docs\.google\.com)/i.test(url);
+    }
+    function getPmFormBbPdfUrl(row){
+      if(isPmDrivePdfUrl(row?.pdf_drive_url))return String(row.pdf_drive_url).trim();
+      if(row?.ticket_id){
+        const ticket=(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(row.ticket_id));
+        if(isPmDrivePdfUrl(ticket?.link_laporan_pm))return String(ticket.link_laporan_pm).trim();
+      }
+      const reconciliation=(appState.data.pm_archive_reconciliation||[]).find(x=>Number(x.report_id)===Number(row?.id));
+      if(reconciliation?.history_id){
+        const history=(appState.data.pm_history_2026||[]).find(x=>String(x.pm_history_id)===String(reconciliation.history_id));
+        if(isPmDrivePdfUrl(history?.link_laporan_pm))return String(history.link_laporan_pm).trim();
+      }
+      return '';
+    }
+
+    let pmPdfBulkState = null;
+    function pmPdfBulkSetStatus(message){
+      const status=document.getElementById('pmBulkPdfUploadStatus');
+      if(status){status.textContent=message||'';status.classList.toggle('hidden',!message);}
+      const button=document.getElementById('pmBulkPdfUploadBtn');
+      if(button){
+        const active=!!pmPdfBulkState;
+        button.disabled=active;
+        button.textContent=active?'Mengunggah '+pmPdfBulkState.index+'/'+pmPdfBulkState.queue.length+'...':'Upload PDF Belum Ada';
+        button.classList.toggle('opacity-60',active);
+      }
+    }
+    function getPmPdfBulkCandidates(){
+      const reports=appState.data.trx_form_bb||[];
+      const ready=reports.filter(row=>row?.id&&row.tanggal_pelaksanaan&&String(row.no_wo||'').trim()&&(String(row.kode_pop||'').trim()||String(row.nama_pop||'').trim()));
+      return ready.filter(row=>!getPmFormBbPdfUrl(row)).sort((a,b)=>new Date(a.tanggal_pelaksanaan||0)-new Date(b.tanggal_pelaksanaan||0));
+    }
+    function finishPmPdfBulkUpload(message,failed=false){
+      const state=pmPdfBulkState;
+      if(!state)return;
+      if(state.timer)clearTimeout(state.timer);
+      if(state.frame){state.frame.remove();state.frame=null;}
+      pmPdfBulkState=null;
+      pmPdfBulkSetStatus(message);
+      const button=document.getElementById('pmBulkPdfUploadBtn');
+      if(button){button.disabled=false;button.classList.remove('opacity-60');}
+      if(failed)showToast('Upload PM ISP dihentikan. Periksa laporan terakhir sebelum mencoba lagi.');
+      else if(state.success)showToast(state.success+' PDF PM ISP berhasil diarsipkan ke Google Drive.');
+      renderFormBbTable();
+    }
+    function launchNextPmPdfBulkUpload(){
+      const state=pmPdfBulkState;
+      if(!state)return;
+      if(state.index>=state.queue.length){
+        finishPmPdfBulkUpload('Selesai • '+state.success+' dari '+state.queue.length+' PDF berhasil diunggah.');
+        return;
+      }
+      const row=state.queue[state.index];
+      state.activeId=String(row.id);
+      pmPdfBulkSetStatus('Mengunggah '+(state.index+1)+'/'+state.queue.length+' • WO '+(row.no_wo||row.id)+' • '+(row.kode_pop||row.nama_pop||'POP'));
+      const frame=document.createElement('iframe');
+      frame.title='Upload PDF PM ISP '+row.id;
+      frame.style.cssText='position:fixed;width:1px;height:1px;left:-30px;bottom:-30px;opacity:0;pointer-events:none;border:0';
+      frame.setAttribute('aria-hidden','true');
+      frame.src='form-bb-report.html?id='+encodeURIComponent(row.id)+'&autoupload=1&bulk=1';
+      state.frame=frame;
+      document.body.appendChild(frame);
+      state.timer=setTimeout(()=>{
+        if(pmPdfBulkState&&pmPdfBulkState.activeId===String(row.id)){
+          finishPmPdfBulkUpload('Terhenti pada WO '+(row.no_wo||row.id)+': proses melebihi batas waktu. Sudah berhasil '+state.success+'/'+state.queue.length+'.',true);
+        }
+      },240000);
+    }
+    function startPmPdfBulkUpload(){
+      if(String(appState.authSession?.role||'').toLowerCase()!=='admin'){
+        showToast('Upload arsip massal hanya dapat dijalankan oleh Admin SIPOP.');return;
+      }
+      if(pmPdfBulkState){showToast('Upload PDF PM ISP sedang berjalan.');return;}
+      const ready=getPmPdfBulkCandidates();
+      const all=appState.data.trx_form_bb||[];
+      const incomplete=all.filter(row=>row?.id&&!getPmFormBbPdfUrl(row)&&(!row.tanggal_pelaksanaan||!String(row.no_wo||'').trim()||(!String(row.kode_pop||'').trim()&&!String(row.nama_pop||'').trim()))).length;
+      if(!ready.length){showToast('Tidak ada laporan PM ISP yang siap diunggah.');return;}
+      const already=all.length-ready.length-incomplete;
+      const message='Akan dibuat dan diunggah '+ready.length+' PDF PM ISP satu per satu ke Google Drive. '+already+' laporan yang sudah memiliki PDF akan dilewati; '+incomplete+' laporan dengan identitas wajib belum lengkap juga dilewati. Biarkan halaman SIPOP tetap terbuka sampai proses selesai. Lanjutkan?';
+      if(!window.confirm(message))return;
+      pmPdfBulkState={queue:ready,index:0,success:0,activeId:null,frame:null,timer:null};
+      pmPdfBulkSetStatus('Menyiapkan antrean '+ready.length+' laporan...');
+      launchNextPmPdfBulkUpload();
+    }
+    function handlePmPdfUploadMessage(message){
+      if(!message||message.type!=='SIPOP_PM_PDF_UPLOAD_RESULT')return false;
+      const state=pmPdfBulkState;
+      if(state&&message.bulk&&String(message.report_id)===state.activeId){
+        if(state.timer)clearTimeout(state.timer);
+        if(state.frame){state.frame.remove();state.frame=null;}
+        if(!message.ok){
+          const row=state.queue[state.index];
+          finishPmPdfBulkUpload('Gagal pada WO '+(row?.no_wo||message.report_id)+': '+(message.error||'Upload gagal')+'. Berhasil '+state.success+'/'+state.queue.length+'.',true);
+          return true;
+        }
+        const row=(appState.data.trx_form_bb||[]).find(x=>String(x.id)===String(message.report_id));
+        if(row){
+          row.pdf_drive_url=message.web_view_link||'';
+          row.pdf_drive_file_id=message.file_id||null;
+          row.pdf_file_name=message.file_name||null;
+          row.pdf_uploaded_at=new Date().toISOString();
+          if(row.ticket_id){
+            const ticket=(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(row.ticket_id));
+            if(ticket){ticket.link_laporan_pm=row.pdf_drive_url;ticket.status_laporan='ADA';}
+          }
+          const reconciliation=(appState.data.pm_archive_reconciliation||[]).find(x=>Number(x.report_id)===Number(row.id));
+          if(reconciliation?.history_id){
+            const history=(appState.data.pm_history_2026||[]).find(x=>String(x.pm_history_id)===String(reconciliation.history_id));
+            if(history){history.link_laporan_pm=row.pdf_drive_url;history.status_laporan='ADA';}
+          }
+        }
+        state.success++;state.index++;
+        renderFormBbTable();
+        if(state.index>=state.queue.length){
+          finishPmPdfBulkUpload('Selesai • '+state.success+' dari '+state.queue.length+' PDF berhasil diunggah.');
+        }else{
+          pmPdfBulkSetStatus('Berhasil '+state.success+'/'+state.queue.length+' • menyiapkan laporan berikutnya...');
+          setTimeout(launchNextPmPdfBulkUpload,350);
+        }
+        return true;
+      }
+      if(message.ok){
+        const row=(appState.data.trx_form_bb||[]).find(x=>String(x.id)===String(message.report_id));
+        if(row){row.pdf_drive_url=message.web_view_link||'';row.pdf_drive_file_id=message.file_id||null;row.pdf_file_name=message.file_name||null;row.pdf_uploaded_at=new Date().toISOString();}
+        showToast('PDF PM ISP berhasil diunggah ke Google Drive.');
+      }else{
+        showToast(message.uploaded?'PDF sudah masuk Drive, tetapi sinkronisasi metadata perlu diperiksa Admin.':'Laporan tersimpan, tetapi PDF perlu diunggah ulang Admin.');
+      }
+      renderFormBbTable();
+      return true;
+    }
+
     function pmIsOverdue(row){
       const plan=pmPlanDate(row);
       const today=new Date();
@@ -6263,6 +6400,13 @@ function toggleMasterSiteMap(){
           .some(value => value !== null && value !== undefined && String(value).trim() !== ''));
       const count = document.getElementById('formBbCountPill');
       if (count) count.textContent = `${rows.length} Laporan PM`;
+      const bulkButton=document.getElementById('pmBulkPdfUploadBtn');
+      if(bulkButton){
+        const pending=getPmPdfBulkCandidates();
+        const isAdmin=String(appState.authSession?.role||'').toLowerCase()==='admin';
+        bulkButton.classList.toggle('hidden',!isAdmin||!pending.length);
+        if(!pmPdfBulkState)bulkButton.textContent='Upload '+pending.length+' PDF ke Drive';
+      }
       const tbody = document.getElementById('formBbTableBody');
       const mobile = document.getElementById('formBbMobileCards');
       if (!tbody) return;
@@ -6369,6 +6513,10 @@ function toggleMasterSiteMap(){
       window.currentFormBbReportId = row?.id ?? id;
       if (!row) { showToast('Data laporan tidak ditemukan. Silakan sinkronkan ulang.'); return; }
       const editButton=document.getElementById('formBbDetailEditButton');if(editButton)editButton.classList.toggle('hidden',!canEditFormBbReport(row));
+      const pdfLinkButton=document.getElementById('formBbDetailPdfLink');
+      const pdfLink=getPmFormBbPdfUrl(row);
+      if(pdfLinkButton){pdfLinkButton.href=pdfLink||'#';pdfLinkButton.classList.toggle('hidden',!pdfLink);}
+
       const sections = formBbParseObject(row.form_sections);
       const raw = formBbParseObject(row.raw_payload || row.raw);
       const modal = document.getElementById('formBbDetailModal');
@@ -7988,9 +8136,8 @@ function toggleMasterSiteMap(){
     }
 
     window.addEventListener('message',function(event){
-      if(event.origin!==location.origin||event.data?.type!=='SIPOP_PM_PDF_UPLOAD_RESULT')return;
-      if(event.data.ok){showToast('PDF PM ISP berhasil diunggah ke Google Drive.');}
-      else{showToast('Laporan tersimpan, tetapi PDF perlu diunggah ulang Admin.');}
+      if(event.origin!==location.origin)return;
+      if(event.data?.type==='SIPOP_PM_PDF_UPLOAD_RESULT')handlePmPdfUploadMessage(event.data);
     });
     
     // Berikan daftar Master POP yang sudah dimuat aplikasi utama ke Form BB Preview (iframe same-origin).
@@ -8087,7 +8234,7 @@ function toggleMasterSiteMap(){
     <div class="max-w-6xl mx-auto my-2 sm:my-5 bg-slate-50 rounded-2xl shadow-2xl overflow-hidden">
       <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-start justify-between gap-3">
         <div class="min-w-0"><div class="text-[10px] uppercase tracking-widest text-indigo-600 font-extrabold">LAPORAN TEKNIS PREVENTIVE MAINTENANCE</div><h2 id="formBbDetailTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 truncate">Detail Laporan PM</h2><p id="formBbDetailSubtitle" class="text-xs text-slate-500 mt-1 break-words"></p></div>
-        <div class="flex items-center gap-2 shrink-0"><button id="formBbDetailEditButton" type="button" onclick="editFormBbReport(window.currentFormBbReportId)" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-2 text-sm font-bold text-white">Edit ✎</button><button type="button" onclick="if(window.currentFormBbReportId)window.location.href='form-bb-report.html?id='+encodeURIComponent(window.currentFormBbReportId)" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-sm font-bold text-white">Export PDF ↗</button><button type="button" onclick="closeFormBbDetail()" class="shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button></div>
+        <div class="flex items-center gap-2 shrink-0"><a id="formBbDetailPdfLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden rounded-xl bg-sky-600 hover:bg-sky-700 px-3 py-2 text-sm font-bold text-white">Lihat PDF Drive ↗</a><button id="formBbDetailEditButton" type="button" onclick="editFormBbReport(window.currentFormBbReportId)" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-2 text-sm font-bold text-white">Edit ✎</button><button type="button" onclick="if(window.currentFormBbReportId)window.location.href='form-bb-report.html?id='+encodeURIComponent(window.currentFormBbReportId)" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-sm font-bold text-white">Export PDF ↗</button><button type="button" onclick="closeFormBbDetail()" class="shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button></div>
       </div>
       <div class="p-3 sm:p-5 space-y-4">
         <div id="formBbDetailContent" class="space-y-4"></div>
