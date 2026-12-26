@@ -6696,6 +6696,7 @@ function toggleMasterSiteMap(){
         harianEditingId = null;
         return;
       }
+      if(editId && !canEditHarianRecord({...row,__source:'legacy'})){showToast('Edit Report Harian lama hanya untuk Admin atau teknisi pemilik laporan.');harianEditingId=null;return;}
       const raw = row?.raw_payload || {};
       const value = (key, fallback = '') => row?.[key] ?? raw[key] ?? fallback;
       const dateValue = value('tanggal_pelaksanaan', value('tanggal', ''));
@@ -6757,6 +6758,7 @@ function toggleMasterSiteMap(){
       const isEditing = Boolean(harianEditingId);
       const editingId = harianEditingId;
       const existing = isEditing ? (appState.data.trx_report_harian || []).find(r => String(r.id) === String(editingId)) : null;
+      if(isEditing && !canEditHarianRecord({...existing,__source:'legacy'})){errorBox.textContent='Edit Report Harian lama hanya untuk Admin atau teknisi pemilik laporan.';errorBox.classList.remove('hidden');return;}
       const oldRaw = existing?.raw_payload || {};
       const payload = {
         tanggal_pelaksanaan: tanggalIso,
@@ -6910,22 +6912,42 @@ function toggleMasterSiteMap(){
       if (button) button.innerHTML = panel.classList.contains('open') ? '👁 Tutup Detail Pekerjaan ▴' : '👁 Lihat Detail Pekerjaan ▾';
     }
 
+    function canEditHarianRecord(row) {
+      const session=appState.authSession||{},role=String(session.role||'').toLowerCase(),email=String(session.username||'').trim().toLowerCase();
+      if(!row||!session)return false;
+      if(role==='admin')return true;
+      if(role!=='technician'||!email)return false;
+      const raw=row.raw_payload&&typeof row.raw_payload==='object'?row.raw_payload:{};
+      const owner=row.__source==='legacy'
+        ? String(raw.input_by||raw.created_by_email||row.input_by||'').trim().toLowerCase()
+        : String(row.created_by||'').trim().toLowerCase();
+      return !!owner&&owner===email;
+    }
+
     function renderHarianTable() {
       const legacyRows = (appState.data.trx_report_harian || []).map(r => ({...r, __source:'legacy'}));
       const fotRows = (appState.data.trx_gangguan_fot || []).map(r => ({
-        __source:'fot', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name, service_identity:r.service_identity||'',
+        ...r, __source:'fot', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name, service_identity:r.service_identity||'',
         deskripsi_pekerjaan:[r.fault_category,r.device_type,r.hostname].filter(Boolean).join(' • '),
         action_tindak_lanjut:r.action_taken || '', pelaksana:r.technician_name,
         status_akhir:r.work_status, insiden_no:r.incident_no, pdf_drive_url:r.pdf_drive_url||'', created_at:r.created_at
       }));
       const focRows = (appState.data.trx_gangguan_foc || []).map(r => ({
-        __source:'foc', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name, service_identity:r.service_identity||r.customer_name||'',
+        ...r, __source:'foc', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name, service_identity:r.service_identity||r.customer_name||'',
         deskripsi_pekerjaan:[r.fault_type,r.impact,r.fault_location].filter(Boolean).join(' • '),
         action_tindak_lanjut:[r.repair_action,r.repair_detail,r.work_summary,r.follow_up].filter(Boolean).join(' · '),
         pelaksana:Array.isArray(r.technicians)?r.technicians.map(t=>typeof t==='string'?t:(t.display_name||t.name||t.email||'')).filter(Boolean).join(', '):'',
         status_akhir:r.work_status, insiden_no:r.incident_no, created_at:r.created_at
       }));
-      const allRows = [...legacyRows,...fotRows,...focRows].sort((a,b) => {
+      const improvementRows = (appState.data.trx_improvement_isp || []).map(r => ({
+        ...r, __source:'improvement', id:r.id, tanggal_pelaksanaan:r.tanggal_pelaksanaan,
+        lokasi_pop:r.nama_pop, service_identity:r.no_wo||'', deskripsi_pekerjaan:[r.kategori_improvement,r.nama_perangkat,r.jenis_perangkat].filter(Boolean).join(' • '),
+        action_tindak_lanjut:[r.analisis_penyebab,r.action_improvement,r.hasil_pengujian].filter(Boolean).join(' · '),
+        pelaksana:Array.isArray(r.pelaksana)?r.pelaksana.map(t=>typeof t==='string'?t:(t.display_name||t.name||t.email||'')).filter(Boolean).join(', '):String(r.pelaksana||''),
+        status_akhir:r.status_akhir, insiden_no:r.report_code||r.no_wo||'', pdf_drive_url:r.pdf_drive_url||'', created_at:r.created_at,
+        raw_payload:r.raw_payload||{}
+      }));
+      const allRows = [...legacyRows,...fotRows,...focRows,...improvementRows].sort((a,b) => {
         const da = new Date(a.created_at || a.tanggal_pelaksanaan || 0).getTime() || 0;
         const db = new Date(b.created_at || b.tanggal_pelaksanaan || 0).getTime() || 0;
         return db-da;
@@ -6970,8 +6992,8 @@ function toggleMasterSiteMap(){
         const noSid = r.insiden_no || r['INSIDEN NO.'] || r['insiden no.'] || r.insidenNo || r.no_insiden || r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id || raw.insiden_no || raw['INSIDEN NO.'] || raw['insiden no.'] || raw.insidenNo || raw.no_insiden || raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
         const legacyPdfUrl = r.link_laporan_pdf || r.raw_payload?.link_laporan_pdf || r.raw_payload?.pdf_url || r.raw_payload?.link_pdf || '';
         const drivePdfUrl = r.pdf_drive_url || r.raw_payload?.pdf_drive_url || '';
-        const pdfHref = (r.__source === 'fot' || r.__source === 'foc') ? drivePdfUrl : legacyPdfUrl;
-        const editHref = r.__source === 'fot' ? 'gangguan-fot.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-preview.html?id=' + encodeURIComponent(r.id) : 'javascript:void(0)';
+        const pdfHref = (r.__source === 'fot' || r.__source === 'foc' || r.__source === 'improvement') ? drivePdfUrl : legacyPdfUrl;
+        const editHref = r.__source === 'fot' ? 'gangguan-fot.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-preview.html?id=' + encodeURIComponent(r.id) : r.__source === 'improvement' ? 'improvement-isp.html?id=' + encodeURIComponent(r.id) : 'javascript:void(0)';
         const rawStatusText = String(r.status_akhir||r.status_pekerjaan||r.raw_payload?.status_pekerjaan||'Belum selesai');
         const normalizedStatus = rawStatusText.trim().toLowerCase();
         const done = (normalizedStatus.includes('selesai')&&!normalizedStatus.includes('belum selesai')) || ['closed','done','completed'].includes(normalizedStatus);
@@ -6979,14 +7001,17 @@ function toggleMasterSiteMap(){
         const statusText = monitoring?'MONITORING':(done?'SELESAI':'ON PROGRESS');
         const status = escapeHarianCell(statusText);
         const statusClass = done ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : (monitoring?'bg-sky-50 text-sky-700 border-sky-100':'bg-amber-50 text-amber-700 border-amber-100');
-        const category = r.__source === 'fot' ? 'Gangguan FOT' : r.__source === 'foc' ? 'Gangguan FOC' : (r.kategori || raw.kategori || 'Report Harian');
+        const category = r.__source === 'fot' ? 'Gangguan FOT' : r.__source === 'foc' ? 'Gangguan FOC' : r.__source === 'improvement' ? 'Improvement ISP' : (r.kategori || raw.kategori || 'Report Harian');
         const dateText = escapeHarianCell(formatDateID(r.tanggal_pelaksanaan));
         const location = escapeHarianCell(r.lokasi_pop || 'Lokasi belum diisi');
         const description = escapeHarianCell(r.deskripsi_pekerjaan || 'Deskripsi belum diisi');
         const action = escapeHarianCell(r.action_tindak_lanjut || '');
         const performer = escapeHarianCell(r.pelaksana || 'Belum tercatat');
         const incident = escapeHarianCell(noSid);
-        const actionLinks = (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</button>' : '<a href="' + editHref + '" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</a>') + (pdfHref ? '<a href="' + escapeHarianCell(pdfHref) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-2 text-xs font-bold text-indigo-700">Lihat PDF ↗</a>' : ((r.__source === 'foc' || r.__source === 'fot') ? '<span class="inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500">PDF Belum Ada</span>' : (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Tambah URL PDF</button>' : '<span class="inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500">PDF Belum Ada</span>')));
+        const canEdit = canEditHarianRecord(r);
+        const editAction = canEdit ? (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</button>' : '<a href="' + editHref + '" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</a>') : '';
+        const pdfAction = pdfHref ? '<a href="' + escapeHarianCell(pdfHref) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-2 text-xs font-bold text-indigo-700">Lihat PDF ↗</a>' : ((r.__source === 'legacy' && canEdit) ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Tambah URL PDF</button>' : '<span class="inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500">PDF Belum Ada</span>');
+        const actionLinks = editAction + pdfAction;
         tableRows.push('<tr class="hover:bg-slate-50/80 transition-colors">' +
           '<td class="py-3.5 px-4 tabular-nums font-semibold text-slate-800 text-xs whitespace-nowrap">' + dateText + '</td>' +
           '<td class="py-3.5 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">' + location + '</td>' +
@@ -7343,12 +7368,13 @@ function toggleMasterSiteMap(){
         // Reuse OAuth client when Admin is signed in; do not replace it with an anonymous client.
         const sb = appState.supabaseClient || window.supabase.createClient(url, key);
 
-        const [resMaster, resBb, resHarian, resFot, resFoc, resUji, resTemuan, resPmHistory, resPmSchedule, resPmReconciliation] = await Promise.all([
+        const [resMaster, resBb, resHarian, resFot, resFoc, resImprovement, resUji, resTemuan, resPmHistory, resPmSchedule, resPmReconciliation] = await Promise.all([
           sb.from('master_pop').select('*').order('kode_pop', { ascending: true }).limit(2500),
           sb.from('trx_form_bb').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_report_harian').select('*').order('id', { ascending: false }).limit(1500),
-          sb.from('trx_gangguan_fot').select('id,incident_no,reported_at,pop_name,technician_name,device_type,hostname,fault_category,action_taken,work_status,service_identity,pdf_drive_url,created_at').order('reported_at', { ascending: false }).limit(1500),
-          sb.from('trx_gangguan_foc').select('id,incident_no,reported_at,pop_name,area,technicians,fault_type,impact,fault_location,repair_action,repair_detail,work_status,work_summary,follow_up,pdf_drive_url,created_at').order('reported_at', { ascending: false }).limit(1500),
+          sb.from('trx_gangguan_fot').select('id,incident_no,reported_at,pop_name,technician_name,device_type,hostname,fault_category,action_taken,work_status,service_identity,pdf_drive_url,created_by,created_at').order('reported_at', { ascending: false }).limit(1500),
+          sb.from('trx_gangguan_foc').select('id,incident_no,reported_at,pop_name,area,technicians,fault_type,impact,fault_location,repair_action,repair_detail,work_status,work_summary,follow_up,pdf_drive_url,created_by,created_at').order('reported_at', { ascending: false }).limit(1500),
+          sb.from('trx_improvement_isp').select('*').order('tanggal_pelaksanaan', { ascending: false }).limit(1000),
           sb.from('trx_uji_kapasitas').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('trx_temuan').select('*').order('id', { ascending: false }).limit(1500),
           sb.from('pm_history_2026').select('*').order('plan_pm', { ascending: true }).limit(3000),
@@ -7361,6 +7387,7 @@ function toggleMasterSiteMap(){
         if (resHarian.error) throw new Error('Tabel trx_report_harian: '+resHarian.error.message);
         if (resFot.error) throw new Error('Tabel trx_gangguan_fot: '+resFot.error.message);
         if (resFoc.error) throw new Error('Tabel trx_gangguan_foc: '+resFoc.error.message);
+        if (resImprovement.error) throw new Error('Tabel trx_improvement_isp: '+resImprovement.error.message);
         if (resUji.error) throw new Error('Tabel trx_uji_kapasitas: '+resUji.error.message);
         if (resTemuan.error) throw new Error('Tabel trx_temuan: '+resTemuan.error.message);
         if (resPmHistory.error) throw new Error('Tabel pm_history_2026: '+resPmHistory.error.message);
@@ -7381,6 +7408,7 @@ function toggleMasterSiteMap(){
           trx_report_harian: resHarian.data || [],
           trx_gangguan_fot: resFot.data || [],
           trx_gangguan_foc: resFoc.data || [],
+          trx_improvement_isp: resImprovement.data || [],
           trx_uji_kapasitas: resUji.data || [],
           trx_temuan: resTemuan.data || [],
           pm_history_2026: resPmHistory.data || [],
@@ -7400,7 +7428,7 @@ function toggleMasterSiteMap(){
         if (sidebarDbDot) sidebarDbDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
 
         if (logBox) {
-          logBox.textContent = `Terhubung Live! Ditarik: ${appState.data.master_pop.length} Master POP, ${appState.data.trx_form_bb.length} Form BB, ${appState.data.trx_report_harian.length} Report Harian, ${appState.data.trx_uji_kapasitas.length} Uji Kapasitas, ${appState.data.trx_temuan.length} Temuan.`;
+          logBox.textContent = `Terhubung Live! Ditarik: ${appState.data.master_pop.length} Master POP, ${appState.data.trx_form_bb.length} Form BB, ${appState.data.trx_report_harian.length} Report Harian, ${appState.data.trx_improvement_isp.length} Improvement ISP, ${appState.data.trx_uji_kapasitas.length} Uji Kapasitas, ${appState.data.trx_temuan.length} Temuan.`;
         }
         renderAllViews();
         // Sinkronisasi rutin sukses tidak menampilkan toast agar tidak menutupi navigasi/menu mobile.
