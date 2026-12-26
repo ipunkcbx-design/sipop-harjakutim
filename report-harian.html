@@ -46,7 +46,7 @@ function render(){
  const q=$('#search').value.trim().toLowerCase(),cat=$('#category').value,period=$('#period').value;
  const filtered=rows.filter(r=>(!cat||r.type===cat)&&(!period||String(r.date||'').slice(0,7)===period)&&(!q||[r.title,r.place,r.worker,r.detail,r.raw.no_wo,r.raw.service_identity].join(' ').toLowerCase().includes(q)));
  $('#count').textContent=filtered.length+' dari '+rows.length+' laporan';
- $('#list').innerHTML=filtered.length?filtered.map(r=>'<article class="item"><div><h3><span class="pill">'+(r.type==='IMPROVEMENT'?'IMPROVEMENT ISP':'GANGGUAN '+r.type)+'</span>'+esc(r.title)+'</h3><div class="meta">'+fmt(r.date)+' · '+esc(r.place)+' · '+esc(r.worker)+'<br>'+esc(r.detail||'—')+' · Status: <span class="pill '+(/done|selesai|closed/.test(r.status)?'done':'open')+'">'+esc(r.status||'—')+'</span>'+(r.raw.no_wo?' · WO: '+esc(r.raw.no_wo):'')+'</div></div><div class="actions"><a class="btn gray" href="'+r.edit+'">Edit</a><a class="btn" href="'+(r.pdf||r.report)+'" target="_blank" rel="noopener">'+(r.pdf?'Lihat PDF':'Buat / Lihat PDF')+'</a></div></article>').join(''):'<div class="empty">Belum ada laporan yang cocok dengan filter.</div>';
+ $('#list').innerHTML=filtered.length?filtered.map(r=>'<article class="item"><div><h3><span class="pill">'+(r.type==='IMPROVEMENT'?'IMPROVEMENT ISP':'GANGGUAN '+r.type)+'</span>'+esc(r.title)+'</h3><div class="meta">'+fmt(r.date)+' · '+esc(r.place)+' · '+esc(r.worker)+'<br>'+esc(r.detail||'—')+' · Status: <span class="pill '+(/done|selesai|closed/.test(r.status)?'done':'open')+'">'+esc(r.status||'—')+'</span>'+(r.raw.no_wo?' · WO: '+esc(r.raw.no_wo):'')+'</div></div><div class="actions"><a class="btn gray" href="'+r.edit+'">Edit</a><a class="btn" href="'+(r.pdf||r.report)+'" target="_blank" rel="noopener">'+(r.pdf?'Lihat PDF':'Buat / Lihat PDF')+'</a>'+(isAdmin&&r.type!=='IMPROVEMENT'?'<button class="btn red" type="button" data-delete="'+esc(r.id)+'" data-type="'+r.type+'">Hapus</button>':'')+'</div></article>').join(''):'<div class="empty">Belum ada laporan yang cocok dengan filter.</div>';
  $('#total').textContent=rows.length;$('#done').textContent=rows.filter(r=>/done|selesai|closed/.test(r.status)).length;$('#progress').textContent=rows.filter(r=>!/done|selesai|closed/.test(r.status)).length;$('#missing').textContent=rows.filter(r=>!r.pdf).length;
 }
 async function load(){
@@ -63,6 +63,7 @@ async function load(){
  $('#status').textContent=rows.length+' laporan berhasil dimuat dari 3 kategori.';
  render();
 }
+async function deleteReport(id,type){if(!isAdmin||!['FOC','FOT'].includes(type))return;const table=type==='FOC'?'trx_gangguan_foc':'trx_gangguan_fot',docsTable=type==='FOC'?'trx_gangguan_foc_dokumentasi':'trx_gangguan_fot_dokumentasi',bucket=type==='FOC'?'gangguan-foc-dokumentasi':'gangguan-fot-dokumentasi';const row=rows.find(r=>r.id===id&&r.type===type);if(!row)return;if(!confirm('Hapus permanen laporan '+row.title+' beserta foto dokumentasinya? Tindakan ini tidak dapat dibatalkan.'))return;$('#status').textContent='Menghapus laporan dan dokumentasi...';try{const {data:docs,error:readError}=await sb.from(docsTable).select('file_path').eq('report_id',id);if(readError)throw readError;const paths=(docs||[]).map(d=>d.file_path).filter(Boolean);if(paths.length){const {error}=await sb.storage.from(bucket).remove(paths);if(error)throw error;}const {error}=await sb.from(table).delete().eq('id',id);if(error)throw error;rows=rows.filter(r=>!(r.id===id&&r.type===type));$('#status').className='status';$('#status').textContent='Laporan berhasil dihapus.';render();}catch(e){$('#status').className='status error';$('#status').textContent='Penghapusan gagal: '+e.message;}}
 async function init(){
  try{
   const local=JSON.parse(localStorage.getItem('sipop_auth_session_v5')||'null');
@@ -78,5 +79,6 @@ async function init(){
  }catch(e){$('#status').className='status error';$('#status').textContent='Report Harian tidak dapat dimuat: '+e.message;}
 }
 $('#search').addEventListener('input',render);$('#category').addEventListener('change',render);$('#period').addEventListener('change',render);$('#refresh').addEventListener('click',()=>load().catch(e=>{$('#status').className='status error';$('#status').textContent='Gagal memuat: '+e.message;}));
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(b)deleteReport(b.dataset.delete,b.dataset.type);});
 init();
 </script></body></html>
