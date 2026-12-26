@@ -24,21 +24,27 @@ function doPost(e) {
     const date = parseDate_(body.tanggal_pelaksanaan);
     const year = Utilities.formatDate(date, 'Asia/Jakarta', 'yyyy');
     const month = Utilities.formatDate(date, 'Asia/Jakarta', 'MM - MMMM');
-    const root = DriveApp.getFolderById(ROOT_FOLDER_ID);
-    const yearFolder = getOrCreateFolder_(root, year);
-    const monthFolder = getOrCreateFolder_(yearFolder, month);
-    const typeFolder = getOrCreateFolder_(monthFolder, TYPES[type]);
-    // Prevent duplicate files, including near-simultaneous uploads.
+    // Lock the complete folder lookup/create + duplicate check + upload sequence.
+    // This prevents concurrent requests from creating parallel month/type folders.
     const lock = LockService.getScriptLock();
     lock.waitLock(30000);
     try {
+      const root = DriveApp.getFolderById(ROOT_FOLDER_ID);
+      const yearFolder = getOrCreateFolder_(root, year);
+      const monthFolder = getOrCreateFolder_(yearFolder, month);
+      const typeFolder = getOrCreateFolder_(monthFolder, TYPES[type]);
+      const reportKey = type + ':' + String(body.report_id || '').trim();
       const existing = typeFolder.getFilesByName(filename);
-      if (existing.hasNext()) {
+      while (existing.hasNext()) {
         const file = existing.next();
-        return json_({ok:true,duplicate:true,uploaded:false,file_id:file.getId(),file_name:file.getName(),web_view_link:file.getUrl(),folder_path:year+'/'+month+'/'+TYPES[type],message:'File dengan nama yang sama sudah ada. Upload dilewati.'});
+        const description = String(file.getDescription() || '');
+        if (file.getName() === filename || (reportKey !== type + ':' && description.indexOf('SIPOP_REPORT_KEY=' + reportKey) !== -1)) {
+          return json_({ok:true,duplicate:true,uploaded:false,file_id:file.getId(),file_name:file.getName(),web_view_link:file.getUrl(),folder_path:year+'/'+month+'/'+TYPES[type],message:'Laporan ini sudah memiliki PDF di Drive. Upload baru dilewati.'});
+        }
       }
       const blob = Utilities.newBlob(bytes, 'application/pdf', filename);
       const file = typeFolder.createFile(blob);
+      if (reportKey !== type + ':') file.setDescription('SIPOP_REPORT_KEY=' + reportKey);
       return json_({ok:true,duplicate:false,uploaded:true,file_id:file.getId(),file_name:file.getName(),web_view_link:file.getUrl(),folder_path:year+'/'+month+'/'+TYPES[type]});
     } finally {
       lock.releaseLock();
