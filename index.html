@@ -4018,31 +4018,44 @@ document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementByI
           <!-- VIEW 7: TEMUAN & TL (TAMPILAN LIST / TABEL TERPADU)             -->
           <!-- =============================================================== -->
           <section id="view-temuan" class="hidden space-y-5">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-4">
               <div>
                 <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Temuan Lapangan &amp; Tindak Lanjut (TL)</h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Tampilan list terpadu dari tabel <code>trx_temuan</code> dan sinkronisasi otomatis temuan <strong>PM ISP (Form BB)</strong>.</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Tampilan terpadu dari <code>trx_temuan</code> dan temuan PM ISP (Form BB). Pantau status, umur temuan, dan tindak lanjut dalam satu halaman.</p>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                <div class="bg-white border border-slate-200 rounded-xl p-3"><div class="text-[11px] text-slate-500">Total Temuan</div><div id="temuanKpiTotal" class="text-2xl font-extrabold text-slate-900">0</div></div>
-                <div class="bg-white border border-rose-100 rounded-xl p-3"><div class="text-[11px] text-slate-500">Open</div><div id="temuanKpiOpen" class="text-2xl font-extrabold text-rose-600">0</div></div>
-                <div class="bg-white border border-indigo-100 rounded-xl p-3"><div class="text-[11px] text-slate-500">Dalam Proses</div><div id="temuanKpiProgress" class="text-2xl font-extrabold text-indigo-600">0</div></div>
-                <div class="bg-white border border-emerald-100 rounded-xl p-3"><div class="text-[11px] text-slate-500">Selesai</div><div id="temuanKpiClosed" class="text-2xl font-extrabold text-emerald-600">0</div></div>
-                <div class="bg-white border border-amber-100 rounded-xl p-3"><div class="text-[11px] text-slate-500">Belum selesai &gt;7 hari</div><div id="temuanKpiAging" class="text-2xl font-extrabold text-amber-600">0</div></div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2.5 sm:gap-3">
+                <div class="bg-white border border-slate-200 rounded-xl p-3 min-w-0"><div class="text-[11px] text-slate-500">Total Temuan</div><div id="temuanKpiTotal" class="text-2xl font-extrabold text-slate-900 tabular-nums">0</div></div>
+                <div class="bg-white border border-rose-100 rounded-xl p-3 min-w-0"><div class="text-[11px] text-slate-500">Open</div><div id="temuanKpiOpen" class="text-2xl font-extrabold text-rose-600 tabular-nums">0</div></div>
+                <div class="bg-white border border-indigo-100 rounded-xl p-3 min-w-0"><div class="text-[11px] text-slate-500">Dalam Proses</div><div id="temuanKpiProgress" class="text-2xl font-extrabold text-indigo-600 tabular-nums">0</div></div>
+                <div class="bg-white border border-emerald-100 rounded-xl p-3 min-w-0"><div class="text-[11px] text-slate-500">Selesai</div><div id="temuanKpiClosed" class="text-2xl font-extrabold text-emerald-600 tabular-nums">0</div></div>
+                <div class="bg-white border border-amber-100 rounded-xl p-3 min-w-0"><div class="text-[11px] leading-snug text-slate-500">Belum selesai &gt;7 hari</div><div id="temuanKpiAging" class="text-2xl font-extrabold text-amber-600 tabular-nums">0</div></div>
               </div>
 
-              <div class="inline-flex p-1 rounded-xl bg-white border border-slate-200/90 shadow-2xs">
-                <button onclick="setTemuanStatusFilter('ALL')" data-tfilter="ALL" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-colors cursor-pointer">Semua</button>
-                <button onclick="setTemuanStatusFilter('Open')" data-tfilter="Open" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">Open</button>
-                <button onclick="setTemuanStatusFilter('On Progress')" data-tfilter="On Progress" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">On Progress</button>
-                <button onclick="setTemuanStatusFilter('Closed')" data-tfilter="Closed" class="tfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">Closed</button>
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <div class="text-xs font-semibold text-slate-500">Filter status tindak lanjut</div>
+                <div class="grid grid-cols-4 w-full sm:w-auto p-1 rounded-xl bg-white border border-slate-200/90 shadow-2xs gap-1">
+                  <button onclick="setTemuanStatusFilter('ALL')" data-tfilter="ALL" class="tfilter-btn px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-colors cursor-pointer">Semua</button>
+                  <button onclick="setTemuanStatusFilter('Open')" data-tfilter="Open" class="tfilter-btn px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">Open</button>
+                  <button onclick="setTemuanStatusFilter('On Progress')" data-tfilter="On Progress" class="tfilter-btn px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">On Progress</button>
+                  <button onclick="setTemuanStatusFilter('Closed')" data-tfilter="Closed" class="tfilter-btn px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer">Closed</button>
+                </div>
               </div>
             </div>
 
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
+              <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-100 bg-slate-50/60">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-800">Daftar Temuan &amp; Tindak Lanjut</h2>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Geser tabel ke samping untuk melihat seluruh kolom.</p>
+                </div>
+                <span class="shrink-0 text-[10px] font-semibold text-slate-500 bg-white border border-slate-200 rounded-full px-2.5 py-1">Live data</span>
+              </div>
+              <div class="overflow-x-auto overscroll-x-contain">
+                <table class="w-full min-w-[1180px] text-left border-collapse table-fixed">
+                  <colgroup>
+                    <col style="width:190px"><col style="width:190px"><col style="width:280px"><col style="width:220px"><col style="width:150px"><col style="width:110px"><col style="width:110px">
+                  </colgroup>
                   <thead>
                     <tr class="border-b border-slate-200/80 bg-slate-50/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       <th class="py-3.5 px-4">Tiket &amp; Tanggal</th>
@@ -4058,9 +4071,7 @@ document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementByI
                 </table>
               </div>
             </div>
-          </section>
-
-          <!-- =============================================================== -->
+          </section>          <!-- =============================================================== -->
           <!-- VIEW 8: SUPABASE & AKUN (KHUSUS ADMIN ISP)                      -->
           <!-- =============================================================== -->
           <section id="view-supabase" class="hidden space-y-5">
