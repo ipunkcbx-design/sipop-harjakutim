@@ -60,8 +60,11 @@ Deno.serve(async (req: Request) => {
     const popName = report.nama_pop || report.pop_name || "";
     const gasResponse = await fetch(gasUrl, {
       method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ secret:gasSecret, pdf_base64:base64, file_name:filename, tanggal_pelaksanaan:date,
-        report_type:type, report_id:reportId, no_wo:noWo, kode_pop:popCode, nama_pop:popName })
+      body: JSON.stringify({
+        secret:gasSecret, pdf_base64:base64, file_name:filename, tanggal_pelaksanaan:date,
+        report_type:type, report_id:reportId, existing_drive_file_id:report.pdf_drive_file_id || "",
+        no_wo:noWo, kode_pop:popCode, nama_pop:popName
+      })
     });
     const drive = await gasResponse.json();
     if (!gasResponse.ok || !drive?.ok || !drive.file_id || !drive.web_view_link) {
@@ -73,13 +76,9 @@ Deno.serve(async (req: Request) => {
     }).eq("id",reportId);
     if (updateError) return reply({ error:"PDF sudah tersimpan di Drive, tetapi metadata SIPOP gagal diperbarui. Hubungi Admin.", drive_url:drive.web_view_link, partial:true }, 500);
     return reply({
-      ok:true,
-      duplicate:drive.duplicate===true,
-      uploaded:drive.uploaded===true,
-      message:drive.message || (drive.duplicate ? "File dengan nama yang sama sudah ada. Upload baru dilewati." : "PDF berhasil diarsipkan."),
-      file_name:drive.file_name || filename,
-      pdf_drive_url:drive.web_view_link,
-      folder_path:drive.folder_path
+      ok:true, duplicate:drive.duplicate===true, updated:drive.updated===true, uploaded:drive.uploaded===true,
+      message:drive.message || (drive.updated ? "PDF diperbarui pada file Drive yang sama." : "PDF berhasil diarsipkan."),
+      file_name:drive.file_name || filename, pdf_drive_url:drive.web_view_link, folder_path:drive.folder_path
     });
   } catch (error) {
     console.error("daily-report-drive-upload:", error);
