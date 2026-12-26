@@ -48,16 +48,7 @@
  .page:last-child{break-after:auto!important;page-break-after:auto!important}
 }
 
-#pmPdfPreviewModal{position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.88);display:none;flex-direction:column;padding:12px}
-#pmPdfPreviewModal.open{display:flex}
-#pmPdfPreviewModal .pdf-preview-bar{display:flex;align-items:center;gap:8px;background:#08385f;color:#fff;border-radius:12px;padding:10px;flex-wrap:wrap}
-#pmPdfPreviewModal iframe{flex:1;width:100%;min-height:0;background:#e5e7eb;border:0;border-radius:10px;margin-top:10px}
-#pmPdfPreviewModal button{border:0;border-radius:8px;padding:10px 14px;font-weight:700}
-</style></head><body><div id="pmPdfPreviewModal" aria-modal="true" role="dialog">
- <div class="pdf-preview-bar"><strong style="flex:1">Preview PDF PM ISP</strong><span id="pmPdfPreviewSize" style="font-size:12px"></span><button id="pmPdfUploadBtn" type="button" style="background:#16a34a;color:#fff">Upload ke Drive</button><button id="pmPdfDownloadBtn" type="button" style="background:#f4d33c;color:#172033">Download PDF</button><button id="pmPdfCloseBtn" type="button" style="background:#e2e8f0;color:#172033">Tutup</button></div>
- <iframe id="pmPdfPreviewFrame" title="Preview PDF PM ISP"></iframe>
-</div>
-<div class="toolbar"><div><b>SIPOP • HARJAKUTIM</b><div style="font-size:12px">Laporan PM ISP / Form BB</div></div><button id="pdfBtn">Export PDF</button></div><div id="status" class="status">Memuat laporan dari Supabase...</div><main id="report" class="report"></main><script>
+</style></head><body><div class="toolbar"><div><b>SIPOP • HARJAKUTIM</b><div style="font-size:12px">Laporan PM ISP / Form BB</div></div><button id="pdfBtn">Download PDF</button></div><div id="status" class="status">Memuat laporan dari Supabase...</div><main id="report" class="report"></main><script>
 const safeFilePart=v=>String(v??'').replace(/[\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim();
 const sb=window.supabase.createClient('https://engyuzaleykweuymexso.supabase.co','sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}),id=new URLSearchParams(location.search).get('id'),$=x=>document.getElementById(x),esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function makeDevicePages(obj,startNum){
@@ -343,38 +334,33 @@ $('pdfBtn').onclick=async()=>{
   const pdfOptions={margin:0,filename,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:[]}};
   const pdfBlob=await html2pdf().set(pdfOptions).from(clone).outputPdf('blob');
   if(!pdfBlob||pdfBlob.size<20000)throw new Error('PDF belum terbentuk dengan benar ('+(pdfBlob?.size||0)+' byte).');
-  if(window.pmPdfPreviewUrl)URL.revokeObjectURL(window.pmPdfPreviewUrl);
-  window.pmPdfPreviewUrl=URL.createObjectURL(pdfBlob);
   window.pmPdfDownloadBlob=pdfBlob;
   window.pmPdfDownloadName=filename;
-  $('pmPdfPreviewFrame').src=window.pmPdfPreviewUrl;
-  $('pmPdfPreviewSize').textContent=(pdfBlob.size/1024/1024).toFixed(2)+' MB';
-  $('pmPdfPreviewModal').classList.add('open');
-  $('status').textContent='PDF berhasil dibuat • '+(pdfBlob.size/1024/1024).toFixed(2)+' MB. Preview siap diunduh.';
+
+  // Bulk upload berjalan di iframe tersembunyi: jangan memicu download.
   if(pmAutoUpload){
+   await uploadPmPdfToDrive(pdfBlob);
+  }else{
+   const downloadUrl=URL.createObjectURL(pdfBlob);
+   const anchor=document.createElement('a');
+   anchor.href=downloadUrl;
+   anchor.download=filename;
+   document.body.appendChild(anchor);
+   anchor.click();
+   anchor.remove();
+   setTimeout(()=>URL.revokeObjectURL(downloadUrl),30000);
+
+   $('status').textContent='PDF berhasil diunduh. Mengunggah salinan arsip ke Google Drive...';
    try{
     await uploadPmPdfToDrive(pdfBlob);
-    $('pmPdfPreviewModal').classList.remove('open');
    }catch(uploadErr){
-    $('status').textContent='PDF berhasil dibuat, tetapi upload Drive gagal: '+(uploadErr.message||uploadErr);
+    $('status').textContent='PDF sudah diunduh, tetapi upload Drive gagal: '+(uploadErr.message||uploadErr)+'. Tekan Download PDF lagi untuk mencoba ulang.';
     console.error('Upload PDF PM ISP:',uploadErr);
    }
   }
  }catch(exportErr){$('status').textContent='Export PDF gagal: '+(exportErr.message||exportErr);console.error('Export PDF PM ISP:',exportErr)}
- finally{if(exportHost)exportHost.remove();b.disabled=false;b.textContent='Export PDF'}
+ finally{if(exportHost)exportHost.remove();b.disabled=false;b.textContent='Download PDF'}
 };
-$('pmPdfDownloadBtn').onclick=()=>{
- if(!window.pmPdfDownloadBlob)return;
- const url=URL.createObjectURL(window.pmPdfDownloadBlob),a=document.createElement('a');
- a.href=url;a.download=window.pmPdfDownloadName||'Report-PM-ISP.pdf';document.body.appendChild(a);a.click();a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),30000);
-};
-$('pmPdfUploadBtn').onclick=async()=>{
- if(!window.pmPdfDownloadBlob){$('status').textContent='Buat PDF terlebih dahulu.';return;}
- try{await uploadPmPdfToDrive(window.pmPdfDownloadBlob);}
- catch(error){$('status').textContent='Upload Drive gagal: '+(error.message||error);}
-};
-$('pmPdfCloseBtn').onclick=()=>$('pmPdfPreviewModal').classList.remove('open');
 if(pmAutoUpload)setTimeout(()=>$('pdfBtn').click(),250);
 }catch(e){$('status').textContent='Gagal membuka laporan: '+(e.message||e);console.error('Load PM ISP report:',e)}}
 load();
