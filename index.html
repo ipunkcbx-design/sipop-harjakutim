@@ -3279,6 +3279,8 @@
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <button id="formBbCreateReportBtn" type="button" class="hidden">＋ Buat Laporan PM</button>
+                <button id="pmBulkPdfUploadBtn" type="button" onclick="startPmPdfBulkUpload()" class="hidden inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm whitespace-nowrap">Upload PDF Belum Ada</button>
+                <span id="pmBulkPdfUploadStatus" class="hidden text-[11px] font-semibold text-slate-500"></span>
                 <span id="formBbCountPill" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold tabular-nums">5 Laporan PM</span>
                 <a href="https://drive.google.com/drive/folders/1AyVTInh2vFuQ_KgO0OedEF9jsrh9ULru?usp=drive_link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition-colors">Folder PDF PM ISP ↗</a>
               </div>
@@ -5821,6 +5823,24 @@ WHERE tanggal_open IS NULL;</pre>
       const url=String(row.link_laporan_pm||'').trim();
       return /^https:\/\//i.test(url)&&/(drive\.google\.com|docs\.google\.com)/i.test(url);
     }
+    function isPmDrivePdfUrl(value){
+      const url=String(value||'').trim();
+      return /^https:\/\//i.test(url)&&/(drive\.google\.com|docs\.google\.com)/i.test(url);
+    }
+    function getPmFormBbPdfUrl(row){
+      if(isPmDrivePdfUrl(row?.pdf_drive_url))return String(row.pdf_drive_url).trim();
+      if(row?.ticket_id){
+        const ticket=(appState.data.pm_schedule||[]).find(x=>String(x.id)===String(row.ticket_id));
+        if(isPmDrivePdfUrl(ticket?.link_laporan_pm))return String(ticket.link_laporan_pm).trim();
+      }
+      const reconciliation=(appState.data.pm_archive_reconciliation||[]).find(x=>Number(x.report_id)===Number(row?.id));
+      if(reconciliation?.history_id){
+        const history=(appState.data.pm_history_2026||[]).find(x=>String(x.pm_history_id)===String(reconciliation.history_id));
+        if(isPmDrivePdfUrl(history?.link_laporan_pm))return String(history.link_laporan_pm).trim();
+      }
+      return '';
+    }
+
     function pmIsOverdue(row){
       const plan=pmPlanDate(row);
       const today=new Date();
@@ -6369,6 +6389,10 @@ function toggleMasterSiteMap(){
       window.currentFormBbReportId = row?.id ?? id;
       if (!row) { showToast('Data laporan tidak ditemukan. Silakan sinkronkan ulang.'); return; }
       const editButton=document.getElementById('formBbDetailEditButton');if(editButton)editButton.classList.toggle('hidden',!canEditFormBbReport(row));
+      const pdfLinkButton=document.getElementById('formBbDetailPdfLink');
+      const pdfLink=getPmFormBbPdfUrl(row);
+      if(pdfLinkButton){pdfLinkButton.href=pdfLink||'#';pdfLinkButton.classList.toggle('hidden',!pdfLink);}
+
       const sections = formBbParseObject(row.form_sections);
       const raw = formBbParseObject(row.raw_payload || row.raw);
       const modal = document.getElementById('formBbDetailModal');
@@ -8087,7 +8111,7 @@ function toggleMasterSiteMap(){
     <div class="max-w-6xl mx-auto my-2 sm:my-5 bg-slate-50 rounded-2xl shadow-2xl overflow-hidden">
       <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-start justify-between gap-3">
         <div class="min-w-0"><div class="text-[10px] uppercase tracking-widest text-indigo-600 font-extrabold">LAPORAN TEKNIS PREVENTIVE MAINTENANCE</div><h2 id="formBbDetailTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 truncate">Detail Laporan PM</h2><p id="formBbDetailSubtitle" class="text-xs text-slate-500 mt-1 break-words"></p></div>
-        <div class="flex items-center gap-2 shrink-0"><button id="formBbDetailEditButton" type="button" onclick="editFormBbReport(window.currentFormBbReportId)" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-2 text-sm font-bold text-white">Edit ✎</button><button type="button" onclick="if(window.currentFormBbReportId)window.location.href='form-bb-report.html?id='+encodeURIComponent(window.currentFormBbReportId)" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-sm font-bold text-white">Export PDF ↗</button><button type="button" onclick="closeFormBbDetail()" class="shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button></div>
+        <div class="flex items-center gap-2 shrink-0"><a id="formBbDetailPdfLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden rounded-xl bg-sky-600 hover:bg-sky-700 px-3 py-2 text-sm font-bold text-white">Lihat PDF Drive ↗</a><button id="formBbDetailEditButton" type="button" onclick="editFormBbReport(window.currentFormBbReportId)" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3 py-2 text-sm font-bold text-white">Edit ✎</button><button type="button" onclick="if(window.currentFormBbReportId)window.location.href='form-bb-report.html?id='+encodeURIComponent(window.currentFormBbReportId)" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-sm font-bold text-white">Export PDF ↗</button><button type="button" onclick="closeFormBbDetail()" class="shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-2 text-sm font-bold text-slate-600">Tutup ✕</button></div>
       </div>
       <div class="p-3 sm:p-5 space-y-4">
         <div id="formBbDetailContent" class="space-y-4"></div>
