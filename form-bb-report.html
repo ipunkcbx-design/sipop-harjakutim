@@ -260,6 +260,45 @@ for(let i=0;i<photoEntries.length;i++){
   pics.push({field:entry.label,caption,number:photoNumber,url:signed.signedUrl});
  }catch(photoError){photoErrors.push({field:entry.label,path,error:photoError.message||String(photoError)});}
 }
+
+// Ambil foto historis yang tersimpan di folder master Google Drive.
+// Backend menyalinnya secara aman ke bucket dokumentasi dengan path tetap (upsert).
+try{
+ const masterSession=await sb.auth.getSession();
+ const token=masterSession?.data?.session?.access_token;
+ if(token){
+  $('status').textContent='Mencari foto historis di folder master FORM BB_Images...';
+  const masterResponse=await withTimeout(fetch('https://engyuzaleykweuymexso.supabase.co/functions/v1/pm-isp-master-photos',{
+   method:'POST',
+   headers:{'Authorization':'Bearer '+token,'apikey':'sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e','Content-Type':'application/json'},
+   body:JSON.stringify({report_id:Number(id)})
+  }),60000,'Pengambilan foto master');
+  const masterResult=await masterResponse.json().catch(()=>({ok:false,error:'Respons foto master tidak dapat dibaca.'}));
+  if(!masterResponse.ok||!masterResult.ok)throw new Error(masterResult.error||'Gagal mengambil foto master.');
+  const masterLabelByName=new Map();
+  const scanPhotoLabels=(obj)=>{
+   if(!obj||typeof obj!=='object')return;
+   for(const [key,value] of Object.entries(obj)){
+    if(typeof value==='string'&&value.startsWith('FORM BB_Images/'))masterLabelByName.set(value.split('/').pop(),key);
+    else if(value&&typeof value==='object')scanPhotoLabels(value);
+   }
+  };
+  scanPhotoLabels(raw);scanPhotoLabels(sections);
+  for(const photo of (masterResult.photos||[])){
+   const label=masterLabelByName.get(photo.file_name)||photo.file_name.replace(/^.*?\./,'').replace(/\.[^.]+$/,'').replace(/[._-]+/g,' ');
+   const path=photo.storage_path;
+   if(!path||pics.some(p=>p.masterPath===path))continue;
+   const signedResult=await withTimeout(sb.storage.from('pm-isp-form-bb-dokumentasi').createSignedUrl(path,3600),12000,'URL foto master '+label);
+   const signed=signedResult?.data?.signedUrl;
+   if(!signed)continue;
+   pics.push({field:label,caption:label.replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim(),number:pics.length+1,url:signed,masterPath:path});
+  }
+ }
+}catch(masterPhotoError){
+ console.warn('Foto master FORM BB_Images:',masterPhotoError);
+ photoErrors.push({field:'Foto master Google Drive',error:masterPhotoError.message||String(masterPhotoError)});
+}
+
 pics.sort((a,b)=>a.number-b.number||a.field.localeCompare(b.field,'id',{numeric:true}));
 for(let i=0;i<pics.length;i+=6){
  html+='<section class="page"><div class="pagehead"></div><div class="brandmini">PLN ICON PLUS • SIPOP</div><h2 class="pagetitle">DOKUMENTASI FOTO</h2><div class="note" style="margin:-8px 0 14px;color:#315675"><b>Kegiatan PM ISP:</b> '+esc(documentationSection.Progress||d.laporan_progress||'Dokumentasi pemeriksaan dan pemeliharaan POP')+'</div><div class="photos">'+pics.slice(i,i+6).map(p=>'<div class="photo"><img crossorigin="anonymous" loading="eager" src="'+esc(p.url)+'" alt="'+esc(p.caption)+'"><p>'+esc(p.caption)+'</p></div>').join('')+'</div><div class="bottom" style="color:#698097;border-color:#d5e1eb"><span>PLN Icon Plus • SIPOP</span><span>Halaman '+n+++'</span></div></section>';
