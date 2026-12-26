@@ -5856,7 +5856,8 @@ WHERE tanggal_open IS NULL;</pre>
     function getPmPdfBulkCandidates(){
       const reports=appState.data.trx_form_bb||[];
       const ready=reports.filter(row=>row?.id&&row.tanggal_pelaksanaan&&String(row.no_wo||'').trim()&&(String(row.kode_pop||'').trim()||String(row.nama_pop||'').trim()));
-      return ready.filter(row=>!getPmFormBbPdfUrl(row)).sort((a,b)=>new Date(a.tanggal_pelaksanaan||0)-new Date(b.tanggal_pelaksanaan||0));
+      // Regenerasi arsip: sertakan laporan yang sudah punya PDF agar file Drive yang sama diperbarui.
+      return ready.sort((a,b)=>new Date(a.tanggal_pelaksanaan||0)-new Date(b.tanggal_pelaksanaan||0));
     }
     function finishPmPdfBulkUpload(message,failed=false){
       const state=pmPdfBulkState;
@@ -5903,8 +5904,9 @@ WHERE tanggal_open IS NULL;</pre>
       const all=appState.data.trx_form_bb||[];
       const incomplete=all.filter(row=>row?.id&&!getPmFormBbPdfUrl(row)&&(!row.tanggal_pelaksanaan||!String(row.no_wo||'').trim()||(!String(row.kode_pop||'').trim()&&!String(row.nama_pop||'').trim()))).length;
       if(!ready.length){showToast('Tidak ada laporan PM ISP yang siap diunggah.');return;}
-      const already=all.length-ready.length-incomplete;
-      const message='Akan dibuat dan diunggah '+ready.length+' PDF PM ISP satu per satu ke Google Drive. '+already+' laporan yang sudah memiliki PDF akan dilewati; '+incomplete+' laporan dengan identitas wajib belum lengkap juga dilewati. Biarkan halaman SIPOP tetap terbuka sampai proses selesai. Lanjutkan?';
+      const existing=all.filter(row=>row?.id&&getPmFormBbPdfUrl(row)&&row.tanggal_pelaksanaan&&String(row.no_wo||'').trim()&&(String(row.kode_pop||'').trim()||String(row.nama_pop||'').trim())).length;
+      const create=ready.length-existing;
+      const message='REGENERASI ARSIP PDF PM ISP\n\n'+ready.length+' laporan siap diproses: '+existing+' PDF yang sudah ada akan DIPERBARUI pada file Google Drive yang sama (tanpa membuat duplikat), dan '+create+' PDF akan dibuat untuk laporan yang belum punya arsip. '+incomplete+' laporan dengan identitas wajib belum lengkap akan dilewati. Proses berjalan satu per satu; biarkan halaman SIPOP tetap terbuka sampai selesai. Lanjutkan?';
       if(!window.confirm(message))return;
       pmPdfBulkState={queue:ready,index:0,success:0,activeId:null,frame:null,timer:null};
       pmPdfBulkSetStatus('Menyiapkan antrean '+ready.length+' laporan...');
@@ -6405,7 +6407,7 @@ function toggleMasterSiteMap(){
         const pending=getPmPdfBulkCandidates();
         const isAdmin=String(appState.authSession?.role||'').toLowerCase()==='admin';
         bulkButton.classList.toggle('hidden',!isAdmin||!pending.length);
-        if(!pmPdfBulkState)bulkButton.textContent='Upload '+pending.length+' PDF ke Drive';
+        if(!pmPdfBulkState)bulkButton.textContent='Regenerasi '+pending.length+' PDF History';
       }
       const tbody = document.getElementById('formBbTableBody');
       const mobile = document.getElementById('formBbMobileCards');
