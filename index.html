@@ -4570,7 +4570,7 @@ WHERE tanggal_open IS NULL;</pre>
         appState.authSession = null;
         localStorage.removeItem('sipop_auth_session_v5');
         const errBox = document.getElementById('loginErrorBox');
-        if (errBox) { errBox.textContent = accessError ? 'Verifikasi akun gagal: ' + accessError.message : 'Akses ditolak. Email Google ini belum terdaftar sebagai Admin atau Teknisi aktif SIPOP.'; errBox.classList.remove('hidden'); }
+        if (errBox) { errBox.textContent = accessError ? 'Verifikasi akun gagal: ' + accessError.message : 'Akses ditolak. Email Google ini belum terdaftar sebagai Admin, Teknisi, atau NOC aktif SIPOP.'; errBox.classList.remove('hidden'); }
         return false;
       }
       const displayName = access.display_name || email;
