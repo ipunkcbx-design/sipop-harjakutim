@@ -217,7 +217,8 @@ $('#pdfBtn').addEventListener('click',async()=>{
    const {data:uploadData,error:uploadError}=await sb.functions.invoke('daily-report-drive-upload',{body:{report_type:'FOT',report_id:String(activeReport?.id||''),pdf_base64:pdfBase64}});
    const downloadUrl=URL.createObjectURL(pdfBlob);const link=document.createElement('a');link.href=downloadUrl;link.download=opt.filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(downloadUrl),30000);
    if(uploadError||!uploadData?.ok){const reason=uploadData?.error||uploadError?.message||'Arsip Drive belum berhasil dibuat.';$('#status').textContent='PDF berhasil diunduh ke perangkat, tetapi arsip Drive gagal: '+reason;$('#status').classList.add('error');}
-   else if(uploadData.duplicate){$('#status').textContent='PDF berhasil diunduh. File dengan nama yang sama sudah ada di Google Drive, jadi upload baru dilewati: '+(uploadData.folder_path||'');$('#status').classList.remove('error');}
+   else if(uploadData.updated){$('#status').textContent='PDF berhasil diunduh dan PDF arsip Drive diperbarui pada file yang sama: '+(uploadData.folder_path||'');$('#status').classList.remove('error');}
+   else if(uploadData.duplicate){$('#status').textContent='PDF berhasil diunduh. File laporan yang sama sudah terdeteksi di Google Drive: '+(uploadData.folder_path||'');$('#status').classList.remove('error');}
    else{$('#status').textContent='PDF berhasil diunduh dan diarsipkan ke Google Drive: '+(uploadData.folder_path||'');$('#status').classList.remove('error');}
  }catch(e){$('#status').textContent='Export PDF gagal: '+e.message;$('#status').classList.add('error');}
  finally{if(exportHost)exportHost.remove();btn.disabled=false;btn.textContent='Unduh PDF';}
