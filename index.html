@@ -4478,13 +4478,14 @@ WHERE tanggal_open IS NULL;</pre>
       tabAdmin.className = role === 'admin' ? activeClass : idleClass;
 
       if (role === 'user') {
-        hint.innerHTML = 'Akses <strong>NOC / Viewer</strong>: gunakan akun Google yang sudah didaftarkan Admin dengan role NOC agar dapat membaca data live secara aman.';
-        if (loginForm) loginForm.classList.add('hidden');
-        if (googlePanel) googlePanel.classList.remove('hidden');
-        const googleButton = googlePanel?.querySelector('button');
-        if (googleButton) googleButton.innerHTML = '<span>Masuk dengan Google NOC</span>';
-        document.getElementById('loginUsername').required = false;
-        document.getElementById('loginPassword').required = false;
+        hint.innerHTML = 'Akses <strong>NOC / Viewer</strong>: gunakan username dan password bersama yang diberikan Admin. Akses hanya untuk melihat laporan dan PDF.';
+        if (loginForm) loginForm.classList.remove('hidden');
+        if (googlePanel) googlePanel.classList.add('hidden');
+        const btn = document.getElementById('loginSubmitBtn');
+        if (btn) btn.textContent = 'Masuk sebagai NOC / Viewer';
+        document.getElementById('loginUsername').value = 'nocjakutim';
+        document.getElementById('loginUsername').required = true;
+        document.getElementById('loginPassword').required = true;
       } else {
         hint.innerHTML = role === 'technician'
           ? 'Akses <strong>Teknisi</strong>: masuk menggunakan akun Google Teknisi yang sudah terdaftar.'
@@ -4506,15 +4507,33 @@ WHERE tanggal_open IS NULL;</pre>
       inp.type = inp.type === 'password' ? 'text' : 'password';
     }
 
-    function handleLoginSubmit(e) {
+    async function handleLoginSubmit(e) {
       e.preventDefault();
       if (appState.selectedLoginRole !== 'user') return;
-      const username = document.getElementById('loginUsername').value.trim();
+      const username = document.getElementById('loginUsername').value.trim().toLowerCase();
       const password = document.getElementById('loginPassword').value;
       const errBox = document.getElementById('loginErrorBox');
-      const matched = accountsStore.find(acc => acc.role === 'user' && acc.username.toLowerCase() === username.toLowerCase() && acc.password === password);
-      if (matched) completeLogin(matched);
-      else { errBox.textContent = 'Username atau kata sandi User / Viewer tidak sesuai.'; errBox.classList.remove('hidden'); }
+      const button = document.getElementById('loginSubmitBtn');
+      const nocEmail = 'nocjakutim@sipop.internal';
+      try {
+        if (username !== 'nocjakutim' || !password) throw new Error('Username atau kata sandi NOC tidak sesuai.');
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') throw new Error('Library Supabase belum termuat. Muat ulang halaman.');
+        if (button) { button.disabled = true; button.textContent = 'Memverifikasi akun NOC...'; }
+        const sb = appState.supabaseClient || window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+        appState.supabaseClient = sb;
+        const { data, error } = await sb.auth.signInWithPassword({ email: nocEmail, password });
+        if (error || !data?.session) throw new Error('Login NOC gagal. Periksa username/password atau hubungi Admin untuk reset akses.');
+        const { data: access, error: accessError } = await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('email', nocEmail).eq('is_active', true).maybeSingle();
+        if (accessError || !access || String(access.role).toLowerCase() !== 'noc') {
+          await sb.auth.signOut();
+          throw new Error('Akun NOC belum diaktifkan oleh Admin.');
+        }
+        completeLogin({ username:'nocjakutim', displayName:'NOC / Viewer • '+(access.display_name||'Operasional'), role:'noc', authProvider:'password', userId:data.user.id });
+      } catch (err) {
+        if (errBox) { errBox.textContent = err.message || 'Login NOC gagal.'; errBox.classList.remove('hidden'); }
+      } finally {
+        if (button) { button.disabled = false; button.textContent = 'Masuk sebagai NOC / Viewer'; }
+      }
     }
 
     const SIPOP_ADMIN_EMAIL = 'jakban.harjakutim@gmail.com';
@@ -4635,7 +4654,7 @@ WHERE tanggal_open IS NULL;</pre>
     }
 
     async function logoutUser() {
-      if (appState.authSession?.authProvider === 'google' && appState.supabaseClient?.auth) {
+      if (['google','password'].includes(appState.authSession?.authProvider) && appState.supabaseClient?.auth) {
         try { await appState.supabaseClient.auth.signOut(); } catch (e) { console.warn('Google sign out:', e); }
       }
       appState.authSession = null;
