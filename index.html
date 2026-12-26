@@ -6916,7 +6916,7 @@ function toggleMasterSiteMap(){
         __source:'fot', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name, service_identity:r.service_identity||'',
         deskripsi_pekerjaan:[r.fault_category,r.device_type,r.hostname].filter(Boolean).join(' • '),
         action_tindak_lanjut:r.action_taken || '', pelaksana:r.technician_name,
-        status_akhir:r.work_status, insiden_no:r.incident_no, created_at:r.created_at
+        status_akhir:r.work_status, insiden_no:r.incident_no, pdf_drive_url:r.pdf_drive_url||'', created_at:r.created_at
       }));
       const focRows = (appState.data.trx_gangguan_foc || []).map(r => ({
         __source:'foc', id:r.id, tanggal_pelaksanaan:r.reported_at, lokasi_pop:r.pop_name, service_identity:r.service_identity||r.customer_name||'',
@@ -6969,7 +6969,8 @@ function toggleMasterSiteMap(){
         const raw = r.raw_payload || {};
         const noSid = r.insiden_no || r['INSIDEN NO.'] || r['insiden no.'] || r.insidenNo || r.no_insiden || r.no_sid || r.nomor_sid || r.no_SID || r.nomor_SID || r.sid || r.site_id || r.no_site_id || raw.insiden_no || raw['INSIDEN NO.'] || raw['insiden no.'] || raw.insidenNo || raw.no_insiden || raw.no_sid || raw.nomor_sid || raw.no_SID || raw.nomor_SID || raw.sid || raw.site_id || raw.no_site_id || '-';
         const legacyPdfUrl = r.link_laporan_pdf || r.raw_payload?.link_laporan_pdf || r.raw_payload?.pdf_url || r.raw_payload?.link_pdf || '';
-         const pdfHref = r.__source === 'fot' ? 'gangguan-fot-report.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-report.html?id=' + encodeURIComponent(r.id) : legacyPdfUrl;
+        const drivePdfUrl = r.pdf_drive_url || r.raw_payload?.pdf_drive_url || '';
+        const pdfHref = (r.__source === 'fot' || r.__source === 'foc') ? drivePdfUrl : legacyPdfUrl;
         const editHref = r.__source === 'fot' ? 'gangguan-fot.html?id=' + encodeURIComponent(r.id) : r.__source === 'foc' ? 'gangguan-foc-preview.html?id=' + encodeURIComponent(r.id) : 'javascript:void(0)';
         const rawStatusText = String(r.status_akhir||r.status_pekerjaan||r.raw_payload?.status_pekerjaan||'Belum selesai');
         const normalizedStatus = rawStatusText.trim().toLowerCase();
@@ -6985,7 +6986,7 @@ function toggleMasterSiteMap(){
         const action = escapeHarianCell(r.action_tindak_lanjut || '');
         const performer = escapeHarianCell(r.pelaksana || 'Belum tercatat');
         const incident = escapeHarianCell(noSid);
-        const actionLinks = (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</button>' : '<a href="' + editHref + '" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</a>') + (pdfHref ? '<a href="' + escapeHarianCell(pdfHref) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-2 text-xs font-bold text-indigo-700">Buka PDF ↗</a>' : (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Tambah URL PDF</button>' : ''));
+        const actionLinks = (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</button>' : '<a href="' + editHref + '" class="inline-flex items-center justify-center rounded-lg bg-amber-50 border border-amber-100 px-3 py-2 text-xs font-bold text-amber-700">Edit</a>') + (pdfHref ? '<a href="' + escapeHarianCell(pdfHref) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center rounded-lg bg-indigo-50 border border-indigo-100 px-3 py-2 text-xs font-bold text-indigo-700">Lihat PDF ↗</a>' : ((r.__source === 'foc' || r.__source === 'fot') ? '<span class="inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500">PDF Belum Ada</span>' : (r.__source === 'legacy' ? '<button type="button" onclick="openHarianForm(' + JSON.stringify(r.id) + ')" class="inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700">Tambah URL PDF</button>' : '<span class="inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-bold text-slate-500">PDF Belum Ada</span>')));
         tableRows.push('<tr class="hover:bg-slate-50/80 transition-colors">' +
           '<td class="py-3.5 px-4 tabular-nums font-semibold text-slate-800 text-xs whitespace-nowrap">' + dateText + '</td>' +
           '<td class="py-3.5 px-4 font-bold text-slate-800 text-xs whitespace-nowrap">' + location + '</td>' +
