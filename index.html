@@ -5857,7 +5857,11 @@ WHERE tanggal_open IS NULL;</pre>
       const reports=appState.data.trx_form_bb||[];
       const ready=reports.filter(row=>row?.id&&row.tanggal_pelaksanaan&&String(row.no_wo||'').trim()&&(String(row.kode_pop||'').trim()||String(row.nama_pop||'').trim()));
       // Regenerasi arsip: sertakan laporan yang sudah punya PDF agar file Drive yang sama diperbarui.
-      return ready.sort((a,b)=>new Date(a.tanggal_pelaksanaan||0)-new Date(b.tanggal_pelaksanaan||0));
+      // Resume regenerasi 26 Des 2026: lewati laporan yang sudah berhasil di batch pertama (mulai 10:00 UTC).
+      // Timestamp upload baru disimpan setelah file Drive berhasil diperbarui.
+      const resumeCutoff=Date.parse('2026-12-26T10:00:00Z');
+      return ready.filter(row=>!row.pdf_uploaded_at||new Date(row.pdf_uploaded_at).getTime()<resumeCutoff)
+        .sort((a,b)=>new Date(a.tanggal_pelaksanaan||0)-new Date(b.tanggal_pelaksanaan||0));
     }
     function finishPmPdfBulkUpload(message,failed=false){
       const state=pmPdfBulkState;
@@ -5891,9 +5895,9 @@ WHERE tanggal_open IS NULL;</pre>
       document.body.appendChild(frame);
       state.timer=setTimeout(()=>{
         if(pmPdfBulkState&&pmPdfBulkState.activeId===String(row.id)){
-          finishPmPdfBulkUpload('Terhenti pada WO '+(row.no_wo||row.id)+': proses melebihi batas waktu. Sudah berhasil '+state.success+'/'+state.queue.length+'.',true);
+          finishPmPdfBulkUpload('Terhenti pada WO '+(row.no_wo||row.id)+': proses melebihi batas waktu 8 menit. Sudah berhasil '+state.success+'/'+state.queue.length+'.',true);
         }
-      },240000);
+      },480000);
     }
     function startPmPdfBulkUpload(){
       if(String(appState.authSession?.role||'').toLowerCase()!=='admin'){
@@ -5906,7 +5910,7 @@ WHERE tanggal_open IS NULL;</pre>
       if(!ready.length){showToast('Tidak ada laporan PM ISP yang siap diunggah.');return;}
       const existing=all.filter(row=>row?.id&&getPmFormBbPdfUrl(row)&&row.tanggal_pelaksanaan&&String(row.no_wo||'').trim()&&(String(row.kode_pop||'').trim()||String(row.nama_pop||'').trim())).length;
       const create=ready.length-existing;
-      const message='REGENERASI ARSIP PDF PM ISP\n\n'+ready.length+' laporan siap diproses: '+existing+' PDF yang sudah ada akan DIPERBARUI pada file Google Drive yang sama (tanpa membuat duplikat), dan '+create+' PDF akan dibuat untuk laporan yang belum punya arsip. '+incomplete+' laporan dengan identitas wajib belum lengkap akan dilewati. Proses berjalan satu per satu; biarkan halaman SIPOP tetap terbuka sampai selesai. Lanjutkan?';
+      const message='LANJUTAN REGENERASI ARSIP PDF PM ISP\n\n'+ready.length+' laporan tersisa akan diproses. Laporan yang berhasil pada batch sebelumnya otomatis dilewati berdasarkan waktu upload. PDF yang sudah ada akan diperbarui pada file Google Drive yang sama; PDF yang belum ada akan dibuat. '+incomplete+' laporan dengan identitas wajib belum lengkap akan dilewati. Batas waktu tiap laporan 8 menit. Biarkan halaman SIPOP tetap terbuka sampai selesai. Lanjutkan?';
       if(!window.confirm(message))return;
       pmPdfBulkState={queue:ready,index:0,success:0,activeId:null,frame:null,timer:null};
       pmPdfBulkSetStatus('Menyiapkan antrean '+ready.length+' laporan...');
