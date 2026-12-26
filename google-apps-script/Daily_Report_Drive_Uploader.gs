@@ -1,12 +1,13 @@
 /**
  * SIPOP daily-report PDF archive uploader.
- * Deploy as a separate Apps Script Web App; do not reuse/modify PM ISP uploader.
+ * Idempotent upsert by report type + report ID. PM ISP uploader remains separate.
  */
 const ROOT_FOLDER_ID = '15Wy4sy9tm031qGrHjHXPN9dR_5NiTkgC';
 const SECRET_PROPERTY = 'SIPOP_DAILY_UPLOAD_SECRET';
 const TYPES = { FOC: 'FOC', FOT: 'FOT', IMPROVEMENT: 'IMPROVEMENT ISP' };
 
 function doPost(e) {
+  const lock = LockService.getScriptLock();
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const expected = PropertiesService.getScriptProperties().getProperty(SECRET_PROPERTY);
@@ -15,6 +16,8 @@ function doPost(e) {
     }
     const type = String(body.report_type || '').toUpperCase();
     if (!Object.prototype.hasOwnProperty.call(TYPES, type)) return json_({ ok:false, error:'Invalid report_type' });
+    const reportId = String(body.report_id || '').trim();
+    if (!reportId) return json_({ ok:false, error:'report_id is required for duplicate-safe upload' });
     const encoded = String(body.pdf_base64 || '');
     if (!encoded || encoded.length > 18000000) return json_({ ok:false, error:'PDF payload missing or too large' });
     const bytes = Utilities.base64Decode(encoded);
@@ -24,33 +27,87 @@ function doPost(e) {
     const date = parseDate_(body.tanggal_pelaksanaan);
     const year = Utilities.formatDate(date, 'Asia/Jakarta', 'yyyy');
     const month = Utilities.formatDate(date, 'Asia/Jakarta', 'MM - MMMM');
-    // Lock the complete folder lookup/create + duplicate check + upload sequence.
-    // This prevents concurrent requests from creating parallel month/type folders.
-    const lock = LockService.getScriptLock();
+
+    // Serialize lookup + update/create so parallel exports cannot create duplicate PDFs.
     lock.waitLock(30000);
     try {
       const root = DriveApp.getFolderById(ROOT_FOLDER_ID);
       const yearFolder = getOrCreateFolder_(root, year);
       const monthFolder = getOrCreateFolder_(yearFolder, month);
       const typeFolder = getOrCreateFolder_(monthFolder, TYPES[type]);
-      const reportKey = type + ':' + String(body.report_id || '').trim();
-      const existing = typeFolder.getFilesByName(filename);
-      while (existing.hasNext()) {
-        const file = existing.next();
-        const description = String(file.getDescription() || '');
-        if (file.getName() === filename || (reportKey !== type + ':' && description.indexOf('SIPOP_REPORT_KEY=' + reportKey) !== -1)) {
-          return json_({ok:true,duplicate:true,uploaded:false,file_id:file.getId(),file_name:file.getName(),web_view_link:file.getUrl(),folder_path:year+'/'+month+'/'+TYPES[type],message:'Laporan ini sudah memiliki PDF di Drive. Upload baru dilewati.'});
-        }
+      const reportKey = type + ':' + reportId;
+      const marker = 'SIPOP_REPORT_KEY=' + reportKey;
+      const suppliedId = String(body.existing_drive_file_id || '').trim();
+      let existingFile = null;
+
+      // Prefer the database's stable Drive ID, but only if it is inside this report folder.
+      if (suppliedId) {
+        try {
+          const candidate = DriveApp.getFileById(suppliedId);
+          const parents = candidate.getParents();
+          while (parents.hasNext()) {
+            if (parents.next().getId() === typeFolder.getId()) { existingFile = candidate; break; }
+          }
+        } catch (ignored) {}
       }
+
+      // Recover older records whose database metadata was not saved after Drive upload.
+      if (!existingFile) {
+        const files = typeFolder.getFiles();
+        let legacyNameMatch = null;
+        while (files.hasNext()) {
+          const candidate = files.next();
+          const description = String(candidate.getDescription() || '');
+          if (description.indexOf(marker) !== -1) { existingFile = candidate; break; }
+          if (!legacyNameMatch && candidate.getName() === filename) legacyNameMatch = candidate;
+        }
+        if (!existingFile) existingFile = legacyNameMatch;
+      }
+
       const blob = Utilities.newBlob(bytes, 'application/pdf', filename);
+      if (existingFile) {
+        // Replace the binary content in-place: the Drive file ID and share link stay stable.
+        replaceFileContent_(existingFile.getId(), blob);
+        existingFile.setName(filename);
+        existingFile.setDescription(marker);
+        return json_({
+          ok:true, duplicate:true, updated:true, uploaded:false,
+          file_id:existingFile.getId(), file_name:filename, web_view_link:existingFile.getUrl(),
+          folder_path:year+'/'+month+'/'+TYPES[type],
+          message:'PDF laporan diperbarui pada file Drive yang sama.'
+        });
+      }
+
       const file = typeFolder.createFile(blob);
-      if (reportKey !== type + ':') file.setDescription('SIPOP_REPORT_KEY=' + reportKey);
-      return json_({ok:true,duplicate:false,uploaded:true,file_id:file.getId(),file_name:file.getName(),web_view_link:file.getUrl(),folder_path:year+'/'+month+'/'+TYPES[type]});
+      file.setDescription(marker);
+      return json_({
+        ok:true, duplicate:false, updated:false, uploaded:true,
+        file_id:file.getId(), file_name:file.getName(), web_view_link:file.getUrl(),
+        folder_path:year+'/'+month+'/'+TYPES[type],
+        message:'PDF berhasil diarsipkan sebagai file baru.'
+      });
     } finally {
       lock.releaseLock();
     }
   } catch (err) {
     return json_({ok:false,error:String(err && err.message || err)});
+  }
+}
+
+// Drive API media PATCH updates the existing file's bytes without changing its ID.
+function replaceFileContent_(fileId, blob) {
+  const url = 'https://www.googleapis.com/upload/drive/v3/files/' +
+    encodeURIComponent(fileId) + '?uploadType=media';
+  const response = UrlFetchApp.fetch(url, {
+    method: 'patch',
+    contentType: 'application/pdf',
+    payload: blob.getBytes(),
+    headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    muteHttpExceptions: true
+  });
+  const code = response.getResponseCode();
+  if (code < 200 || code >= 300) {
+    throw new Error('Gagal memperbarui PDF Drive (HTTP ' + code + '). Pastikan izin Drive API tersedia.');
   }
 }
 function getOrCreateFolder_(parent,name) {
