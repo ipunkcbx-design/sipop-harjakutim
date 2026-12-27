@@ -5,7 +5,7 @@
 <title>Report Harian | SIPOP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-.filters{display:grid;grid-template-columns:minmax(0,1fr) 170px 170px 190px;
+.filters{display:grid;grid-template-columns:minmax(0,1fr) 190px 190px;
 @media(max-width:760px){.wrap{padding:12px}.hero{padding:18px;align-items:stretch;flex-direction:column}.hero h1{font-size:22px}.back{width:100%;text-align:center}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:1fr}.cat p{min-height:0}.filters{grid-template-columns:1fr}.item{grid-template-columns:1fr}.actions{justify-content:stretch}.actions .btn{flex:1}.topin{padding:8px 12px}.logo{width:96px}.admin{font-size:10px}}
 </style></head>
 <body>
@@ -14,6 +14,12 @@
 <section class="hero"><div><div class="brand" style="color:#dbeafe">SIPOP · OPERASIONAL ISP</div><h1>Report Harian</h1><p>Satu halaman untuk membuat, mencari, mengedit, dan membuka PDF laporan FOC, FOT, serta Improvement ISP.</p></div><a class="back" href="index.html">← Kembali ke SIPOP</a></section>
 <section class="section"><div class="sectionhead"><div><h2>Ringkasan laporan</h2><div class="muted">Rekap otomatis dari database SIPOP</div></div><button class="btn light" id="refresh">↻ Muat ulang</button></div>
 <div class="stats"><div class="stat"><span>TOTAL LAPORAN</span><b id="total">—</b></div><div class="stat good"><span>SELESAI / CLOSED</span><b id="done">—</b></div><div class="stat warn"><span>PROSES / OPEN</span><b id="progress">—</b></div><div class="stat"><span>PDF BELUM TERCATAT</span><b id="missing">—</b></div></div></section>
+<section class="section" id="adminHistoryCard" hidden>
+ <article class="cat" style="border-color:#bfdbfe;background:linear-gradient(135deg,#fff,#f0f7ff)">
+  <div class="flex flex-wrap items-center gap-3"><div style="font-size:26px">📚</div><div><h3>Dashboard Histori & Rekap Pekerjaan</h3><p>Arsip pekerjaan per semester: PM ISP, PM Ritel, Gangguan FOC/FOT, Improvement, Migrasi, dan histori pekerjaan. Pilih semester, tahun, kategori, serta pelaksana.</p></div></div>
+  <a class="btn" href="report-harian-histori.html">Buka Dashboard Histori & Rekap →</a>
+ </article>
+</section>
 <section class="section"><div class="sectionhead"><div><h2>Buat laporan baru</h2><div class="muted">Pilih jenis pekerjaan untuk membuka formulirnya</div></div></div>
 <div class="cards">
 <article class="cat"><h3>Gangguan FOC</h3><p>Gangguan fisik fiber optik, FO cut, loss, spanloss, ODF, joint closure, dan perbaikan.</p><div class="catactions"><a class="btn" href="gangguan-foc-preview.html">+ Form FOC</a></div></article>
@@ -22,7 +28,7 @@
 </div></section>
 <section class="section" id="dashboardPdf"><div class="sectionhead"><div><h2>PDF Laporan Terbaru</h2><div class="muted">Akses cepat ke PDF yang sudah tersimpan di Google Drive</div></div><a class="btn light" href="#allReports">Lihat semua laporan</a></div><div id="recentPdf" class="list"><div class="empty">Memuat PDF terbaru...</div></div></section>
 <section class="section" id="allReports"><div class="sectionhead"><div><h2>Daftar seluruh laporan</h2><div class="muted" id="count">Memuat data...</div></div></div>
-<div class="filters"><input id="search" type="search" placeholder="Cari No. Insiden, SID, WO, POP, pelaksana..."><select id="category"><option value="">Semua kategori</option><option value="FOC">Gangguan FOC</option><option value="FOT">Gangguan FOT</option><option value="IMPROVEMENT">Improvement ISP</option><option value="PM_RITEL">PM Ritel</option></select><select id="semester"><option value="">Semua semester</option></select><select id="period"><option value="">Semua bulan</option></select></div>
+<div class="filters"><input id="search" type="search" placeholder="Cari No. Insiden, SID, WO, POP, pelaksana..."><select id="category"><option value="">Semua kategori</option><option value="FOC">Gangguan FOC</option><option value="FOT">Gangguan FOT</option><option value="IMPROVEMENT">Improvement ISP</option><option value="PM_RITEL">PM Ritel</option></select><select id="period"><option value="">Semua bulan</option></select></div>
 <div id="status" class="status">Memeriksa sesi dan memuat laporan...</div><div id="list" class="list"></div></section>
 </main>
 <script>
@@ -44,8 +50,8 @@ function normalize(type,r){
  return {id:r.id,type,title,date,place,worker,detail,status,edit,report,pdf:r.pdf_drive_url||'',createdBy:String(r.created_by_email||r.created_by||'').toLowerCase(),raw:r};
 }
 function render(){
-const q=$('#search').value.trim().toLowerCase(),cat=$('#category').value,period=$('#period').value,semester=$('#semester').value;
- const filtered=rows.filter(r=>{const ds=String(r.date||'');const month=Number(ds.slice(5,7));const sem=/^\d{4}-\d{2}/.test(ds)&&month>=1&&month<=12?ds.slice(0,4)+'-S'+(month<=6?'1':'2'):'';return (!cat||r.type===cat)&&(!period||ds.slice(0,7)===period)&&(!semester||sem===semester)&&(!q||[r.title,r.place,r.worker,r.detail,r.raw.no_wo,r.raw.service_identity].join(' ').toLowerCase().includes(q));});
+const q=$('#search').value.trim().toLowerCase(),cat=$('#category').value,period=$('#period').value;
+ const filtered=rows.filter(r=>{const ds=String(r.date||'');const month=Number(ds.slice(5,7));const sem=/^\d{4}-\d{2}/.test(ds)&&month>=1&&month<=12?ds.slice(0,4)+'-S'+(month<=6?'1':'2'):'';return (!cat||r.type===cat)&&(!period||ds.slice(0,7)===period)&&(!q||[r.title,r.place,r.worker,r.detail,r.raw.no_wo,r.raw.service_identity].join(' ').toLowerCase().includes(q));});
  $('#count').textContent=filtered.length+' dari '+rows.length+' laporan';
  $('#list').innerHTML=filtered.length?filtered.map(r=>'<article class="item"><div><h3><span class="pill">'+(r.type==='IMPROVEMENT'?'IMPROVEMENT ISP':r.type==='PM_RITEL'?'PM RITEL':'GANGGUAN '+r.type)+'</span>'+esc(r.title)+'</h3><div class="meta">'+fmt(r.date)+' · '+esc(r.place)+' · '+esc(r.worker)+'<br>'+esc(r.detail||'—')+' · Status: <span class="pill '+(/done|selesai|closed/.test(r.status)?'done':'open')+'">'+esc(r.status||'—')+'</span>'+(r.raw.no_wo?' · WO: '+esc(r.raw.no_wo):'')+'</div></div><div class="actions">'+((isAdmin||(isTechnician&&r.createdBy===currentEmail))?'<a class="btn gray" href="'+r.edit+'">Edit</a>':'')+'<a class="btn" href="'+(r.pdf||r.report)+'" target="_blank" rel="noopener">Lihat PDF</a>'+(isAdmin&&r.type!=='IMPROVEMENT'?'<button class="btn red" type="button" data-delete="'+esc(r.id)+'" data-type="'+r.type+'">Hapus</button>':'')+'</div></article>').join(''):'<div class="empty">Belum ada laporan yang cocok dengan filter.</div>';
  const latest=rows.filter(r=>r.pdf).slice(0,5);
@@ -64,8 +70,6 @@ async function load(){
  rows=[...(foc.data||[]).map(r=>normalize('FOC',r)),...(fot.data||[]).map(r=>normalize('FOT',r)),...(imp.data||[]).map(r=>normalize('IMPROVEMENT',r)),...(ritel.data||[]).map(r=>normalize('PM_RITEL',r))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
  const periods=[...new Set(rows.map(r=>String(r.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
  const selected=$('#period').value;$('#period').innerHTML='<option value="">Semua bulan</option>'+periods.map(p=>'<option value="'+p+'">'+p+'</option>').join('');if(periods.includes(selected))$('#period').value=selected;
- const semesters=[...new Set(rows.map(r=>{const ds=String(r.date||'');const m=Number(ds.slice(5,7));return /^\d{4}-\d{2}/.test(ds)&&m>=1&&m<=12?ds.slice(0,4)+'-S'+(m<=6?'1':'2'):'';}).filter(Boolean))].sort().reverse();
- const selectedSemester=$('#semester').value;$('#semester').innerHTML='<option value="">Semua semester</option>'+semesters.map(s=>{const [y,h]=s.split('-');return '<option value="'+s+'">Semester '+(h==='S1'?'I':'II')+' · '+y+'</option>';}).join('');if(semesters.includes(selectedSemester))$('#semester').value=selectedSemester;
  $('#status').textContent=rows.length+' laporan berhasil dimuat dari 4 kategori.';
  render();
 }
@@ -90,7 +94,20 @@ async function init(){
   await load();
  }catch(e){$('#status').className='status error';$('#status').textContent='Report Harian tidak dapat dimuat: '+e.message;}
 }
-$('#search').addEventListener('input',render);$('#category').addEventListener('change',render);$('#period').addEventListener('change',render);$('#semester').addEventListener('change',()=>{$('#period').value='';render();});
+$('#search').addEventListener('input',render);$('#category').addEventListener('change',render);$('#period').addEventListener('change',render);
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(b)deleteReport(b.dataset.delete,b.dataset.type);});
 init();
-</script></body></html>
+</script><script>
+(async function(){
+ const card=document.getElementById('adminHistoryCard');if(!card)return;
+ try{
+  const local=JSON.parse(localStorage.getItem('sipop_auth_session_v5')||'null');
+  if(!local||String(local.role).toLowerCase()!=='admin')return;
+  const client=window.supabase.createClient('https://engyuzaleykweuymexso.supabase.co','sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e');
+  const {data:{session},error:sessionError}=await client.auth.getSession();if(sessionError||!session?.user?.email)return;
+  const {data,error}=await client.from('sipop_user_access').select('role,is_active').eq('email',session.user.email.toLowerCase()).eq('is_active',true).maybeSingle();
+  if(!error&&data&&String(data.role).toLowerCase()==='admin')card.hidden=false;
+ }catch(e){console.warn('Admin history menu hidden:',e)}
+})();
+</script>
+</body></html>
