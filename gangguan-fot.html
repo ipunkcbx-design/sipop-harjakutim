@@ -547,6 +547,7 @@ form.addEventListener('submit',async e=>{
  e.preventDefault();if(!activeUser)return;
  if(!form.reportValidity())return;
  saveBtn.disabled=true;saveBtn.textContent='Menyimpan...';setStatus('Menyimpan laporan dan mengunggah dokumentasi...');
+ const resumePending=!!pendingReportId;
  const reportId=editId||pendingReportId||(pendingReportId=crypto.randomUUID()), uploaded=[], docs=[];
  const value=name=>form.elements[name]?.value?.trim()||null;
  const team=selectedTechnicians();
@@ -570,7 +571,7 @@ form.addEventListener('submit',async e=>{
    documentation_notes:value('documentation_notes'),created_by:activeUser.email
   };
   // Simpan data laporan terlebih dahulu. Foto tidak boleh menjadi syarat agar data utama tersimpan.
-  const isExisting=!!editId||!!pendingReportId;
+  const isExisting=!!editId||resumePending;
   const reportWrite=isExisting
     ?await sb.from('trx_gangguan_fot').update({...report,created_by:editingReport?.created_by||report.created_by}).eq('id',reportId)
     :await sb.from('trx_gangguan_fot').insert(report);
