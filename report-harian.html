@@ -45,7 +45,7 @@ function normalize(type,r){
 }
 function render(){
 const q=$('#search').value.trim().toLowerCase(),cat=$('#category').value,period=$('#period').value,semester=$('#semester').value;
- const filtered=rows.filter(r=>{const ds=String(r.date||'');const month=Number(ds.slice(5,7));const sem=/^\\d{4}-\\d{2}/.test(ds)&&month>=1&&month<=12?ds.slice(0,4)+'-S'+(month<=6?'1':'2'):'';return (!cat||r.type===cat)&&(!period||ds.slice(0,7)===period)&&(!semester||sem===semester)&&(!q||[r.title,r.place,r.worker,r.detail,r.raw.no_wo,r.raw.service_identity].join(' ').toLowerCase().includes(q));});
+ const filtered=rows.filter(r=>{const ds=String(r.date||'');const month=Number(ds.slice(5,7));const sem=/^\d{4}-\d{2}/.test(ds)&&month>=1&&month<=12?ds.slice(0,4)+'-S'+(month<=6?'1':'2'):'';return (!cat||r.type===cat)&&(!period||ds.slice(0,7)===period)&&(!semester||sem===semester)&&(!q||[r.title,r.place,r.worker,r.detail,r.raw.no_wo,r.raw.service_identity].join(' ').toLowerCase().includes(q));});
  $('#count').textContent=filtered.length+' dari '+rows.length+' laporan';
  $('#list').innerHTML=filtered.length?filtered.map(r=>'<article class="item"><div><h3><span class="pill">'+(r.type==='IMPROVEMENT'?'IMPROVEMENT ISP':'GANGGUAN '+r.type)+'</span>'+esc(r.title)+'</h3><div class="meta">'+fmt(r.date)+' · '+esc(r.place)+' · '+esc(r.worker)+'<br>'+esc(r.detail||'—')+' · Status: <span class="pill '+(/done|selesai|closed/.test(r.status)?'done':'open')+'">'+esc(r.status||'—')+'</span>'+(r.raw.no_wo?' · WO: '+esc(r.raw.no_wo):'')+'</div></div><div class="actions">'+((isAdmin||(isTechnician&&r.createdBy===currentEmail))?'<a class="btn gray" href="'+r.edit+'">Edit</a>':'')+'<a class="btn" href="'+(r.pdf||r.report)+'" target="_blank" rel="noopener">Lihat PDF</a>'+(isAdmin&&r.type!=='IMPROVEMENT'?'<button class="btn red" type="button" data-delete="'+esc(r.id)+'" data-type="'+r.type+'">Hapus</button>':'')+'</div></article>').join(''):'<div class="empty">Belum ada laporan yang cocok dengan filter.</div>';
  const latest=rows.filter(r=>r.pdf).slice(0,5);
@@ -63,7 +63,7 @@ async function load(){
  rows=[...(foc.data||[]).map(r=>normalize('FOC',r)),...(fot.data||[]).map(r=>normalize('FOT',r)),...(imp.data||[]).map(r=>normalize('IMPROVEMENT',r))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
  const periods=[...new Set(rows.map(r=>String(r.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
  const selected=$('#period').value;$('#period').innerHTML='<option value="">Semua bulan</option>'+periods.map(p=>'<option value="'+p+'">'+p+'</option>').join('');if(periods.includes(selected))$('#period').value=selected;
- const semesters=[...new Set(rows.map(r=>{const ds=String(r.date||'');const m=Number(ds.slice(5,7));return /^\\d{4}-\\d{2}/.test(ds)&&m>=1&&m<=12?ds.slice(0,4)+'-S'+(m<=6?'1':'2'):'';}).filter(Boolean))].sort().reverse();
+ const semesters=[...new Set(rows.map(r=>{const ds=String(r.date||'');const m=Number(ds.slice(5,7));return /^\d{4}-\d{2}/.test(ds)&&m>=1&&m<=12?ds.slice(0,4)+'-S'+(m<=6?'1':'2'):'';}).filter(Boolean))].sort().reverse();
  const selectedSemester=$('#semester').value;$('#semester').innerHTML='<option value="">Semua semester</option>'+semesters.map(s=>{const [y,h]=s.split('-');return '<option value="'+s+'">Semester '+(h==='S1'?'I':'II')+' · '+y+'</option>';}).join('');if(semesters.includes(selectedSemester))$('#semester').value=selectedSemester;
  $('#status').textContent=rows.length+' laporan berhasil dimuat dari 3 kategori.';
  render();
