@@ -94,6 +94,59 @@ body {
 /* Jaga-jaga biar kalender balik normal */
 .card:not(.hero) { color: #0f172a; }
 
+
+/* Header PM OSP / Ritel — disamakan dengan header PM ISP */
+.page-header {
+  background: linear-gradient(135deg, #1e40af 0%, #2563eb 55%, #0ea5e9 100%);
+  color: #fff;
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 14px 30px rgba(30,64,175,.22);
+}
+.page-header-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.page-header-icon {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: rgba(255,255,255,.18);
+  font-size: 25px;
+}
+.page-header-text {
+  flex: 1;
+  min-width: 0;
+}
+.page-header-text h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.page-header-text p {
+  margin: 5px 0 0;
+  color: rgba(255,255,255,.85);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.page-header-meta {
+  font-size: 12px;
+  color: rgba(255,255,255,.9);
+}
+@media (max-width: 640px) {
+  .page-header { padding: 18px; border-radius: 18px; }
+  .page-header-content { gap: 12px; flex-wrap: nowrap; }
+  .page-header-icon { flex-basis: 44px; width: 44px; height: 44px; font-size: 22px; }
+  .page-header-text h1 { font-size: 18px; }
+  .page-header-meta { display: none; }
+}
+
 </style>
 </head>
 <body>
@@ -106,7 +159,7 @@ body {
 <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
   <section class="min-w-0 space-y-5">
    <div id="page-dashboard" class="page space-y-5">
-    <div class="card hero"><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-white/15 text-white flex items-center justify-center font-bold shadow-md">PM</div><div><h2 class="text-xl sm:text-2xl font-bold">Dashboard & Kalender PM OSP / Ritel</h2><p class="text-xs sm:text-sm muted mt-1">Monitoring jadwal FO Backbone, Corporate, dan jaringan akses Ritel.</p></div></div></div>
+    <header class="page-header"><div class="page-header-content"><div class="page-header-icon">PM</div><div class="page-header-text"><h1>Dashboard & Kalender PM OSP / Ritel</h1><p>Monitoring jadwal FO Backbone, Corporate, dan jaringan akses Ritel.</p></div><div class="page-header-meta">SIPOP • ADMIN OSP / RITEL</div></div></header>
     <div id="sessionNotice" class="card p-4 text-sm">Memeriksa sesi SIPOP…</div>
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-3" id="ospKpis">
      <div class="kpi"><div class="text-xs muted">Total jadwal OSP</div><div class="text-3xl font-extrabold mt-2">—</div></div>
