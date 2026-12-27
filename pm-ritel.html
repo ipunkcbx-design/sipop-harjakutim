@@ -143,7 +143,7 @@ scheduleSelect.addEventListener('change',()=>{
  form.elements.NO_WO.value=s.no_wo||'';
  form.elements.ID_Site.value=s.id_site||'';
  form.elements.Nama_Project.value=s.nama_project||'';
- if(s.pelaksana)form.elements.Nama_Pelaksana.value=s.pelaksana;
+ if(s.pelaksana){const match=technicianRows.find(t=>String(t.display_name||t.email).toLowerCase()===String(s.pelaksana).toLowerCase());if(match)selectRitelExecutor(match.email);}
  if(s.tanggal_plan&&!form.elements.Tanggal_Perbaikan.value)form.elements.Tanggal_Perbaikan.value=s.tanggal_plan;
  form.elements.Ref_Jadwal.dataset.scheduleId=s.id;
 });
