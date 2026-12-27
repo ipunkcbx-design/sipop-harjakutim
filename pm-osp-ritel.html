@@ -7,13 +7,13 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
 body{font-family:Inter,system-ui,sans-serif;background:#f4f7fb;color:#0f172a}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:18px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 1px 2px rgba(15,23,42,.03)}
 .nav-link{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:13px;text-align:left;font-weight:700;color:#475569}
 .nav-link.active{background:#eaf3ff;color:#075985;border:1px solid #bfdbfe}
 .nav-link:not(.active){border:1px solid transparent}
 .nav-link:not(.active):hover{background:#f8fafc}
-.kpi{padding:17px;border:1px solid #e2e8f0;border-radius:16px;background:#fff}
-.muted{color:#64748b}.field{width:100%;border:1px solid #cbd5e1;border-radius:11px;padding:11px 12px;background:#fff}.day{min-height:72px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:4px;text-align:left;overflow:hidden}.day.selected{outline:2px solid #6366f1;background:#eef2ff}.pill{display:block;font-size:9px;line-height:1.3;border-radius:5px;padding:2px 3px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pill.osp{background:#e0f2fe;color:#075985}.pill.ritel{background:#ede9fe;color:#5b21b6}.bar{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}.bar>span{display:block;height:100%;background:#4f46e5;border-radius:99px}@media(max-width:640px){.day{min-height:58px}.pill{font-size:8px}}
+.kpi{padding:12px;border:1px solid #e2e8f0;border-radius:16px;background:#fff}
+.muted{color:#64748b}.field{width:100%;border:1px solid #cbd5e1;border-radius:11px;padding:11px 12px;background:#fff}.day{min-height:72px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:4px;text-align:left;overflow:hidden}.day.selected{outline:2px solid #6366f1;background:#eef2ff}.pill{display:block;font-size:9px;line-height:1.3;border-radius:5px;padding:2px 3px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pill.osp{background:#e0f2fe;color:#075985}.pill.ritel{background:#ede9fe;color:#5b21b6}.bar{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}.bar>span{display:block;height:100%;background:#4f46e5;border-radius:99px}@media(max-width:640px){.day{min-height:48px;padding:3px}.pill{font-size:8px}.kpi{padding:9px}.kpi .text-3xl{font-size:21px;line-height:1.15}}
 </style>
 </head>
 <body>
@@ -23,9 +23,8 @@ body{font-family:Inter,system-ui,sans-serif;background:#f4f7fb;color:#0f172a}
   <a href="index.html" class="rounded-xl bg-white/10 px-4 py-2 text-sm font-bold">← SIPOP</a>
  </div>
 </header>
-<main class="max-w-7xl mx-auto p-4 sm:p-6">
- <div class="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-5">
-  <aside class="card p-3 h-fit">
+<main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
+  <section class="min-w-0 space-y-5">
    <div class="px-3 pt-2 pb-3 text-[10px] tracking-[.16em] font-extrabold text-slate-400 uppercase">Menu PM OSP & Ritel</div>
    <nav class="space-y-1" aria-label="Menu PM OSP dan Ritel">
     <button class="nav-link active" data-page="dashboard"><span>📊</span>Dashboard OSP & Ritel</button>
@@ -35,10 +34,9 @@ body{font-family:Inter,system-ui,sans-serif;background:#f4f7fb;color:#0f172a}
     <button class="nav-link" data-page="temuan"><span>📋</span>Temuan & TL PM OSP & Ritel</button>
    </nav>
    <div class="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Satu dashboard dan rekap bersama. Form pemeriksaan OSP dan Ritel tetap dipisahkan sesuai jenis jaringan.</div>
-  </aside>
   <section class="min-w-0 space-y-5">
    <div id="page-dashboard" class="page space-y-5">
-    <div><h2 class="text-2xl font-extrabold">Dashboard OSP & Ritel</h2><p class="text-sm muted mt-1">Ringkasan PM Backbone/Corporate dan jaringan akses Ritel.</p></div>
+    <div><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-sky-500 text-white flex items-center justify-center font-bold shadow-md">PM</div><div><h2 class="text-xl sm:text-2xl font-bold">Dashboard & Kalender PM OSP / Ritel</h2><p class="text-xs sm:text-sm muted mt-1">Monitoring jadwal FO Backbone, Corporate, dan jaringan akses Ritel.</p></div></div></div>
     <div id="sessionNotice" class="card p-4 text-sm">Memeriksa sesi SIPOP…</div>
     <div class="grid grid-cols-2 xl:grid-cols-4 gap-3" id="ospKpis">
      <div class="kpi"><div class="text-xs muted">Total jadwal OSP</div><div class="text-3xl font-extrabold mt-2">—</div></div>
@@ -47,8 +45,8 @@ body{font-family:Inter,system-ui,sans-serif;background:#f4f7fb;color:#0f172a}
      <div class="kpi"><div class="text-xs muted">Dilaporkan / selesai</div><div class="text-3xl font-extrabold mt-2">—</div></div>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-     <article class="card p-5"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold">PM OSP</h3><span class="text-xs rounded-full bg-sky-50 text-sky-800 px-3 py-1 font-bold">FO Backbone & Corporate</span></div><p class="text-sm muted mt-2">Jadwal PM OSP ditampilkan dari tabel PM OSP yang sudah tersedia.</p><div id="ospRecent" class="mt-4 space-y-2 text-sm muted">Memuat data…</div><button class="mt-4 text-sm font-bold text-sky-700" data-page="input-osp">Buka Input PM OSP →</button></article>
-     <article class="card p-5"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold">PM Ritel</h3><span class="text-xs rounded-full bg-indigo-50 text-indigo-800 px-3 py-1 font-bold">User–FAT–FDT–OLT</span></div><p class="text-sm muted mt-2">Pemeriksaan jaringan akses Ritel menggunakan form tersendiri dengan dashboard dan riwayat terintegrasi.</p><div id="ritelDashboardSummary" class="mt-4 rounded-xl bg-indigo-50 border border-indigo-100 p-3 text-sm text-indigo-900">Memuat ringkasan PM Ritel…</div><button class="mt-4 text-sm font-bold text-indigo-700" data-page="input-ritel">Buka Input PM Ritel →</button></article>
+     <article class="card p-5"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold">PM OSP</h3><span class="text-xs rounded-full bg-sky-50 text-sky-800 px-3 py-1 font-bold">FO Backbone & Corporate</span></div><p class="text-sm muted mt-2">Jadwal PM OSP ditampilkan dari tabel PM OSP yang sudah tersedia.</p><div id="ospRecent" class="mt-4 space-y-2 text-sm muted">Memuat data…</div></article>
+     <article class="card p-5"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold">PM Ritel</h3><span class="text-xs rounded-full bg-indigo-50 text-indigo-800 px-3 py-1 font-bold">User–FAT–FDT–OLT</span></div><p class="text-sm muted mt-2">Pemeriksaan jaringan akses Ritel menggunakan form tersendiri dengan dashboard dan riwayat terintegrasi.</p><div id="ritelDashboardSummary" class="mt-4 rounded-xl bg-indigo-50 border border-indigo-100 p-3 text-sm text-indigo-900">Memuat ringkasan PM Ritel…</div></article>
     </div>
     <section class="card p-4 space-y-3">
      <div class="flex flex-wrap items-center justify-between gap-3"><div><h3 class="font-extrabold">Kalender Monitoring PM</h3><p class="text-xs muted">Kalender gabungan OSP dan Ritel seperti dashboard PM ISP</p></div><div class="flex items-center gap-2"><button id="prevMonth" class="rounded-lg border px-3 py-1">‹</button><b id="monthLabel" class="min-w-32 text-center text-sm"></b><button id="nextMonth" class="rounded-lg border px-3 py-1">›</button></div></div>
@@ -69,20 +67,12 @@ body{font-family:Inter,system-ui,sans-serif;background:#f4f7fb;color:#0f172a}
      <div class="flex flex-col sm:flex-row gap-2"><input id="search" class="field flex-1" placeholder="Cari WO / lokasi / FAT / teknisi"><select id="filterType" class="field"><option value="ALL">Semua PM</option><option value="OSP">PM OSP</option><option value="RITEL">PM Ritel</option></select><select id="filterStatus" class="field"><option value="ALL">Semua status</option><option value="PLANNED">Direncanakan</option><option value="ASSIGNED">Ditugaskan</option><option value="IN_PROGRESS">Sedang dikerjakan</option><option value="SUBMITTED">Dilaporkan</option><option value="DONE">Selesai</option><option value="MISSED">Missed</option></select></div><div id="scheduleList" class="space-y-2"></div>
     </section>
    </div>
-   <div id="page-input-osp" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Input PM OSP</h2><p class="text-sm muted mt-1">Form jadwal OSP untuk FO Backbone dan Corporate.</p></div><div class="card p-5"><p class="text-sm">Ruang kerja jadwal OSP yang sudah tersedia tetap digunakan. Tidak dibuat ulang agar data dan alur yang ada tetap aman.</p><a href="pm-osp-ritel.html#jadwal" class="inline-flex mt-4 rounded-xl bg-sky-800 px-5 py-3 text-sm font-bold text-white">Buka Kalender & Jadwal PM →</a></div></div>
-   <div id="page-input-ritel" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Input PM Ritel</h2><p class="text-sm muted mt-1">Form pemeriksaan User–FAT–FDT–OLT.</p></div><div class="card p-5"><div class="font-bold">Modul pemeriksaan PM Ritel aktif</div><p class="text-sm muted mt-2">Form pemeriksaan User–FAT–FDT–OLT sudah terhubung ke database dan penyimpanan dokumentasi privat. Admin dapat membuat penugasan; teknisi dapat mengisi laporan dan membuat PDF.</p><a href="pm-ritel.html" class="inline-flex mt-4 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-bold text-white">Buka Form Pemeriksaan PM Ritel →</a></div></div>
-   <div id="page-riwayat" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Data & Riwayat PM OSP & Ritel</h2><p class="text-sm muted mt-1">Satu halaman rekap dengan filter jenis PM OSP atau Ritel.</p></div><div class="card p-5"><div class="font-bold">Riwayat OSP</div><div id="historyList" class="mt-3 text-sm muted">Memuat data…</div><div class="mt-4"><div class="font-bold">Riwayat PM Ritel</div><div id="ritelHistoryList" class="mt-3 text-sm muted">Memuat riwayat…</div></div></div></div>
-   <div id="page-temuan" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Temuan & TL PM OSP & Ritel</h2><p class="text-sm muted mt-1">Pemantauan temuan, PIC, target penyelesaian, status, dan dokumentasi.</p></div><div class="card p-5"><div class="font-bold">Pusat temuan dan tindak lanjut</div><p class="text-sm muted mt-2">Halaman ini disiapkan sebagai rekap bersama OSP dan Ritel. Integrasi penyimpanan temuan dilakukan setelah struktur form inspeksi kedua modul disepakati, agar relasi ke laporan asal tetap benar.</p></div></div>
-  </section>
- </div>
-</main>
 <script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co';
 const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
-function showPage(name){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));const page=$('page-'+name);if(page)page.classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);}
-document.querySelectorAll('[data-page]').forEach(x=>x.addEventListener('click',()=>showPage(x.dataset.page)));
+
 let pmOspRows=[],pmRitelRows=[],pmTechs=[],pmMonth=new Date(),pmSelectedDate='',pmEditId='',pmEditType='',me='',role='';
 const pmStatuses={PLANNED:'Direncanakan',ASSIGNED:'Ditugaskan',IN_PROGRESS:'Sedang dikerjakan',SUBMITTED:'Dilaporkan',DONE:'Selesai',MISSED:'Missed'};
 const pmEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
