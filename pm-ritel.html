@@ -275,8 +275,13 @@ async function saveRitel(e){
   Rekomendasi:value('Rekomendasi'),Resume_Pekerjaan:value('Resume_Pekerjaan'),Status_Pekerjaan:value('Status_Pekerjaan'),
   Tanda_Tangan:value('Tanda_Tangan')
  };
- if(!payload.Tanggal_Perbaikan||!payload.ID_Site||!payload.Nama_Pelaksana||!payload.Status_Pekerjaan){
-  setNotice('Lengkapi tanggal perbaikan, Kode FAT, nama pelaksana, dan status pekerjaan. NO WO boleh dikosongkan sementara.',true);return;
+ const missingFields=[];
+ if(!payload.Tanggal_Perbaikan)missingFields.push('Tanggal Perbaikan');
+ if(!payload.ID_Site)missingFields.push('Kode FAT');
+ if(!payload.Nama_Pelaksana)missingFields.push('Nama Pelaksana');
+ if(!payload.Status_Pekerjaan)missingFields.push('Status Pekerjaan');
+ if(missingFields.length){
+  setNotice('Masih perlu dilengkapi: '+missingFields.join(', ')+'. NO WO boleh dikosongkan sementara.',true);return;
  }
  saveBtn.disabled=true;saveBtn.textContent='Menyimpan laporan & foto…';
  try{
