@@ -43,10 +43,10 @@
      <section class="card p-5 space-y-4">
       <div><h3 class="font-extrabold text-lg">02 · Kondisi dan pengukuran Before</h3><p class="text-xs muted">Catat nilai power sebelum tindakan perbaikan.</p></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-       <label class="text-sm font-semibold">Before_Input_Power_dBm<input name="Before_Input_Power_dBm" type="number" step="any" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="dBm"></label>
-       <label class="text-sm font-semibold">Before_Output_Power_dBm<input name="Before_Output_Power_dBm" type="number" step="any" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="dBm"></label>
-       <label class="text-sm font-semibold">Type_Prisma<select name="Type_Prisma" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Pilih prisma</option><option>1:8</option><option>1:16</option></select></label>
-       <label class="text-sm font-semibold">Kondisi_Awal<select name="Kondisi_Awal" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Pilih kondisi</option><option>Normal</option><option>High Loss</option><option>Broken/Rusak</option></select></label>
+       <label class="text-sm font-semibold">Before_Input_Power_dBm<input name="Before_Input_Power_dBm" type="text" inputmode="text" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Masukkan nilai dBm"></label>
+       <label class="text-sm font-semibold">Before_Output_Power_dBm<input name="Before_Output_Power_dBm" type="text" inputmode="text" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Masukkan nilai dBm"></label>
+       <label class="text-sm font-semibold">Type_Prisma<input name="Type_Prisma" type="text" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Contoh 1:8 atau 1:16"></label>
+       <label class="text-sm font-semibold">Kondisi_Awal<input name="Kondisi_Awal" type="text" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Tulis kondisi awal"></label>
       </div>
      </section>
      <section class="card p-5 space-y-4">
@@ -62,8 +62,8 @@
      <section class="card p-5 space-y-4">
       <div><h3 class="font-extrabold text-lg">04 · Pengukuran After dan status port</h3></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-       <label class="text-sm font-semibold">After_Input_Power_dBm<input name="After_Input_Power_dBm" type="number" step="any" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="dBm"></label>
-       <label class="text-sm font-semibold">After_Output_Power_dBm<input name="After_Output_Power_dBm" type="number" step="any" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="dBm"></label>
+       <label class="text-sm font-semibold">After_Input_Power_dBm<input name="After_Input_Power_dBm" type="text" inputmode="text" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Masukkan nilai dBm"></label>
+       <label class="text-sm font-semibold">After_Output_Power_dBm<input name="After_Output_Power_dBm" type="text" inputmode="text" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Masukkan nilai dBm"></label>
        <label class="text-sm font-semibold">Status_Port<select name="Status_Port" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Pilih status port</option><option>Full</option><option>Tersedia</option><option>Rusak</option></select></label>
        <label class="text-sm font-semibold">Jumlah_Port_Idle<input name="Jumlah_Port_Idle" type="number" min="0" step="1" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Jumlah port idle"></label>
       </div>
@@ -238,10 +238,10 @@ async function saveRitel(e){
  const payload={
   NO_WO:value('NO_WO'),Tanggal_Perbaikan:value('Tanggal_Perbaikan'),Waktu_Validasi:value('Waktu_Validasi'),ID_Site:value('ID_Site'),
   Titik_Kordinat:value('Titik_Kordinat'),Under_OLT:value('Under_OLT'),Nama_Pelaksana:value('Nama_Pelaksana'),Nama_Project:value('Nama_Project'),
-  Ref_Jadwal:scheduleSelect.value||null,Before_Input_Power_dBm:numberValue('Before_Input_Power_dBm'),
-  Before_Output_Power_dBm:numberValue('Before_Output_Power_dBm'),Type_Prisma:value('Type_Prisma'),Kondisi_Awal:value('Kondisi_Awal'),
+  Ref_Jadwal:scheduleSelect.value||null,Before_Input_Power_dBm:value('Before_Input_Power_dBm'),
+  Before_Output_Power_dBm:value('Before_Output_Power_dBm'),Type_Prisma:value('Type_Prisma'),Kondisi_Awal:value('Kondisi_Awal'),
   Analisa_Kerusakan:value('Analisa_Kerusakan'),Tindakan_Perbaikan:actions,Material_Terpakai:materials,
-  After_Input_Power_dBm:numberValue('After_Input_Power_dBm'),After_Output_Power_dBm:numberValue('After_Output_Power_dBm'),
+  After_Input_Power_dBm:value('After_Input_Power_dBm'),After_Output_Power_dBm:value('After_Output_Power_dBm'),
   Status_Port:value('Status_Port'),Jumlah_Port_Idle:numberValue('Jumlah_Port_Idle'),Temuan:value('Temuan'),
   Rekomendasi:value('Rekomendasi'),Resume_Pekerjaan:value('Resume_Pekerjaan'),Status_Pekerjaan:value('Status_Pekerjaan'),
   Tanda_Tangan:value('Tanda_Tangan')
