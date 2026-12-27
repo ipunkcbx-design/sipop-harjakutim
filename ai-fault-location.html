@@ -32,6 +32,36 @@
 
 .advanced-fields,.advanced-panel{border:1px solid #dce7ef;border-radius:12px;background:#f8fbfe;padding:12px}.advanced-fields summary,.advanced-panel summary{cursor:pointer;color:#185b91;font-size:12px;font-weight:800;list-style:none}.advanced-fields summary::-webkit-details-marker,.advanced-panel summary::-webkit-details-marker{display:none}.advanced-fields summary:after,.advanced-panel summary:after{content:"＋";float:right;font-size:16px}.advanced-fields[open] summary:after,.advanced-panel[open] summary:after{content:"−"}.advanced-inner{margin-top:14px}.advanced-panel>.card{margin-top:12px}.map-result-head{display:flex;flex-direction:column;gap:4px;margin:12px 0 8px}.map-result-head strong{color:#12365a;font-size:14px}.map-result-head span{color:#647789;font-size:11px;line-height:1.5}.map-wrap.map-result{height:390px;border-radius:14px}.map-caption{margin-top:7px}@media(max-width:760px){.map-wrap.map-result{height:340px}}
 .analysis-report{padding:14px;border:1px solid #cfe1ef;border-radius:13px;background:#f5faff;color:#304b61;font-size:12px;line-height:1.7}.analysis-report h4{margin:0 0 8px;color:#16436f;font-size:14px}.analysis-report p{margin:7px 0}.analysis-report .analysis-warning{padding:10px;margin-top:10px;border:1px solid #f0d7a6;border-radius:10px;background:#fff8e8;color:#805b18}.analysis-report .analysis-ok{padding:10px;margin-top:10px;border:1px solid #b8e4d2;border-radius:10px;background:#effbf5;color:#176044}.analysis-report ul{margin:6px 0;padding-left:18px}</style>
+<style>
+/* Gemini-inspired workspace, SIPOP branding and existing data integrations retained */
+.hero{display:block;padding:28px 30px;border-radius:22px;background:linear-gradient(120deg,#12365a,#185b91 58%,#2586c4)}
+.hero-icon{display:none}.hero h1{font-size:clamp(25px,3.4vw,36px)}.hero p{max-width:780px;font-size:14px}
+.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+.grid>.card{overflow:hidden}.grid>.card:first-child .card-body{padding:18px}
+.grid>.card:nth-child(2) .card-body{padding:14px}
+.card-head{padding:18px 20px}.card-head h2{font-size:17px}.card-head p{font-size:12px}
+.field label{font-size:12px}.field input,.field select,.field textarea{border-radius:12px;min-height:46px;font-size:13px;padding:12px}
+.field textarea{min-height:110px}
+.btn{border-radius:11px;min-height:44px;font-size:12px}
+#mainUploadZone{position:relative;border:2px dashed #cbd7e1;border-radius:14px;padding:18px;background:#f8fafc;text-align:center;transition:.2s}
+#mainUploadZone:focus-within,#mainUploadZone:hover{border-color:#0284c7;background:#f0f9ff}
+#mainActivationFile{display:block;width:100%;max-width:100%;font-size:12px;color:#526174}
+#mainUploadMeta{margin-top:7px;color:#647789;font-size:11px}
+#simpleAnalyzeBtn{width:100%;min-height:50px;border:0;border-radius:14px;background:linear-gradient(100deg,#0284c7,#1d4ed8);font-size:14px;box-shadow:0 8px 18px #0284c733}
+#simpleSampleBtn{min-height:42px}
+#geminiResultTabs{display:flex;gap:6px;align-items:center;padding:10px 12px;background:#f8fafc;border-bottom:1px solid #e5edf4}
+.g-result-tab{border:1px solid transparent;border-radius:10px;background:transparent;padding:9px 12px;color:#526174;font-size:11px;font-weight:800;cursor:pointer}
+.g-result-tab.active{border-color:#dce5ed;background:#fff;color:#0369a1;box-shadow:0 1px 3px #0f172a12}
+#analysisTabPanel{padding-top:14px}
+.g-output-card{margin-top:12px;padding:13px 14px;border:1px solid #dce5ed;border-radius:13px;background:#fbfdff}
+.g-output-card strong{display:block;margin-bottom:6px;color:#16436f;font-size:11px;letter-spacing:.04em}
+.g-output-card p{margin:0;color:#42576a;font-size:12px;line-height:1.7;white-space:pre-line}
+#btnCopySimpleWA{margin-left:auto}
+#faultMap{min-height:390px}
+.advanced-fields summary,.advanced-panel summary{font-size:12px}
+.data-status{border-radius:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.hero{padding:21px 20px}.hero p{font-size:13px}.grid>.card:nth-child(2){order:2}#faultMap{min-height:330px}.card-head{padding:16px}.grid>.card:first-child .card-body{padding:15px}}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -49,17 +79,24 @@
       <div class="card-body">
         <form id="faultForm">
           <div class="field full" style="margin-bottom:14px">
-            <label for="simpleTroubleshooting">Resume gangguan / hasil ukur terbaru</label>
+            <label for="mainActivationFile">1 · Data Aktivasi (PDF atau Gambar)</label>
+            <div id="mainUploadZone">
+              <input id="mainActivationFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
+              <div id="mainUploadMeta">Unggah skema, foto OTDR, atau dokumen aktivasi · Maksimal 15 MB</div>
+            </div>
+          </div>
+          <div class="field full" style="margin-bottom:14px">
+            <label for="simpleTroubleshooting">2 · Resume Pekerjaan Troubleshooting Saat Ini</label>
             <textarea id="simpleTroubleshooting" rows="5" placeholder="Tempel laporan WhatsApp atau hasil OTDR di sini. Contoh: GH B145, OTDR dari GH 1730 meter, event 1730 m, ukur balik dari JB TJPJ20607 371.66 m."></textarea>
             <div class="hint">Cukup tempel ringkasan pekerjaan. Sistem akan membantu membaca kode lokasi dan angka jarak yang tertulis.</div>
           </div>
           <div class="field full" style="margin-bottom:14px">
-            <label for="simpleHistory">Histori jalur / pekerjaan sebelumnya</label>
+            <label for="simpleHistory">3 · Histori Pekerjaan Titik Putus</label>
             <textarea id="simpleHistory" rows="4" placeholder="Tempel histori jalur, daftar JB/MH, koordinat, panjang kabel, atau catatan relokasi."></textarea>
           </div>
           <div class="actions" style="margin:0 0 14px">
-            <button class="btn" type="button" id="simpleAnalyzeBtn">Analisa ringkas</button>
-            <button class="btn secondary" type="button" id="simpleSampleBtn">Muat contoh B145</button>
+            <button class="btn" type="button" id="simpleAnalyzeBtn">Jalankan Analisa & Petakan Titik Putus</button>
+            <button class="btn secondary" type="button" id="simpleSampleBtn">Muat Contoh Kasus (B145)</button>
           </div>
           <details class="advanced-fields" style="margin-bottom:14px">
             <summary>Pengaturan teknis lanjutan (opsional)</summary>
@@ -100,16 +137,30 @@
       </div>
     </section>
     <section class="card">
-      <div class="card-head"><h2>Hasil analisis awal</h2><p>Ringkasan perbandingan pengukuran, bukan penetapan titik putus.</p></div>
+      <div class="card-head"><h2>Hasil Analisa & Pemetaan</h2><p>Hasil pemeriksaan awal berdasarkan pengukuran dan referensi jaringan SIPOP.</p></div>
       <div class="card-body">
         <div id="emptyState" class="result-empty"><div><svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="m30.5 30.5 10 10M21 14v14M14 21h14"/></svg><strong>Belum ada data analisis</strong><p>Isi panjang history dan hasil ukur OTDR untuk melihat selisih pengukuran serta catatan pemeriksaan awal.</p></div></div>
         <div id="result" class="result" aria-live="polite">
-          <span class="status">ANALISIS AWAL · BELUM TERVERIFIKASI</span>
-          <div class="map-result-head"><strong>Peta lokasi & objek jaringan</strong><span id="mapResultStatus">Peta referensi menunggu data.</span></div><div id="faultMap" class="map-wrap map-result"></div><div class="hint map-caption">Titik dan jalur hanya ditampilkan sesuai data koordinat serta segmen yang sudah diverifikasi.</div><div class="metric" style="margin-top:12px"><small>Selisih history dan hasil ukur</small><strong id="deltaValue">—</strong><small id="distanceSummary"></small></div>
-          <div id="bidirectionalAnalysis" class="analysis-report" style="display:none;margin-top:14px"></div>
-          <h3>Catatan pemeriksaan</h3>
+          <span class="status">ANALISIS AWAL · MENUNGGU VERIFIKASI</span>
+          <div id="geminiResultTabs">
+            <button type="button" class="g-result-tab active" id="showMapTab">Maps Titik & Objek</button>
+            <button type="button" class="g-result-tab" id="showAnalysisTab">Hasil Analisa</button>
+            <button type="button" class="g-result-tab" id="btnCopySimpleWA">Salin WhatsApp</button>
+          </div>
+          <div id="mapTabPanel">
+            <div class="map-result-head"><strong>Peta lokasi & objek jaringan</strong><span id="mapResultStatus">Peta referensi menunggu data.</span></div><div id="faultMap" class="map-wrap map-result"></div><div class="hint map-caption">Peta menampilkan titik referensi jaringan. Pin titik putus hanya boleh dibuat jika jalur dan segmen sudah tervalidasi.</div>
+          </div>
+          <div id="analysisTabPanel" style="display:none">
+            <div class="g-output-card"><strong>RINGKASAN DIAGNOSA</strong><p id="simpleSummary">Hasil analisis akan tampil setelah proses dijalankan.</p></div>
+            <div class="g-output-card"><strong>ESTIMASI JARAK & SELISIH HISTORY</strong><p id="simpleDistanceOutput">—</p></div>
+            <div class="g-output-card"><strong>PERKIRAAN LOKASI / KOORDINAT</strong><p id="simpleLocationOutput">Lokasi masih menunggu pencocokan data.</p></div>
+            <div class="g-output-card"><strong>REKOMENDASI TINDAK LANJUT</strong><p id="simpleRecommendation">Verifikasi data ukur, core, wavelength, dan jalur as-built sebelum menetapkan titik gangguan.</p></div>
+            <div class="metric" style="margin-top:12px"><small>Selisih history dan hasil ukur</small><strong id="deltaValue">—</strong><small id="distanceSummary"></small></div>
+            <div id="bidirectionalAnalysis" class="analysis-report" style="display:none;margin-top:14px"></div>
+            <h3>Catatan pemeriksaan</h3>
           <ul><li id="directionText"></li><li>Gunakan urutan objek dan resume pekerjaan terakhir untuk menyusun kandidat segmen pemeriksaan.</li><li>Verifikasi kondisi jalur aktual di lapangan; histori koordinat tidak otomatis menunjukkan lintasan kabel saat ini.</li></ul>
           <div class="result-note">Selisih panjang OTDR tidak dapat langsung diubah menjadi koordinat geografis. Prediksi titik putus membutuhkan pencocokan histori objek, urutan pekerjaan, perubahan jalur, dan bukti lapangan.</div>
+          </div>
         </div>
       </div>
     </section>
@@ -303,6 +354,27 @@
   if(!reverse&&$('reverseDistance').value==='')$('reverseDistance').value='';
   return true;
  }
+ const mainFile=$('mainActivationFile');
+ mainFile.addEventListener('change',()=>{
+  const file=mainFile.files&&mainFile.files[0];if(!file)return;
+  if(file.size>15*1024*1024){showUploadMessage('Ukuran file melebihi 15 MB.');mainFile.value='';return;}
+  const transfer=new DataTransfer();transfer.items.add(file);$('activationFile').files=transfer.files;
+  $('activationFile').dispatchEvent(new Event('change',{bubbles:true}));
+  $('mainUploadMeta').textContent=file.name+' · '+(file.size/1024).toFixed(1)+' KB · Siap dibaca';
+  readActivation();
+ });
+ function showUploadMessage(message){$('mainUploadMeta').textContent=message;}
+ function switchGeminiResultTab(tab){
+  const mapOn=tab==='map';$('mapTabPanel').style.display=mapOn?'block':'none';$('analysisTabPanel').style.display=mapOn?'none':'block';
+  $('showMapTab').classList.toggle('active',mapOn);$('showAnalysisTab').classList.toggle('active',!mapOn);
+  if(mapOn&&map)setTimeout(()=>map.invalidateSize(),100);
+ }
+ $('showMapTab').addEventListener('click',()=>switchGeminiResultTab('map'));
+ $('showAnalysisTab').addEventListener('click',()=>switchGeminiResultTab('analysis'));
+ $('btnCopySimpleWA').addEventListener('click',async()=>{
+  const text=['*LAPORAN ANALISA GANGGUAN FO*',$('simpleSummary').textContent,'',$('simpleDistanceOutput').textContent,'',$('simpleLocationOutput').textContent,'',$('simpleRecommendation').textContent].join('\\n');
+  try{await navigator.clipboard.writeText(text);setStatus('Laporan analisis disalin untuk WhatsApp.');}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();setStatus('Laporan analisis disalin untuk WhatsApp.');}
+ });
  $('simpleAnalyzeBtn').addEventListener('click',()=>{if(prepareSimpleInputs())form.requestSubmit();});
  $('simpleSampleBtn').addEventListener('click',()=>{
   $('simpleTroubleshooting').value='INSIDEN NO. 26121106940\\nGH B145 (-6.125440, 106.798590)\\nOPM RX Loss\\nOTDR dari GH: 1730 meter\\nOTDR dari JB TJPJ20607 ke arah GH: 371.66 meter\\nEvent 1: 77 meter; Event 2: 297.74 meter';
@@ -322,6 +394,11 @@
   const core=$('coreNumber').value.trim()||'Tidak dicantumkan';
   $('directionText').textContent='Arah ukur: '+$('measurementDirection').value+'. Event: '+(eventDistance?eventDistance+' m':'belum diisi')+' · '+eventType+'. Wavelength: '+wave+'. Core: '+core+'. Selisih ini adalah jarak optik, bukan jarak lurus di peta.';
   renderBidirectionalAnalysis(history,current);
+  $('simpleSummary').textContent='Gangguan terindikasi pada link yang diuji. Perbandingan panjang history dan OTDR menunjukkan selisih '+delta.toLocaleString('id-ID')+' meter. Hasil ini merupakan indikasi awal, bukan penetapan titik putus.';
+  $('simpleDistanceOutput').textContent='Panjang history: '+history.toLocaleString('id-ID')+' m\\nHasil OTDR: '+current.toLocaleString('id-ID')+' m\\nSelisih: '+delta.toLocaleString('id-ID')+' m'+(eventDistance?'\\nJarak event yang dicatat: '+eventDistance+' m':'');
+  $('simpleLocationOutput').textContent='Titik awal: '+$('sourceName').value+'. Koordinat dan objek terkait ditampilkan pada peta dari Master Lokasi serta histori SIPOP. Sistem tidak menempatkan pin titik putus hanya dari selisih jarak OTDR.';
+  $('simpleRecommendation').textContent='1. Cocokkan core, port, wavelength, IOR, dan kondisi pengukuran dua arah.\\n2. Telusuri JB/MH dan urutan jalur berdasarkan as-built yang telah diverifikasi.\\n3. Periksa event dan segmen terkait di lapangan sebelum menetapkan lokasi gangguan.';
+  switchGeminiResultTab('analysis');
   empty.style.display='none';result.classList.add('show');$('mapResultStatus').textContent='Analisis jarak selesai. Peta hanya menampilkan titik referensi dari Master Lokasi dan histori; bukan prediksi titik putus.';if(sb&&master.length){loadHistory();$('mapResultStatus').textContent='Peta menampilkan titik referensi jaringan/histori. Tidak ada pin titik putus yang dibuat dari jarak OTDR.';}else{initMap();$('mapResultStatus').textContent='Peta menunggu sesi dan referensi koordinat SIPOP.';}setTimeout(()=>{if(map)map.invalidateSize();},180);
  });
  form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';$('simpleTroubleshooting').value='';$('simpleHistory').value='';});
