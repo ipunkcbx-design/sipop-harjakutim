@@ -66,9 +66,34 @@ Deno.serve(async (req: Request) => {
         no_wo:noWo, kode_pop:popCode, nama_pop:popName
       })
     });
-    const drive = await gasResponse.json();
+    // Apps Script may return an HTML error/login page instead of JSON.
+    // Read as text first so the actual upstream failure is visible and does not
+    // become an opaque "Unexpected token '<'" Edge Function exception.
+    const gasText = await gasResponse.text();
+    let drive: Record<string, unknown> = {};
+    try {
+      drive = JSON.parse(gasText);
+    } catch (_parseError) {
+      const contentType = gasResponse.headers.get("content-type") || "unknown";
+      const excerpt = gasText.replace(/\\s+/g, " ").slice(0, 700);
+      console.error("DAILY_GAS_NON_JSON", JSON.stringify({
+        status: gasResponse.status, content_type: contentType, body_excerpt: excerpt
+      }));
+      return reply({
+        error: "Google Apps Script tidak mengembalikan JSON.",
+        gas_status: gasResponse.status,
+        gas_content_type: contentType,
+        gas_response_excerpt: excerpt
+      }, 502);
+    }
     if (!gasResponse.ok || !drive?.ok || !drive.file_id || !drive.web_view_link) {
-      return reply({ error: drive?.error || "Google Drive gagal menyimpan PDF." }, 502);
+      console.error("DAILY_GAS_REJECTED", JSON.stringify({
+        status: gasResponse.status, response: drive
+      }));
+      return reply({
+        error: String(drive?.error || "Google Drive gagal menyimpan PDF."),
+        gas_status: gasResponse.status
+      }, 502);
     }
     const { error: updateError } = await admin.from(table).update({
       pdf_drive_file_id:drive.file_id, pdf_drive_url:drive.web_view_link,
