@@ -40,28 +40,39 @@ function doPost(e) {
       const suppliedId = String(body.existing_drive_file_id || '').trim();
       let existingFile = null;
 
-      // Prefer the database's stable Drive ID, but only if it is inside this report folder.
+      // The report's saved Drive ID is the primary identity. Do not require the
+      // file to remain in the current date folder: editing a report date can move
+      // it to another year/month folder, but must never create a second PDF.
       if (suppliedId) {
         try {
           const candidate = DriveApp.getFileById(suppliedId);
-          const parents = candidate.getParents();
-          while (parents.hasNext()) {
-            if (parents.next().getId() === typeFolder.getId()) { existingFile = candidate; break; }
+          if (!candidate.isTrashed() && candidate.getMimeType() === MimeType.PDF) {
+            existingFile = candidate;
           }
         } catch (ignored) {}
       }
 
-      // Recover older records whose database metadata was not saved after Drive upload.
+      // Recover uploads whose database metadata was not saved, using the stable
+      // report marker across Drive (not just the current month folder).
+      if (!existingFile) {
+        const safeMarker = marker.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const matches = DriveApp.searchFiles(
+          "trashed = false and mimeType = 'application/pdf' and description contains '" + safeMarker + "'"
+        );
+        if (matches.hasNext()) existingFile = matches.next();
+      }
+
+      // Last-resort recovery for older unmarked PDFs in the expected folder.
       if (!existingFile) {
         const files = typeFolder.getFiles();
-        let legacyNameMatch = null;
         while (files.hasNext()) {
           const candidate = files.next();
-          const description = String(candidate.getDescription() || '');
-          if (description.indexOf(marker) !== -1) { existingFile = candidate; break; }
-          if (!legacyNameMatch && candidate.getName() === filename) legacyNameMatch = candidate;
+          if (!candidate.isTrashed() && candidate.getMimeType() === MimeType.PDF &&
+              candidate.getName() === filename) {
+            existingFile = candidate;
+            break;
+          }
         }
-        if (!existingFile) existingFile = legacyNameMatch;
       }
 
       const blob = Utilities.newBlob(bytes, 'application/pdf', filename);
@@ -70,6 +81,9 @@ function doPost(e) {
         replaceFileContent_(existingFile.getId(), blob);
         existingFile.setName(filename);
         existingFile.setDescription(marker);
+        // Keep the same Drive file ID/link while moving it if report date/type
+        // folder changed after technician edits.
+        existingFile.moveTo(typeFolder);
         return json_({
           ok:true, duplicate:true, updated:true, uploaded:false,
           file_id:existingFile.getId(), file_name:filename, web_view_link:existingFile.getUrl(),
