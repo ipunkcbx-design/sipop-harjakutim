@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Report PM Ritel — SIPOP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#172033;font:14px Arial,sans-serif}.toolbar{max-width:900px;margin:18px auto;display:flex;gap:10px;justify-content:flex-end;padding:0 16px}.btn{border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer;background:#123b63;color:#fff}.btn.secondary{background:#e2e8f0;color:#172033}.sheet{max-width:900px;margin:0 auto 30px;background:#fff;padding:34px 38px;box-shadow:0 8px 30px #0f172a18}.brand{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #123b63;padding-bottom:15px}.brand img{width:64px;height:64px;object-fit:contain}.eyebrow{font-size:10px;letter-spacing:2px;color:#1676a8;font-weight:700}.brand h1{font-size:23px;margin:5px 0}.brand p{margin:0;color:#64748b;font-size:12px}.tag{border:1px solid #cbd5e1;border-radius:30px;padding:7px 12px;font-size:10px;font-weight:700}.section{margin-top:22px;break-inside:avoid}.section h2{font-size:14px;background:#eff6ff;border-left:4px solid #1676a8;padding:9px 12px;margin:0 0 10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.field{border-bottom:1px solid #e2e8f0;padding:6px 0;min-height:36px}.field small{display:block;color:#64748b;font-size:10px;margin-bottom:4px}.field strong{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.wide{grid-column:1/-1}.pill{display:inline-block;background:#f1f5f9;border-radius:20px;padding:5px 9px;margin:2px;font-size:11px}.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.photo{border:1px solid #e2e8f0;border-radius:8px;padding:7px;break-inside:avoid}.photo img{width:100%;height:150px;object-fit:contain;background:#f8fafc}.photo div{font-size:10px;font-weight:700;margin-top:6px}.footer{margin-top:30px;border-top:1px solid #cbd5e1;padding-top:12px;color:#64748b;font-size:10px;display:flex;justify-content:space-between}.loading{padding:50px;text-align:center;color:#64748b}@media(max-width:640px){.sheet{padding:20px 16px;margin:0 auto}.grid{grid-template-columns:1fr}.photos{grid-template-columns:repeat(2,1fr)}.brand h1{font-size:18px}.brand img{width:48px;height:48px}}@page{size:A4;margin:12mm}@media print{body{background:#fff}.toolbar{display:none}.sheet{max-width:none;margin:0;padding:0;box-shadow:none}.section{break-inside:avoid}.photo img{height:125px}.brand{break-after:avoid}}
 
@@ -20,7 +21,7 @@
 @media print{body{background:#fff}.toolbar{display:none}.sheet{max-width:none;width:1280px;margin:0;padding:48px 70px;box-shadow:none}.cover-page{margin:0 -70px 0;width:1280px;height:720px;break-after:page;page-break-after:always}.section{break-inside:avoid}.photo img{height:125px}}
 @media(max-width:640px){.cover-page{width:100%;height:56.25vw;min-height:300px;max-height:none;margin:0 0 24px}.cover-copy{left:5%;top:8%;width:75%}.cover-page h1{font-size:clamp(24px,5vw,58px);margin:8% 0 3%}.cover-subtitle{font-size:clamp(10px,2vw,21px)}.cover-meta{height:20%;padding:2% 5%;gap:3%}.cover-meta .meta-item{font-size:clamp(8px,1.4vw,15px)}.cover-meta .meta-item b{font-size:clamp(7px,1.1vw,12px)}.cover-foot{left:5%;font-size:7px}}
 </style></head><body>
-<div class="toolbar"><a class="btn secondary" href="pm-osp-ritel.html" style="text-decoration:none;display:inline-flex;align-items:center">⌂ Home PM OSP &amp; Ritel</a><button class="btn" onclick="window.print()">Export PDF</button></div>
+<div class="toolbar"><a class="btn secondary" href="pm-osp-ritel.html" style="text-decoration:none;display:inline-flex;align-items:center">⌂ Home PM OSP &amp; Ritel</a><button class="btn" id="exportPdfBtn">Unduh PDF</button><span id="exportStatus" style="align-self:center;font-size:12px;color:#64748b"></span></div>
 <main id="report" class="sheet"><div class="loading">Memuat laporan PM Ritel…</div></main>
 <script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co',SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
@@ -55,5 +56,33 @@ async function load(){
  '<div class="footer"><span>Dokumen dihasilkan dari SIPOP • PM OSP & Ritel</span><span>Dicetak: '+esc(new Date().toLocaleString('id-ID'))+'</span></div>';
  document.title='PM Ritel '+(r.no_wo||id)+' — SIPOP';
 }
+
+document.getElementById('exportPdfBtn').addEventListener('click',async()=>{
+ const btn=document.getElementById('exportPdfBtn'),status=document.getElementById('exportStatus');
+ btn.disabled=true;btn.textContent='Membuat PDF...';status.textContent='Menyiapkan dokumen...';
+ let host=null;
+ try{
+  if(typeof html2pdf!=='function')throw new Error('Library PDF belum berhasil dimuat. Muat ulang halaman dan coba lagi.');
+  const root=document.getElementById('report');
+  host=document.createElement('div');
+  host.style.cssText='position:fixed;left:0;top:0;width:1280px;opacity:.01;pointer-events:none;z-index:-1;background:#fff;overflow:visible';
+  const clone=root.cloneNode(true);
+  Object.assign(clone.style,{display:'block',position:'static',width:'1280px',maxWidth:'none',margin:'0',padding:'48px 70px',transform:'none',height:'auto',overflow:'visible',boxShadow:'none'});
+  clone.querySelectorAll('.cover-page').forEach(el=>Object.assign(el.style,{width:'1280px',height:'720px',minHeight:'720px',maxHeight:'720px',margin:'0 -70px 0',breakAfter:'page',pageBreakAfter:'always'}));
+  clone.querySelectorAll('.section').forEach(el=>{el.style.breakInside='avoid';el.style.pageBreakInside='avoid';});
+  host.id='pmRitelPdfHost';host.appendChild(clone);document.body.appendChild(host);
+  await Promise.all([...clone.querySelectorAll('img')].map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,7000)})));
+  const textOf=(selector)=>root.querySelector(selector)?.textContent?.trim()||'';
+  const slug=v=>String(v||'').normalize('NFKC').replace(/[\\/:*?"<>|]+/g,' ').trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toUpperCase();
+  const code=slug(root.querySelector('.cover-meta .meta-item:nth-child(3)')?.textContent?.replace(/KODE FAT/i,'').trim())||'TANPA-KODE-FAT';
+  const dateText=root.querySelector('.cover-meta .meta-item:nth-child(2)')?.textContent?.replace(/TANGGAL PELAKSANAAN/i,'').trim()||'';
+  const dateMatch=dateText.match(/(\\d{1,2})\\s+([A-Za-z]+)\\s+(\\d{4})/);
+  const date=dateMatch?dateMatch[3]+'-'+dateMatch[2].toUpperCase()+'-'+dateMatch[1].padStart(2,'0'):new Date().toISOString().slice(0,10);
+  const filename='PM_RITEL_'+code+'_'+date+'.pdf';
+  await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:[]}}).from(clone).save();
+  status.textContent='PDF berhasil diunduh.';
+ }catch(err){status.textContent='Export PDF gagal: '+(err?.message||String(err));status.style.color='#b42318';}
+ finally{if(host)host.remove();btn.disabled=false;btn.textContent='Unduh PDF';}
+});
 load();
 </script></body></html>
