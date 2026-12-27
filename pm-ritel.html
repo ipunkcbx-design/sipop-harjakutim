@@ -246,8 +246,8 @@ async function saveRitel(e){
   Rekomendasi:value('Rekomendasi'),Resume_Pekerjaan:value('Resume_Pekerjaan'),Status_Pekerjaan:value('Status_Pekerjaan'),
   Tanda_Tangan:value('Tanda_Tangan')
  };
- if(!payload.NO_WO||!payload.Tanggal_Perbaikan||!payload.ID_Site||!payload.Nama_Pelaksana||!payload.Status_Pekerjaan){
-  setNotice('Lengkapi NO WO, tanggal perbaikan, ID Site, nama pelaksana, dan status pekerjaan.',true);return;
+ if(!payload.Tanggal_Perbaikan||!payload.ID_Site||!payload.Nama_Pelaksana||!payload.Status_Pekerjaan){
+  setNotice('Lengkapi tanggal perbaikan, Kode FAT, nama pelaksana, dan status pekerjaan. NO WO boleh dikosongkan sementara.',true);return;
  }
  saveBtn.disabled=true;saveBtn.textContent='Menyimpan laporan & foto…';
  try{
