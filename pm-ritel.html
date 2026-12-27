@@ -113,9 +113,10 @@ async function initRitel(){
 
 async function loadRitelTechnicians(){
  const {data,error}=await sb.from('sipop_user_access').select('email,display_name').eq('role','technician').eq('is_active',true).order('display_name');
- if(error){document.getElementById('rsNotice').textContent='Gagal memuat teknisi: '+error.message;return;}
+ if(error){document.getElementById('rsNotice').textContent='Gagal memuat teknisi: '+error.message;document.getElementById('ritelExecutorOptions').innerHTML='<span class="text-sm text-rose-700">Daftar teknisi gagal dimuat. '+esc(error.message)+'</span>';return;}
  technicianRows=data||[];
  document.getElementById('rsTech').innerHTML='<option value="">Pilih teknisi</option>'+technicianRows.map(t=>'<option value="'+esc(t.email)+'">'+esc(t.display_name||t.email)+'</option>').join('');
+ renderRitelExecutors();
 }
 function selectedRitelExecutors(){return [...document.querySelectorAll('#ritelExecutorOptions input[type=checkbox]:checked')].map(x=>x.value);}
 function renderRitelExecutors(){const box=document.getElementById('ritelExecutorOptions');box.innerHTML=technicianRows.map(t=>'<label class="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 font-medium"><input type="checkbox" class="h-4 w-4" value="'+esc(t.display_name||t.email)+'"> <span>'+esc(t.display_name||t.email)+'</span></label>').join('')||'<span class="text-xs text-rose-700">Daftar teknisi belum tersedia.</span>';box.querySelectorAll('input[type=checkbox]').forEach(x=>x.addEventListener('change',syncRitelExecutors));syncRitelExecutors();}
