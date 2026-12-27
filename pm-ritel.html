@@ -224,7 +224,8 @@ document.querySelectorAll('#pmRitelForm input[type=file]').forEach((el,i)=>{
  });
 });
 function value(name){const el=form.elements.namedItem(name);return el?.value?.trim()||null;}
-function numberValue(name){const v=value(name);return v===null?null:Number(v);}
+function numberValue(name){const v=value(name);if(v===null)return null;const normalized=String(v).trim().replace(/\s*dBm\s*$/i,'').replace(',','.');const n=Number(normalized);return Number.isFinite(n)?n:null;}
+function powerValue(name){const v=value(name);if(v===null)return null;const match=String(v).trim().match(/^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:\s*dBm)?$/i);if(!match)throw new Error('Nilai '+name+' harus berupa angka, contoh 10.37 atau 10.37 dBm.');return Number(match[0].replace(/\s*dBm\s*$/i,'').replace(',','.'));}
 async function saveRitel(e){
  e.preventDefault();
  if(!currentUser){setNotice('Sesi login tidak aktif. Silakan login ulang.',true);return;}
@@ -238,10 +239,10 @@ async function saveRitel(e){
  const payload={
   NO_WO:value('NO_WO'),Tanggal_Perbaikan:value('Tanggal_Perbaikan'),Waktu_Validasi:value('Waktu_Validasi'),ID_Site:value('ID_Site'),
   Titik_Kordinat:value('Titik_Kordinat'),Under_OLT:value('Under_OLT'),Nama_Pelaksana:value('Nama_Pelaksana'),Nama_Project:value('Nama_Project'),
-  Ref_Jadwal:scheduleSelect.value||null,Before_Input_Power_dBm:value('Before_Input_Power_dBm'),
-  Before_Output_Power_dBm:value('Before_Output_Power_dBm'),Type_Prisma:value('Type_Prisma'),Kondisi_Awal:value('Kondisi_Awal'),
+  Ref_Jadwal:scheduleSelect.value||null,Before_Input_Power_dBm:powerValue('Before_Input_Power_dBm'),
+  Before_Output_Power_dBm:powerValue('Before_Output_Power_dBm'),Type_Prisma:value('Type_Prisma'),Kondisi_Awal:value('Kondisi_Awal'),
   Analisa_Kerusakan:value('Analisa_Kerusakan'),Tindakan_Perbaikan:actions,Material_Terpakai:materials,
-  After_Input_Power_dBm:value('After_Input_Power_dBm'),After_Output_Power_dBm:value('After_Output_Power_dBm'),
+  After_Input_Power_dBm:powerValue('After_Input_Power_dBm'),After_Output_Power_dBm:powerValue('After_Output_Power_dBm'),
   Status_Port:value('Status_Port'),Jumlah_Port_Idle:numberValue('Jumlah_Port_Idle'),Temuan:value('Temuan'),
   Rekomendasi:value('Rekomendasi'),Resume_Pekerjaan:value('Resume_Pekerjaan'),Status_Pekerjaan:value('Status_Pekerjaan'),
   Tanda_Tangan:value('Tanda_Tangan')
