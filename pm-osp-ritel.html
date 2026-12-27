@@ -86,7 +86,7 @@ async function init(){
  }else{
   const rr=ritelRows||[];
   if($('ritelDashboardSummary'))$('ritelDashboardSummary').innerHTML='<div class="rounded-xl bg-indigo-50 p-3 text-indigo-900"><b>'+rr.length+'</b> laporan terbaru ditampilkan. <span class="text-xs">Akses mengikuti role dan kepemilikan teknisi.</span></div>';
-  if($('ritelHistoryList'))$('ritelHistoryList').innerHTML=rr.length?rr.map(t=>'<div class="border-b border-slate-100 py-2"><a class="font-bold text-indigo-700" href="pm-ritel-report.html?id='+encodeURIComponent(t.id)+'">'+String(t.no_wo||'Tanpa WO').replace(/[&<>"]/g,'')+'</a> — '+String(t.id_site||'')+' · '+String(t.nama_project||'')+' <span class="text-xs muted">('+String(t.status_pekerjaan||'')+')</span></div>').join(''):'Belum ada laporan PM Ritel.';
+  if($('ritelHistoryList'))$('ritelHistoryList').innerHTML=rr.length?rr.map(t=>'<div class="border-b border-slate-100 py-3"><div class="font-bold text-slate-900">'+String(t.no_wo||'Tanpa WO').replace(/[&<>"]/g,'')+' — '+String(t.id_site||'')+'</div><div class="text-xs muted mt-1">'+String(t.nama_project||'PM Ritel')+' · '+String(t.status_pekerjaan||'')+'</div><div class="flex flex-wrap gap-2 mt-2"><a class="inline-flex rounded-lg bg-indigo-700 px-3 py-2 text-xs font-bold text-white" href="pm-ritel-report.html?id='+encodeURIComponent(t.id)+'">📄 Report PDF</a><a class="inline-flex rounded-lg bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900" href="pm-ritel.html?edit='+encodeURIComponent(t.id)+'">✏️ Edit Laporan</a></div></div>').join(''):'Belum ada laporan PM Ritel.';
  }
 
 }
