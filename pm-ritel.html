@@ -229,12 +229,25 @@ document.querySelectorAll('#pmRitelForm input[type=file]').forEach((el,i)=>{
  const hint=document.getElementById('photoHint'+i);
  const preview=document.createElement('img');preview.id='photoPreview'+i;preview.alt='Pratinjau foto '+(el.name||'dokumentasi');preview.className='mt-2 hidden w-full max-w-xs max-h-56 rounded-xl border border-slate-200 object-contain bg-slate-50';
  if(hint)hint.after(preview);
+ const removeBtn=document.createElement('button');
+ removeBtn.type='button';removeBtn.textContent='Hapus foto';removeBtn.className='mt-2 hidden rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700';
+ removeBtn.setAttribute('aria-label','Hapus foto '+(el.name||'dokumentasi'));
+ preview.after(removeBtn);
+ function resetPhotoPreview(){
+  if(preview.dataset.objectUrl){URL.revokeObjectURL(preview.dataset.objectUrl);delete preview.dataset.objectUrl;}
+  preview.removeAttribute('src');preview.classList.add('hidden');removeBtn.classList.add('hidden');
+ }
+ removeBtn.addEventListener('click',()=>{
+  el.value='';
+  resetPhotoPreview();
+  if(hint)hint.textContent='Belum memilih foto';
+  scheduleRitelDraftSave();
+ });
  el.addEventListener('change',()=>{
   const file=el.files?.[0];
   if(hint)hint.textContent=file?file.name:'Belum memilih foto';
-  if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
-  if(file){const url=URL.createObjectURL(file);preview.src=url;preview.dataset.objectUrl=url;preview.classList.remove('hidden');}
-  else{preview.removeAttribute('src');preview.classList.add('hidden');}
+  resetPhotoPreview();
+  if(file){const url=URL.createObjectURL(file);preview.src=url;preview.dataset.objectUrl=url;preview.classList.remove('hidden');removeBtn.classList.remove('hidden');}
   scheduleRitelDraftSave();
  });
 });
