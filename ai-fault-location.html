@@ -81,7 +81,7 @@
           <div class="field full" style="margin-bottom:14px">
             <label for="mainActivationFile">1 · Data Aktivasi (PDF atau Gambar)</label>
             <div id="mainUploadZone">
-              <input id="mainActivationFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
+              <input id="mainActivationFile" type="file" accept="application/pdf,image/jpeg,image/png">
               <div id="mainUploadMeta">Unggah skema, foto OTDR, atau dokumen aktivasi · Maksimal 15 MB</div>
             </div>
           </div>
@@ -97,6 +97,7 @@
           <div class="actions" style="margin:0 0 14px">
             <button class="btn" type="button" id="simpleAnalyzeBtn">Jalankan Analisa & Petakan Titik Putus</button>
             <button class="btn secondary" type="button" id="simpleSampleBtn">Muat Contoh Kasus (B145)</button>
+            <button class="btn secondary" type="button" id="simpleResetBtn">Reset</button>
           </div>
           <details class="advanced-fields" style="margin-bottom:14px">
             <summary>Pengaturan teknis lanjutan (opsional)</summary>
@@ -375,6 +376,7 @@
   const text=['*LAPORAN ANALISA GANGGUAN FO*',$('simpleSummary').textContent,'',$('simpleDistanceOutput').textContent,'',$('simpleLocationOutput').textContent,'',$('simpleRecommendation').textContent].join('\\n');
   try{await navigator.clipboard.writeText(text);setStatus('Laporan analisis disalin untuk WhatsApp.');}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();setStatus('Laporan analisis disalin untuk WhatsApp.');}
  });
+ $('simpleResetBtn').addEventListener('click',()=>form.reset());
  $('simpleAnalyzeBtn').addEventListener('click',()=>{if(prepareSimpleInputs())form.requestSubmit();});
  $('simpleSampleBtn').addEventListener('click',()=>{
   $('simpleTroubleshooting').value='INSIDEN NO. 26121106940\\nGH B145 (-6.125440, 106.798590)\\nOPM RX Loss\\nOTDR dari GH: 1730 meter\\nOTDR dari JB TJPJ20607 ke arah GH: 371.66 meter\\nEvent 1: 77 meter; Event 2: 297.74 meter';
@@ -398,10 +400,10 @@
   $('simpleDistanceOutput').textContent='Panjang history: '+history.toLocaleString('id-ID')+' m\\nHasil OTDR: '+current.toLocaleString('id-ID')+' m\\nSelisih: '+delta.toLocaleString('id-ID')+' m'+(eventDistance?'\\nJarak event yang dicatat: '+eventDistance+' m':'');
   $('simpleLocationOutput').textContent='Titik awal: '+$('sourceName').value+'. Koordinat dan objek terkait ditampilkan pada peta dari Master Lokasi serta histori SIPOP. Sistem tidak menempatkan pin titik putus hanya dari selisih jarak OTDR.';
   $('simpleRecommendation').textContent='1. Cocokkan core, port, wavelength, IOR, dan kondisi pengukuran dua arah.\\n2. Telusuri JB/MH dan urutan jalur berdasarkan as-built yang telah diverifikasi.\\n3. Periksa event dan segmen terkait di lapangan sebelum menetapkan lokasi gangguan.';
-  switchGeminiResultTab('analysis');
+  switchGeminiResultTab('map');
   empty.style.display='none';result.classList.add('show');$('mapResultStatus').textContent='Analisis jarak selesai. Peta hanya menampilkan titik referensi dari Master Lokasi dan histori; bukan prediksi titik putus.';if(sb&&master.length){loadHistory();$('mapResultStatus').textContent='Peta menampilkan titik referensi jaringan/histori. Tidak ada pin titik putus yang dibuat dari jarak OTDR.';}else{initMap();$('mapResultStatus').textContent='Peta menunggu sesi dan referensi koordinat SIPOP.';}setTimeout(()=>{if(map)map.invalidateSize();},180);
  });
- form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';$('simpleTroubleshooting').value='';$('simpleHistory').value='';});
+ form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';$('simpleTroubleshooting').value='';$('simpleHistory').value='';$('mainActivationFile').value='';$('activationFile').value='';$('mainUploadMeta').textContent='Unggah skema, foto OTDR, atau dokumen aktivasi · Maksimal 15 MB';$('activationExtract').style.display='none';activationSpatialRefs=[];if(map)markers.forEach(m=>map.removeLayer(m));markers=[];});
  $('loadHistoryBtn').addEventListener('click',loadHistory);
  $('sourceName').addEventListener('change',loadHistory);
  $('historyQuery').addEventListener('change',loadHistory);
