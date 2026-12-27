@@ -83,7 +83,7 @@ const sb=window.supabase.createClient(SB_URL,SB_KEY);
 const $=id=>document.getElementById(id);
 function showPage(name){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));const page=$('page-'+name);if(page)page.classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);}
 document.querySelectorAll('[data-page]').forEach(x=>x.addEventListener('click',()=>showPage(x.dataset.page)));
-let pmOspRows=[],pmRitelRows=[],pmTechs=[],pmMonth=new Date(),pmSelectedDate='',pmEditId='',pmEditType='';
+let pmOspRows=[],pmRitelRows=[],pmTechs=[],pmMonth=new Date(),pmSelectedDate='',pmEditId='',pmEditType='',me='',role='';
 const pmStatuses={PLANNED:'Direncanakan',ASSIGNED:'Ditugaskan',IN_PROGRESS:'Sedang dikerjakan',SUBMITTED:'Dilaporkan',DONE:'Selesai',MISSED:'Missed'};
 const pmEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function pmAll(){return [...pmOspRows.map(x=>({...x,_type:'OSP',_date:x.tanggal_plan,_name:x.nama_pekerjaan,_place:x.nama_lokasi,_code:x.kode_aset})),...pmRitelRows.map(x=>({...x,_type:'RITEL',_date:x.tanggal_plan,_name:x.nama_project,_place:x.nama_lokasi,_code:x.id_site}))];}
@@ -104,10 +104,11 @@ async function init(){
  const email=(session.user.email||'').toLowerCase();
  const {data:access,error:ae}=await sb.from('sipop_user_access').select('display_name,role,is_active').eq('email',email).eq('is_active',true).maybeSingle();
  if(ae||!access){$('sessionNotice').textContent='Akun belum memiliki akses aktif ke modul PM OSP & Ritel.';return}
+ me=email;role=String(access.role||'').toLowerCase();
  $('sessionNotice').textContent='Terhubung sebagai '+(access.display_name||email)+' • '+String(access.role||'').toUpperCase();
  const {data,error:de}=await sb.from('pm_osp_schedule').select('id,no_wo,nama_pekerjaan,nama_lokasi,tanggal_plan,status,pelaksana').order('tanggal_plan',{ascending:false}).limit(100);
  if(de){$('ospRecent').textContent='Data PM OSP belum dapat dimuat: '+de.message;return}
- const rows=data||[];pmOspRows=rows;
+ const rows=data||[];pmOspRows=rows;const count=s=>rows.filter(x=>x.status===s).length;
  $('ospKpis').innerHTML=[['Total jadwal OSP',rows.length],['Direncanakan',count('PLANNED')+count('ASSIGNED')],['Sedang dikerjakan',count('IN_PROGRESS')],['Dilaporkan / selesai',count('SUBMITTED')+count('DONE')]].map(([label,n])=>'<div class="kpi"><div class="text-xs muted">'+label+'</div><div class="text-3xl font-extrabold mt-2">'+n+'</div></div>').join('');
  const recent=rows.slice(0,5);
  $('ospRecent').innerHTML=recent.length?recent.map(t=>'<div class="border-b border-slate-100 py-2"><div class="font-bold text-slate-800">'+String(t.no_wo||'').replace(/[&<>"]/g,'')+' · '+String(t.nama_pekerjaan||'').replace(/[&<>"]/g,'')+'</div><div class="text-xs muted">'+String(t.nama_lokasi||'')+' · '+String(t.tanggal_plan||'')+' · '+String(t.status||'')+'</div></div>').join(''):'Belum ada jadwal PM OSP.';
