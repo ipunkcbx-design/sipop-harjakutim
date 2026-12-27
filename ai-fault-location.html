@@ -280,7 +280,7 @@
  function prepareSimpleInputs(){
   const t=$('simpleTroubleshooting').value,h=$('simpleHistory').value,all=t+'\\n'+h;
   const source=(all.match(/\\b(?:GH|ODC|POP)\\s*[-_:]?\\s*([A-Z0-9_-]{2,})/i)||[])[0];
-  if(source)$('sourceName').value=source.replace(/^.*?((?:GH|ODC|POP)\\s*[-_:]?\\s*)/i,'').trim()||source.trim();
+  if(source)$('sourceName').value=source.trim();
   const history=parseSimpleDistance(h,[/(?:history|panjang\\s+(?:jalur|kabel)|jarak\\s+history)[^\\d]{0,35}(\\d[\\d.,]*)\\s*(?:m|meter)?/i]);
   const current=parseSimpleDistance(t,[/OTDR[^\\d]{0,35}(\\d[\\d.,]*)\\s*(?:m|meter)\\b/i,/hasil\\s+ukur[^\\d]{0,25}(\\d[\\d.,]*)\\s*(?:m|meter)\\b/i]);
   const reverse=parseSimpleDistance(t,[/(?:ukur\\s+balik|dari\\s+(?:sisi\\s+)?JB[^\\n]{0,60}?arah\\s+GH)[^\\d]{0,35}(\\d[\\d.,]*)\\s*(?:m|meter)\\b/i]);
