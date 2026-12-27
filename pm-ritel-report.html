@@ -10,23 +10,30 @@
 const SB_URL='https://engyuzaleykweuymexso.supabase.co',SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const sb=window.supabase.createClient(SB_URL,SB_KEY),root=document.getElementById('report');
 const params=new URLSearchParams(location.search),id=params.get('id');
+let reportDateISO=new Date().toISOString().slice(0,10),reportLoaded=false;
 const esc=s=>String(s??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(v)=>v===null||v===undefined||v===''?'—':String(v);
 const field=(label,value,wide=false)=>'<div class="field '+(wide?'wide':'')+'"><small>'+esc(label)+'</small><strong>'+esc(fmt(value))+'</strong></div>';
 const groups=(title,items)=>'<section class="section"><h2>'+esc(title)+'</h2><div class="grid">'+items.join('')+'</div></section>';
 async function load(){
+ try{
  if(!id){root.innerHTML='<div class="loading">ID laporan tidak ditemukan.</div>';return;}
- const {data:{session}}=await sb.auth.getSession();if(!session){root.innerHTML='<div class="loading">Silakan login melalui SIPOP untuk melihat laporan.</div>';return;}
- const {data:access}=await sb.from('sipop_user_access').select('role,is_active').eq('email',(session.user.email||'').toLowerCase()).eq('is_active',true).maybeSingle();
+ const auth=await sb.auth.getSession();const session=auth?.data?.session;
+ if(!session){root.innerHTML='<div class="loading">Silakan login melalui SIPOP untuk melihat laporan.</div>';return;}
+ const {data:access,error:accessError}=await sb.from('sipop_user_access').select('role,is_active').eq('email',(session.user.email||'').toLowerCase()).eq('is_active',true).maybeSingle();
+ if(accessError)throw new Error('Gagal memeriksa hak akses: '+accessError.message);
  if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase())){root.innerHTML='<div class="loading">Akses laporan ditolak.</div>';return;}
  const {data:r,error}=await sb.from('trx_pm_ritel_reports').select('*').eq('id',id).maybeSingle();
  if(error||!r){root.innerHTML='<div class="loading">Laporan tidak ditemukan atau tidak memiliki akses. '+esc(error?.message||'')+'</div>';return;}
- const manifest=r.photo_manifest||{},photoCards=[];
- for(const [name,item] of Object.entries(manifest)){
-  const path=typeof item==='string'?item:item?.path;if(!path)continue;
-  const {data:signed,error:se}=await sb.storage.from('pm-osp-ritel-photos').createSignedUrl(path,3600);
-  photoCards.push('<div class="photo">'+(signed?.signedUrl?'<img src="'+esc(signed.signedUrl)+'" alt="'+esc(name)+'">':'<div style="height:150px;display:grid;place-items:center;color:#94a3b8">Foto tidak tersedia</div>')+'<div>'+esc(name)+'</div></div>');
- }
+ const manifest=r.photo_manifest||{};
+ const photoEntries=Object.entries(manifest).filter(([name,item])=>typeof item==='string'?!!item:!!item?.path);
+ const photoResults=await Promise.all(photoEntries.map(async([name,item])=>{
+  const path=typeof item==='string'?item:item.path;
+  try{const {data:signed,error:se}=await sb.storage.from('pm-osp-ritel-photos').createSignedUrl(path,3600);return {name,url:signed?.signedUrl||null,error:se?.message||null};}
+  catch(e){return {name,url:null,error:e?.message||String(e)};}
+ }));
+ const photoCards=photoResults.map(p=>'<div class="photo">'+(p.url?'<img src="'+esc(p.url)+'" alt="'+esc(p.name)+'">':'<div style="height:150px;display:grid;place-items:center;color:#b45309">Foto tidak tersedia'+(p.error?': '+esc(p.error):'')+'</div>')+'<div>'+esc(p.name)+'</div></div>');
+ reportDateISO=r.tanggal_perbaikan?String(r.tanggal_perbaikan).slice(0,10):new Date().toISOString().slice(0,10);
  const actions=Array.isArray(r.tindakan_perbaikan)?r.tindakan_perbaikan:[],materials=Array.isArray(r.material_terpakai)?r.material_terpakai:[];
  const date=r.tanggal_perbaikan?new Date(r.tanggal_perbaikan+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}):'—';
  const dateISO=r.tanggal_perbaikan?String(r.tanggal_perbaikan).slice(0,10):new Date().toISOString().slice(0,10);
@@ -39,11 +46,14 @@ async function load(){
  const findings=groups('06 · Temuan dan penyelesaian',[field('Temuan',r.temuan,true),field('Rekomendasi',r.rekomendasi,true),field('Resume pekerjaan',r.resume_pekerjaan,true),field('Status pekerjaan',r.status_pekerjaan),field('Tanda tangan / nama',r.tanda_tangan)]);
  const photoPages=[];for(let i=0;i<photoCards.length;i+=2){photoPages.push(page('05 · Dokumentasi foto','<div class="photos">'+photoCards.slice(i,i+2).join('')+'</div>',String(4+Math.floor(i/2)).padStart(2,'0'),'photo-page'));}
  root.innerHTML=cover+page('Identitas dan pengukuran awal',ident+before,'02')+page('Analisis dan hasil pengukuran',analysis+after,'03')+photoPages.join('')+page('Temuan dan penyelesaian',findings,String(4+Math.ceil(photoCards.length/2)).padStart(2,'0'));
+ reportLoaded=true;document.getElementById('exportPdfBtn').disabled=false;
+
  document.title='PM Ritel '+(r.no_wo||id)+' — SIPOP';
+ }catch(err){console.error('PM Ritel report load error:',err);root.innerHTML='<div class="loading" style="color:#b42318">Gagal memuat laporan PM Ritel: '+esc(err?.message||String(err))+'</div>';}
 }
 
 document.getElementById('exportPdfBtn').addEventListener('click',async()=>{
- const btn=document.getElementById('exportPdfBtn'),status=document.getElementById('exportStatus');btn.disabled=true;btn.textContent='Membuat PDF...';status.textContent='Menyiapkan halaman dan foto...';let host=null;
+ const btn=document.getElementById('exportPdfBtn'),status=document.getElementById('exportStatus');if(!reportLoaded)throw new Error('Laporan belum selesai dimuat. Muat ulang halaman dan coba lagi.');btn.disabled=true;btn.textContent='Membuat PDF...';status.textContent='Menyiapkan halaman dan foto...';let host=null;
  try{
   if(typeof html2pdf!=='function')throw new Error('Library PDF belum berhasil dimuat.');
   host=document.createElement('div');host.style.cssText='position:fixed;left:0;top:0;width:1280px;opacity:.01;pointer-events:none;z-index:-1;background:#fff;overflow:visible';
@@ -56,11 +66,12 @@ document.getElementById('exportPdfBtn').addEventListener('click',async()=>{
   const failed=[...clone.querySelectorAll('img')].filter(img=>!img.naturalWidth);if(failed.length)throw new Error('Ada '+failed.length+' foto/logo gagal dimuat. Coba ulangi saat koneksi stabil.');
   const slug=v=>String(v||'').normalize('NFKC').replace(/[\\/:*?"<>|]+/g,' ').trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toUpperCase();
   const code=slug(document.querySelector('.cover-meta .meta-item:nth-child(3)')?.textContent.replace(/KODE FAT/i,'').trim())||'TANPA-KODE-FAT';
-  const filename='PM_RITEL_'+code+'_'+dateISO+'.pdf';
+  const filename='PM_RITEL_'+code+'_'+reportDateISO+'.pdf';
   await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:[]}}).from(clone).save();
   status.textContent='PDF berhasil diunduh.';
  }catch(err){status.textContent='Export PDF gagal: '+(err?.message||String(err));status.style.color='#b42318';}
  finally{if(host)host.remove();btn.disabled=false;btn.textContent='Unduh PDF';}
 });
+document.getElementById('exportPdfBtn').disabled=true;
 load();
 </script></body></html>
