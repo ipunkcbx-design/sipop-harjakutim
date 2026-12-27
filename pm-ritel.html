@@ -90,7 +90,9 @@
 const SB_URL='https://engyuzaleykweuymexso.supabase.co';
 const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
-const editReportId=new URLSearchParams(location.search).get('edit');
+const pageParams=new URLSearchParams(location.search);
+const editReportId=pageParams.get('edit');
+const schedulePrefillId=pageParams.get('schedule');
 const form=document.getElementById('pmRitelForm');
 const notice=document.getElementById('connectionNotice');
 const saveBtn=document.getElementById('saveRitelBtn');
@@ -151,6 +153,27 @@ function setSaveFeedback(message,type='error'){
  else if(type==='success'){saveFeedback.classList.add('border-emerald-200','bg-emerald-50','text-emerald-800');saveFeedback.textContent=message;saveFeedback.setAttribute('role','status');}
  else{saveFeedback.classList.add('border-rose-200','bg-rose-50','text-rose-800');saveFeedback.textContent=message;saveFeedback.setAttribute('role','alert');}
  saveFeedback.classList.remove('hidden');
+}
+async function loadRitelScheduleForReport(id){
+ setNotice('Memuat jadwal PM Ritel untuk pengisian laporan…');
+ const {data:s,error}=await sb.from('pm_ritel_schedule').select('*').eq('id',id).maybeSingle();
+ if(error)throw new Error('Gagal mengambil jadwal: '+error.message);
+ if(!s)throw new Error('Jadwal PM Ritel tidak ditemukan.');
+ scheduleSelect.value=s.id;
+ form.elements.NO_WO.value=s.no_wo||'';
+ form.elements.ID_Site.value=s.id_site||'';
+ form.elements.Nama_Project.value=s.nama_project||'';
+ form.elements.Tanggal_Perbaikan.value=s.tanggal_plan||'';
+ const loc=String(s.nama_lokasi||'');
+ const coord=loc.match(/Koordinat:\s*([^|]+)/i);
+ if(coord&&form.elements.Titik_Kordinat)form.elements.Titik_Kordinat.value=coord[1].trim();
+ const olt=loc.split('|')[0].trim();
+ if(form.elements.Under_OLT&&olt)form.elements.Under_OLT.value=olt;
+ if(s.pelaksana)selectRitelExecutor(s.pelaksana);
+ if(form.elements.Ref_Jadwal)form.elements.Ref_Jadwal.value=s.no_wo||'';
+ scheduleSelect.dispatchEvent(new Event('change',{bubbles:true}));
+ setNotice('Form laporan PM Ritel siap diisi untuk WO '+(s.no_wo||'-')+' • '+(s.id_site||'-')+'. Lengkapi hasil pemeriksaan, pengukuran, tindakan, dan dokumentasi sebelum menyimpan.');
+ document.querySelector('h1')?.scrollIntoView({behavior:'instant',block:'start'});
 }
 async function loadRitelReportForEdit(id){
  setNotice('Memuat data laporan untuk diedit…');
@@ -218,6 +241,7 @@ async function initRitel(){
  await loadRitelSchedules(email);
  await restoreRitelDraft();
  if(editReportId)await loadRitelReportForEdit(editReportId);
+ else if(schedulePrefillId)await loadRitelScheduleForReport(schedulePrefillId);
  ritelDraftReady=true;
  setNotice('Siap digunakan. Draft otomatis aktif dan dapat dipulihkan setelah halaman ditutup.');
  } catch(err) {
