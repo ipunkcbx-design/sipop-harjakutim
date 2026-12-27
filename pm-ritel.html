@@ -250,7 +250,7 @@ async function initRitel(){
  }
 }
 
-const RITEL_IMPLEMENTER_NAMES=['Purnomosidi','Mohamad Rizki','Ahmad Faqih','Rusdiansyah','Hasan Syazali','Bambang Priyanto','Andreas Jati','Bayu Devanda'];
+const RITEL_IMPLEMENTER_NAMES=['Purnomosidi','Mohamad Rizki','Ahmad Faqih','Rusdiansyah','Hasan Syazali','Bambang Priyanto','Andreas Jati','Bayu Devanda','Dhony Setiawan','Leo Mahardika','Heri Maulana','Nillian Afrisal'];
 async function loadRitelTechnicians(){
  technicianRows=RITEL_IMPLEMENTER_NAMES.map((display_name,index)=>({email:'',display_name,id:'ritel-person-'+(index+1)}));
  document.getElementById('rsTech').innerHTML='<option value="">Pilih teknisi</option>'+technicianRows.map(t=>'<option value="'+esc(t.display_name)+'">'+esc(t.display_name)+'</option>').join('');
