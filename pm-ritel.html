@@ -30,7 +30,8 @@
        <label class="text-sm font-semibold">NO_WO<input name="NO_WO" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nomor WO"></label>
        <label class="text-sm font-semibold">Tanggal_Perbaikan<input name="Tanggal_Perbaikan" type="date" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
        <label class="text-sm font-semibold">Waktu_Validasi<input name="Waktu_Validasi" type="datetime-local" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
-       <label class="text-sm font-semibold">ID_Site<input name="ID_Site" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="ID Site"></label>
+       <label class="text-sm font-semibold">Under OLT<input name="Under_OLT" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nama/perangkat OLT"></label>
+        <label class="text-sm font-semibold">Kode FAT<input name="ID_Site" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Kode FAT"></label>
        <label class="text-sm font-semibold sm:col-span-2">Titik_Kordinat<div class="flex gap-2 mt-1"><input name="Titik_Kordinat" class="min-w-0 flex-1 rounded-xl border border-slate-300 p-3" placeholder="Latitude, longitude"><button type="button" id="getRitelLocation" class="shrink-0 rounded-xl border border-slate-300 px-3 text-xs font-bold">Ambil GPS</button></div></label>
        <div class="text-sm font-semibold sm:col-span-2"><span>Nama_Pelaksana</span><p class="text-xs font-normal muted mt-1">Pilih satu atau lebih teknisi pelaksana.</p><input type="hidden" name="Nama_Pelaksana" required><div id="ritelExecutorOptions" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl border border-slate-300 p-3"><span class="text-xs muted">Memuat daftar teknisi…</span></div><p id="ritelExecutorCount" class="mt-1 text-xs muted">Belum ada teknisi dipilih.</p></div>
        <label class="text-sm font-semibold">Nama_Project<input name="Nama_Project" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nama project"></label>
@@ -168,7 +169,7 @@ async function saveRitel(e){
  const materials=[...form.querySelectorAll('[name="Material_Terpakai"]:checked')].map(x=>x.value);
  const payload={
   NO_WO:value('NO_WO'),Tanggal_Perbaikan:value('Tanggal_Perbaikan'),Waktu_Validasi:value('Waktu_Validasi'),ID_Site:value('ID_Site'),
-  Titik_Kordinat:value('Titik_Kordinat'),Nama_Pelaksana:value('Nama_Pelaksana'),Nama_Project:value('Nama_Project'),
+  Titik_Kordinat:value('Titik_Kordinat'),Under_OLT:value('Under_OLT'),Nama_Pelaksana:value('Nama_Pelaksana'),Nama_Project:value('Nama_Project'),
   Ref_Jadwal:scheduleSelect.value||null,Before_Input_Power_dBm:numberValue('Before_Input_Power_dBm'),
   Before_Output_Power_dBm:numberValue('Before_Output_Power_dBm'),Type_Prisma:value('Type_Prisma'),Kondisi_Awal:value('Kondisi_Awal'),
   Analisa_Kerusakan:value('Analisa_Kerusakan'),Tindakan_Perbaikan:actions,Material_Terpakai:materials,
