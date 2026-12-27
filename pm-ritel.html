@@ -90,7 +90,7 @@ const form=document.getElementById('pmRitelForm');
 const notice=document.getElementById('connectionNotice');
 const saveBtn=document.getElementById('saveRitelBtn');
 const scheduleSelect=document.getElementById('ritelSchedule');
-let currentUser=null,currentRole='',scheduleRows=[];\nlet technicianRows=[];
+let currentUser=null,currentRole='',scheduleRows=[],technicianRows=[];
 const photoNames=['Foto Ukur OPM Input Before','Foto Ukur OPM Output Before','Foto Ukur OPM Input After','Foto Ukur OPM Output After','Foto_Tampak_Jauh','Foto_Tampak_Dekat','Foto Spare DW User Before','Foto Spare DW User After','Foto_Lubang_spare_Box'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setNotice(message,bad=false){notice.className='rounded-xl border p-4 text-sm '+(bad?'border-rose-200 bg-rose-50 text-rose-800':'border-sky-200 bg-sky-50 text-sky-900');notice.textContent=message;}
@@ -102,10 +102,12 @@ async function initRitel(){
  if(ae||!access||!['admin','technician'].includes(String(access.role||'').toLowerCase())){setNotice('Akses PM Ritel hanya untuk Admin atau Teknisi aktif.',true);saveBtn.disabled=true;return;}
  currentRole=String(access.role).toLowerCase();
  const name=access.display_name||email;
- form.elements.Nama_Pelaksana.value=name;
- setNotice('Terhubung sebagai '+name+' • '+currentRole.toUpperCase()+'. Memuat jadwal yang dapat dikerjakan…');
+ setNotice('Terhubung sebagai '+name+' • '+currentRole.toUpperCase()+'. Memuat daftar teknisi dan jadwal…');
+ await loadRitelTechnicians();
+ if(!technicianRows.some(t=>String(t.email||'').toLowerCase()===email)){technicianRows.push({email,display_name:name});renderRitelExecutors();}
+ selectRitelExecutor(email);
  await loadRitelSchedules(email);
- setNotice('Siap digunakan. Laporan akan tersimpan atas nama '+name+'.');
+ setNotice('Siap digunakan. Pilih satu atau lebih teknisi pelaksana sebelum menyimpan laporan.');
 }
 
 async function loadRitelTechnicians(){
@@ -114,6 +116,10 @@ async function loadRitelTechnicians(){
  technicianRows=data||[];
  document.getElementById('rsTech').innerHTML='<option value="">Pilih teknisi</option>'+technicianRows.map(t=>'<option value="'+esc(t.email)+'">'+esc(t.display_name||t.email)+'</option>').join('');
 }
+function selectedRitelExecutors(){return [...document.querySelectorAll('#ritelExecutorOptions input[type=checkbox]:checked')].map(x=>x.value);}
+function renderRitelExecutors(){const box=document.getElementById('ritelExecutorOptions');box.innerHTML=technicianRows.map(t=>'<label class="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 font-medium"><input type="checkbox" class="h-4 w-4" value="'+esc(t.display_name||t.email)+'"> <span>'+esc(t.display_name||t.email)+'</span></label>').join('')||'<span class="text-xs text-rose-700">Daftar teknisi belum tersedia.</span>';box.querySelectorAll('input[type=checkbox]').forEach(x=>x.addEventListener('change',syncRitelExecutors));syncRitelExecutors();}
+function syncRitelExecutors(){const names=selectedRitelExecutors();form.elements.Nama_Pelaksana.value=names.join(', ');document.getElementById('ritelExecutorCount').textContent=names.length?names.length+' teknisi dipilih: '+names.join(', '):'Belum ada teknisi dipilih.';}
+function selectRitelExecutor(email){const t=technicianRows.find(x=>String(x.email||'').toLowerCase()===String(email||'').toLowerCase());if(!t)return;const cb=[...document.querySelectorAll('#ritelExecutorOptions input[type=checkbox]')].find(x=>x.value===(t.display_name||t.email));if(cb){cb.checked=true;syncRitelExecutors();}}
 document.getElementById('ritelScheduleForm').addEventListener('submit',async e=>{
  e.preventDefault();const tech=technicianRows.find(t=>t.email===document.getElementById('rsTech').value);if(!tech)return;
  const b=document.getElementById('rsSave');b.disabled=true;b.textContent='Menyimpan…';
@@ -156,9 +162,8 @@ async function saveRitel(e){
  if(!form.reportValidity())return;
  const email=(currentUser.email||'').toLowerCase(),reportId=crypto.randomUUID();
  const selectedSchedule=scheduleRows.find(s=>s.id===scheduleSelect.value)||null;
- if(selectedSchedule&&currentRole==='technician'&&String(selectedSchedule.pelaksana||'').toLowerCase()!==String(form.elements.Nama_Pelaksana.value).toLowerCase()){
-   setNotice('Nama pelaksana tidak sesuai dengan jadwal yang dipilih.',true);return;
- }
+ if(!selectedRitelExecutors().length){setNotice('Pilih minimal satu teknisi pelaksana.',true);return;}
+ if(selectedSchedule&&currentRole==='technician'&&!selectedRitelExecutors().some(n=>n.toLowerCase()===String(selectedSchedule.pelaksana||'').toLowerCase())){setNotice('Teknisi yang ditugaskan pada jadwal harus ikut dipilih sebagai pelaksana.',true);return;}
  const actions=[...form.querySelectorAll('[name="Tindakan_Perbaikan"]:checked')].map(x=>x.value);
  const materials=[...form.querySelectorAll('[name="Material_Terpakai"]:checked')].map(x=>x.value);
  const payload={
