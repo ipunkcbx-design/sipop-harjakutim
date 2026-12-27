@@ -82,20 +82,7 @@ body {
 .bar{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}
 .bar>span{display:block;height:100%;background:#4f46e5;border-radius:99px}
 @media(max-width:640px){.day{min-height:48px;padding:3px}.pill{font-size:8px}}
-.card.hero {
-  background: linear-gradient(135deg, #0b4fd6 0%, #0ea5e9 100%);
-  border: 0;
-  color: #fff;
-  border-radius: 24px;
-  box-shadow: 0 16px 32px rgba(11,79,214,.28);
-}
-.card.hero .muted { color: rgba(255,255,255,.85); }
-
-/* Jaga-jaga biar kalender balik normal */
-.card:not(.hero) { color: #0f172a; }
-
-
-/* Header PM OSP / Ritel — disamakan dengan header PM ISP */
+/* Header PM OSP / Ritel — mengikuti header PM ISP */
 .page-header {
   background: linear-gradient(135deg, #1e40af 0%, #2563eb 55%, #0ea5e9 100%);
   color: #fff;
@@ -110,7 +97,7 @@ body {
   flex-wrap: wrap;
 }
 .page-header-icon {
-  flex: 0 0 48px;
+  flex: 0 0 48px; /* ini yang kemarin kurang, makanya jadi pil lebar */
   width: 48px;
   height: 48px;
   display: grid;
@@ -121,7 +108,7 @@ body {
 }
 .page-header-text {
   flex: 1;
-  min-width: 0;
+  min-width: 0; /* biar judul bisa wrap rapi, gak dorong icon */
 }
 .page-header-text h1 {
   margin: 0;
@@ -139,12 +126,13 @@ body {
   font-size: 12px;
   color: rgba(255,255,255,.9);
 }
+
 @media (max-width: 640px) {
   .page-header { padding: 18px; border-radius: 18px; }
   .page-header-content { gap: 12px; flex-wrap: nowrap; }
   .page-header-icon { flex-basis: 44px; width: 44px; height: 44px; font-size: 22px; }
   .page-header-text h1 { font-size: 18px; }
-  .page-header-meta { display: none; }
+  .page-header-meta { display: none; } /* di HP sembunyiin aja, kayak ISP */
 }
 
 </style>
