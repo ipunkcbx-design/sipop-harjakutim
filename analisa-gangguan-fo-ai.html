@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analisa Gangguan FO AI — SIPOP</title>
+<meta name="theme-color" content="#0756a5">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#083b70;--blue:#0878c9;--ink:#18344d;--muted:#65798b;--line:#dce7f0;--bg:#f3f7fb;--white:#fff;--green:#087c58;--red:#b42335}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+.top{background:linear-gradient(110deg,#063c76,#087dc8);color:white;padding:14px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.04em}.brand-mark{width:38px;height:38px;border-radius:12px;background:#ffffff22;display:grid;place-items:center;font-size:21px}
+.top a{color:white;text-decoration:none;font-size:13px;font-weight:700}.wrap{max-width:1180px;margin:24px auto;padding:0 16px}
+.hero{background:linear-gradient(120deg,#e5f3ff,#fff);border:1px solid #cfe5f7;border-radius:20px;padding:24px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.eyebrow{font-size:10px;font-weight:900;letter-spacing:.16em;color:#0878c9}.hero h1{font-size:clamp(23px,4vw,32px);margin:8px 0;color:#103d66}.hero p{margin:0;color:#5b7184;max-width:740px;line-height:1.65;font-size:13px}
+.status{margin:16px 0;padding:12px 14px;border-radius:12px;background:#e8f4ff;color:#145384;font-size:12px;font-weight:650}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;margin-top:18px}
+.card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #173c5b08}.card-head{padding:17px 19px;border-bottom:1px solid var(--line)}.card-head h2{font-size:15px;margin:0 0 5px;color:#123f68}.card-head p{font-size:11px;color:var(--muted);margin:0}.body{padding:18px}
+label{display:block;font-size:11px;font-weight:800;color:#38556e;margin:0 0 7px}.field{margin-bottom:15px}input,textarea,select{width:100%;border:1px solid #cbd9e5;border-radius:10px;padding:11px 12px;font:inherit;font-size:12px;color:#18344d;background:#fff;outline:none}input:focus,textarea:focus{border-color:#1684ce;box-shadow:0 0 0 3px #1684ce18}textarea{min-height:115px;resize:vertical;line-height:1.5}.hint{font-size:10px;color:#75889a;margin-top:5px;line-height:1.5}
+.filebox{border:1.5px dashed #9ebbd2;border-radius:13px;padding:15px;background:#f7fbff}.filebox input{border:0;padding:5px 0;background:transparent}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:850;font-size:12px;cursor:pointer}.primary{background:linear-gradient(100deg,#087dc9,#0756a5);color:#fff;flex:1}.secondary{background:#edf4fa;color:#31536e}.btn:disabled{opacity:.55;cursor:wait}
+.result-empty{color:#7b8c9b;text-align:center;padding:60px 18px;font-size:12px;line-height:1.7}.result{display:none;padding:18px}.result.show{display:block}.result h3{font-size:14px;color:#0b568e;margin:0 0 8px}.result p{font-size:12px;line-height:1.7;white-space:pre-line;margin:0;color:#425b70}.result-section{padding:13px 0;border-bottom:1px solid #e8eef4}.result-section:last-child{border:0}.ai-tag{display:inline-flex;border-radius:99px;padding:5px 9px;background:#e6f7ef;color:#087c58;font-size:10px;font-weight:900;margin-bottom:12px}
+.disclaimer{margin-top:15px;background:#fff8e8;border:1px solid #f2dfb3;border-radius:12px;padding:12px;font-size:10px;line-height:1.6;color:#795b20}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.wrap{margin:16px auto}.hero{padding:19px}.result-empty{padding:32px 18px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><span class="brand-mark">✦</span><span>SIPOP · AI ENGINE</span></div><a href="index.html">← Kembali ke Menu SIPOP</a></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">GEMINI POWERED · FIBER OPTIC INTELLIGENCE</div><h1>Analisa Gangguan FO dengan AI</h1><p>Analisis laporan gangguan, hasil ukur OTDR, histori jalur, dan dokumen PDF/foto menggunakan Gemini. Halaman ini berdiri sendiri dan tidak mengubah data pada modul operasional SIPOP.</p></div><div style="font-size:42px">🧠</div></section>
+<div id="status" class="status">Memeriksa sesi SIPOP…</div>
+<div class="layout">
+<section class="card"><div class="card-head"><h2>Input data gangguan</h2><p>Lengkapi data yang tersedia. Lampiran dapat dibaca langsung oleh Gemini.</p></div><div class="body">
+<form id="aiForm">
+<div class="field"><label for="incident">Nomor insiden / WO</label><input id="incident" placeholder="Contoh: 26121106940"></div>
+<div class="field"><label for="troubleshooting">Resume gangguan & hasil ukur OTDR</label><textarea id="troubleshooting" placeholder="Masukkan lokasi POP/GH, arah ukur, panjang OTDR, event, loss, core, wavelength, IOR, dan kondisi gangguan…"></textarea></div>
+<div class="field"><label for="history">Histori jalur / urutan JB-MH / panjang segmen</label><textarea id="history" placeholder="Masukkan urutan titik, koordinat, panjang kabel, jalur lama/baru, dan hasil pekerjaan terakhir…"></textarea></div>
+<div class="field"><label for="reference">Catatan tambahan / referensi SIPOP</label><textarea id="reference" style="min-height:75px" placeholder="Sumber data, nama dokumen, halaman, atau catatan teknisi…"></textarea></div>
+<div class="field"><label>Dokumen OTDR / skema / foto lapangan</label><div class="filebox"><input id="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><div class="hint" id="fileInfo">PDF, JPG, PNG · Maksimal 12 MB. Dokumen dikirim ke Gemini melalui backend aman.</div></div></div>
+<div class="actions"><button class="btn primary" id="runBtn" type="submit">✦ Analisa dengan Gemini AI</button><button class="btn secondary" type="reset">Reset</button></div>
+</form>
+<div class="disclaimer">AI hanya memberikan analisis awal. Jarak optik OTDR tidak boleh dianggap sebagai jarak lurus di peta. Titik putus wajib diverifikasi dengan kesesuaian core, wavelength, IOR, span, as-built, dan pemeriksaan lapangan.</div>
+</div></section>
+<section class="card"><div class="card-head"><h2>Hasil analisis AI</h2><p>Ringkasan, evaluasi jarak, estimasi lokasi, dan rekomendasi teknis.</p></div><div id="empty" class="result-empty">Hasil analisis Gemini akan tampil di sini setelah tombol Analisa ditekan.</div><div id="result" class="result"></div></section>
+</div></main>
+<script>
+(function(){
+const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co';
+const SUPABASE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const FUNCTION_URL=SUPABASE_URL+'/functions/v1/ai-fault-analysis';
+const $=id=>document.getElementById(id);
+let client=null,session=null;
+function status(message,error=false){$('status').textContent=message;$('status').style.background=error?'#fff0f1':'#e8f4ff';$('status').style.color=error?'#a21d2d':'#145384';}
+function esc(value){return String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function init(){
+ try{
+  const local=JSON.parse(localStorage.getItem('sipop_auth_session_v5')||'null');
+  if(!local||!['admin','technician'].includes(String(local.role||'').toLowerCase()))throw new Error('Sesi SIPOP tidak ditemukan. Silakan login dari halaman utama.');
+  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data,error}=await client.auth.getSession();if(error)throw error;session=data.session;
+  if(!session||String(session.user.email||'').toLowerCase()!==String(local.username||'').toLowerCase())throw new Error('Sesi Google tidak aktif atau tidak sesuai. Silakan login ulang.');
+  const {data:access,error:accessError}=await client.from('sipop_user_access').select('email,role,is_active').eq('email',session.user.email.toLowerCase()).eq('is_active',true).maybeSingle();
+  if(accessError)throw accessError;if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak memiliki hak akses.');
+  status('Terhubung sebagai '+access.role+'. Gemini AI siap dipanggil.');
+ }catch(e){status(e.message||'Gagal memeriksa sesi SIPOP.',true);}
+}
+function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('Gagal membaca lampiran.'));reader.readAsDataURL(file);});}
+$('attachment').addEventListener('change',()=>{const f=$('attachment').files[0];$('fileInfo').textContent=f?f.name+' · '+(f.size/1048576).toFixed(2)+' MB':'PDF, JPG, PNG · Maksimal 12 MB.';});
+$('aiForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!session){status('Sesi login belum siap. Muat ulang halaman atau login ulang.',true);return;}
+ const file=$('attachment').files[0];
+ if(file&&file.size>12*1024*1024){status('Lampiran melebihi batas 12 MB.',true);return;}
+ if(!$('troubleshooting').value.trim()&&!$('history').value.trim()&&!file){status('Isi resume gangguan, histori, atau lampirkan dokumen.',true);return;}
+ const btn=$('runBtn');btn.disabled=true;btn.textContent='Gemini sedang menganalisis…';$('empty').style.display='block';$('empty').textContent='Mengirim data ke Gemini. Mohon tunggu…';$('result').classList.remove('show');
+ try{
+  let filePayload=null;
+  if(file){const mime=file.type||(/\.pdf$/i.test(file.name)?'application/pdf':/\.png$/i.test(file.name)?'image/png':'image/jpeg');filePayload={mimeType:mime,data:await fileToBase64(file)};}
+  const {data:{session:active},error:authError}=await client.auth.getSession();if(authError)throw authError;if(!active)throw new Error('Sesi login kedaluwarsa. Login ulang.');
+  const response=await fetch(FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+active.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({
+   troubleshooting:($('incident').value.trim()?'Nomor insiden/WO: '+$('incident').value.trim()+'\n':'')+$('troubleshooting').value,
+   history:$('history').value,referenceContext:$('reference').value,ocrText:'',file:filePayload
+  })});
+  const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'Permintaan AI gagal ('+response.status+').');
+  $('empty').style.display='none';
+  $('result').innerHTML='<span class="ai-tag">✦ '+esc(payload.source||'Gemini AI')+'</span>'+
+   '<div class="result-section"><h3>Ringkasan analisis</h3><p>'+esc(payload.summary)+'</p></div>'+
+   '<div class="result-section"><h3>Evaluasi OTDR & jarak</h3><p>'+esc(payload.distanceAnalysis)+'</p></div>'+
+   '<div class="result-section"><h3>Estimasi lokasi gangguan</h3><p>'+esc(payload.locationEstimate)+'</p></div>'+
+   '<div class="result-section"><h3>Rekomendasi tindakan</h3><p>'+esc(payload.recommendation)+'</p></div>'+
+   '<div class="hint" style="margin-top:12px">'+esc(payload.note||'Hasil AI perlu diverifikasi teknis.')+' · '+esc(new Date(payload.generatedAt||Date.now()).toLocaleString('id-ID'))+'</div>';
+  $('result').classList.add('show');status('Analisis Gemini selesai. Periksa seluruh asumsi dan bukti sebelum tindakan lapangan.');
+ }catch(err){$('empty').style.display='block';$('empty').textContent=err.message||'Analisis AI gagal.';status(err.message||'Analisis AI gagal.',true);}
+ finally{btn.disabled=false;btn.textContent='✦ Analisa dengan Gemini AI';}
+});
+$('aiForm').addEventListener('reset',()=>{setTimeout(()=>{$('fileInfo').textContent='PDF, JPG, PNG · Maksimal 12 MB. Dokumen dikirim ke Gemini melalui backend aman.';},0);});
+init();
+})();
+</script>
+</body></html>
