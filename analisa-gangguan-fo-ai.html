@@ -2,98 +2,62 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Analisa Gangguan FO AI — SIPOP</title>
-<meta name="theme-color" content="#0756a5">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Analisa Gangguan FO — SIPOP</title><meta name="theme-color" content="#0756a5">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--navy:#083b70;--blue:#0878c9;--ink:#18344d;--muted:#65798b;--line:#dce7f0;--bg:#f3f7fb;--white:#fff;--green:#087c58;--red:#b42335}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
-.top{background:linear-gradient(110deg,#063c76,#087dc8);color:white;padding:14px max(18px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.04em}.brand-mark{width:38px;height:38px;border-radius:12px;background:#ffffff22;display:grid;place-items:center;font-size:21px}
-.top a{color:white;text-decoration:none;font-size:13px;font-weight:700}.wrap{max-width:1180px;margin:24px auto;padding:0 16px}
-.hero{background:linear-gradient(120deg,#e5f3ff,#fff);border:1px solid #cfe5f7;border-radius:20px;padding:24px;display:flex;justify-content:space-between;gap:16px;align-items:center}
-.eyebrow{font-size:10px;font-weight:900;letter-spacing:.16em;color:#0878c9}.hero h1{font-size:clamp(23px,4vw,32px);margin:8px 0;color:#103d66}.hero p{margin:0;color:#5b7184;max-width:740px;line-height:1.65;font-size:13px}
-.status{margin:16px 0;padding:12px 14px;border-radius:12px;background:#e8f4ff;color:#145384;font-size:12px;font-weight:650}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;margin-top:18px}
-.card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 5px 18px #173c5b08}.card-head{padding:17px 19px;border-bottom:1px solid var(--line)}.card-head h2{font-size:15px;margin:0 0 5px;color:#123f68}.card-head p{font-size:11px;color:var(--muted);margin:0}.body{padding:18px}
-label{display:block;font-size:11px;font-weight:800;color:#38556e;margin:0 0 7px}.field{margin-bottom:15px}input,textarea,select{width:100%;border:1px solid #cbd9e5;border-radius:10px;padding:11px 12px;font:inherit;font-size:12px;color:#18344d;background:#fff;outline:none}input:focus,textarea:focus{border-color:#1684ce;box-shadow:0 0 0 3px #1684ce18}textarea{min-height:115px;resize:vertical;line-height:1.5}.hint{font-size:10px;color:#75889a;margin-top:5px;line-height:1.5}
-.filebox{border:1.5px dashed #9ebbd2;border-radius:13px;padding:15px;background:#f7fbff}.filebox input{border:0;padding:5px 0;background:transparent}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:17px}.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:850;font-size:12px;cursor:pointer}.primary{background:linear-gradient(100deg,#087dc9,#0756a5);color:#fff;flex:1}.secondary{background:#edf4fa;color:#31536e}.btn:disabled{opacity:.55;cursor:wait}
-.result-empty{color:#7b8c9b;text-align:center;padding:60px 18px;font-size:12px;line-height:1.7}.result{display:none;padding:18px}.result.show{display:block}.result h3{font-size:14px;color:#0b568e;margin:0 0 8px}.result p{font-size:12px;line-height:1.7;white-space:pre-line;margin:0;color:#425b70}.result-section{padding:13px 0;border-bottom:1px solid #e8eef4}.result-section:last-child{border:0}.ai-tag{display:inline-flex;border-radius:99px;padding:5px 9px;background:#e6f7ef;color:#087c58;font-size:10px;font-weight:900;margin-bottom:12px}
-.disclaimer{margin-top:15px;background:#fff8e8;border:1px solid #f2dfb3;border-radius:12px;padding:12px;font-size:10px;line-height:1.6;color:#795b20}
-@media(max-width:820px){.layout{grid-template-columns:1fr}.wrap{margin:16px auto}.hero{padding:19px}.result-empty{padding:32px 18px}}
-</style>
-</head>
+:root{--navy:#083b70;--blue:#0878c9;--ink:#18344d;--muted:#65798b;--line:#dce7f0;--bg:#f3f7fb;--green:#087c58;--red:#b42335}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+.top{background:linear-gradient(110deg,#063c76,#087dc8);color:white;padding:14px max(18px,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:850;letter-spacing:.04em}.top a{color:white;text-decoration:none;font-size:13px;font-weight:700}
+.wrap{max-width:1200px;margin:22px auto;padding:0 15px}.hero,.card{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 18px #173c5b08}.hero{padding:20px;background:linear-gradient(120deg,#e5f3ff,#fff)}.eyebrow{font-size:10px;font-weight:900;letter-spacing:.15em;color:var(--blue)}h1{font-size:clamp(22px,4vw,30px);margin:7px 0;color:#103d66}.hero p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
+.status{margin:13px 0;padding:11px 13px;border-radius:11px;background:#e8f4ff;color:#145384;font-size:12px;font-weight:650}.grid{display:grid;grid-template-columns: minmax(300px,.92fr) minmax(0,1.08fr);gap:15px;margin-top:15px}.card{overflow:hidden;margin-bottom:14px}.head{padding:15px 17px;border-bottom:1px solid var(--line)}.head h2{font-size:14px;margin:0 0 4px;color:#123f68}.head p{font-size:11px;color:var(--muted);margin:0}.body{padding:16px}
+label{display:block;font-size:11px;font-weight:800;color:#38556e;margin:0 0 6px}.field{margin-bottom:13px}input,textarea{width:100%;border:1px solid #cbd9e5;border-radius:9px;padding:10px 11px;font:inherit;font-size:12px;color:var(--ink);background:#fff}textarea{min-height:100px;resize:vertical;line-height:1.5}.small{min-height:78px}.hint{font-size:10px;color:#75889a;line-height:1.5;margin-top:5px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:11px 14px;font-weight:800;font-size:12px;cursor:pointer}.primary{background:linear-gradient(100deg,#087dc9,#0756a5);color:white}.secondary{background:#edf4fa;color:#31536e}.green{background:#e6f7ef;color:#087c58}
+#map{height:440px;width:100%;background:#e8eef4}.mapnote{padding:10px 14px;font-size:10px;color:var(--muted);border-top:1px solid var(--line)}
+.results{font-size:12px;line-height:1.65}.metric{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf1f5}.metric b{color:#0b568e;text-align:right}.warn{background:#fff8e8;border:1px solid #f2dfb3;color:#795b20;padding:11px;border-radius:10px;font-size:10px;line-height:1.55;margin-top:12px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}#map{height:360px}.wrap{margin:14px auto}.row{grid-template-columns:1fr}}
+</style></head>
 <body>
-<header class="top"><div class="brand"><span class="brand-mark">✦</span><span>SIPOP · AI ENGINE</span></div><a href="index.html">← Kembali ke Menu SIPOP</a></header>
+<header class="top"><div class="brand">SIPOP · ANALISA GANGGUAN FO</div><a href="index.html">← Kembali ke SIPOP</a></header>
 <main class="wrap">
-<section class="hero"><div><div class="eyebrow">GEMINI POWERED · FIBER OPTIC INTELLIGENCE</div><h1>Analisa Gangguan FO dengan AI</h1><p>Analisis laporan gangguan, hasil ukur OTDR, histori jalur, dan dokumen PDF/foto menggunakan Gemini. Halaman ini berdiri sendiri dan tidak mengubah data pada modul operasional SIPOP.</p></div><div style="font-size:42px">🧠</div></section>
-<div id="status" class="status">Memeriksa sesi SIPOP…</div>
-<div class="layout">
-<section class="card"><div class="card-head"><h2>Input data gangguan</h2><p>Lengkapi data yang tersedia. Lampiran dapat dibaca langsung oleh Gemini.</p></div><div class="body">
-<form id="aiForm">
-<div class="field"><label for="incident">Nomor insiden / WO</label><input id="incident" placeholder="Contoh: 26121106940"></div>
-<div class="field"><label for="troubleshooting">Resume gangguan & hasil ukur OTDR</label><textarea id="troubleshooting" placeholder="Masukkan lokasi POP/GH, arah ukur, panjang OTDR, event, loss, core, wavelength, IOR, dan kondisi gangguan…"></textarea></div>
-<div class="field"><label for="history">Histori jalur / urutan JB-MH / panjang segmen</label><textarea id="history" placeholder="Masukkan urutan titik, koordinat, panjang kabel, jalur lama/baru, dan hasil pekerjaan terakhir…"></textarea></div>
-<div class="field"><label for="reference">Catatan tambahan / referensi SIPOP</label><textarea id="reference" style="min-height:75px" placeholder="Sumber data, nama dokumen, halaman, atau catatan teknisi…"></textarea></div>
-<div class="field"><label>Dokumen OTDR / skema / foto lapangan</label><div class="filebox"><input id="attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><div class="hint" id="fileInfo">PDF, JPG, PNG · Maksimal 12 MB. Dokumen dikirim ke Gemini melalui backend aman.</div></div></div>
-<div class="actions"><button class="btn primary" id="runBtn" type="submit">✦ Analisa dengan Gemini AI</button><button class="btn secondary" type="reset">Reset</button></div>
-</form>
-<div class="disclaimer">AI hanya memberikan analisis awal. Jarak optik OTDR tidak boleh dianggap sebagai jarak lurus di peta. Titik putus wajib diverifikasi dengan kesesuaian core, wavelength, IOR, span, as-built, dan pemeriksaan lapangan.</div>
+<section class="hero"><div class="eyebrow">TOOLS LOKAL · TANPA API KEY</div><h1>Analisa Gangguan FO</h1><p>Peralatan bantu teknis berbasis browser: peta Leaflet, routing jalan OSRM, estimasi posisi event dari jarak OTDR dan segmen jalur, ekstraksi koordinat dari teks, serta format laporan WhatsApp. Gemini dapat ditambahkan kemudian sebagai analisis opsional.</p></section>
+<div id="status" class="status">Memuat peta… Fitur kalkulasi lokal tidak memerlukan Gemini API Key.</div>
+<div class="grid">
+<div>
+<section class="card"><div class="head"><h2>1. Data gangguan & OTDR</h2><p>Isi jarak OTDR dari titik awal jalur kabel.</p></div><div class="body">
+<div class="field"><label>Nomor WO / Insiden</label><input id="wo" placeholder="Contoh: 26121106940"></div>
+<div class="field"><label>Lokasi / arah pengukuran / keterangan gangguan</label><textarea id="summary" placeholder="Contoh: OTDR dari JB-A arah GH-B, core 12, 1550 nm, event loss tinggi…"></textarea></div>
+<div class="row"><div class="field"><label>Jarak event OTDR (meter)</label><input id="otdr" type="number" min="0" step="0.01" placeholder="Contoh: 371.66"></div><div class="field"><label>Nama titik awal OTDR</label><input id="startName" placeholder="Contoh: JB TJPJ20607"></div></div>
+<div class="field"><label>Urutan titik jalur kabel</label><textarea id="nodes" class="small" placeholder="Satu titik per baris: Nama titik | latitude, longitude | panjang segmen ke titik berikutnya (meter)&#10;JB-A | -6.13437695, 106.79268396 | 250&#10;MH-01 | -6.13500000, 106.79400000 | 300&#10;GH-B | -6.13600000, 106.79600000 | 0"></textarea><div class="hint">Jarak segmen adalah panjang kabel antar titik, bukan jarak garis lurus. Masukkan urutan sesuai jalur kabel dan arah OTDR.</div></div>
+<div class="field"><label>Tempel teks sumber (koordinat / catatan / hasil ukur)</label><textarea id="sourceText" class="small" placeholder="Tempel teks WhatsApp, catatan teknisi, koordinat, atau hasil ekstraksi dokumen…"></textarea></div>
+<div class="btns"><button class="btn primary" id="analyze">Hitung posisi OTDR & tampilkan peta</button><button class="btn secondary" id="extract">Ekstrak koordinat dari teks</button></div>
 </div></section>
-<section class="card"><div class="card-head"><h2>Hasil analisis AI</h2><p>Ringkasan, evaluasi jarak, estimasi lokasi, dan rekomendasi teknis.</p></div><div id="empty" class="result-empty">Hasil analisis Gemini akan tampil di sini setelah tombol Analisa ditekan.</div><div id="result" class="result"></div></section>
-</div></main>
+<section class="card"><div class="head"><h2>2. Routing jalan raya</h2><p>OSRM menghitung rute berkendara antara dua koordinat.</p></div><div class="body">
+<div class="row"><div class="field"><label>Koordinat asal</label><input id="routeFrom" placeholder="-6.1343, 106.7926"></div><div class="field"><label>Koordinat tujuan</label><input id="routeTo" placeholder="-6.1360, 106.7960"></div></div>
+<div class="btns"><button class="btn primary" id="routeBtn">Hitung rute jalan OSRM</button></div><div id="routeResult" class="results hint">Belum ada rute jalan yang dihitung.</div>
+</div></section>
+</div>
+<div>
+<section class="card"><div class="head"><h2>Peta jalur & estimasi event</h2><p>Marker titik referensi, jalur input, estimasi event OTDR, dan rute jalan.</p></div><div id="map"></div><div class="mapnote">Peta menggunakan OpenStreetMap. Routing menggunakan layanan publik OSRM; membutuhkan koneksi internet. Estimasi event ditampilkan sebagai pendekatan di sepanjang polyline titik jalur yang dimasukkan.</div></section>
+<section class="card"><div class="head"><h2>3. Hasil perhitungan</h2><p>Hasil bantu teknis berbasis data yang dimasukkan.</p></div><div class="body"><div id="output" class="results">Belum ada perhitungan. Masukkan data jalur dan jarak OTDR.</div><div class="warn">Peringatan: estimasi koordinat bukan konfirmasi titik putus. Jarak optik OTDR berbeda dari jarak jalan OSRM dan jarak lurus peta. Verifikasi core, wavelength, IOR, launch cable, arah ukur, as-built, slack, dan kondisi lapangan.</div></div></section>
+<section class="card"><div class="head"><h2>4. Laporan WhatsApp</h2><p>Format ringkas untuk dibagikan ke grup kerja.</p></div><div class="body"><textarea id="wa" class="small" placeholder="Hasil laporan akan disusun di sini…"></textarea><div class="btns" style="margin-top:9px"><button class="btn green" id="copy">Salin laporan WhatsApp</button><button class="btn secondary" id="makeWa">Buat format laporan</button></div></div></section>
+</div></div></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
-const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co';
-const SUPABASE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
-const FUNCTION_URL=SUPABASE_URL+'/functions/v1/ai-fault-analysis';
-const $=id=>document.getElementById(id);
-let client=null,session=null;
-function status(message,error=false){$('status').textContent=message;$('status').style.background=error?'#fff0f1':'#e8f4ff';$('status').style.color=error?'#a21d2d':'#145384';}
-function esc(value){return String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-async function init(){
- try{
-  const local=JSON.parse(localStorage.getItem('sipop_auth_session_v5')||'null');
-  if(!local||!['admin','technician'].includes(String(local.role||'').toLowerCase()))throw new Error('Sesi SIPOP tidak ditemukan. Silakan login dari halaman utama.');
-  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  const {data,error}=await client.auth.getSession();if(error)throw error;session=data.session;
-  if(!session||String(session.user.email||'').toLowerCase()!==String(local.username||'').toLowerCase())throw new Error('Sesi Google tidak aktif atau tidak sesuai. Silakan login ulang.');
-  const {data:access,error:accessError}=await client.from('sipop_user_access').select('email,role,is_active').eq('email',session.user.email.toLowerCase()).eq('is_active',true).maybeSingle();
-  if(accessError)throw accessError;if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak memiliki hak akses.');
-  status('Terhubung sebagai '+access.role+'. Gemini AI siap dipanggil.');
- }catch(e){status(e.message||'Gagal memeriksa sesi SIPOP.',true);}
-}
-function fileToBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]||'');reader.onerror=()=>reject(new Error('Gagal membaca lampiran.'));reader.readAsDataURL(file);});}
-$('attachment').addEventListener('change',()=>{const f=$('attachment').files[0];$('fileInfo').textContent=f?f.name+' · '+(f.size/1048576).toFixed(2)+' MB':'PDF, JPG, PNG · Maksimal 12 MB.';});
-$('aiForm').addEventListener('submit',async e=>{
- e.preventDefault();
- if(!session){status('Sesi login belum siap. Muat ulang halaman atau login ulang.',true);return;}
- const file=$('attachment').files[0];
- if(file&&file.size>12*1024*1024){status('Lampiran melebihi batas 12 MB.',true);return;}
- if(!$('troubleshooting').value.trim()&&!$('history').value.trim()&&!file){status('Isi resume gangguan, histori, atau lampirkan dokumen.',true);return;}
- const btn=$('runBtn');btn.disabled=true;btn.textContent='Gemini sedang menganalisis…';$('empty').style.display='block';$('empty').textContent='Mengirim data ke Gemini. Mohon tunggu…';$('result').classList.remove('show');
- try{
-  let filePayload=null;
-  if(file){const mime=file.type||(/\.pdf$/i.test(file.name)?'application/pdf':/\.png$/i.test(file.name)?'image/png':'image/jpeg');filePayload={mimeType:mime,data:await fileToBase64(file)};}
-  const {data:{session:active},error:authError}=await client.auth.getSession();if(authError)throw authError;if(!active)throw new Error('Sesi login kedaluwarsa. Login ulang.');
-  const response=await fetch(FUNCTION_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+active.access_token,'apikey':SUPABASE_KEY},body:JSON.stringify({
-   troubleshooting:($('incident').value.trim()?'Nomor insiden/WO: '+$('incident').value.trim()+'\n':'')+$('troubleshooting').value,
-   history:$('history').value,referenceContext:$('reference').value,ocrText:'',file:filePayload
-  })});
-  const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'Permintaan AI gagal ('+response.status+').');
-  $('empty').style.display='none';
-  $('result').innerHTML='<span class="ai-tag">✦ '+esc(payload.source||'Gemini AI')+'</span>'+
-   '<div class="result-section"><h3>Ringkasan analisis</h3><p>'+esc(payload.summary)+'</p></div>'+
-   '<div class="result-section"><h3>Evaluasi OTDR & jarak</h3><p>'+esc(payload.distanceAnalysis)+'</p></div>'+
-   '<div class="result-section"><h3>Estimasi lokasi gangguan</h3><p>'+esc(payload.locationEstimate)+'</p></div>'+
-   '<div class="result-section"><h3>Rekomendasi tindakan</h3><p>'+esc(payload.recommendation)+'</p></div>'+
-   '<div class="hint" style="margin-top:12px">'+esc(payload.note||'Hasil AI perlu diverifikasi teknis.')+' · '+esc(new Date(payload.generatedAt||Date.now()).toLocaleString('id-ID'))+'</div>';
-  $('result').classList.add('show');status('Analisis Gemini selesai. Periksa seluruh asumsi dan bukti sebelum tindakan lapangan.');
- }catch(err){$('empty').style.display='block';$('empty').textContent=err.message||'Analisis AI gagal.';status(err.message||'Analisis AI gagal.',true);}
- finally{btn.disabled=false;btn.textContent='✦ Analisa dengan Gemini AI';}
-});
-$('aiForm').addEventListener('reset',()=>{setTimeout(()=>{$('fileInfo').textContent='PDF, JPG, PNG · Maksimal 12 MB. Dokumen dikirim ke Gemini melalui backend aman.';},0);});
-init();
+const $=id=>document.getElementById(id);let map,markers=[],cableLine=null,eventMarker=null,routeLine=null,last={};
+function status(t,err){$('status').textContent=t;$('status').style.background=err?'#fff0f1':'#e8f4ff';$('status').style.color=err?'#a21d2d':'#145384'}
+function parseCoord(s){const m=String(s||'').match(/(-?\d{1,2}\.\d{4,})\s*[,; ]\s*(-?\d{2,3}\.\d{4,})/);if(!m)return null;const lat=+m[1],lon=+m[2];return Math.abs(lat)<=90&&Math.abs(lon)<=180?[lat,lon]:null}
+function parseNodes(){return $('nodes').value.split(/\n+/).map((line,i)=>{const p=line.split('|').map(x=>x.trim());if(p.length<2)return null;const c=parseCoord(p[1]);if(!c)return null;const len=p.length>2?Number(p[2].replace(',','.')):0;return {name:p[0]||'Titik '+(i+1),lat:c[0],lon:c[1],segment:Number.isFinite(len)&&len>=0?len:0}}).filter(Boolean)}
+function initMap(){map=L.map('map').setView([-6.2,106.85],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}
+function clearCable(){markers.forEach(m=>map.removeLayer(m));markers=[];if(cableLine)map.removeLayer(cableLine);if(eventMarker)map.removeLayer(eventMarker)}
+function showNodes(nodes,event){clearCable();const pts=nodes.map(n=>[n.lat,n.lon]);if(pts.length){cableLine=L.polyline(pts,{color:'#0878c9',weight:5}).addTo(map);nodes.forEach((n,i)=>markers.push(L.marker([n.lat,n.lon]).addTo(map).bindPopup('<b>'+n.name+'</b><br>'+n.lat+', '+n.lon+(i<nodes.length-1?'<br>Segmen ke titik berikut: '+n.segment+' m':''))));if(event){eventMarker=L.circleMarker([event.lat,event.lon],{radius:9,color:'#b42335',fillColor:'#ef4444',fillOpacity:.9}).addTo(map).bindPopup('<b>Estimasi event OTDR</b><br>'+event.lat.toFixed(7)+', '+event.lon.toFixed(7));}map.fitBounds(cableLine.getBounds(),{padding:[25,25]})}}
+function interpolate(nodes,distance){let remain=distance;for(let i=0;i<nodes.length-1;i++){const seg=nodes[i].segment;if(seg>0&&remain<=seg){const t=remain/seg;return {lat:nodes[i].lat+(nodes[i+1].lat-nodes[i].lat)*t,lon:nodes[i].lon+(nodes[i+1].lon-nodes[i].lon)*t,from:nodes[i].name,to:nodes[i+1].name,within:remain,segment:seg}}remain-=seg}return null}
+function fmt(n){return Number(n).toLocaleString('id-ID',{maximumFractionDigits:2})}
+$('extract').onclick=()=>{const text=$('sourceText').value+'\n'+$('summary').value;const re=/-?\d{1,2}\.\d{4,}\s*[,; ]\s*-?\d{2,3}\.\d{4,}/g;const found=[...new Set(text.match(re)||[])];if(!found.length){status('Belum ditemukan pasangan koordinat desimal. Coba format: -6.123456, 106.123456',true);return}const lines=found.map((c,i)=>'Titik '+(i+1)+' | '+c+' | 0');$('nodes').value=lines.join('\n');$('routeFrom').value=found[0].replace(';',',');if(found[1])$('routeTo').value=found[1].replace(';',',');status('Ditemukan '+found.length+' pasangan koordinat. Periksa urutan dan nama titik sebelum menghitung.');};
+$('analyze').onclick=()=>{const nodes=parseNodes(),d=Number($('otdr').value);if(nodes.length<2){status('Masukkan minimal dua titik jalur dengan format yang benar.',true);return}if(!Number.isFinite(d)||d<0){status('Masukkan jarak OTDR dalam meter.',true);return}const total=nodes.slice(0,-1).reduce((s,n)=>s+n.segment,0),event=interpolate(nodes,d);showNodes(nodes,event);$('routeFrom').value=nodes[0].lat+', '+nodes[0].lon;$('routeTo').value=nodes[nodes.length-1].lat+', '+nodes[nodes.length-1].lon;last={nodes,d,total,event};let html='<div class="metric"><span>Titik jalur</span><b>'+nodes.length+'</b></div><div class="metric"><span>Total panjang segmen input</span><b>'+fmt(total)+' m</b></div><div class="metric"><span>Jarak event OTDR</span><b>'+fmt(d)+' m</b></div>';if(event){html+='<div class="metric"><span>Segmen estimasi</span><b>'+event.from+' → '+event.to+'</b></div><div class="metric"><span>Posisi dalam segmen</span><b>'+fmt(event.within)+' / '+fmt(event.segment)+' m</b></div><div class="metric"><span>Koordinat interpolasi</span><b>'+event.lat.toFixed(7)+', '+event.lon.toFixed(7)+'</b></div>';status('Estimasi event berhasil dihitung. Ini interpolasi berdasarkan panjang segmen input, bukan lokasi putus terkonfirmasi.')}else{html+='<p style="color:#b42335">Jarak OTDR melebihi total panjang segmen jalur ('+fmt(total)+' m). Periksa referensi awal, arah ukur, dan panjang segmen.</p>';status('Jarak OTDR berada di luar total segmen jalur.',true)}$('output').innerHTML=html;};
+$('routeBtn').onclick=async()=>{const a=parseCoord($('routeFrom').value),b=parseCoord($('routeTo').value);if(!a||!b){status('Koordinat asal/tujuan belum valid.',true);return}const btn=$('routeBtn');btn.disabled=true;btn.textContent='Menghitung rute…';try{const url='https://router.project-osrm.org/route/v1/driving/'+a[1]+','+a[0]+';'+b[1]+','+b[0]+'?overview=full&geometries=geojson';const r=await fetch(url);if(!r.ok)throw new Error('Layanan routing tidak merespons.');const j=await r.json();if(j.code!=='Ok'||!j.routes?.length)throw new Error('Rute jalan tidak ditemukan.');const rt=j.routes[0],coords=rt.geometry.coordinates.map(c=>[c[1],c[0]]);if(routeLine)map.removeLayer(routeLine);routeLine=L.polyline(coords,{color:'#e18b16',weight:5,dashArray:'8 6'}).addTo(map);map.fitBounds(routeLine.getBounds(),{padding:[25,25]});$('routeResult').innerHTML='<div class="metric"><span>Jarak jalan OSRM</span><b>'+fmt(rt.distance/1000)+' km</b></div><div class="metric"><span>Estimasi waktu berkendara</span><b>'+Math.round(rt.duration/60)+' menit</b></div><div class="hint">Rute jalan raya, bukan panjang kabel FO.</div>';status('Rute OSRM berhasil dihitung.');}catch(e){$('routeResult').textContent=e.message;status(e.message,true)}finally{btn.disabled=false;btn.textContent='Hitung rute jalan OSRM'}};
+$('makeWa').onclick=()=>{const nodes=last.nodes||parseNodes(),ev=last.event;const lines=['*LAPORAN ANALISA GANGGUAN FO*','No. WO: '+($('wo').value||'-'),'Resume: '+($('summary').value||'-'),'Jarak event OTDR: '+($('otdr').value?fmt(Number($('otdr').value))+' meter':'-'),'Titik awal ukur: '+($('startName').value||nodes[0]?.name||'-'),'Total segmen jalur: '+(last.total!=null?fmt(last.total)+' meter':'belum dihitung'),'Estimasi segmen: '+(ev?ev.from+' → '+ev.to:'belum tersedia'),'Estimasi koordinat: '+(ev?ev.lat.toFixed(7)+', '+ev.lon.toFixed(7):'-'),'Titik referensi: '+(nodes.length?nodes.map(n=>n.name+' ('+n.lat+', '+n.lon+')').join('; '):'-'),'Catatan: Estimasi bukan titik putus terkonfirmasi. Jarak OTDR, jarak kabel, dan jarak jalan berbeda.'];$('wa').value=lines.join('\n');};
+$('copy').onclick=async()=>{if(!$('wa').value.trim())$('makeWa').click();try{await navigator.clipboard.writeText($('wa').value);status('Laporan WhatsApp berhasil disalin.')}catch(e){$('wa').select();document.execCommand('copy');status('Silakan periksa hasil salinan laporan WhatsApp.')}};
+initMap();status('Siap digunakan tanpa Gemini API Key. Peta memerlukan internet; kalkulasi OTDR dan ekstraksi koordinat berjalan di browser.');
 })();
-</script>
-</body></html>
+</script></body></html>
