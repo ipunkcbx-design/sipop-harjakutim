@@ -2848,7 +2848,7 @@
                   <details class="pm-nav-accordion">
                     <summary><span class="sipop-app-art sipop-image-icon sipop-icon-5 pm-nav-group-icon" aria-hidden="true"></span><span class="pm-nav-group-title">PM OSP</span><span class="pm-nav-chevron" aria-hidden="true">⌄</span></summary>
                     <div class="pm-nav-submenu">
-                      <button type="button" class="pm-sub-link" onclick="window.location.href='pm-osp.html#dashboard'"><span class="pm-sub-icon pm-sub-calendar">▦</span><span class="pm-sub-text">Dashboard &amp; Jadwal</span></button>
+                      <button type="button" class="pm-sub-link" onclick="window.location.href='pm-osp-ritel.html#dashboard'"><span class="pm-sub-icon pm-sub-calendar">▦</span><span class="pm-sub-text">Dashboard OSP &amp; Ritel</span></button>
                       <button type="button" class="pm-sub-link" onclick="window.location.href='pm-osp.html#input'"><span class="pm-sub-icon pm-sub-input">↗</span><span class="pm-sub-text">Input PM OSP</span></button>
                       <button type="button" class="pm-sub-link" onclick="window.location.href='pm-ritel.html'"><span class="pm-sub-icon pm-sub-input">↗</span><span class="pm-sub-text">Input PM Ritel</span></button>
                       <button type="button" class="pm-sub-link" onclick="window.location.href='pm-osp-ritel.html#riwayat'"><span class="pm-sub-icon pm-sub-history">◷</span><span class="pm-sub-text">Data &amp; Riwayat</span></button>
@@ -7522,7 +7522,7 @@ function toggleMasterSiteMap(){
     async function connectLiveSupabase() {
       // Cegah beberapa klik Sync Data memicu query Supabase yang sama bersamaan.
       if (supabaseConnectInFlight) {
-        showToast('Sinkronisasi sedang berjalan, mohon tunggu...');
+        // Sinkronisasi sudah berjalan; abaikan permintaan duplikat tanpa notifikasi.
         return supabaseConnectInFlight;
       }
       supabaseConnectInFlight = performLiveSupabaseConnect();
