@@ -23,7 +23,8 @@
   <label class="text-sm font-semibold sm:col-span-2">Teknisi pelaksana *<select id="rsTech" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Memuat teknisi…</option></select></label>
   <div class="sm:col-span-2 flex justify-end"><button id="rsSave" class="rounded-xl bg-indigo-700 px-5 py-3 text-sm font-bold text-white">Simpan penugasan</button></div>
  </form><div id="rsNotice" class="text-xs text-slate-600"></div>
-</section>\n    <form id="pmRitelForm" class="space-y-5" autocomplete="off">
+</section>
+    <form id="pmRitelForm" class="space-y-5" autocomplete="off">
      <section class="card p-5 space-y-4">
       <div><h3 class="font-extrabold text-lg">01 · Identitas pekerjaan</h3><p class="text-xs muted">Identitas WO, site, pelaksana, dan jadwal.</p></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -96,6 +97,7 @@ const photoNames=['Foto Ukur OPM Input Before','Foto Ukur OPM Output Before','Fo
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setNotice(message,bad=false){notice.className='rounded-xl border p-4 text-sm '+(bad?'border-rose-200 bg-rose-50 text-rose-800':'border-sky-200 bg-sky-50 text-sky-900');notice.textContent=message;}
 async function initRitel(){
+ try {
  const {data:{session},error}=await sb.auth.getSession();
  if(error||!session){setNotice('Sesi login tidak ditemukan. Login melalui halaman utama SIPOP lalu buka kembali PM Ritel.',true);saveBtn.disabled=true;return;}
  currentUser=session.user;const email=(currentUser.email||'').toLowerCase();
@@ -109,11 +111,15 @@ async function initRitel(){
  selectRitelExecutor(email);
  await loadRitelSchedules(email);
  setNotice('Siap digunakan. Pilih satu atau lebih teknisi pelaksana sebelum menyimpan laporan.');
+ } catch(err) {
+  setNotice('Gagal menyiapkan form PM Ritel: '+(err?.message||String(err)),true);
+  saveBtn.disabled=true;
+ }
 }
 
 async function loadRitelTechnicians(){
  const {data,error}=await sb.from('sipop_user_access').select('email,display_name').eq('role','technician').eq('is_active',true).order('display_name');
- if(error){document.getElementById('rsNotice').textContent='Gagal memuat teknisi: '+error.message;document.getElementById('ritelExecutorOptions').innerHTML='<span class="text-sm text-rose-700">Daftar teknisi gagal dimuat. '+esc(error.message)+'</span>';return;}
+ if(error){setNotice('Gagal memuat daftar teknisi: '+error.message,true);document.getElementById('ritelExecutorOptions').innerHTML='<span class="text-sm text-rose-700">Daftar teknisi gagal dimuat. '+esc(error.message)+'</span>';return;}
  technicianRows=data||[];
  document.getElementById('rsTech').innerHTML='<option value="">Pilih teknisi</option>'+technicianRows.map(t=>'<option value="'+esc(t.email)+'">'+esc(t.display_name||t.email)+'</option>').join('');
  renderRitelExecutors();
@@ -132,7 +138,8 @@ document.getElementById('ritelScheduleForm').addEventListener('submit',async e=>
  document.getElementById('ritelScheduleForm').reset();document.getElementById('rsNotice').textContent='Jadwal berhasil ditugaskan.';
  await loadRitelSchedules((currentUser.email||'').toLowerCase());
 });
-\nasync function loadRitelSchedules(email){
+
+async function loadRitelSchedules(email){
  let q=sb.from('pm_ritel_schedule').select('id,no_wo,nama_project,id_site,nama_lokasi,area,tanggal_plan,pelaksana,status').in('status',['PLANNED','ASSIGNED','IN_PROGRESS']).order('tanggal_plan',{ascending:true}).limit(300);
  if(currentRole==='technician')q=q.eq('pelaksana_email',email);
  const {data,error}=await q;
