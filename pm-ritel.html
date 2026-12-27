@@ -34,7 +34,7 @@
        <label class="text-sm font-semibold">Waktu_Validasi<input name="Waktu_Validasi" type="datetime-local" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
        <label class="text-sm font-semibold">Under OLT<input name="Under_OLT" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nama/perangkat OLT"></label>
         <label class="text-sm font-semibold">Kode FAT<input name="ID_Site" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Kode FAT"></label>
-       <label class="text-sm font-semibold sm:col-span-2">Titik_Kordinat<div class="flex gap-2 mt-1"><input name="Titik_Kordinat" class="min-w-0 flex-1 rounded-xl border border-slate-300 p-3" placeholder="Latitude, longitude"><button type="button" id="getRitelLocation" class="shrink-0 rounded-xl border border-slate-300 px-3 text-xs font-bold">Ambil GPS</button></div></label>
+       <label class="text-sm font-semibold sm:col-span-2">Titik_Kordinat<div class="flex gap-2 mt-1"><input name="Titik_Kordinat" class="min-w-0 flex-1 rounded-xl border border-slate-300 p-3" placeholder="Latitude, longitude"><button type="button" id="getRitelLocation" class="shrink-0 rounded-xl border border-slate-300 px-3 text-xs font-bold">Ambil GPS</button></div></label>\n       <div id="ritelMapPreview" class="hidden sm:col-span-2 rounded-xl border border-slate-200 p-3 bg-slate-50"><div class="flex items-center justify-between gap-2 mb-2"><strong class="text-sm">Peta lokasi FAT</strong><a id="ritelMapOpen" class="text-xs font-bold text-blue-700" target="_blank" rel="noopener">Buka Google Maps ↗</a></div><iframe id="ritelMapFrame" title="Peta lokasi FAT" class="w-full rounded-lg border border-slate-200" height="220" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><p id="ritelMapCoords" class="mt-2 text-xs muted"></p></div>
        <div class="text-sm font-semibold sm:col-span-2"><span>Nama_Pelaksana</span><p class="text-xs font-normal muted mt-1">Pilih satu atau lebih teknisi pelaksana.</p><input type="hidden" name="Nama_Pelaksana" required><div id="ritelExecutorOptions" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl border border-slate-300 p-3"><span class="text-xs muted">Memuat daftar teknisi…</span></div><p id="ritelExecutorCount" class="mt-1 text-xs muted">Belum ada teknisi dipilih.</p></div>
        <label class="text-sm font-semibold">Nama_Project<input name="Nama_Project" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nama project"></label>
        <label class="text-sm font-semibold sm:col-span-2">Ref_Jadwal<select name="Ref_Jadwal" id="ritelSchedule" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Tanpa referensi jadwal (laporan langsung)</option></select></label>
@@ -204,11 +204,25 @@ scheduleSelect.addEventListener('change',()=>{
  if(s.tanggal_plan&&!form.elements.Tanggal_Perbaikan.value)form.elements.Tanggal_Perbaikan.value=s.tanggal_plan;
  form.elements.Ref_Jadwal.dataset.scheduleId=s.id;
 });
+const coordinateInput=form.elements.Titik_Kordinat;
+function updateRitelMap(){
+ const nums=String(coordinateInput?.value||'').match(/-?[0-9]+(?:[.,][0-9]+)?/g)||[];
+ const lat=nums.length>=2?Number(nums[0].replace(',','.')):NaN,lon=nums.length>=2?Number(nums[1].replace(',','.')):NaN;
+ const panel=document.getElementById('ritelMapPreview');
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){panel.classList.add('hidden');return;}
+ const q=lat+','+lon;
+ document.getElementById('ritelMapFrame').src='https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=17&output=embed';
+ document.getElementById('ritelMapOpen').href='https://www.google.com/maps?q='+encodeURIComponent(q);
+ document.getElementById('ritelMapCoords').textContent='Koordinat: '+lat.toFixed(7)+', '+lon.toFixed(7);
+ panel.classList.remove('hidden');
+}
+coordinateInput?.addEventListener('input',updateRitelMap);
+coordinateInput?.addEventListener('change',updateRitelMap);
 document.getElementById('getRitelLocation')?.addEventListener('click',()=>{
  const b=document.getElementById('getRitelLocation');
  if(!navigator.geolocation){alert('GPS tidak didukung perangkat ini.');return;}
  b.disabled=true;b.textContent='Mengambil…';
- navigator.geolocation.getCurrentPosition(p=>{form.elements.Titik_Kordinat.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);b.disabled=false;b.textContent='Ambil GPS';},e=>{alert('Lokasi tidak berhasil diambil: '+e.message);b.disabled=false;b.textContent='Ambil GPS';},{enableHighAccuracy:true,timeout:12000});
+ navigator.geolocation.getCurrentPosition(p=>{form.elements.Titik_Kordinat.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);updateRitelMap();b.disabled=false;b.textContent='Ambil GPS';},e=>{alert('Lokasi tidak berhasil diambil: '+e.message);b.disabled=false;b.textContent='Ambil GPS';},{enableHighAccuracy:true,timeout:12000});
 });
 document.querySelectorAll('#pmRitelForm input[type=file]').forEach((el,i)=>{
  const hint=document.getElementById('photoHint'+i);
