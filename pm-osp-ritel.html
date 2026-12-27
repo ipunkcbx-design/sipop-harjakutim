@@ -2,94 +2,142 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PM OSP & Ritel — SIPOP</title>
+<title>Dashboard PM OSP & Ritel — SIPOP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
-body{font-family:Inter,system-ui,sans-serif;background:#f4f7fb;color:#0f172a}
-.card{background:#fff;border:1px solid #e2e8f0;border-radius:18px}
-.nav-link{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:13px;text-align:left;font-weight:700;color:#475569}
-.nav-link.active{background:#eaf3ff;color:#075985;border:1px solid #bfdbfe}
-.nav-link:not(.active){border:1px solid transparent}
-.nav-link:not(.active):hover{background:#f8fafc}
-.kpi{padding:17px;border:1px solid #e2e8f0;border-radius:16px;background:#fff}
-.muted{color:#64748b}
+:root{color-scheme:light}body{font-family:Inter,system-ui,sans-serif;background:#f3f6fb;color:#0f172a}.card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 2px 10px -2px rgba(15,23,42,.04)}.muted{color:#64748b}.field{width:100%;border:1px solid #cbd5e1;border-radius:11px;padding:11px 12px;background:#fff;color:#0f172a}.field:focus{outline:2px solid #bfdbfe;border-color:#2563eb}.btn{border-radius:11px;padding:10px 14px;font-weight:700}.nav-link{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border-radius:12px;text-align:left;font-weight:700;color:#475569}.nav-link.active{background:#eaf3ff;color:#075985;border:1px solid #bfdbfe}.day{min-height:86px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:5px;text-align:left;overflow:hidden}.day.selected{outline:2px solid #6366f1;background:#eef2ff}.day .pill{display:block;font-size:9px;line-height:1.3;border-radius:5px;padding:2px 3px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pill.osp{background:#e0f2fe;color:#075985}.pill.ritel{background:#ede9fe;color:#5b21b6}.pill.done{background:#dcfce7;color:#166534}.pill.missed{background:#fee2e2;color:#991b1b}.kpi{padding:16px;border:1px solid #e2e8f0;border-radius:16px;background:#fff}.kpi strong{font-size:30px;line-height:1.1}.bar{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}.bar>span{display:block;height:100%;background:#4f46e5;border-radius:99px}
+@media(max-width:640px){.day{min-height:66px;padding:3px}.day .pill{font-size:8px}.day .day-count{font-size:8px}}
 </style>
 </head>
 <body>
-<header class="bg-slate-950 text-white">
- <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-3">
-  <div class="flex items-center gap-3"><img src="assets/sipop-logo.svg" alt="SIPOP" class="w-11 h-11 object-contain"><div><div class="text-[10px] tracking-[.2em] text-sky-300 font-bold">SIPOP • OPERASIONAL</div><h1 class="text-lg sm:text-xl font-extrabold">PM OSP & Ritel</h1><p class="text-xs text-slate-300">Dashboard Preventive Maintenance Terintegrasi</p></div></div>
-  <a href="index.html" class="rounded-xl bg-white/10 px-4 py-2 text-sm font-bold">← SIPOP</a>
+<header class="bg-slate-950 text-white"><div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-3"><div class="flex items-center gap-3"><img src="assets/sipop-logo.svg" alt="SIPOP" class="w-11 h-11 object-contain"><div><div class="text-[10px] tracking-[.2em] text-sky-300 font-bold">SIPOP • OPERASIONAL</div><h1 class="text-lg sm:text-xl font-extrabold">Dashboard & Kalender PM OSP / Ritel</h1><p class="text-xs text-slate-300">Monitoring jadwal, penugasan teknisi, dan realisasi</p></div></div><a href="index.html" class="rounded-xl bg-white/10 px-4 py-3 text-sm font-bold">← SIPOP</a></div></header>
+<main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
+<section id="sessionNotice" class="card p-4 text-sm">Memeriksa sesi SIPOP…</section>
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="kpis">
+ <div class="kpi"><div class="text-xs muted">Total Jadwal</div><strong id="kTotal">—</strong></div><div class="kpi"><div class="text-xs muted">Direncanakan / Ditugaskan</div><strong id="kPlanned">—</strong></div><div class="kpi"><div class="text-xs muted">Sedang Dikerjakan</div><strong id="kProgress">—</strong></div><div class="kpi"><div class="text-xs muted">Dilaporkan / Selesai</div><strong id="kDone">—</strong></div>
+</section>
+<section class="grid grid-cols-1 xl:grid-cols-[minmax(0,1.6fr)_minmax(280px,1fr)] gap-4">
+ <div class="card p-4">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-3"><div><h2 class="font-extrabold text-lg">Kalender Monitoring PM</h2><p class="text-xs muted">Pilih tanggal untuk melihat jadwal OSP dan Ritel</p></div><div class="flex items-center gap-2"><button id="prevMonth" class="btn border">‹</button><b id="monthLabel" class="min-w-32 text-center text-sm"></b><button id="nextMonth" class="btn border">›</button></div></div>
+  <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500 mb-1"><div>MIN</div><div>SEN</div><div>SEL</div><div>RAB</div><div>KAM</div><div>JUM</div><div>SAB</div></div><div id="calendar" class="grid grid-cols-7 gap-1"></div>
+  <div class="flex flex-wrap gap-3 mt-3 text-[11px]"><span class="text-sky-800">● PM OSP</span><span class="text-violet-800">● PM Ritel</span><span class="text-emerald-700">● Selesai</span><span class="text-rose-700">● Missed</span></div>
  </div>
-</header>
-<main class="max-w-7xl mx-auto p-4 sm:p-6">
- <div class="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-5">
-  <aside class="card p-3 h-fit">
-   <div class="px-3 pt-2 pb-3 text-[10px] tracking-[.16em] font-extrabold text-slate-400 uppercase">Menu PM OSP & Ritel</div>
-   <nav class="space-y-1" aria-label="Menu PM OSP dan Ritel">
-    <button class="nav-link active" data-page="dashboard"><span>📊</span>Dashboard OSP & Ritel</button>
-    <button class="nav-link" data-page="input-osp"><span>🛠️</span>Input PM OSP</button>
-    <button class="nav-link" data-page="input-ritel"><span>🌐</span>Input PM Ritel</button>
-    <button class="nav-link" data-page="riwayat"><span>🗂️</span>Data & Riwayat PM OSP & Ritel</button>
-    <button class="nav-link" data-page="temuan"><span>📋</span>Temuan & TL PM OSP & Ritel</button>
-   </nav>
-   <div class="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Satu dashboard dan rekap bersama. Form pemeriksaan OSP dan Ritel tetap dipisahkan sesuai jenis jaringan.</div>
-  </aside>
-  <section class="min-w-0 space-y-5">
-   <div id="page-dashboard" class="page space-y-5">
-    <div><h2 class="text-2xl font-extrabold">Dashboard OSP & Ritel</h2><p class="text-sm muted mt-1">Ringkasan PM Backbone/Corporate dan jaringan akses Ritel.</p></div>
-    <div id="sessionNotice" class="card p-4 text-sm">Memeriksa sesi SIPOP…</div>
-    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3" id="ospKpis">
-     <div class="kpi"><div class="text-xs muted">Total jadwal OSP</div><div class="text-3xl font-extrabold mt-2">—</div></div>
-     <div class="kpi"><div class="text-xs muted">Direncanakan</div><div class="text-3xl font-extrabold mt-2">—</div></div>
-     <div class="kpi"><div class="text-xs muted">Sedang dikerjakan</div><div class="text-3xl font-extrabold mt-2">—</div></div>
-     <div class="kpi"><div class="text-xs muted">Dilaporkan / selesai</div><div class="text-3xl font-extrabold mt-2">—</div></div>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-     <article class="card p-5"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold">PM OSP</h3><span class="text-xs rounded-full bg-sky-50 text-sky-800 px-3 py-1 font-bold">FO Backbone & Corporate</span></div><p class="text-sm muted mt-2">Jadwal PM OSP ditampilkan dari tabel PM OSP yang sudah tersedia.</p><div id="ospRecent" class="mt-4 space-y-2 text-sm muted">Memuat data…</div><button class="mt-4 text-sm font-bold text-sky-700" data-page="input-osp">Buka Input PM OSP →</button></article>
-     <article class="card p-5"><div class="flex items-center justify-between gap-2"><h3 class="font-extrabold">PM Ritel</h3><span class="text-xs rounded-full bg-indigo-50 text-indigo-800 px-3 py-1 font-bold">User–FAT–FDT–OLT</span></div><p class="text-sm muted mt-2">Pemeriksaan jaringan akses Ritel menggunakan form tersendiri dengan dashboard dan riwayat terintegrasi.</p><div id="ritelDashboardSummary" class="mt-4 rounded-xl bg-indigo-50 border border-indigo-100 p-3 text-sm text-indigo-900">Memuat ringkasan PM Ritel…</div><button class="mt-4 text-sm font-bold text-indigo-700" data-page="input-ritel">Buka Input PM Ritel →</button></article>
-    </div>
+ <div class="space-y-4">
+  <div class="card p-4"><h2 class="font-extrabold mb-3">Pencapaian per Jenis PM</h2><div id="typeProgress" class="space-y-4"><p class="text-xs muted">Memuat data…</p></div></div>
+  <div class="card p-4"><h2 class="font-extrabold mb-3">Pencapaian per Triwulan</h2><div id="quarterProgress" class="space-y-3"><p class="text-xs muted">Memuat data…</p></div></div>
+ </div>
+</section>
+<section class="card p-4 space-y-3">
+ <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-extrabold text-lg">Pengelolaan Jadwal PM</h2><p class="text-xs muted">Khusus Admin SIPOP • pilih akun Google teknisi yang akan ditugaskan</p></div><button id="addSchedule" class="btn bg-indigo-600 text-white hidden">+ Buat Jadwal</button></div>
+ <div id="scheduleFormWrap" class="hidden rounded-xl border bg-slate-50 p-4">
+  <form id="scheduleForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+   <input id="rowId" type="hidden">
+   <label class="text-xs font-bold">Jenis PM *<select id="type" class="field mt-1" required><option value="OSP">PM OSP</option><option value="RITEL">PM Ritel</option></select></label>
+   <label class="text-xs font-bold">Nomor WO *<input id="wo" class="field mt-1" required placeholder="Nomor WO"></label>
+   <label class="text-xs font-bold">Tanggal Plan *<input id="date" type="date" class="field mt-1" required></label>
+   <div id="ospFields" class="contents">
+    <label class="text-xs font-bold">Jenis Jaringan<select id="network" class="field mt-1"><option>FO Backbone</option><option>Corporate</option></select></label>
+    <label class="text-xs font-bold">Nama Pekerjaan *<input id="job" class="field mt-1" placeholder="Preventive / inspeksi / pengukuran"></label>
+    <label class="text-xs font-bold">Lokasi / Site *<input id="location" class="field mt-1" placeholder="Nama lokasi / site"></label>
+    <label class="text-xs font-bold">Kode Aset / Node<input id="asset" class="field mt-1" placeholder="ODF / JB / Closure / Link"></label>
    </div>
-   <div id="page-input-osp" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Input PM OSP</h2><p class="text-sm muted mt-1">Form jadwal OSP untuk FO Backbone dan Corporate.</p></div><div class="card p-5"><p class="text-sm">Ruang kerja jadwal OSP yang sudah tersedia tetap digunakan. Tidak dibuat ulang agar data dan alur yang ada tetap aman.</p><a href="pm-osp.html" class="inline-flex mt-4 rounded-xl bg-sky-800 px-5 py-3 text-sm font-bold text-white">Buka Form & Jadwal PM OSP →</a></div></div>
-   <div id="page-input-ritel" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Input PM Ritel</h2><p class="text-sm muted mt-1">Form pemeriksaan User–FAT–FDT–OLT.</p></div><div class="card p-5"><div class="font-bold">Modul pemeriksaan PM Ritel aktif</div><p class="text-sm muted mt-2">Form pemeriksaan User–FAT–FDT–OLT sudah terhubung ke database dan penyimpanan dokumentasi privat. Admin dapat membuat penugasan; teknisi dapat mengisi laporan dan membuat PDF.</p><a href="pm-ritel.html" class="inline-flex mt-4 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-bold text-white">Buka Form Pemeriksaan PM Ritel →</a></div></div>
-   <div id="page-riwayat" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Data & Riwayat PM OSP & Ritel</h2><p class="text-sm muted mt-1">Satu halaman rekap dengan filter jenis PM OSP atau Ritel.</p></div><div class="card p-5"><div class="font-bold">Riwayat OSP</div><div id="historyList" class="mt-3 text-sm muted">Memuat data…</div><div class="mt-4"><div class="font-bold">Riwayat PM Ritel</div><div id="ritelHistoryList" class="mt-3 text-sm muted">Memuat riwayat…</div></div></div></div>
-   <div id="page-temuan" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Temuan & TL PM OSP & Ritel</h2><p class="text-sm muted mt-1">Pemantauan temuan, PIC, target penyelesaian, status, dan dokumentasi.</p></div><div class="card p-5"><div class="font-bold">Pusat temuan dan tindak lanjut</div><p class="text-sm muted mt-2">Halaman ini disiapkan sebagai rekap bersama OSP dan Ritel. Integrasi penyimpanan temuan dilakukan setelah struktur form inspeksi kedua modul disepakati, agar relasi ke laporan asal tetap benar.</p></div></div>
-  </section>
+   <div id="ritelFields" class="contents hidden">
+    <label class="text-xs font-bold">Nama Project *<input id="project" class="field mt-1" placeholder="Nama project PM Ritel"></label>
+    <label class="text-xs font-bold">Kode FAT *<input id="site" class="field mt-1" placeholder="Kode FAT / ID Site"></label>
+    <label class="text-xs font-bold">Nama Lokasi<input id="ritelLocation" class="field mt-1" placeholder="Nama lokasi FAT"></label>
+   </div>
+   <label class="text-xs font-bold">Area<input id="area" class="field mt-1" placeholder="Jakarta Timur / area"></label>
+   <label class="text-xs font-bold">Teknisi Pelaksana (akun Google) *<select id="assignee" class="field mt-1" required><option value="">Memuat teknisi…</option></select></label>
+   <label class="text-xs font-bold">Status Jadwal<select id="status" class="field mt-1"><option value="ASSIGNED">Ditugaskan</option><option value="PLANNED">Direncanakan</option><option value="MISSED">Missed</option></select></label>
+   <label class="text-xs font-bold sm:col-span-2 lg:col-span-3">Catatan Admin<textarea id="note" rows="2" class="field mt-1"></textarea></label>
+   <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap justify-end gap-2"><button id="cancelEdit" type="button" class="btn border">Batal</button><button id="saveBtn" type="submit" class="btn bg-indigo-600 text-white">Simpan Jadwal</button></div>
+  </form><p id="formMessage" class="text-sm mt-2"></p>
  </div>
+ <div class="flex flex-col sm:flex-row gap-2"><input id="search" class="field flex-1" placeholder="Cari WO / lokasi / FAT / teknisi"><select id="filterType" class="field sm:w-40"><option value="ALL">Semua PM</option><option value="OSP">PM OSP</option><option value="RITEL">PM Ritel</option></select><select id="filterStatus" class="field sm:w-44"><option value="ALL">Semua Status</option><option value="PLANNED">Direncanakan</option><option value="ASSIGNED">Ditugaskan</option><option value="IN_PROGRESS">Sedang dikerjakan</option><option value="SUBMITTED">Dilaporkan</option><option value="DONE">Selesai</option><option value="MISSED">Missed</option></select></div>
+ <div id="scheduleList" class="space-y-2"><p class="text-sm muted">Memuat jadwal…</p></div>
+</section>
+<section class="card p-4"><h2 class="font-extrabold mb-3">Riwayat Laporan PM Ritel</h2><div id="ritelReports" class="text-sm muted">Memuat riwayat…</div><div class="mt-4 flex flex-wrap gap-2"><a href="pm-ritel.html" class="btn bg-indigo-700 text-white">Input Form PM Ritel →</a><a href="pm-osp.html" class="btn border">Form / Jadwal PM OSP lama</a></div></section>
 </main>
 <script>
-const SB_URL='https://engyuzaleykweuymexso.supabase.co';
-const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
-const $=id=>document.getElementById(id);
-function showPage(name){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));const page=$('page-'+name);if(page)page.classList.remove('hidden');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);}
-document.querySelectorAll('[data-page]').forEach(x=>x.addEventListener('click',()=>showPage(x.dataset.page)));
-async function init(){
- const {data:{session},error}=await sb.auth.getSession();
- if(error||!session){$('sessionNotice').textContent='Sesi Google SIPOP tidak ditemukan. Silakan login melalui halaman utama SIPOP terlebih dahulu.';return}
- const email=(session.user.email||'').toLowerCase();
- const {data:access,error:ae}=await sb.from('sipop_user_access').select('display_name,role,is_active').eq('email',email).eq('is_active',true).maybeSingle();
- if(ae||!access){$('sessionNotice').textContent='Akun belum memiliki akses aktif ke modul PM OSP & Ritel.';return}
- $('sessionNotice').textContent='Terhubung sebagai '+(access.display_name||email)+' • '+String(access.role||'').toUpperCase();
- const {data,error:de}=await sb.from('pm_osp_schedule').select('id,no_wo,nama_pekerjaan,nama_lokasi,tanggal_plan,status,pelaksana').order('tanggal_plan',{ascending:false}).limit(100);
- if(de){$('ospRecent').textContent='Data PM OSP belum dapat dimuat: '+de.message;return}
- const rows=data||[],count=s=>rows.filter(x=>x.status===s).length;
- $('ospKpis').innerHTML=[['Total jadwal OSP',rows.length],['Direncanakan',count('PLANNED')+count('ASSIGNED')],['Sedang dikerjakan',count('IN_PROGRESS')],['Dilaporkan / selesai',count('SUBMITTED')+count('DONE')]].map(([label,n])=>'<div class="kpi"><div class="text-xs muted">'+label+'</div><div class="text-3xl font-extrabold mt-2">'+n+'</div></div>').join('');
- const recent=rows.slice(0,5);
- $('ospRecent').innerHTML=recent.length?recent.map(t=>'<div class="border-b border-slate-100 py-2"><div class="font-bold text-slate-800">'+String(t.no_wo||'').replace(/[&<>"]/g,'')+' · '+String(t.nama_pekerjaan||'').replace(/[&<>"]/g,'')+'</div><div class="text-xs muted">'+String(t.nama_lokasi||'')+' · '+String(t.tanggal_plan||'')+' · '+String(t.status||'')+'</div></div>').join(''):'Belum ada jadwal PM OSP.';
- $('historyList').innerHTML=recent.length?recent.map(t=>'<div class="border-b border-slate-100 py-2"><b>'+String(t.no_wo||'')+'</b> — '+String(t.nama_lokasi||'')+' <span class="text-xs muted">('+String(t.status||'')+')</span></div>').join(''):'Belum ada riwayat PM OSP.';
- const {data:ritelRows,error:ritelError}=await sb.from('trx_pm_ritel_reports').select('id,no_wo,tanggal_perbaikan,id_site,nama_project,nama_pelaksana,status_pekerjaan,created_at').order('created_at',{ascending:false}).limit(10);
- if(ritelError){
-  if($('ritelDashboardSummary'))$('ritelDashboardSummary').textContent='Riwayat PM Ritel belum dapat dimuat: '+ritelError.message;
-  if($('ritelHistoryList'))$('ritelHistoryList').textContent='Tidak dapat memuat data PM Ritel.';
- }else{
-  const rr=ritelRows||[];
-  if($('ritelDashboardSummary'))$('ritelDashboardSummary').innerHTML='<div class="rounded-xl bg-indigo-50 p-3 text-indigo-900"><b>'+rr.length+'</b> laporan terbaru ditampilkan. <span class="text-xs">Akses mengikuti role dan kepemilikan teknisi.</span></div>';
-  if($('ritelHistoryList'))$('ritelHistoryList').innerHTML=rr.length?rr.map(t=>'<div class="border-b border-slate-100 py-3"><div class="font-bold text-slate-900">'+String(t.no_wo||'Tanpa WO').replace(/[&<>"]/g,'')+' — '+String(t.id_site||'')+'</div><div class="text-xs muted mt-1">'+String(t.nama_project||'PM Ritel')+' · '+String(t.status_pekerjaan||'')+'</div><div class="flex flex-wrap gap-2 mt-2"><a class="inline-flex rounded-lg bg-indigo-700 px-3 py-2 text-xs font-bold text-white" href="pm-ritel-report.html?id='+encodeURIComponent(t.id)+'">📄 Report PDF</a><a class="inline-flex rounded-lg bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900" href="pm-ritel.html?edit='+encodeURIComponent(t.id)+'">✏️ Edit Laporan</a></div></div>').join(''):'Belum ada laporan PM Ritel.';
- }
-
+const SB_URL='https://engyuzaleykweuymexso.supabase.co',SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const sb=window.supabase.createClient(SB_URL,SB_KEY),$=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me='',role='',techs=[],osp=[],ritel=[],reports=[],month=new Date(),selectedDate='',editId=null,editType='';
+const statuses={PLANNED:'Direncanakan',ASSIGNED:'Ditugaskan',IN_PROGRESS:'Sedang dikerjakan',SUBMITTED:'Dilaporkan',DONE:'Selesai',MISSED:'Missed'};
+function setNotice(t,bad=false){$('sessionNotice').textContent=t;$('sessionNotice').className='card p-4 text-sm '+(bad?'text-rose-700 bg-rose-50':'text-slate-700');}
+function isDone(s){return ['SUBMITTED','DONE'].includes(s)}
+function rows(){return [...osp.map(x=>({...x,_type:'OSP',_date:x.tanggal_plan,_name:x.nama_pekerjaan,_place:x.nama_lokasi,_code:x.kode_aset})),...ritel.map(x=>({...x,_type:'RITEL',_date:x.tanggal_plan,_name:x.nama_project,_place:x.nama_lokasi,_code:x.id_site}))]}
+function render(){
+ const all=rows(),count=s=>all.filter(x=>x.status===s).length;
+ $('kTotal').textContent=all.length;$('kPlanned').textContent=count('PLANNED')+count('ASSIGNED');$('kProgress').textContent=count('IN_PROGRESS');$('kDone').textContent=count('SUBMITTED')+count('DONE');
+ renderCalendar(all);renderProgress(all);renderList(all);
 }
-const first=(location.hash||'#dashboard').slice(1);showPage(['dashboard','input-osp','input-ritel','riwayat','temuan'].includes(first)?first:'dashboard');init();
+function renderCalendar(all){
+ $('monthLabel').textContent=month.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+ const y=month.getFullYear(),m=month.getMonth(),offset=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let html='';
+ for(let i=0;i<offset;i++)html+='<div></div>';
+ for(let d=1;d<=days;d++){
+  const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'),day=all.filter(x=>String(x._date||'').slice(0,10)===key);
+  const tags=day.slice(0,2).map(x=>'<span class="pill '+(x._type==='OSP'?'osp':'ritel')+'">'+(x._type==='OSP'?'OSP':'RITEL')+' · '+esc(x._code||x._name||x.no_wo)+'</span>').join('');
+  html+='<button type="button" class="day '+(selectedDate===key?'selected':'')+'" data-date="'+key+'"><b class="text-xs">'+d+'</b>'+(day.length?'<div class="day-count text-[9px] text-slate-500">'+day.length+' jadwal</div>':'')+tags+(day.length>2?'<span class="text-[9px] text-slate-500">+'+(day.length-2)+' lainnya</span>':'')+'</button>';
+ }
+ $('calendar').innerHTML=html;
+ $('calendar').querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=selectedDate===b.dataset.date?'':b.dataset.date;renderCalendar(all);renderList(all);}));
+}
+function renderProgress(all){
+ const types=['OSP','RITEL'];$('typeProgress').innerHTML=types.map(t=>{const a=all.filter(x=>x._type===t),d=a.filter(x=>isDone(x.status)).length,p=a.length?Math.round(d/a.length*100):0;return '<div><div class="flex justify-between text-xs mb-1"><b>PM '+t+'</b><span>'+d+'/'+a.length+' ('+p+'%)</span></div><div class="bar"><span style="width:'+p+'%"></span></div><div class="text-[10px] muted mt-1">'+a.filter(x=>['PLANNED','ASSIGNED','IN_PROGRESS'].includes(x.status)).length+' belum selesai • '+a.filter(x=>x.status==='MISSED').length+' missed</div></div>'}).join('');
+ const q={};all.forEach(x=>{const d=new Date(String(x._date||'')+'T12:00:00');if(Number.isNaN(d.getTime()))return;const key='TW '+(Math.floor(d.getMonth()/3)+1);q[key]||={n:0,d:0};q[key].n++;if(isDone(x.status))q[key].d++;});
+ $('quarterProgress').innerHTML=['TW 1','TW 2','TW 3','TW 4'].map(k=>{const v=q[k]||{n:0,d:0},p=v.n?Math.round(v.d/v.n*100):0;return '<div><div class="flex justify-between text-xs mb-1"><b>'+k+'</b><span>'+v.d+'/'+v.n+' ('+p+'%)</span></div><div class="bar"><span style="width:'+p+'%"></span></div></div>'}).join('');
+}
+function renderList(all){
+ const q=$('search').value.trim().toLowerCase(),t=$('filterType').value,s=$('filterStatus').value;
+ let filtered=all.filter(x=>(t==='ALL'||x._type===t)&&(s==='ALL'||x.status===s)&&(!selectedDate||String(x._date||'').slice(0,10)===selectedDate)&&[x.no_wo,x._name,x._place,x._code,x.pelaksana,x.pelaksana_email,x.area].some(v=>String(v||'').toLowerCase().includes(q))).sort((a,b)=>String(a._date).localeCompare(String(b._date)));
+ $('scheduleList').innerHTML=filtered.length?filtered.map(x=>'<article class="border rounded-xl p-3 bg-white"><div class="flex flex-wrap justify-between gap-2"><div><div class="font-extrabold">'+(x._type==='OSP'?'🛠️ PM OSP':'🌐 PM Ritel')+' · '+esc(x.no_wo)+'</div><div class="text-sm font-semibold mt-1">'+esc(x._name||x._code||'-')+'</div><div class="text-xs muted mt-1">'+esc(x._place||'-')+' · '+esc(x._code||'-')+' · '+esc(x.area||'-')+'</div><div class="text-xs muted mt-1">'+esc(x._date)+' · '+esc(x.pelaksana||'-')+' ('+esc(x.pelaksana_email||'')+')</div></div><span class="h-fit rounded-full px-3 py-1 text-[10px] font-bold '+(isDone(x.status)?'bg-emerald-50 text-emerald-700':x.status==='MISSED'?'bg-rose-50 text-rose-700':'bg-sky-50 text-sky-800')+'">'+esc(statuses[x.status]||x.status)+'</span></div>'+(x.catatan_admin?'<p class="text-xs bg-slate-50 p-2 rounded-lg mt-2">'+esc(x.catatan_admin)+'</p>':'')+(role==='admin'?'<div class="flex gap-2 mt-3"><button class="btn bg-amber-50 text-amber-900 text-xs" data-edit="'+x._type+'|'+x.id+'">Edit</button><button class="btn bg-rose-50 text-rose-700 text-xs" data-delete="'+x._type+'|'+x.id+'">Hapus</button></div>':'')+'</article>').join(''):'<div class="text-sm muted text-center py-6">'+(selectedDate?'Tidak ada jadwal pada tanggal '+selectedDate+'.':'Belum ada jadwal sesuai filter.')+'</div>';
+ $('scheduleList').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editSchedule(...b.dataset.edit.split('|')));
+ $('scheduleList').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteSchedule(...b.dataset.delete.split('|')));
+}
+function toggleFields(){const r=$('type').value==='RITEL';$('ospFields').classList.toggle('hidden',r);$('ritelFields').classList.toggle('hidden',!r);$('job').required=!r;$('location').required=!r;$('project').required=r;$('site').required=r;}
+function resetForm(){editId=null;editType='';$('scheduleForm').reset();$('rowId').value='';$('status').value='ASSIGNED';$('type').disabled=false;$('formMessage').textContent='';$('saveBtn').textContent='Simpan Jadwal';toggleFields();}
+function openForm(){resetForm();$('scheduleFormWrap').classList.remove('hidden');$('scheduleFormWrap').scrollIntoView({behavior:'smooth',block:'start'});}
+function editSchedule(type,id){const r=(type==='OSP'?osp:ritel).find(x=>x.id===id);if(!r)return;resetForm();editId=id;editType=type;$('type').value=type;$('type').disabled=true;$('wo').value=r.no_wo||'';$('date').value=r.tanggal_plan||'';$('assignee').value=r.pelaksana_email||'';$('area').value=r.area||'';$('note').value=r.catatan_admin||'';$('status').value=r.status||'ASSIGNED';if(type==='OSP'){$('network').value=r.jenis_jaringan||'FO Backbone';$('job').value=r.nama_pekerjaan||'';$('location').value=r.nama_lokasi||'';$('asset').value=r.kode_aset||'';}else{$('project').value=r.nama_project||'';$('site').value=r.id_site||'';$('ritelLocation').value=r.nama_lokasi||'';}toggleFields();$('scheduleFormWrap').classList.remove('hidden');$('scheduleFormWrap').scrollIntoView({behavior:'smooth'});}
+async function deleteSchedule(type,id){if(!confirm('Hapus jadwal PM '+type+' ini?'))return;const table=type==='OSP'?'pm_osp_schedule':'pm_ritel_schedule';const {error}=await sb.from(table).delete().eq('id',id);if(error){alert('Gagal menghapus jadwal: '+error.message);return;}await loadSchedules();}
+async function saveSchedule(e){
+ e.preventDefault();if(role!=='admin')return;
+ const tech=techs.find(x=>x.email===$('assignee').value);if(!tech){$('formMessage').textContent='Pilih akun Google teknisi.';return;}
+ const type=$('type').value,now=new Date().toISOString(),table=type==='OSP'?'pm_osp_schedule':'pm_ritel_schedule';
+ const payload=type==='OSP'?{no_wo:$('wo').value.trim().toUpperCase(),jenis_jaringan:$('network').value,nama_pekerjaan:$('job').value.trim(),nama_lokasi:$('location').value.trim(),kode_aset:$('asset').value.trim()||null,area:$('area').value.trim()||null,tanggal_plan:$('date').value,pelaksana:tech.display_name||tech.email,pelaksana_email:tech.email,status:$('status').value,catatan_admin:$('note').value.trim()||null,created_by_email:me,updated_at:now}:{no_wo:$('wo').value.trim().toUpperCase(),nama_project:$('project').value.trim(),id_site:$('site').value.trim(),nama_lokasi:$('ritelLocation').value.trim()||null,area:$('area').value.trim()||null,tanggal_plan:$('date').value,pelaksana:tech.display_name||tech.email,pelaksana_email:tech.email,status:$('status').value,catatan_admin:$('note').value.trim()||null,created_by_email:me,updated_at:now};
+ $('saveBtn').disabled=true;$('saveBtn').textContent='Menyimpan…';$('formMessage').textContent='Menyimpan jadwal ke Supabase…';
+ try{const res=editId?await sb.from(table).update(payload).eq('id',editId):await sb.from(table).insert(payload);if(res.error)throw res.error;$('formMessage').textContent='Jadwal berhasil disimpan.';resetForm();$('scheduleFormWrap').classList.add('hidden');await loadSchedules();}
+ catch(err){$('formMessage').textContent='Gagal menyimpan jadwal: '+(err.message||err);}
+ finally{$('saveBtn').disabled=false;$('saveBtn').textContent='Simpan Jadwal';}
+}
+async function loadSchedules(){
+ const [a,b,c]=await Promise.all([
+  sb.from('pm_osp_schedule').select('*').order('tanggal_plan',{ascending:true}).limit(1000),
+  sb.from('pm_ritel_schedule').select('*').order('tanggal_plan',{ascending:true}).limit(1000),
+  sb.from('trx_pm_ritel_reports').select('id,no_wo,id_site,nama_project,tanggal_perbaikan,status_pekerjaan,created_at').order('created_at',{ascending:false}).limit(30)
+ ]);
+ if(a.error)throw new Error('PM OSP: '+a.error.message);if(b.error)throw new Error('PM Ritel: '+b.error.message);
+ osp=a.data||[];ritel=b.data||[];reports=c.data||[];render();
+ $('ritelReports').innerHTML=reports.length?reports.map(r=>'<div class="border-b py-2 flex flex-wrap items-center justify-between gap-2"><div><b>'+esc(r.no_wo||'Tanpa WO')+' · '+esc(r.id_site||'-')+'</b><div class="text-xs muted">'+esc(r.nama_project||'PM Ritel')+' · '+esc(r.tanggal_perbaikan||'')+' · '+esc(r.status_pekerjaan||'')+'</div></div><a class="text-xs font-bold text-indigo-700" href="pm-ritel-report.html?id='+encodeURIComponent(r.id)+'">Lihat PDF →</a></div>').join(''):'Belum ada laporan PM Ritel.';
+}
+async function init(){
+ const {data:{session},error}=await sb.auth.getSession();if(error||!session){setNotice('Sesi Google SIPOP tidak ditemukan. Silakan login melalui halaman utama.',true);return;}
+ me=(session.user.email||'').toLowerCase();
+ const {data:access,error:ae}=await sb.from('sipop_user_access').select('email,display_name,role,is_active').eq('email',me).eq('is_active',true).maybeSingle();
+ if(ae||!access){setNotice('Akun tidak memiliki akses aktif ke PM OSP & Ritel.',true);return;}
+ role=String(access.role||'').toLowerCase();$('sessionNotice').textContent='Terhubung sebagai '+(access.display_name||me)+' • '+role.toUpperCase();
+ $('addSchedule').classList.toggle('hidden',role!=='admin');$('scheduleFormWrap').classList.add('hidden');
+ const {data:tech,error:te}=await sb.from('sipop_user_access').select('email,display_name').eq('role','technician').eq('is_active',true).order('display_name');
+ if(!te){techs=tech||[];$('assignee').innerHTML='<option value="">Pilih akun Google teknisi</option>'+techs.map(t=>'<option value="'+esc(t.email)+'">'+esc(t.display_name||t.email)+' · '+esc(t.email)+'</option>').join('');}
+ await loadSchedules();
+}
+$('prevMonth').onclick=()=>{month.setMonth(month.getMonth()-1);renderCalendar(rows());};
+$('nextMonth').onclick=()=>{month.setMonth(month.getMonth()+1);renderCalendar(rows());};
+$('addSchedule').onclick=openForm;$('cancelEdit').onclick=()=>{$('scheduleFormWrap').classList.add('hidden');resetForm();};
+$('type').onchange=toggleFields;$('scheduleForm').addEventListener('submit',saveSchedule);
+['search','filterType','filterStatus'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>renderList(rows())));
+init().catch(e=>setNotice('Gagal memuat dashboard PM: '+(e.message||e),true));
 </script>
 </body></html>
