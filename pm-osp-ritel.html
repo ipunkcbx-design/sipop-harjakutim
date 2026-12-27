@@ -28,7 +28,7 @@
   <div class="card p-4"><h2 class="font-extrabold mb-3">Pencapaian per Triwulan</h2><div id="quarterProgress" class="space-y-3"><p class="text-xs muted">Memuat data…</p></div></div>
  </div>
 </section>
-<section class="card p-4 space-y-3">
+<section id="jadwal" class="card p-4 space-y-3">
  <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-extrabold text-lg">Pengelolaan Jadwal PM</h2><p class="text-xs muted">Khusus Admin SIPOP • pilih akun Google teknisi yang akan ditugaskan</p></div><button id="addSchedule" class="btn bg-indigo-600 text-white hidden">+ Buat Jadwal</button></div>
  <div id="scheduleFormWrap" class="hidden rounded-xl border bg-slate-50 p-4">
   <form id="scheduleForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -57,7 +57,7 @@
  <div class="flex flex-col sm:flex-row gap-2"><input id="search" class="field flex-1" placeholder="Cari WO / lokasi / FAT / teknisi"><select id="filterType" class="field sm:w-40"><option value="ALL">Semua PM</option><option value="OSP">PM OSP</option><option value="RITEL">PM Ritel</option></select><select id="filterStatus" class="field sm:w-44"><option value="ALL">Semua Status</option><option value="PLANNED">Direncanakan</option><option value="ASSIGNED">Ditugaskan</option><option value="IN_PROGRESS">Sedang dikerjakan</option><option value="SUBMITTED">Dilaporkan</option><option value="DONE">Selesai</option><option value="MISSED">Missed</option></select></div>
  <div id="scheduleList" class="space-y-2"><p class="text-sm muted">Memuat jadwal…</p></div>
 </section>
-<section class="card p-4"><h2 class="font-extrabold mb-3">Riwayat Laporan PM Ritel</h2><div id="ritelReports" class="text-sm muted">Memuat riwayat…</div><div class="mt-4 flex flex-wrap gap-2"><a href="pm-ritel.html" class="btn bg-indigo-700 text-white">Input Form PM Ritel →</a><a href="pm-osp.html" class="btn border">Form / Jadwal PM OSP lama</a></div></section>
+<section class="card p-4"><h2 class="font-extrabold mb-3">Riwayat Laporan PM Ritel</h2><div id="ritelReports" class="text-sm muted">Memuat riwayat…</div><div class="mt-4 flex flex-wrap gap-2"><a href="pm-ritel.html" class="btn bg-indigo-700 text-white">Input Form PM Ritel →</a></div></section>
 </main>
 <script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co',SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
@@ -138,6 +138,6 @@ $('nextMonth').onclick=()=>{month.setMonth(month.getMonth()+1);renderCalendar(ro
 $('addSchedule').onclick=openForm;$('cancelEdit').onclick=()=>{$('scheduleFormWrap').classList.add('hidden');resetForm();};
 $('type').onchange=toggleFields;$('scheduleForm').addEventListener('submit',saveSchedule);
 ['search','filterType','filterStatus'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>renderList(rows())));
-init().catch(e=>setNotice('Gagal memuat dashboard PM: '+(e.message||e),true));
+init().then(()=>{if(location.hash==='#jadwal'&&role==='admin')openForm();}).catch(e=>setNotice('Gagal memuat dashboard PM: '+(e.message||e),true));
 </script>
 </body></html>
