@@ -90,6 +90,7 @@
 const SB_URL='https://engyuzaleykweuymexso.supabase.co';
 const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const editReportId=new URLSearchParams(location.search).get('edit');
 const form=document.getElementById('pmRitelForm');
 const notice=document.getElementById('connectionNotice');
 const saveBtn=document.getElementById('saveRitelBtn');
@@ -151,6 +152,56 @@ function setSaveFeedback(message,type='error'){
  else{saveFeedback.classList.add('border-rose-200','bg-rose-50','text-rose-800');saveFeedback.textContent=message;saveFeedback.setAttribute('role','alert');}
  saveFeedback.classList.remove('hidden');
 }
+async function loadRitelReportForEdit(id){
+ setNotice('Memuat data laporan untuk diedit…');
+ const {data:r,error}=await sb.from('trx_pm_ritel_reports').select('*').eq('id',id).maybeSingle();
+ if(error)throw new Error('Gagal mengambil laporan: '+error.message);
+ if(!r)throw new Error('Laporan PM Ritel tidak ditemukan atau tidak memiliki akses.');
+ const p=r.raw_payload||{};
+ const map={
+  NO_WO:p.NO_WO??r.no_wo,Tanggal_Perbaikan:p.Tanggal_Perbaikan??r.tanggal_perbaikan,
+  Waktu_Validasi:p.Waktu_Validasi??(r.waktu_validasi?new Date(r.waktu_validasi).toISOString().slice(0,16):''),
+  ID_Site:p.ID_Site??r.id_site,Titik_Kordinat:p.Titik_Kordinat??r.titik_kordinat,
+  Under_OLT:p.Under_OLT??r.under_olt??r.raw_payload?.Under_OLT,
+  Nama_Project:p.Nama_Project??r.nama_project,Ref_Jadwal:p.Ref_Jadwal??r.ref_jadwal,
+  Before_Input_Power_dBm:p.Before_Input_Power_dBm??r.before_input_power_dbm,
+  Before_Output_Power_dBm:p.Before_Output_Power_dBm??r.before_output_power_dbm,
+  Type_Prisma:p.Type_Prisma??r.type_prisma,Kondisi_Awal:p.Kondisi_Awal??r.kondisi_awal,
+  Analisa_Kerusakan:p.Analisa_Kerusakan??r.analisa_kerusakan,
+  After_Input_Power_dBm:p.After_Input_Power_dBm??r.after_input_power_dbm,
+  After_Output_Power_dBm:p.After_Output_Power_dBm??r.after_output_power_dbm,
+  Status_Port:p.Status_Port??r.status_port,Jumlah_Port_Idle:p.Jumlah_Port_Idle??r.jumlah_port_idle,
+  Temuan:p.Temuan??r.temuan,Rekomendasi:p.Rekomendasi??r.rekomendasi,
+  Resume_Pekerjaan:p.Resume_Pekerjaan??r.resume_pekerjaan,
+  Status_Pekerjaan:p.Status_Pekerjaan??r.status_pekerjaan,Tanda_Tangan:p.Tanda_Tangan??r.tanda_tangan
+ };
+ for(const [name,val] of Object.entries(map)){
+  const el=form.elements.namedItem(name);if(!el||val===null||val===undefined)continue;
+  if(el.type==='checkbox'||el.type==='radio')el.checked=Array.isArray(val)?val.includes(el.value):String(val)===el.value;
+  else el.value=String(val);
+ }
+ for(const name of ['Tindakan_Perbaikan','Material_Terpakai']){
+  const values=p[name]??r[name==='Tindakan_Perbaikan'?'tindakan_perbaikan':'material_terpakai']??[];
+  form.querySelectorAll('[name="'+name+'"]').forEach(el=>el.checked=Array.isArray(values)&&values.includes(el.value));
+ }
+ const names=String(p.Nama_Pelaksana??r.nama_pelaksana??'').split(',').map(x=>x.trim()).filter(Boolean);
+ document.querySelectorAll('#ritelExecutorOptions input[type=checkbox]').forEach(cb=>cb.checked=names.some(n=>n.toLowerCase()===cb.value.toLowerCase()));
+ syncRitelExecutors();
+ if(r.schedule_id||r.ref_jadwal){scheduleSelect.value=r.schedule_id||r.ref_jadwal||'';}
+ updateRitelMap();
+ const manifest=r.photo_manifest||{};
+ for(const [name,item] of Object.entries(manifest)){
+  const path=typeof item==='string'?item:item?.path;if(!path)continue;
+  const {data}=await sb.storage.from('pm-osp-ritel-photos').createSignedUrl(path,3600);
+  const input=form.querySelector('input[type=file][name="'+CSS.escape(name)+'"]');
+  const idx=photoNames.indexOf(name),preview=document.getElementById('photoPreview'+idx),hint=document.getElementById('photoHint'+idx);
+  if(data?.signedUrl&&preview){preview.src=data.signedUrl;preview.classList.remove('hidden');preview.dataset.existingUrl='1';}
+  if(hint)hint.textContent='Foto tersimpan: '+(item?.name||name)+' (pilih foto baru untuk mengganti)';
+ }
+ document.querySelector('h1')?.scrollIntoView({behavior:'instant',block:'start'});
+ setNotice('Mode edit aktif • '+(r.id_site||'PM Ritel')+'. Perubahan akan memperbarui laporan yang sama.');
+ document.getElementById('saveRitelBtn').textContent='Simpan Perubahan PM Ritel';
+}
 async function initRitel(){
  try {
  const {data:{session},error}=await sb.auth.getSession();
@@ -166,6 +217,7 @@ async function initRitel(){
  selectRitelExecutor(name);
  await loadRitelSchedules(email);
  await restoreRitelDraft();
+ if(editReportId)await loadRitelReportForEdit(editReportId);
  ritelDraftReady=true;
  setNotice('Siap digunakan. Draft otomatis aktif dan dapat dipulihkan setelah halaman ditutup.');
  } catch(err) {
@@ -266,7 +318,7 @@ async function saveRitel(e){
  e.preventDefault();
  if(!currentUser){setSaveFeedback('Sesi login tidak aktif. Silakan login ulang.');return;}
  if(!form.reportValidity()){setSaveFeedback('Periksa kembali kolom wajib yang ditandai browser.');return;}
- const email=(currentUser.email||'').toLowerCase(),reportId=crypto.randomUUID();
+ const email=(currentUser.email||'').toLowerCase(),reportId=editReportId||crypto.randomUUID();
  const selectedSchedule=scheduleRows.find(s=>s.id===scheduleSelect.value)||null;
  if(!selectedRitelExecutors().length){setSaveFeedback('Pilih minimal satu teknisi pelaksana.');return;}
  if(selectedSchedule&&currentRole==='technician'&&!selectedRitelExecutors().some(n=>n.toLowerCase()===String(selectedSchedule.pelaksana||'').toLowerCase())){setSaveFeedback('Teknisi yang ditugaskan pada jadwal harus ikut dipilih sebagai pelaksana.');return;}
@@ -294,6 +346,7 @@ async function saveRitel(e){
  saveBtn.disabled=true;saveBtn.textContent='Menyimpan…';setSaveFeedback('Sedang menyimpan data laporan dan mengunggah foto. Mohon jangan tutup halaman.','loading');
  try{
   const manifest={};
+  if(editReportId){const {data:existing,error:existingError}=await sb.from('trx_pm_ritel_reports').select('photo_manifest').eq('id',editReportId).maybeSingle();if(existingError)throw existingError;Object.assign(manifest,existing?.photo_manifest||{});}
   for(const photoName of photoNames){
    const input=form.querySelector('input[type=file][name="'+CSS.escape(photoName)+'"]'),file=input?.files?.[0];
    if(!file)continue;
@@ -317,8 +370,9 @@ async function saveRitel(e){
    status_pekerjaan:payload.Status_Pekerjaan,tanda_tangan:payload.Tanda_Tangan,photo_manifest:manifest,raw_payload:payload,
    created_by_email:email,updated_by_email:email
   };
-  const {error:insertError}=await sb.from('trx_pm_ritel_reports').insert(record);
-  if(insertError)throw insertError;
+  const saveQuery=editReportId?sb.from('trx_pm_ritel_reports').update({...record,updated_at:new Date().toISOString()}).eq('id',reportId):sb.from('trx_pm_ritel_reports').insert(record);
+  const {error:saveError}=await saveQuery;
+  if(saveError)throw saveError;
   if(scheduleSelect.value){
    const nextStatus=payload.Status_Pekerjaan==='Completed'?'SUBMITTED':'IN_PROGRESS';
    const update={status:nextStatus,catatan_teknisi:payload.Resume_Pekerjaan||payload.Temuan||null,updated_at:new Date().toISOString()};
@@ -327,7 +381,7 @@ async function saveRitel(e){
    if(scheduleError)console.warn('Laporan tersimpan, tetapi status jadwal belum berubah:',scheduleError.message);
   }
   await clearRitelDraft();
-  document.getElementById('ritelDraftStatus').textContent='Laporan resmi tersimpan. Draft lokal dibersihkan.';
+  document.getElementById('ritelDraftStatus').textContent=editReportId?'Perubahan laporan tersimpan.':'Laporan resmi tersimpan. Draft lokal dibersihkan.';
   setSaveFeedback('Laporan berhasil disimpan. Membuka pratinjau PDF…','success');
   window.location.href='pm-ritel-report.html?id='+encodeURIComponent(reportId);
  }catch(err){
