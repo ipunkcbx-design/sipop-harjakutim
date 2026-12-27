@@ -25,16 +25,6 @@ body{font-family:Inter,system-ui,sans-serif;background:#f4f7fb;color:#0f172a}
 </header>
 <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-5">
   <section class="min-w-0 space-y-5">
-   <div class="px-3 pt-2 pb-3 text-[10px] tracking-[.16em] font-extrabold text-slate-400 uppercase">Menu PM OSP & Ritel</div>
-   <nav class="space-y-1" aria-label="Menu PM OSP dan Ritel">
-    <button class="nav-link active" data-page="dashboard"><span>📊</span>Dashboard OSP & Ritel</button>
-    <button class="nav-link" data-page="input-osp"><span>🛠️</span>Input PM OSP</button>
-    <button class="nav-link" data-page="input-ritel"><span>🌐</span>Input PM Ritel</button>
-    <button class="nav-link" data-page="riwayat"><span>🗂️</span>Data & Riwayat PM OSP & Ritel</button>
-    <button class="nav-link" data-page="temuan"><span>📋</span>Temuan & TL PM OSP & Ritel</button>
-   </nav>
-   <div class="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-500">Satu dashboard dan rekap bersama. Form pemeriksaan OSP dan Ritel tetap dipisahkan sesuai jenis jaringan.</div>
-  <section class="min-w-0 space-y-5">
    <div id="page-dashboard" class="page space-y-5">
     <div><div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-700 via-indigo-600 to-sky-500 text-white flex items-center justify-center font-bold shadow-md">PM</div><div><h2 class="text-xl sm:text-2xl font-bold">Dashboard & Kalender PM OSP / Ritel</h2><p class="text-xs sm:text-sm muted mt-1">Monitoring jadwal FO Backbone, Corporate, dan jaringan akses Ritel.</p></div></div></div>
     <div id="sessionNotice" class="card p-4 text-sm">Memeriksa sesi SIPOP…</div>
@@ -102,15 +92,15 @@ async function init(){
  $('ospKpis').innerHTML=[['Total jadwal OSP',rows.length],['Direncanakan',count('PLANNED')+count('ASSIGNED')],['Sedang dikerjakan',count('IN_PROGRESS')],['Dilaporkan / selesai',count('SUBMITTED')+count('DONE')]].map(([label,n])=>'<div class="kpi"><div class="text-xs muted">'+label+'</div><div class="text-3xl font-extrabold mt-2">'+n+'</div></div>').join('');
  const recent=rows.slice(0,5);
  $('ospRecent').innerHTML=recent.length?recent.map(t=>'<div class="border-b border-slate-100 py-2"><div class="font-bold text-slate-800">'+String(t.no_wo||'').replace(/[&<>"]/g,'')+' · '+String(t.nama_pekerjaan||'').replace(/[&<>"]/g,'')+'</div><div class="text-xs muted">'+String(t.nama_lokasi||'')+' · '+String(t.tanggal_plan||'')+' · '+String(t.status||'')+'</div></div>').join(''):'Belum ada jadwal PM OSP.';
- $('historyList').innerHTML=recent.length?recent.map(t=>'<div class="border-b border-slate-100 py-2"><b>'+String(t.no_wo||'')+'</b> — '+String(t.nama_lokasi||'')+' <span class="text-xs muted">('+String(t.status||'')+')</span></div>').join(''):'Belum ada riwayat PM OSP.';
+
  const {data:ritelRows,error:ritelError}=await sb.from('trx_pm_ritel_reports').select('id,no_wo,tanggal_perbaikan,id_site,nama_project,nama_pelaksana,status_pekerjaan,created_at').order('created_at',{ascending:false}).limit(10);
  if(ritelError){
   if($('ritelDashboardSummary'))$('ritelDashboardSummary').textContent='Riwayat PM Ritel belum dapat dimuat: '+ritelError.message;
-  if($('ritelHistoryList'))$('ritelHistoryList').textContent='Tidak dapat memuat data PM Ritel.';
+
  }else{
   const rr=ritelRows||[];
   if($('ritelDashboardSummary'))$('ritelDashboardSummary').innerHTML='<div class="rounded-xl bg-indigo-50 p-3 text-indigo-900"><b>'+rr.length+'</b> laporan terbaru ditampilkan. <span class="text-xs">Akses mengikuti role dan kepemilikan teknisi.</span></div>';
-  if($('ritelHistoryList'))$('ritelHistoryList').innerHTML=rr.length?rr.map(t=>'<div class="border-b border-slate-100 py-3"><div class="font-bold text-slate-900">'+String(t.no_wo||'Tanpa WO').replace(/[&<>"]/g,'')+' — '+String(t.id_site||'')+'</div><div class="text-xs muted mt-1">'+String(t.nama_project||'PM Ritel')+' · '+String(t.status_pekerjaan||'')+'</div><div class="flex flex-wrap gap-2 mt-2"><a class="inline-flex rounded-lg bg-indigo-700 px-3 py-2 text-xs font-bold text-white" href="pm-ritel-report.html?id='+encodeURIComponent(t.id)+'">📄 Report PDF</a><a class="inline-flex rounded-lg bg-amber-100 px-3 py-2 text-xs font-bold text-amber-900" href="pm-ritel.html?edit='+encodeURIComponent(t.id)+'">✏️ Edit Laporan</a></div></div>').join(''):'Belum ada laporan PM Ritel.';
+
  }
  await pmLoadSchedules();
  if(role==='admin'){
@@ -119,7 +109,7 @@ async function init(){
   if(te)throw te;pmTechs=tech||[];$('assignee').innerHTML='<option value="">Pilih akun Google teknisi</option>'+pmTechs.map(t=>'<option value="'+pmEsc(t.email)+'">'+pmEsc(t.display_name||t.email)+' · '+pmEsc(t.email)+'</option>').join('');
  }
 }
-const first=(location.hash||'#dashboard').slice(1);showPage(['dashboard','input-osp','input-ritel','riwayat','temuan'].includes(first)?first:'dashboard');$('prevMonth').onclick=()=>{pmMonth.setMonth(pmMonth.getMonth()-1);pmRenderCalendar(pmAll());};$('nextMonth').onclick=()=>{pmMonth.setMonth(pmMonth.getMonth()+1);pmRenderCalendar(pmAll());};
+$('prevMonth').onclick=()=>{pmMonth.setMonth(pmMonth.getMonth()-1);pmRenderCalendar(pmAll());};$('nextMonth').onclick=()=>{pmMonth.setMonth(pmMonth.getMonth()+1);pmRenderCalendar(pmAll());};
 $('addSchedule').onclick=pmOpen;$('cancelEdit').onclick=()=>{$('scheduleFormWrap').classList.add('hidden');pmReset();};$('type').onchange=pmToggleFields;$('scheduleForm').addEventListener('submit',pmSave);
 ['search','filterType','filterStatus'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>pmRenderList(pmAll())));
 init().then(()=>{if(location.hash==='#jadwal'&&role==='admin')pmOpen();}).catch(e=>{$('sessionNotice').textContent='Gagal memuat dashboard PM: '+(e.message||e);});
