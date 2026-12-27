@@ -6,6 +6,19 @@ const ROOT_FOLDER_ID = '15Wy4sy9tm031qGrHjHXPN9dR_5NiTkgC';
 const SECRET_PROPERTY = 'SIPOP_DAILY_UPLOAD_SECRET';
 const TYPES = { FOC: 'FOC', FOT: 'FOT', IMPROVEMENT: 'IMPROVEMENT ISP' };
 
+/**
+ * Health check untuk memastikan URL Web App mengarah ke deployment ini.
+ * Buka URL /exec di browser; harus menampilkan JSON SIPOP_DAILY_REPORT_UPLOADER.
+ */
+function doGet() {
+  return json_({
+    ok: true,
+    service: 'SIPOP_DAILY_REPORT_UPLOADER',
+    version: 9,
+    timestamp: new Date().toISOString()
+  });
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
