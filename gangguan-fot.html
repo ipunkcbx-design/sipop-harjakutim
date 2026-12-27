@@ -172,7 +172,7 @@ function setDraftIndicator(message){
 async function saveDraftNow(){
  if(!activeUser||restoringDraft||!draftDb)return;
  const key=draftKey();if(!key)return;
- const record={userEmail:key,savedAt:new Date().toISOString(),values:draftFormValues(),
+ const record={userEmail:key,savedAt:new Date().toISOString(),pendingReportId:pendingReportId||null,values:draftFormValues(),
   pop:{code:selectedPopCode,name:selectedPopName,area:selectedPopArea},
   photos:selectedPhotoFiles.map((item,index)=>({id:index,storageKey:item.storageKey||null,stage:item.stage,file:item.file,name:item.file.name,type:item.file.type,lastModified:item.file.lastModified}))};
  try{
@@ -191,6 +191,7 @@ async function loadDraft(){
  if(!record)return false;
  restoringDraft=true;
  try{
+  pendingReportId=record.pendingReportId||null;
   Object.entries(record.values||{}).forEach(([name,val])=>{
    const elements=[...form.querySelectorAll('[name="'+CSS.escape(name)+'"]')];
    elements.forEach(el=>{
@@ -555,7 +556,7 @@ form.addEventListener('submit',async e=>{
  const popRow=selectedPopCode?masterPopRows.find(p=>p.kode_pop===selectedPopCode):null;
  const popName=selectedPopName;
  if(!popName){setStatus('Cari lalu pilih POP, atau gunakan lokasi tambahan.','error');saveBtn.disabled=false;saveBtn.textContent='Simpan Laporan';return;}
- const files=selectedPhotoFiles.map(item=>({file:item.file,stage:item.stage,caption:value('caption_'+stageCaption[item.stage])}));
+ const files=selectedPhotoFiles.map(item=>({photoItem:item,file:item.file,stage:item.stage,caption:value('caption_'+stageCaption[item.stage])}));
  try{
   const report={
    id:reportId,incident_no:value('incident_no'),reported_at:new Date(value('reported_at')).toISOString(),
@@ -582,8 +583,8 @@ form.addEventListener('submit',async e=>{
    setStatus('Menyiapkan foto '+(i+1)+' dari '+files.length+' ('+item.stage+')...');
    const prepared=await compressPhoto(item.file);
    const ext=prepared.type==='image/png'?'png':prepared.type==='image/webp'?'webp':'jpg';
-   item.storageKey=item.storageKey||crypto.randomUUID();
-   const path=activeUser.email.toLowerCase()+'/'+reportId+'/'+item.stage+'/'+item.storageKey+'.'+ext;
+   item.photoItem.storageKey=item.photoItem.storageKey||crypto.randomUUID();
+   const path=activeUser.email.toLowerCase()+'/'+reportId+'/'+item.stage+'/'+item.photoItem.storageKey+'.'+ext;
    let lastError=null,uploadedOk=false;
    for(let attempt=1;attempt<=3&&!uploadedOk;attempt++){
     try{
@@ -628,7 +629,10 @@ form.addEventListener('submit',async e=>{
  }catch(err){
   // Jangan hapus objek foto yang sudah berhasil diunggah. Simpan ID laporan dan draft
   // agar teknisi dapat menekan Simpan lagi tanpa membuat laporan/foto duplikat.
-  if(!editId&&pendingReportId){setDraftIndicator('Data laporan sudah disimpan. Upload foto belum tuntas; tekan Simpan Laporan lagi untuk melanjutkan tanpa mengulang foto yang sudah berhasil.');}
+  if(!editId&&pendingReportId){
+   setDraftIndicator('Data laporan sudah disimpan. Upload foto belum tuntas; tekan Simpan Laporan lagi untuk melanjutkan tanpa mengulang foto yang sudah berhasil.');
+   try{await saveDraftNow();}catch(draftError){console.warn('Gagal menyimpan checkpoint FOT',draftError);}
+  }
   setStatus('Proses simpan belum tuntas. Data dan foto yang dipilih dipertahankan. '+(err.message||'Periksa koneksi dan coba simpan kembali.'),'error');
  }finally{saveBtn.disabled=false;saveBtn.textContent=editId?'Simpan Perubahan':'Simpan Laporan'}
 });
