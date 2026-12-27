@@ -139,7 +139,7 @@ const $=s=>document.querySelector(s);
 const form=$('#fotForm'), authStatus=$('#authStatus'), saveStatus=$('#saveStatus'), saveBtn=$('#saveBtn');
 const selectedPhotoFiles=[];
 // ID tetap dipakai saat teknisi mengulang simpan setelah upload foto gagal.
-let pendingReportId=null;
+let pendingReportId=null,pendingReportPersisted=false;
 const DRAFT_DB='sipop_fot_drafts_v1',DRAFT_STORE='drafts';
 let draftDb=null,draftTimer=null,restoringDraft=false;
 function openDraftDb(){
@@ -172,7 +172,7 @@ function setDraftIndicator(message){
 async function saveDraftNow(){
  if(!activeUser||restoringDraft||!draftDb)return;
  const key=draftKey();if(!key)return;
- const record={userEmail:key,savedAt:new Date().toISOString(),pendingReportId:pendingReportId||null,values:draftFormValues(),
+ const record={userEmail:key,savedAt:new Date().toISOString(),pendingReportId:pendingReportId||null,pendingReportPersisted,values:draftFormValues(),
   pop:{code:selectedPopCode,name:selectedPopName,area:selectedPopArea},
   photos:selectedPhotoFiles.map((item,index)=>({id:index,storageKey:item.storageKey||null,stage:item.stage,file:item.file,name:item.file.name,type:item.file.type,lastModified:item.file.lastModified}))};
  try{
@@ -192,6 +192,7 @@ async function loadDraft(){
  restoringDraft=true;
  try{
   pendingReportId=record.pendingReportId||null;
+  pendingReportPersisted=!!record.pendingReportPersisted;
   Object.entries(record.values||{}).forEach(([name,val])=>{
    const elements=[...form.querySelectorAll('[name="'+CSS.escape(name)+'"]')];
    elements.forEach(el=>{
@@ -548,7 +549,6 @@ form.addEventListener('submit',async e=>{
  e.preventDefault();if(!activeUser)return;
  if(!form.reportValidity())return;
  saveBtn.disabled=true;saveBtn.textContent='Menyimpan...';setStatus('Menyimpan laporan dan mengunggah dokumentasi...');
- const resumePending=!!pendingReportId;
  const reportId=editId||pendingReportId||(pendingReportId=crypto.randomUUID()), uploaded=[], docs=[];
  const value=name=>form.elements[name]?.value?.trim()||null;
  const team=selectedTechnicians();
@@ -572,11 +572,12 @@ form.addEventListener('submit',async e=>{
    documentation_notes:value('documentation_notes'),created_by:activeUser.email
   };
   // Simpan data laporan terlebih dahulu. Foto tidak boleh menjadi syarat agar data utama tersimpan.
-  const isExisting=!!editId||resumePending;
+  const isExisting=!!editId||pendingReportPersisted;
   const reportWrite=isExisting
     ?await sb.from('trx_gangguan_fot').update({...report,created_by:editingReport?.created_by||report.created_by}).eq('id',reportId)
     :await sb.from('trx_gangguan_fot').insert(report);
   if(reportWrite.error)throw reportWrite.error;
+  if(!editId)pendingReportPersisted=true;
 
   for(let i=0;i<files.length;i++){
    const item=files[i];
@@ -624,7 +625,7 @@ form.addEventListener('submit',async e=>{
   const exportBtn=document.createElement('button');exportBtn.type='button';exportBtn.className='btn primary';exportBtn.style.marginTop='10px';exportBtn.textContent='Export PDF Laporan';
   exportBtn.addEventListener('click',()=>window.open('gangguan-fot-report.html?id='+encodeURIComponent(reportId)+'&v=20261214-fot-pdf-name-fix','_blank','noopener'));
   saveStatus.append(successText,exportBtn);saveStatus.classList.remove('hidden');
-  pendingReportId=null;
+  pendingReportId=null;pendingReportPersisted=false;
   if(!editId){try{await clearDraft();}catch(draftError){console.warn('Draft lokal tidak dapat dibersihkan setelah laporan tersimpan',draftError);}clearTimeout(draftTimer);form.reset();selectedPhotoFiles.splice(0);selectedPopCode=null;selectedPopName=null;selectedPopArea=null;$('#popSearchResults').classList.add('hidden');document.querySelectorAll('.preview').forEach(p=>p.innerHTML='');const now=new Date();form.elements.reported_at.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);saveStatus.className='status ok';const savedNote=document.createElement('div');savedNote.textContent='Laporan dan '+docs.length+' dokumentasi berhasil tersimpan. Form siap untuk laporan berikutnya.';saveStatus.prepend(savedNote);}else{saveBtn.textContent='Simpan Perubahan';}
  }catch(err){
   // Jangan hapus objek foto yang sudah berhasil diunggah. Simpan ID laporan dan draft
