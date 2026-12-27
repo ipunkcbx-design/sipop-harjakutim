@@ -22,7 +22,7 @@
 </div></section>
 <section class="section" id="dashboardPdf"><div class="sectionhead"><div><h2>PDF Laporan Terbaru</h2><div class="muted">Akses cepat ke PDF yang sudah tersimpan di Google Drive</div></div><a class="btn light" href="#allReports">Lihat semua laporan</a></div><div id="recentPdf" class="list"><div class="empty">Memuat PDF terbaru...</div></div></section>
 <section class="section" id="allReports"><div class="sectionhead"><div><h2>Daftar seluruh laporan</h2><div class="muted" id="count">Memuat data...</div></div></div>
-<div class="filters"><input id="search" type="search" placeholder="Cari No. Insiden, SID, WO, POP, pelaksana..."><select id="category"><option value="">Semua kategori</option><option value="FOC">Gangguan FOC</option><option value="FOT">Gangguan FOT</option><option value="IMPROVEMENT">Improvement ISP</option></select><select id="semester"><option value="">Semua semester</option></select><select id="period"><option value="">Semua bulan</option></select></div>
+<div class="filters"><input id="search" type="search" placeholder="Cari No. Insiden, SID, WO, POP, pelaksana..."><select id="category"><option value="">Semua kategori</option><option value="FOC">Gangguan FOC</option><option value="FOT">Gangguan FOT</option><option value="IMPROVEMENT">Improvement ISP</option><option value="PM_RITEL">PM Ritel</option></select><select id="semester"><option value="">Semua semester</option></select><select id="period"><option value="">Semua bulan</option></select></div>
 <div id="status" class="status">Memeriksa sesi dan memuat laporan...</div><div id="list" class="list"></div></section>
 </main>
 <script>
@@ -32,40 +32,41 @@ const $=s=>document.querySelector(s);let rows=[],isAdmin=false,isTechnician=fals
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>{if(!v)return'—';const d=new Date(v);return isNaN(d)?esc(v):d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});};
 function normalize(type,r){
- const improvement=type==='IMPROVEMENT',fot=type==='FOT';
- const date=improvement?(r.tanggal_pelaksanaan||r.created_at):r.reported_at;
- const title=improvement?(r.report_code||r.no_wo||'Improvement ISP'):(r.incident_no||'Tanpa nomor insiden');
- const place=improvement?(r.nama_pop||r.kode_pop):(r.pop_name);
- const worker=improvement?(Array.isArray(r.pelaksana)?r.pelaksana.join(', '):r.pelaksana):(fot?r.technician_name:r.technicians);
- const detail=improvement?[r.kategori_improvement,r.nama_perangkat,r.jenis_perangkat].filter(Boolean).join(' · '):(fot?[r.service_identity,r.device_type,r.hostname].filter(Boolean).join(' · '):[r.fault_type,r.fault_location].filter(Boolean).join(' · '));
- const status=String(improvement?r.status_akhir:r.work_status||'').toLowerCase();
- const edit=improvement?'improvement-isp.html?id='+(r.id||''):fot?'gangguan-fot.html?id='+(r.id||''):'gangguan-foc-preview.html?id='+(r.id||'');
- const report=improvement?'improvement-isp-report.html?id='+(r.id||''):fot?'gangguan-fot-report.html?id='+(r.id||''):'gangguan-foc-report.html?id='+(r.id||'');
- return {id:r.id,type,title,date,place,worker,detail,status,edit,report,pdf:r.pdf_drive_url||'',createdBy:String(r.created_by||'').toLowerCase(),raw:r};
+ const improvement=type==='IMPROVEMENT',fot=type==='FOT',ritel=type==='PM_RITEL';
+ const date=ritel?(r.tanggal_perbaikan||r.created_at):improvement?(r.tanggal_pelaksanaan||r.created_at):r.reported_at;
+ const title=ritel?(r.no_wo||'PM Ritel'):improvement?(r.report_code||r.no_wo||'Improvement ISP'):(r.incident_no||'Tanpa nomor insiden');
+ const place=ritel?(r.id_site||r.nama_project):improvement?(r.nama_pop||r.kode_pop):(r.pop_name);
+ const worker=ritel?r.nama_pelaksana:improvement?(Array.isArray(r.pelaksana)?r.pelaksana.join(', '):r.pelaksana):(fot?r.technician_name:r.technicians);
+ const detail=ritel?[r.nama_project,r.resume_pekerjaan].filter(Boolean).join(' · '):improvement?[r.kategori_improvement,r.nama_perangkat,r.jenis_perangkat].filter(Boolean).join(' · '):(fot?[r.service_identity,r.device_type,r.hostname].filter(Boolean).join(' · '):[r.fault_type,r.fault_location].filter(Boolean).join(' · '));
+ const status=String(ritel?r.status_pekerjaan:improvement?r.status_akhir:r.work_status||'').toLowerCase();
+ const edit=ritel?'pm-ritel.html?edit='+(r.id||''):improvement?'improvement-isp.html?id='+(r.id||''):fot?'gangguan-fot.html?id='+(r.id||''):'gangguan-foc-preview.html?id='+(r.id||'');
+ const report=ritel?'pm-ritel-report.html?id='+(r.id||''):improvement?'improvement-isp-report.html?id='+(r.id||''):fot?'gangguan-fot-report.html?id='+(r.id||''):'gangguan-foc-report.html?id='+(r.id||'');
+ return {id:r.id,type,title,date,place,worker,detail,status,edit,report,pdf:r.pdf_drive_url||'',createdBy:String(r.created_by_email||r.created_by||'').toLowerCase(),raw:r};
 }
 function render(){
 const q=$('#search').value.trim().toLowerCase(),cat=$('#category').value,period=$('#period').value,semester=$('#semester').value;
  const filtered=rows.filter(r=>{const ds=String(r.date||'');const month=Number(ds.slice(5,7));const sem=/^\d{4}-\d{2}/.test(ds)&&month>=1&&month<=12?ds.slice(0,4)+'-S'+(month<=6?'1':'2'):'';return (!cat||r.type===cat)&&(!period||ds.slice(0,7)===period)&&(!semester||sem===semester)&&(!q||[r.title,r.place,r.worker,r.detail,r.raw.no_wo,r.raw.service_identity].join(' ').toLowerCase().includes(q));});
  $('#count').textContent=filtered.length+' dari '+rows.length+' laporan';
- $('#list').innerHTML=filtered.length?filtered.map(r=>'<article class="item"><div><h3><span class="pill">'+(r.type==='IMPROVEMENT'?'IMPROVEMENT ISP':'GANGGUAN '+r.type)+'</span>'+esc(r.title)+'</h3><div class="meta">'+fmt(r.date)+' · '+esc(r.place)+' · '+esc(r.worker)+'<br>'+esc(r.detail||'—')+' · Status: <span class="pill '+(/done|selesai|closed/.test(r.status)?'done':'open')+'">'+esc(r.status||'—')+'</span>'+(r.raw.no_wo?' · WO: '+esc(r.raw.no_wo):'')+'</div></div><div class="actions">'+((isAdmin||(isTechnician&&r.createdBy===currentEmail))?'<a class="btn gray" href="'+r.edit+'">Edit</a>':'')+'<a class="btn" href="'+(r.pdf||r.report)+'" target="_blank" rel="noopener">Lihat PDF</a>'+(isAdmin&&r.type!=='IMPROVEMENT'?'<button class="btn red" type="button" data-delete="'+esc(r.id)+'" data-type="'+r.type+'">Hapus</button>':'')+'</div></article>').join(''):'<div class="empty">Belum ada laporan yang cocok dengan filter.</div>';
+ $('#list').innerHTML=filtered.length?filtered.map(r=>'<article class="item"><div><h3><span class="pill">'+(r.type==='IMPROVEMENT'?'IMPROVEMENT ISP':r.type==='PM_RITEL'?'PM RITEL':'GANGGUAN '+r.type)+'</span>'+esc(r.title)+'</h3><div class="meta">'+fmt(r.date)+' · '+esc(r.place)+' · '+esc(r.worker)+'<br>'+esc(r.detail||'—')+' · Status: <span class="pill '+(/done|selesai|closed/.test(r.status)?'done':'open')+'">'+esc(r.status||'—')+'</span>'+(r.raw.no_wo?' · WO: '+esc(r.raw.no_wo):'')+'</div></div><div class="actions">'+((isAdmin||(isTechnician&&r.createdBy===currentEmail))?'<a class="btn gray" href="'+r.edit+'">Edit</a>':'')+'<a class="btn" href="'+(r.pdf||r.report)+'" target="_blank" rel="noopener">Lihat PDF</a>'+(isAdmin&&r.type!=='IMPROVEMENT'?'<button class="btn red" type="button" data-delete="'+esc(r.id)+'" data-type="'+r.type+'">Hapus</button>':'')+'</div></article>').join(''):'<div class="empty">Belum ada laporan yang cocok dengan filter.</div>';
  const latest=rows.filter(r=>r.pdf).slice(0,5);
  $('#recentPdf').innerHTML=latest.length?latest.map(r=>'<article class="item"><div><h3><span class="pill">'+(r.type==='IMPROVEMENT'?'IMPROVEMENT ISP':'GANGGUAN '+r.type)+'</span>'+esc(r.title)+'</h3><div class="meta">'+fmt(r.date)+' · '+esc(r.place)+' · '+esc(r.detail||'—')+'</div></div><div class="actions"><a class="btn" href="'+esc(r.pdf)+'" target="_blank" rel="noopener">Lihat PDF</a></div></article>').join(''):'<div class="empty">Belum ada PDF Drive yang tercatat. PDF akan muncul di sini setelah berhasil diarsipkan.</div>';
  $('#total').textContent=rows.length;$('#done').textContent=rows.filter(r=>/done|selesai|closed/.test(r.status)).length;$('#progress').textContent=rows.filter(r=>!/done|selesai|closed/.test(r.status)).length;$('#missing').textContent=rows.filter(r=>!r.pdf).length;
 }
 async function load(){
  $('#status').className='status';$('#status').textContent='Memuat data laporan FOC, FOT, dan Improvement ISP...';
- const [foc,fot,imp]=await Promise.all([
+ const [foc,fot,imp,ritel]=await Promise.all([
   sb.from('trx_gangguan_foc').select('*').order('reported_at',{ascending:false}).limit(500),
   sb.from('trx_gangguan_fot').select('*').order('reported_at',{ascending:false}).limit(500),
-  sb.from('trx_improvement_isp').select('*').order('created_at',{ascending:false}).limit(500)
+  sb.from('trx_improvement_isp').select('*').order('created_at',{ascending:false}).limit(500),
+  sb.from('trx_pm_ritel_reports').select('*').order('tanggal_perbaikan',{ascending:false}).limit(500)
  ]);
- const err=foc.error||fot.error||imp.error;if(err)throw err;
- rows=[...(foc.data||[]).map(r=>normalize('FOC',r)),...(fot.data||[]).map(r=>normalize('FOT',r)),...(imp.data||[]).map(r=>normalize('IMPROVEMENT',r))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+ const err=foc.error||fot.error||imp.error||ritel.error;if(err)throw err;
+ rows=[...(foc.data||[]).map(r=>normalize('FOC',r)),...(fot.data||[]).map(r=>normalize('FOT',r)),...(imp.data||[]).map(r=>normalize('IMPROVEMENT',r)),...(ritel.data||[]).map(r=>normalize('PM_RITEL',r))].sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
  const periods=[...new Set(rows.map(r=>String(r.date||'').slice(0,7)).filter(x=>/^\d{4}-\d{2}$/.test(x)))].sort().reverse();
  const selected=$('#period').value;$('#period').innerHTML='<option value="">Semua bulan</option>'+periods.map(p=>'<option value="'+p+'">'+p+'</option>').join('');if(periods.includes(selected))$('#period').value=selected;
  const semesters=[...new Set(rows.map(r=>{const ds=String(r.date||'');const m=Number(ds.slice(5,7));return /^\d{4}-\d{2}/.test(ds)&&m>=1&&m<=12?ds.slice(0,4)+'-S'+(m<=6?'1':'2'):'';}).filter(Boolean))].sort().reverse();
  const selectedSemester=$('#semester').value;$('#semester').innerHTML='<option value="">Semua semester</option>'+semesters.map(s=>{const [y,h]=s.split('-');return '<option value="'+s+'">Semester '+(h==='S1'?'I':'II')+' · '+y+'</option>';}).join('');if(semesters.includes(selectedSemester))$('#semester').value=selectedSemester;
- $('#status').textContent=rows.length+' laporan berhasil dimuat dari 3 kategori.';
+ $('#status').textContent=rows.length+' laporan berhasil dimuat dari 4 kategori.';
  render();
 }
 async function deleteReport(id,type){if(!isAdmin||!['FOC','FOT'].includes(type))return;const table=type==='FOC'?'trx_gangguan_foc':'trx_gangguan_fot',docsTable=type==='FOC'?'trx_gangguan_foc_dokumentasi':'trx_gangguan_fot_dokumentasi',bucket=type==='FOC'?'gangguan-foc-dokumentasi':'gangguan-fot-dokumentasi';const row=rows.find(r=>r.id===id&&r.type===type);if(!row)return;if(!confirm('Hapus permanen laporan '+row.title+' beserta foto dokumentasinya? Tindakan ini tidak dapat dibatalkan.'))return;$('#status').textContent='Menghapus laporan dan dokumentasi...';try{const {data:docs,error:readError}=await sb.from(docsTable).select('file_path').eq('report_id',id);if(readError)throw readError;const paths=(docs||[]).map(d=>d.file_path).filter(Boolean);if(paths.length){const {error}=await sb.storage.from(bucket).remove(paths);if(error)throw error;}const {error}=await sb.from(table).delete().eq('id',id);if(error)throw error;rows=rows.filter(r=>!(r.id===id&&r.type===type));$('#status').className='status';$('#status').textContent='Laporan berhasil dihapus.';render();}catch(e){$('#status').className='status error';$('#status').textContent='Penghapusan gagal: '+e.message;}}
