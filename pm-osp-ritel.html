@@ -53,7 +53,7 @@ body{font-family:Inter,system-ui,sans-serif;background:#f4f7fb;color:#0f172a}
    </div>
    <div id="page-input-osp" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Input PM OSP</h2><p class="text-sm muted mt-1">Form jadwal OSP untuk FO Backbone dan Corporate.</p></div><div class="card p-5"><p class="text-sm">Ruang kerja jadwal OSP yang sudah tersedia tetap digunakan. Tidak dibuat ulang agar data dan alur yang ada tetap aman.</p><a href="pm-osp.html" class="inline-flex mt-4 rounded-xl bg-sky-800 px-5 py-3 text-sm font-bold text-white">Buka Form & Jadwal PM OSP →</a></div></div>
    <div id="page-input-ritel" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Input PM Ritel</h2><p class="text-sm muted mt-1">Form pemeriksaan User–FAT–FDT–OLT.</p></div><div class="card p-5"><div class="font-bold">Modul pemeriksaan PM Ritel aktif</div><p class="text-sm muted mt-2">Form pemeriksaan User–FAT–FDT–OLT sudah terhubung ke database dan penyimpanan dokumentasi privat. Admin dapat membuat penugasan; teknisi dapat mengisi laporan dan membuat PDF.</p><a href="pm-ritel.html" class="inline-flex mt-4 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-bold text-white">Buka Form Pemeriksaan PM Ritel →</a></div></div>
-   <div id="page-riwayat" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Data & Riwayat PM OSP & Ritel</h2><p class="text-sm muted mt-1">Satu halaman rekap dengan filter jenis PM OSP atau Ritel.</p></div><div class="card p-5"><div class="font-bold">Riwayat OSP</div><div id="historyList" class="mt-3 text-sm muted">Memuat data…</div><div class="mt-4 rounded-xl bg-amber-50 border border-amber-100 p-3 text-sm text-amber-800">Riwayat Ritel akan digabung setelah tabel/sumber data PM Ritel ditetapkan. Data OSP dan Ritel tidak dicampur ke tabel yang belum sesuai.</div></div></div>
+   <div id="page-riwayat" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Data & Riwayat PM OSP & Ritel</h2><p class="text-sm muted mt-1">Satu halaman rekap dengan filter jenis PM OSP atau Ritel.</p></div><div class="card p-5"><div class="font-bold">Riwayat OSP</div><div id="historyList" class="mt-3 text-sm muted">Memuat data…</div><div class="mt-4"><div class="font-bold">Riwayat PM Ritel</div><div id="ritelHistoryList" class="mt-3 text-sm muted">Memuat riwayat…</div></div></div></div>
    <div id="page-temuan" class="page hidden space-y-4"><div><h2 class="text-2xl font-extrabold">Temuan & TL PM OSP & Ritel</h2><p class="text-sm muted mt-1">Pemantauan temuan, PIC, target penyelesaian, status, dan dokumentasi.</p></div><div class="card p-5"><div class="font-bold">Pusat temuan dan tindak lanjut</div><p class="text-sm muted mt-2">Halaman ini disiapkan sebagai rekap bersama OSP dan Ritel. Integrasi penyimpanan temuan dilakukan setelah struktur form inspeksi kedua modul disepakati, agar relasi ke laporan asal tetap benar.</p></div></div>
   </section>
  </div>
@@ -79,6 +79,16 @@ async function init(){
  const recent=rows.slice(0,5);
  $('ospRecent').innerHTML=recent.length?recent.map(t=>'<div class="border-b border-slate-100 py-2"><div class="font-bold text-slate-800">'+String(t.no_wo||'').replace(/[&<>"]/g,'')+' · '+String(t.nama_pekerjaan||'').replace(/[&<>"]/g,'')+'</div><div class="text-xs muted">'+String(t.nama_lokasi||'')+' · '+String(t.tanggal_plan||'')+' · '+String(t.status||'')+'</div></div>').join(''):'Belum ada jadwal PM OSP.';
  $('historyList').innerHTML=recent.length?recent.map(t=>'<div class="border-b border-slate-100 py-2"><b>'+String(t.no_wo||'')+'</b> — '+String(t.nama_lokasi||'')+' <span class="text-xs muted">('+String(t.status||'')+')</span></div>').join(''):'Belum ada riwayat PM OSP.';
+ const {data:ritelRows,error:ritelError}=await sb.from('trx_pm_ritel_reports').select('id,no_wo,tanggal_perbaikan,id_site,nama_project,nama_pelaksana,status_pekerjaan,created_at').order('created_at',{ascending:false}).limit(10);
+ if(ritelError){
+  if($('ritelDashboardSummary'))$('ritelDashboardSummary').textContent='Riwayat PM Ritel belum dapat dimuat: '+ritelError.message;
+  if($('ritelHistoryList'))$('ritelHistoryList').textContent='Tidak dapat memuat data PM Ritel.';
+ }else{
+  const rr=ritelRows||[];
+  if($('ritelDashboardSummary'))$('ritelDashboardSummary').innerHTML='<div class="rounded-xl bg-indigo-50 p-3 text-indigo-900"><b>'+rr.length+'</b> laporan terbaru ditampilkan. <span class="text-xs">Akses mengikuti role dan kepemilikan teknisi.</span></div>';
+  if($('ritelHistoryList'))$('ritelHistoryList').innerHTML=rr.length?rr.map(t=>'<div class="border-b border-slate-100 py-2"><a class="font-bold text-indigo-700" href="pm-ritel-report.html?id='+encodeURIComponent(t.id)+'">'+String(t.no_wo||'Tanpa WO').replace(/[&<>"]/g,'')+'</a> — '+String(t.id_site||'')+' · '+String(t.nama_project||'')+' <span class="text-xs muted">('+String(t.status_pekerjaan||'')+')</span></div>').join(''):'Belum ada laporan PM Ritel.';
+ }
+
 }
 const first=(location.hash||'#dashboard').slice(1);showPage(['dashboard','input-osp','input-ritel','riwayat','temuan'].includes(first)?first:'dashboard');init();
 </script>
