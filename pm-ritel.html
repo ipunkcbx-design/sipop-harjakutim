@@ -218,6 +218,7 @@ function updateRitelMap(){
 }
 coordinateInput?.addEventListener('input',updateRitelMap);
 coordinateInput?.addEventListener('change',updateRitelMap);
+setTimeout(updateRitelMap,700);
 document.getElementById('getRitelLocation')?.addEventListener('click',()=>{
  const b=document.getElementById('getRitelLocation');
  if(!navigator.geolocation){alert('GPS tidak didukung perangkat ini.');return;}
