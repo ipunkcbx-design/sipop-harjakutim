@@ -82,7 +82,7 @@
       <label class="block text-sm font-semibold">Status_Pekerjaan<select name="Status_Pekerjaan" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Pilih status pekerjaan</option><option>Completed</option><option>Perlu Tindak Lanjut</option></select></label>
       <label class="block text-sm font-semibold">Tanda_Tangan<input name="Tanda_Tangan" type="text" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Kolom tanda tangan akan dihubungkan pada tahap integrasi"></label>
      </section>
-     <div class="card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"><p class="text-xs muted">Laporan tersimpan ke SIPOP. Foto disimpan privat dan ditautkan ke laporan PDF.</p><button id="saveRitelBtn" type="submit" class="rounded-xl bg-indigo-700 px-5 py-3 text-sm font-extrabold text-white">Simpan & Buat PDF PM Ritel</button></div>
+     <div class="card p-4 flex flex-col gap-3"><p class="text-xs muted">Laporan tersimpan ke SIPOP. Foto disimpan privat dan ditautkan ke laporan PDF.</p><div id="ritelSaveFeedback" class="hidden rounded-xl border p-3 text-sm" role="status" aria-live="polite"></div><button id="saveRitelBtn" type="submit" class="rounded-xl bg-indigo-700 px-5 py-3 text-sm font-extrabold text-white">Simpan & Buat PDF PM Ritel</button></div>
     </form>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -143,6 +143,14 @@ async function clearRitelDraft(){
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setNotice(message,bad=false){notice.className='rounded-xl border p-4 text-sm '+(bad?'border-rose-200 bg-rose-50 text-rose-800':'border-sky-200 bg-sky-50 text-sky-900');notice.textContent=message;}
+const saveFeedback=document.getElementById('ritelSaveFeedback');
+function setSaveFeedback(message,type='error'){
+ saveFeedback.classList.remove('hidden','border-rose-200','bg-rose-50','text-rose-800','border-sky-200','bg-sky-50','text-sky-900','border-emerald-200','bg-emerald-50','text-emerald-800');
+ if(type==='loading'){saveFeedback.classList.add('border-sky-200','bg-sky-50','text-sky-900');saveFeedback.innerHTML='<span class="inline-flex items-center gap-2"><span class="h-4 w-4 animate-spin rounded-full border-2 border-sky-700 border-t-transparent"></span><span>'+esc(message)+'</span></span>';saveFeedback.setAttribute('role','status');}
+ else if(type==='success'){saveFeedback.classList.add('border-emerald-200','bg-emerald-50','text-emerald-800');saveFeedback.textContent=message;saveFeedback.setAttribute('role','status');}
+ else{saveFeedback.classList.add('border-rose-200','bg-rose-50','text-rose-800');saveFeedback.textContent=message;saveFeedback.setAttribute('role','alert');}
+ saveFeedback.classList.remove('hidden');
+}
 async function initRitel(){
  try {
  const {data:{session},error}=await sb.auth.getSession();
@@ -256,12 +264,12 @@ function numberValue(name){const v=value(name);if(v===null)return null;const nor
 function powerValue(name){const v=value(name);if(v===null)return null;const match=String(v).trim().match(/^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:\s*dBm)?$/i);if(!match)throw new Error('Nilai '+name+' harus berupa angka, contoh 10.37 atau 10.37 dBm.');return Number(match[0].replace(/\s*dBm\s*$/i,'').replace(',','.'));}
 async function saveRitel(e){
  e.preventDefault();
- if(!currentUser){setNotice('Sesi login tidak aktif. Silakan login ulang.',true);return;}
- if(!form.reportValidity())return;
+ if(!currentUser){setSaveFeedback('Sesi login tidak aktif. Silakan login ulang.');return;}
+ if(!form.reportValidity()){setSaveFeedback('Periksa kembali kolom wajib yang ditandai browser.');return;}
  const email=(currentUser.email||'').toLowerCase(),reportId=crypto.randomUUID();
  const selectedSchedule=scheduleRows.find(s=>s.id===scheduleSelect.value)||null;
- if(!selectedRitelExecutors().length){setNotice('Pilih minimal satu teknisi pelaksana.',true);return;}
- if(selectedSchedule&&currentRole==='technician'&&!selectedRitelExecutors().some(n=>n.toLowerCase()===String(selectedSchedule.pelaksana||'').toLowerCase())){setNotice('Teknisi yang ditugaskan pada jadwal harus ikut dipilih sebagai pelaksana.',true);return;}
+ if(!selectedRitelExecutors().length){setSaveFeedback('Pilih minimal satu teknisi pelaksana.');return;}
+ if(selectedSchedule&&currentRole==='technician'&&!selectedRitelExecutors().some(n=>n.toLowerCase()===String(selectedSchedule.pelaksana||'').toLowerCase())){setSaveFeedback('Teknisi yang ditugaskan pada jadwal harus ikut dipilih sebagai pelaksana.');return;}
  const actions=[...form.querySelectorAll('[name="Tindakan_Perbaikan"]:checked')].map(x=>x.value);
  const materials=[...form.querySelectorAll('[name="Material_Terpakai"]:checked')].map(x=>x.value);
  const payload={
@@ -281,9 +289,9 @@ async function saveRitel(e){
  if(!payload.Nama_Pelaksana)missingFields.push('Nama Pelaksana');
  if(!payload.Status_Pekerjaan)missingFields.push('Status Pekerjaan');
  if(missingFields.length){
-  setNotice('Masih perlu dilengkapi: '+missingFields.join(', ')+'. NO WO boleh dikosongkan sementara.',true);return;
+  setSaveFeedback('Masih perlu dilengkapi: '+missingFields.join(', ')+'. NO WO boleh dikosongkan sementara.');return;
  }
- saveBtn.disabled=true;saveBtn.textContent='Menyimpan laporan & foto…';
+ saveBtn.disabled=true;saveBtn.textContent='Menyimpan…';setSaveFeedback('Sedang menyimpan data laporan dan mengunggah foto. Mohon jangan tutup halaman.','loading');
  try{
   const manifest={};
   for(const photoName of photoNames){
@@ -320,10 +328,10 @@ async function saveRitel(e){
   }
   await clearRitelDraft();
   document.getElementById('ritelDraftStatus').textContent='Laporan resmi tersimpan. Draft lokal dibersihkan.';
-  setNotice('Laporan PM Ritel berhasil disimpan. Membuka pratinjau PDF…');
+  setSaveFeedback('Laporan berhasil disimpan. Membuka pratinjau PDF…','success');
   window.location.href='pm-ritel-report.html?id='+encodeURIComponent(reportId);
  }catch(err){
-  setNotice('Gagal menyimpan PM Ritel: '+(err.message||err),true);
+  setSaveFeedback('Gagal menyimpan PM Ritel: '+(err.message||err));
   saveBtn.disabled=false;saveBtn.textContent='Simpan & Buat PDF PM Ritel';
  }
 }
