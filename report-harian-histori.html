@@ -56,6 +56,23 @@ const wk=XLSX.utils.aoa_to_sheet(A);
 wk['!cols']=[{wch:5},{wch:15},{wch:8},{wch:22},{wch:14},{wch:42},{wch:18},{wch:18},{wch:14},{wch:4}];
 wk['!merges']=['D1:F1','D2:F2','D3:F3','D4:F4','D5:F5','D6:F6','A9:B10','C9:C10','D9:D10','E9:E10','F9:G10','H9:I9','A11:B11','A12:B12','A13:B13','A14:H14','C15:C16','D15:D16','E15:E16','F15:F16','G15:I16','A15:B16','A17:B17','A18:B18','A19:B19','A20:H20','G22:I22','A23:B23','G23:I23','A27:B27','G27:I27','A28:B28','G28:I29'].map(r=>XLSX.utils.decode_range(r));
 wk['!rows']=[{hpt:22},{hpt:22},{hpt:22},{hpt:22},{hpt:22},{hpt:22},{hpt:22},{hpt:8},{hpt:30},{hpt:30},{hpt:24},{hpt:24},{hpt:24},{hpt:24},{hpt:30},{hpt:24},{hpt:24},{hpt:30},{hpt:30},{hpt:24},{hpt:14},{hpt:24},{hpt:24},{hpt:24},{hpt:24},{hpt:24},{hpt:24},{hpt:24},{hpt:10}];
+const edge={style:'thin',color:{rgb:'FF808080'}};
+const cellBorder={top:edge,bottom:edge,left:edge,right:edge};
+const normal={font:{name:'Calibri',sz:11,color:{rgb:'FF000000'}},alignment:{vertical:'center',wrapText:true},border:cellBorder};
+const blueHead={font:{name:'Calibri',sz:11,bold:true,color:{rgb:'FFFFFFFF'}},fill:{patternType:'solid',fgColor:{rgb:'FF2F75B5'}},alignment:{horizontal:'center',vertical:'center',wrapText:true},border:cellBorder};
+const sectionHead={font:{name:'Calibri',sz:11,bold:true,color:{rgb:'FF000000'}},fill:{patternType:'solid',fgColor:{rgb:'FFB4C6E7'}},alignment:{vertical:'center',wrapText:true},border:cellBorder};
+const totalHead={...sectionHead,fill:{patternType:'solid',fgColor:{rgb:'FFE2F0D9'}}};
+for(let rr=0;rr<29;rr++)for(let cc=0;cc<10;cc++){
+ const addr=XLSX.utils.encode_cell({r:rr,c:cc});
+ if(!wk[addr])wk[addr]={t:'s',v:''};
+ wk[addr].s=normal;
+}
+for(const rg of ['C9:I10','C15:I16']){const d=XLSX.utils.decode_range(rg);for(let rr=d.s.r;rr<=d.e.r;rr++)for(let cc=d.s.c;cc<=d.e.c;cc++)wk[XLSX.utils.encode_cell({r:rr,c:cc})].s=blueHead;}
+for(const rg of ['A11:I11','A17:I17']){const d=XLSX.utils.decode_range(rg);for(let rr=d.s.r;rr<=d.e.r;rr++)for(let cc=d.s.c;cc<=d.e.c;cc++)wk[XLSX.utils.encode_cell({r:rr,c:cc})].s=sectionHead;}
+for(const rg of ['A14:I14','A20:I20']){const d=XLSX.utils.decode_range(rg);for(let rr=d.s.r;rr<=d.e.r;rr++)for(let cc=d.s.c;cc<=d.e.c;cc++)wk[XLSX.utils.encode_cell({r:rr,c:cc})].s=totalHead;}
+for(const rg of ['D2:F2']){const d=XLSX.utils.decode_range(rg);for(let rr=d.s.r;rr<=d.e.r;rr++)for(let cc=d.s.c;cc<=d.e.c;cc++)wk[XLSX.utils.encode_cell({r:rr,c:cc})].s={...normal,font:{name:'Calibri',sz:11,bold:true},fill:{patternType:'solid',fgColor:{rgb:'FFFFFF00'}}};}
+for(const rg of ['A23:I23','A27:I28']){const d=XLSX.utils.decode_range(rg);for(let rr=d.s.r;rr<=d.e.r;rr++)for(let cc=d.s.c;cc<=d.e.c;cc++)wk[XLSX.utils.encode_cell({r:rr,c:cc})].s={...normal,alignment:{horizontal:'center',vertical:'center',wrapText:true},font:{name:'Calibri',sz:11,bold:rr>=26,color:{rgb:'FF000000'}}};}
+
 const out=XLSX.utils.book_new();XLSX.utils.book_append_sheet(out,ws,'Laporan SMT '+s);XLSX.utils.book_append_sheet(out,wk,'KPI');XLSX.writeFile(out,'SIPOP_Histori_Report_Harian_'+y+'_Semester_'+s+'.xlsx');
 }catch(err){console.error('Export Excel gagal:',err);alert('Export Excel gagal: '+(err&&err.message?err.message:'Kesalahan tidak diketahui')+'. Coba muat ulang halaman.');}
 }
