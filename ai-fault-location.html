@@ -213,22 +213,40 @@
   drawPins(pins);
  }
  function renderBidirectionalAnalysis(history,current){
-  const reverse=Number($('reverseDistance').value),hasReverse=$('reverseDistance').value.trim()!==''&&Number.isFinite(reverse)&&reverse>0;
+  const reverseRaw=$('reverseDistance').value.trim(),reverse=Number(reverseRaw),hasReverse=reverseRaw!==''&&Number.isFinite(reverse)&&reverse>0;
   const box=$('bidirectionalAnalysis');
   if(!hasReverse){box.style.display='none';box.innerHTML='';return;}
-  const sum=current+reverse,delta=sum-history,abs=Math.abs(delta),name=$('reverseStart').value.trim()||'JB/MH sisi seberang';
-  const lat=Number($('reverseLatitude').value),lng=Number($('reverseLongitude').value),hasCoord=$('reverseLatitude').value.trim()!==''&&$('reverseLongitude').value.trim()!==''&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
+  const sum=current+reverse,delta=sum-history,abs=Math.abs(delta),ratio=history>0?abs/history*100:null;
+  const name=$('reverseStart').value.trim()||'JB/MH sisi seberang';
+  const latRaw=$('reverseLatitude').value.trim(),lngRaw=$('reverseLongitude').value.trim(),lat=Number(latRaw),lng=Number(lngRaw);
+  const hasCoord=latRaw!==''&&lngRaw!==''&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180;
   const e1=$('reverseEvent1').value.trim(),e2=$('reverseEvent2').value.trim(),l1=$('reverseLoss1').value.trim(),l2=$('reverseLoss2').value.trim(),end=$('reverseEndType').value;
+  const forwardEvent=$('eventDistance').value.trim(),forwardType=$('eventType').value||'Belum ditentukan';
   const fmt=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:2});
-  const sameCore=$('coreNumber').value.trim()&&$('reverseCore').value.trim()?($('coreNumber').value.trim().toLowerCase()===$('reverseCore').value.trim().toLowerCase()):null;
-  const sameWave=$('wavelength').value&&$('reverseWavelength').value?$('wavelength').value===$('reverseWavelength').value:null;
-  let html='<h4>Analisis dua arah OTDR</h4><p><b>Arah GH/ODC:</b> '+fmt(current)+' m menuju jalur.</p><p><b>Arah balik dari '+esc(name)+':</b> '+fmt(reverse)+' m menuju GH/ODC.</p><p><b>Total dua arah:</b> '+fmt(sum)+' m · <b>History:</b> '+fmt(history)+' m.</p><p><b>Selisih terhadap history:</b> '+fmt(abs)+' m '+(delta>0?'lebih panjang':delta<0?'lebih pendek':'sesuai')+'.</p>';
-  html+='<p><b>Event ukur balik:</b> '+(e1?fmt(e1)+' m':'—')+(l1?' (loss '+fmt(l1)+' dB)':'')+'; '+(e2?fmt(e2)+' m':'—')+(l2?' (loss '+fmt(l2)+' dB)':'')+'; akhir trace '+esc(end)+'.</p>';
-  if(hasCoord)html+='<p><b>Titik awal ukur balik:</b> '+lat.toFixed(8)+', '+lng.toFixed(8)+' · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+lat+','+lng+'">Buka Google Maps</a></p>';
-  const checks=[];if(sameCore!==null)checks.push('Core '+(sameCore?'sama':'BERBEDA'));if(sameWave!==null)checks.push('Wavelength '+(sameWave?'sama':'BERBEDA'));
-  if(checks.length)html+='<p><b>Pemeriksaan konsistensi:</b> '+checks.join(' · ')+'.</p>';
-  html+='<div class="analysis-warning"><b>Interpretasi:</b> Jarak event akhir dari sisi '+esc(name)+' menunjukkan indikasi gangguan/ujung trace sekitar '+fmt(reverse)+' m dari titik ukur, bila event tersebut memang titik putus dan core/rute pengukuran cocok. Namun hasil dua arah berjumlah '+fmt(sum)+' m, berbeda '+fmt(abs)+' m dari history. Perbedaan ini perlu ditelusuri sebagai kemungkinan perubahan rute, slack, manuver, perbedaan core/port, IOR, atau kondisi pengukuran. Jangan memindahkan jarak optik langsung ke koordinat peta.</div>';
-  html+='<p><b>Langkah pemeriksaan:</b></p><ul><li>Pastikan core, port/JOSS, arah ukur, wavelength, IOR, dan pulse width kedua pengukuran sama/tercatat.</li><li>Telusuri jalur dari '+esc(name)+' pada kisaran '+fmt(reverse)+' m sebagai area pencarian awal, bukan titik koordinat final.</li><li>Lakukan OTDR silang dari sisi GH/ODC dan cocokkan event sebelum menetapkan titik gangguan.</li></ul>';
+  const coreA=$('coreNumber').value.trim(),coreB=$('reverseCore').value.trim();
+  const waveA=$('wavelength').value,waveB=$('reverseWavelength').value;
+  const sameCore=coreA&&coreB?coreA.toLowerCase()===coreB.toLowerCase():null;
+  const sameWave=waveA&&waveB?waveA===waveB:null;
+  const blockers=[];
+  if(sameCore===false)blockers.push('Nomor core berbeda');
+  if(sameWave===false)blockers.push('Wavelength berbeda');
+  if(!coreA||!coreB)blockers.push('Kesamaan core belum dapat dipastikan');
+  if(!waveA||!waveB)blockers.push('Kesamaan wavelength belum dapat dipastikan');
+  if(end==='Belum teridentifikasi')blockers.push('Event akhir trace belum teridentifikasi');
+  const fmtCheck=(value,label)=>value===null?'Belum diperiksa':value?'Sesuai':'BERBEDA';
+  const status=blockers.some(x=>x.includes('berbeda')||x.includes('BERBEDA'))?'JANGAN GABUNGKAN HASIL':'PERLU VERIFIKASI TEKNIS';
+  let html='<h4>Validasi pengukuran OTDR dua arah</h4>';
+  html+='<div class="analysis-warning"><b>'+status+'</b><br>Penjumlahan hanya layak dibandingkan dengan panjang history jika kedua pengukuran mencakup span yang sama dan referensi teknisnya cocok. Hasil ini belum menentukan koordinat titik putus.</div>';
+  html+='<p><b>Ukur dari GH/ODC:</b> '+fmt(current)+' m · arah: '+esc($("measurementDirection").value)+'.</p>';
+  html+='<p><b>Ukur balik dari '+esc(name)+':</b> '+fmt(reverse)+' m.</p>';
+  html+='<p><b>Jumlah indikatif:</b> '+fmt(sum)+' m · <b>panjang history:</b> '+fmt(history)+' m · <b>selisih:</b> '+fmt(abs)+' m ('+fmt(ratio)+'%).</p>';
+  html+='<p><b>Core:</b> '+(coreA?esc(coreA):'—')+' / '+(coreB?esc(coreB):'—')+' · '+fmtCheck(sameCore,'core')+'. <b>Wavelength:</b> '+(waveA||'—')+' / '+(waveB||'—')+' · '+fmtCheck(sameWave,'wavelength')+'.</p>';
+  html+='<p><b>Event ukur utama:</b> '+(forwardEvent?fmt(forwardEvent)+' m':'belum diisi')+' · '+esc(forwardType)+'.</p>';
+  html+='<p><b>Event ukur balik:</b> '+(e1?fmt(e1)+' m':'—')+(l1?' (loss '+fmt(l1)+' dB)':'')+'; '+(e2?fmt(e2)+' m':'—')+(l2?' (loss '+fmt(l2)+' dB)':'')+'; kondisi akhir: '+esc(end)+'.</p>';
+  if(hasCoord)html+='<p><b>Koordinat titik awal ukur balik:</b> '+lat.toFixed(8)+', '+lng.toFixed(8)+' · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q='+lat+','+lng+'">Buka Google Maps</a></p>';
+  if(blockers.length)html+='<div class="analysis-warning"><b>Yang harus dilengkapi/diperiksa:</b><ul>'+blockers.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
+  html+='<div class="analysis-ok"><b>Aturan pemetaan:</b> '+(hasCoord?'Koordinat di atas hanya menandai titik awal pengukuran balik.':'Koordinat titik awal ukur balik belum tersedia.')+' Jarak OTDR '+fmt(reverse)+' m tidak diproyeksikan menjadi garis lurus atau pin peta. Titik gangguan hanya boleh dipetakan setelah urutan segmen kabel, panjang tiap segmen, dan status verifikasinya cocok.</div>';
+  html+='<p><b>Urutan tindak lanjut:</b></p><ul><li>Samakan core, port/JOSS, wavelength, IOR, pulse width, dan launch/receive condition.</li><li>Pastikan kedua hasil ukur berada pada span dan arah referensi yang benar.</li><li>Telusuri objek JB/MH pada jalur as-built yang sudah diverifikasi; cocokkan akumulasi panjang segmen, bukan jarak garis lurus.</li><li>Konfirmasi event di lapangan sebelum menetapkan titik gangguan.</li></ul>';
   box.innerHTML=html;box.style.display='block';
  }
  form.addEventListener('submit',function(event){
@@ -244,7 +262,7 @@
   const core=$('coreNumber').value.trim()||'Tidak dicantumkan';
   $('directionText').textContent='Arah ukur: '+$('measurementDirection').value+'. Event: '+(eventDistance?eventDistance+' m':'belum diisi')+' · '+eventType+'. Wavelength: '+wave+'. Core: '+core+'. Selisih ini adalah jarak optik, bukan jarak lurus di peta.';
   renderBidirectionalAnalysis(history,current);
-  empty.style.display='none';result.classList.add('show');$('mapResultStatus').textContent='Selisih '+delta.toLocaleString('id-ID')+' m berhasil dihitung. Koordinat titik putus belum dapat ditentukan sebelum urutan segmen dan jalur aktual diverifikasi.';if(sb&&master.length){loadHistory();}else{initMap();$('mapResultStatus').textContent='Peta menunggu sesi dan referensi koordinat SIPOP.';}setTimeout(()=>{if(map)map.invalidateSize();},180);
+  empty.style.display='none';result.classList.add('show');$('mapResultStatus').textContent='Analisis jarak selesai. Peta hanya menampilkan titik referensi dari Master Lokasi dan histori; bukan prediksi titik putus.';if(sb&&master.length){loadHistory();$('mapResultStatus').textContent='Peta menampilkan titik referensi jaringan/histori. Tidak ada pin titik putus yang dibuat dari jarak OTDR.';}else{initMap();$('mapResultStatus').textContent='Peta menunggu sesi dan referensi koordinat SIPOP.';}setTimeout(()=>{if(map)map.invalidateSize();},180);
  });
  form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';});
  $('loadHistoryBtn').addEventListener('click',loadHistory);
