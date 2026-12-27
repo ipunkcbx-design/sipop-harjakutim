@@ -131,7 +131,7 @@ async function restoreRitelDraft(){
  document.querySelectorAll('#ritelExecutorOptions input[type=checkbox]').forEach(cb=>cb.checked=chosen.includes(cb.value));
  syncRitelExecutors();
  if(vals.Ref_Jadwal){scheduleSelect.value=vals.Ref_Jadwal;}
- for(const [name,file] of Object.entries(draft.photos||{})){const input=form.querySelector('input[type=file][name="'+CSS.escape(name)+'"]');if(input&&typeof DataTransfer!=='undefined'){const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;}}
+ for(const [name,file] of Object.entries(draft.photos||{})){const input=form.querySelector('input[type=file][name="'+CSS.escape(name)+'"]');if(input&&typeof DataTransfer!=='undefined'){const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));}}
  document.getElementById('ritelDraftStatus').textContent='Draft dipulihkan • terakhir disimpan '+new Date(draft.updated_at).toLocaleString('id-ID')+'. Periksa kembali foto dan isian sebelum submit.';
 }
 async function clearRitelDraft(){
@@ -210,7 +210,19 @@ document.getElementById('getRitelLocation')?.addEventListener('click',()=>{
  b.disabled=true;b.textContent='Mengambil…';
  navigator.geolocation.getCurrentPosition(p=>{form.elements.Titik_Kordinat.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);b.disabled=false;b.textContent='Ambil GPS';},e=>{alert('Lokasi tidak berhasil diambil: '+e.message);b.disabled=false;b.textContent='Ambil GPS';},{enableHighAccuracy:true,timeout:12000});
 });
-document.querySelectorAll('#pmRitelForm input[type=file]').forEach((el,i)=>el.addEventListener('change',()=>{const hint=document.getElementById('photoHint'+i);if(hint)hint.textContent=el.files?.[0]?.name||'Belum memilih foto';}));
+document.querySelectorAll('#pmRitelForm input[type=file]').forEach((el,i)=>{
+ const hint=document.getElementById('photoHint'+i);
+ const preview=document.createElement('img');preview.id='photoPreview'+i;preview.alt='Pratinjau foto '+(el.name||'dokumentasi');preview.className='mt-2 hidden w-full max-w-xs max-h-56 rounded-xl border border-slate-200 object-contain bg-slate-50';
+ if(hint)hint.after(preview);
+ el.addEventListener('change',()=>{
+  const file=el.files?.[0];
+  if(hint)hint.textContent=file?file.name:'Belum memilih foto';
+  if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+  if(file){const url=URL.createObjectURL(file);preview.src=url;preview.dataset.objectUrl=url;preview.classList.remove('hidden');}
+  else{preview.removeAttribute('src');preview.classList.add('hidden');}
+  scheduleRitelDraftSave();
+ });
+});
 function value(name){const el=form.elements.namedItem(name);return el?.value?.trim()||null;}
 function numberValue(name){const v=value(name);return v===null?null:Number(v);}
 async function saveRitel(e){
