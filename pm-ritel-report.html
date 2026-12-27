@@ -74,7 +74,23 @@ document.getElementById('exportPdfBtn').addEventListener('click',async()=>{
   clone.querySelectorAll('.photo').forEach(el=>{el.style.breakInside='avoid';el.style.pageBreakInside='avoid';});
   clone.querySelectorAll('.photo img').forEach(el=>{el.style.display='block';el.style.width='100%';el.style.height='auto';el.style.maxHeight='none';el.style.maxWidth='100%';el.style.objectFit='unset';el.style.objectPosition='center';});
   host.id='pmRitelPdfHost';host.appendChild(clone);document.body.appendChild(host);
-  await Promise.all([...clone.querySelectorAll('img')].map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,7000)})));
+  await Promise.all([...clone.querySelectorAll('img')].map(async img=>{
+   const original=img.currentSrc||img.src;
+   try{
+    const response=await fetch(original,{mode:'cors',cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const blob=await response.blob();
+    const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
+    img.src=dataUrl;
+   }catch(fetchError){console.warn('Foto tidak dapat dipreload:',img.alt,fetchError);}
+   if(img.complete&&img.naturalWidth>0)return;
+   await new Promise(resolve=>{const done=()=>resolve();img.addEventListener('load',done,{once:true});img.addEventListener('error',done,{once:true});setTimeout(done,12000);});
+   if(!img.naturalWidth){img.dataset.pdfImageError='1';}
+  }));
+  clone.querySelectorAll('img[data-pdf-image-error="1"]').forEach(img=>{
+   const card=img.closest('.photo');
+   if(card){img.remove();const msg=document.createElement('div');msg.style.cssText='padding:28px 8px;text-align:center;color:#b45309;background:#fff7ed';msg.textContent='Foto gagal dimuat saat export';card.insertBefore(msg,card.firstChild);}
+  });
   const textOf=(selector)=>root.querySelector(selector)?.textContent?.trim()||'';
   const slug=v=>String(v||'').normalize('NFKC').replace(/[\\/:*?"<>|]+/g,' ').trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toUpperCase();
   const code=slug(root.querySelector('.cover-meta .meta-item:nth-child(3)')?.textContent?.replace(/KODE FAT/i,'').trim())||'TANPA-KODE-FAT';
@@ -82,7 +98,7 @@ document.getElementById('exportPdfBtn').addEventListener('click',async()=>{
   const dateMatch=dateText.match(/(\\d{1,2})\\s+([A-Za-z]+)\\s+(\\d{4})/);
   const date=dateMatch?dateMatch[3]+'-'+dateMatch[2].toUpperCase()+'-'+dateMatch[1].padStart(2,'0'):new Date().toISOString().slice(0,10);
   const filename='PM_RITEL_'+code+'_'+date+'.pdf';
-  await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:[]}}).from(clone).save();
+  await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:['css','legacy'],avoid:'.photo'}}).from(clone).save();
   status.textContent='PDF berhasil diunduh.';
  }catch(err){status.textContent='Export PDF gagal: '+(err?.message||String(err));status.style.color='#b42318';}
  finally{if(host)host.remove();btn.disabled=false;btn.textContent='Unduh PDF';}
