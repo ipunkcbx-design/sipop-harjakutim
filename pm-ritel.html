@@ -10,7 +10,7 @@
 <header class="bg-slate-950 text-white"><div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between gap-3"><div class="flex items-center gap-3"><img src="assets/sipop-logo.svg" alt="SIPOP" class="w-10 h-10 object-contain"><div><div class="text-[10px] tracking-[.2em] text-sky-300 font-bold">SIPOP • PM OSP</div><h1 class="text-lg font-extrabold">Input PM Ritel</h1><p class="text-xs text-slate-300">Form pemeriksaan jaringan User–FAT–FDT–OLT</p></div></div><a href="index.html" class="rounded-xl bg-white/10 px-4 py-2 text-sm font-bold whitespace-nowrap">← Menu SIPOP</a></div></header>
 <main class="max-w-4xl mx-auto px-4 py-6 space-y-4">
     <div><h2 class="text-2xl font-extrabold">Form Pemeriksaan PM Ritel</h2><p class="text-sm muted mt-1">Pemeriksaan jaringan akses User–FAT–FDT–OLT. Susunan kolom mengikuti Form AppSheet PM Ritel.</p></div>
-    <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"><b>Mode persiapan form.</b> Tampilan dan pilihan sudah disusun mengikuti AppSheet. Penyimpanan ke database belum diaktifkan karena tabel tujuan dan aturan relasi jadwal perlu diverifikasi terlebih dahulu. Data tidak akan dikirim atau disimpan secara keliru.</div>
+    <div id="connectionNotice" class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">Menghubungkan akun dan memuat jadwal PM Ritel…</div>
     <form id="pmRitelForm" class="space-y-5" autocomplete="off">
      <section class="card p-5 space-y-4">
       <div><h3 class="font-extrabold text-lg">01 · Identitas pekerjaan</h3><p class="text-xs muted">Identitas WO, site, pelaksana, dan jadwal.</p></div>
@@ -22,7 +22,7 @@
        <label class="text-sm font-semibold sm:col-span-2">Titik_Kordinat<div class="flex gap-2 mt-1"><input name="Titik_Kordinat" class="min-w-0 flex-1 rounded-xl border border-slate-300 p-3" placeholder="Latitude, longitude"><button type="button" id="getRitelLocation" class="shrink-0 rounded-xl border border-slate-300 px-3 text-xs font-bold">Ambil GPS</button></div></label>
        <label class="text-sm font-semibold">Nama_Pelaksana<input name="Nama_Pelaksana" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nama teknisi"></label>
        <label class="text-sm font-semibold">Nama_Project<input name="Nama_Project" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nama project"></label>
-       <label class="text-sm font-semibold sm:col-span-2">Ref_Jadwal<input name="Ref_Jadwal" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Referensi jadwal PM Ritel"></label>
+       <label class="text-sm font-semibold sm:col-span-2">Ref_Jadwal<select name="Ref_Jadwal" id="ritelSchedule" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Tanpa referensi jadwal (laporan langsung)</option></select></label>
       </div>
      </section>
      <section class="card p-5 space-y-4">
@@ -67,12 +67,128 @@
       <label class="block text-sm font-semibold">Status_Pekerjaan<select name="Status_Pekerjaan" class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Pilih status pekerjaan</option><option>Completed</option><option>Perlu Tindak Lanjut</option></select></label>
       <label class="block text-sm font-semibold">Tanda_Tangan<input name="Tanda_Tangan" type="text" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Kolom tanda tangan akan dihubungkan pada tahap integrasi"></label>
      </section>
-     <div class="card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"><p class="text-xs muted">Form ini belum mengirim data ke Supabase. Tombol simpan akan diaktifkan setelah validasi tabel, storage foto, dan relasi Ref_Jadwal.</p><button type="button" disabled class="rounded-xl bg-slate-300 px-5 py-3 text-sm font-extrabold text-slate-600 cursor-not-allowed">Simpan PM Ritel · menunggu integrasi</button></div>
+     <div class="card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"><p class="text-xs muted">Laporan tersimpan ke SIPOP. Foto disimpan privat dan ditautkan ke laporan PDF.</p><button id="saveRitelBtn" type="submit" class="rounded-xl bg-indigo-700 px-5 py-3 text-sm font-extrabold text-white">Simpan & Buat PDF PM Ritel</button></div>
     </form>
 </main>
 <script>
-const gpsButton=document.getElementById('getRitelLocation');
-if(gpsButton)gpsButton.addEventListener('click',()=>{if(!navigator.geolocation){alert('GPS tidak didukung perangkat ini.');return}gpsButton.disabled=true;gpsButton.textContent='Mengambil…';navigator.geolocation.getCurrentPosition(pos=>{document.querySelector('[name="Titik_Kordinat"]').value=pos.coords.latitude.toFixed(6)+', '+pos.coords.longitude.toFixed(6);gpsButton.disabled=false;gpsButton.textContent='Ambil GPS'},err=>{alert('Lokasi tidak berhasil diambil: '+err.message);gpsButton.disabled=false;gpsButton.textContent='Ambil GPS'},{enableHighAccuracy:true,timeout:12000})});
-document.querySelectorAll('#pmRitelForm input[type="file"]').forEach((el,i)=>el.addEventListener('change',()=>{const hint=document.getElementById('photoHint'+i);if(hint)hint.textContent=el.files&&el.files[0]?el.files[0].name:'Belum memilih foto'}));
+const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const form=document.getElementById('pmRitelForm');
+const notice=document.getElementById('connectionNotice');
+const saveBtn=document.getElementById('saveRitelBtn');
+const scheduleSelect=document.getElementById('ritelSchedule');
+let currentUser=null,currentRole='',scheduleRows=[];
+const photoNames=['Foto Ukur OPM Input Before','Foto Ukur OPM Output Before','Foto Ukur OPM Input After','Foto Ukur OPM Output After','Foto_Tampak_Jauh','Foto_Tampak_Dekat','Foto Spare DW User Before','Foto Spare DW User After','Foto_Lubang_spare_Box'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function setNotice(message,bad=false){notice.className='rounded-xl border p-4 text-sm '+(bad?'border-rose-200 bg-rose-50 text-rose-800':'border-sky-200 bg-sky-50 text-sky-900');notice.textContent=message;}
+async function initRitel(){
+ const {data:{session},error}=await sb.auth.getSession();
+ if(error||!session){setNotice('Sesi login tidak ditemukan. Login melalui halaman utama SIPOP lalu buka kembali PM Ritel.',true);saveBtn.disabled=true;return;}
+ currentUser=session.user;const email=(currentUser.email||'').toLowerCase();
+ const {data:access,error:ae}=await sb.from('sipop_user_access').select('display_name,role,is_active').eq('email',email).eq('is_active',true).maybeSingle();
+ if(ae||!access||!['admin','technician'].includes(String(access.role||'').toLowerCase())){setNotice('Akses PM Ritel hanya untuk Admin atau Teknisi aktif.',true);saveBtn.disabled=true;return;}
+ currentRole=String(access.role).toLowerCase();
+ const name=access.display_name||email;
+ form.elements.Nama_Pelaksana.value=name;
+ setNotice('Terhubung sebagai '+name+' • '+currentRole.toUpperCase()+'. Memuat jadwal yang dapat dikerjakan…');
+ await loadRitelSchedules(email);
+ setNotice('Siap digunakan. Laporan akan tersimpan atas nama '+name+'.');
+}
+async function loadRitelSchedules(email){
+ let q=sb.from('pm_ritel_schedule').select('id,no_wo,nama_project,id_site,nama_lokasi,area,tanggal_plan,pelaksana,status').in('status',['PLANNED','ASSIGNED','IN_PROGRESS']).order('tanggal_plan',{ascending:true}).limit(300);
+ if(currentRole==='technician')q=q.eq('pelaksana_email',email);
+ const {data,error}=await q;
+ if(error){setNotice('Jadwal tidak dapat dimuat: '+error.message,true);return;}
+ scheduleRows=data||[];
+ scheduleSelect.innerHTML='<option value="">Tanpa referensi jadwal (laporan langsung)</option>'+scheduleRows.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.no_wo)+' • '+esc(s.nama_project)+' • '+esc(s.id_site)+' • '+esc(s.tanggal_plan)+'</option>').join('');
+}
+scheduleSelect.addEventListener('change',()=>{
+ const s=scheduleRows.find(x=>x.id===scheduleSelect.value);if(!s)return;
+ form.elements.NO_WO.value=s.no_wo||'';
+ form.elements.ID_Site.value=s.id_site||'';
+ form.elements.Nama_Project.value=s.nama_project||'';
+ if(s.pelaksana)form.elements.Nama_Pelaksana.value=s.pelaksana;
+ if(s.tanggal_plan&&!form.elements.Tanggal_Perbaikan.value)form.elements.Tanggal_Perbaikan.value=s.tanggal_plan;
+ form.elements.Ref_Jadwal.dataset.scheduleId=s.id;
+});
+document.getElementById('getRitelLocation')?.addEventListener('click',()=>{
+ const b=document.getElementById('getRitelLocation');
+ if(!navigator.geolocation){alert('GPS tidak didukung perangkat ini.');return;}
+ b.disabled=true;b.textContent='Mengambil…';
+ navigator.geolocation.getCurrentPosition(p=>{form.elements.Titik_Kordinat.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);b.disabled=false;b.textContent='Ambil GPS';},e=>{alert('Lokasi tidak berhasil diambil: '+e.message);b.disabled=false;b.textContent='Ambil GPS';},{enableHighAccuracy:true,timeout:12000});
+});
+document.querySelectorAll('#pmRitelForm input[type=file]').forEach((el,i)=>el.addEventListener('change',()=>{const hint=document.getElementById('photoHint'+i);if(hint)hint.textContent=el.files?.[0]?.name||'Belum memilih foto';}));
+function value(name){const el=form.elements.namedItem(name);return el?.value?.trim()||null;}
+function numberValue(name){const v=value(name);return v===null?null:Number(v);}
+async function saveRitel(e){
+ e.preventDefault();
+ if(!currentUser){setNotice('Sesi login tidak aktif. Silakan login ulang.',true);return;}
+ if(!form.reportValidity())return;
+ const email=(currentUser.email||'').toLowerCase(),reportId=crypto.randomUUID();
+ const selectedSchedule=scheduleRows.find(s=>s.id===scheduleSelect.value)||null;
+ if(selectedSchedule&&currentRole==='technician'&&String(selectedSchedule.pelaksana||'').toLowerCase()!==String(form.elements.Nama_Pelaksana.value).toLowerCase()){
+   setNotice('Nama pelaksana tidak sesuai dengan jadwal yang dipilih.',true);return;
+ }
+ const actions=[...form.querySelectorAll('[name="Tindakan_Perbaikan"]:checked')].map(x=>x.value);
+ const materials=[...form.querySelectorAll('[name="Material_Terpakai"]:checked')].map(x=>x.value);
+ const payload={
+  NO_WO:value('NO_WO'),Tanggal_Perbaikan:value('Tanggal_Perbaikan'),Waktu_Validasi:value('Waktu_Validasi'),ID_Site:value('ID_Site'),
+  Titik_Kordinat:value('Titik_Kordinat'),Nama_Pelaksana:value('Nama_Pelaksana'),Nama_Project:value('Nama_Project'),
+  Ref_Jadwal:scheduleSelect.value||null,Before_Input_Power_dBm:numberValue('Before_Input_Power_dBm'),
+  Before_Output_Power_dBm:numberValue('Before_Output_Power_dBm'),Type_Prisma:value('Type_Prisma'),Kondisi_Awal:value('Kondisi_Awal'),
+  Analisa_Kerusakan:value('Analisa_Kerusakan'),Tindakan_Perbaikan:actions,Material_Terpakai:materials,
+  After_Input_Power_dBm:numberValue('After_Input_Power_dBm'),After_Output_Power_dBm:numberValue('After_Output_Power_dBm'),
+  Status_Port:value('Status_Port'),Jumlah_Port_Idle:numberValue('Jumlah_Port_Idle'),Temuan:value('Temuan'),
+  Rekomendasi:value('Rekomendasi'),Resume_Pekerjaan:value('Resume_Pekerjaan'),Status_Pekerjaan:value('Status_Pekerjaan'),
+  Tanda_Tangan:value('Tanda_Tangan')
+ };
+ if(!payload.NO_WO||!payload.Tanggal_Perbaikan||!payload.ID_Site||!payload.Nama_Pelaksana||!payload.Status_Pekerjaan){
+  setNotice('Lengkapi NO WO, tanggal perbaikan, ID Site, nama pelaksana, dan status pekerjaan.',true);return;
+ }
+ saveBtn.disabled=true;saveBtn.textContent='Menyimpan laporan & foto…';
+ try{
+  const manifest={};
+  for(const photoName of photoNames){
+   const input=form.querySelector('input[type=file][name="'+CSS.escape(photoName)+'"]'),file=input?.files?.[0];
+   if(!file)continue;
+   if(!file.type.startsWith('image/'))throw new Error('File '+photoName+' bukan gambar.');
+   if(file.size>10*1024*1024)throw new Error('Foto '+photoName+' melebihi batas 10 MB.');
+   const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+   const path=email+'/'+reportId+'/'+photoNames.indexOf(photoName)+'-'+crypto.randomUUID()+'.'+ext;
+   const {error:upError}=await sb.storage.from('pm-osp-ritel-photos').upload(path,file,{contentType:file.type,upsert:false});
+   if(upError)throw new Error('Gagal upload '+photoName+': '+upError.message);
+   manifest[photoName]={path,name:file.name,mime_type:file.type,size:file.size};
+  }
+  const record={
+   id:reportId,schedule_id:scheduleSelect.value||null,no_wo:payload.NO_WO,tanggal_perbaikan:payload.Tanggal_Perbaikan,
+   waktu_validasi:payload.Waktu_Validasi?new Date(payload.Waktu_Validasi).toISOString():null,id_site:payload.ID_Site,
+   titik_kordinat:payload.Titik_Kordinat,nama_pelaksana:payload.Nama_Pelaksana,nama_project:payload.Nama_Project,
+   ref_jadwal:payload.Ref_Jadwal,before_input_power_dbm:payload.Before_Input_Power_dBm,before_output_power_dbm:payload.Before_Output_Power_dBm,
+   type_prisma:payload.Type_Prisma,kondisi_awal:payload.Kondisi_Awal,analisa_kerusakan:payload.Analisa_Kerusakan,
+   tindakan_perbaikan:actions,material_terpakai:materials,after_input_power_dbm:payload.After_Input_Power_dBm,
+   after_output_power_dbm:payload.After_Output_Power_dBm,status_port:payload.Status_Port,jumlah_port_idle:payload.Jumlah_Port_Idle,
+   temuan:payload.Temuan,rekomendasi:payload.Rekomendasi,resume_pekerjaan:payload.Resume_Pekerjaan,
+   status_pekerjaan:payload.Status_Pekerjaan,tanda_tangan:payload.Tanda_Tangan,photo_manifest:manifest,raw_payload:payload,
+   created_by_email:email,updated_by_email:email
+  };
+  const {error:insertError}=await sb.from('trx_pm_ritel_reports').insert(record);
+  if(insertError)throw insertError;
+  if(scheduleSelect.value){
+   const nextStatus=payload.Status_Pekerjaan==='Completed'?'SUBMITTED':'IN_PROGRESS';
+   const update={status:nextStatus,catatan_teknisi:payload.Resume_Pekerjaan||payload.Temuan||null,updated_at:new Date().toISOString()};
+   if(nextStatus==='SUBMITTED')update.submitted_at=new Date().toISOString();
+   const {error:scheduleError}=await sb.from('pm_ritel_schedule').update(update).eq('id',scheduleSelect.value);
+   if(scheduleError)console.warn('Laporan tersimpan, tetapi status jadwal belum berubah:',scheduleError.message);
+  }
+  setNotice('Laporan PM Ritel berhasil disimpan. Membuka pratinjau PDF…');
+  window.location.href='pm-ritel-report.html?id='+encodeURIComponent(reportId);
+ }catch(err){
+  setNotice('Gagal menyimpan PM Ritel: '+(err.message||err),true);
+  saveBtn.disabled=false;saveBtn.textContent='Simpan & Buat PDF PM Ritel';
+ }
+}
+form.addEventListener('submit',saveRitel);
+initRitel();
 </script>
 </body></html>
