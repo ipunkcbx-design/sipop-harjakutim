@@ -56,8 +56,10 @@ function doPost(e) {
       // report marker across Drive (not just the current month folder).
       if (!existingFile) {
         const safeMarker = marker.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        // DriveApp query supports fullText, not the non-indexed description field.
+        // The marker is stored in the file description and is searchable via fullText.
         const matches = DriveApp.searchFiles(
-          "trashed = false and mimeType = 'application/pdf' and description contains '" + safeMarker + "'"
+          "trashed = false and mimeType = 'application/pdf' and fullText contains '" + safeMarker + "'"
         );
         if (matches.hasNext()) existingFile = matches.next();
       }
