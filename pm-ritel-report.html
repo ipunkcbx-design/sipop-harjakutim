@@ -56,7 +56,7 @@ document.getElementById('exportPdfBtn').addEventListener('click',async()=>{
   const failed=[...clone.querySelectorAll('img')].filter(img=>!img.naturalWidth);if(failed.length)throw new Error('Ada '+failed.length+' foto/logo gagal dimuat. Coba ulangi saat koneksi stabil.');
   const slug=v=>String(v||'').normalize('NFKC').replace(/[\\/:*?"<>|]+/g,' ').trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toUpperCase();
   const code=slug(document.querySelector('.cover-meta .meta-item:nth-child(3)')?.textContent.replace(/KODE FAT/i,'').trim())||'TANPA-KODE-FAT';
-  const filename='PM_RITEL_'+code+'_'+${JSON.stringify("DATEISO") }+'.pdf';
+  const filename='PM_RITEL_'+code+'_'+dateISO+'.pdf';
   await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:.96},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[338.67,190.5],orientation:'landscape',compress:true},pagebreak:{mode:[]}}).from(clone).save();
   status.textContent='PDF berhasil diunduh.';
  }catch(err){status.textContent='Export PDF gagal: '+(err?.message||String(err));status.style.color='#b42318';}
