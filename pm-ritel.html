@@ -11,6 +11,7 @@
 <main class="max-w-4xl mx-auto px-4 py-6 space-y-4">
     <div><h2 class="text-2xl font-extrabold">Form Pemeriksaan PM Ritel</h2><p class="text-sm muted mt-1">Pemeriksaan jaringan akses User–FAT–FDT–OLT. Susunan kolom mengikuti Form AppSheet PM Ritel.</p></div>
     <div id="connectionNotice" class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">Menghubungkan akun dan memuat jadwal PM Ritel…</div>
+    <div id="ritelDraftStatus" class="text-xs text-slate-600" aria-live="polite">Draft lokal siap setelah login.</div>
     <section id="ritelAdminSchedule" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 space-y-3">
  <div><h3 class="font-extrabold text-lg text-indigo-950">Penugasan jadwal PM Ritel</h3><p class="text-xs text-indigo-800">Khusus Admin. Jadwal yang dibuat akan muncul otomatis pada akun teknisi yang ditugaskan.</p></div>
  <form id="ritelScheduleForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -95,6 +96,51 @@ const saveBtn=document.getElementById('saveRitelBtn');
 const scheduleSelect=document.getElementById('ritelSchedule');
 let currentUser=null,currentRole='',scheduleRows=[],technicianRows=[];
 const photoNames=['Foto Ukur OPM Input Before','Foto Ukur OPM Output Before','Foto Ukur OPM Input After','Foto Ukur OPM Output After','Foto_Tampak_Jauh','Foto_Tampak_Dekat','Foto Spare DW User Before','Foto Spare DW User After','Foto_Lubang_spare_Box'];
+const RITEL_DRAFT_DB='sipop-ritel-drafts-v1';
+let ritelDraftTimer=null,ritelDraftReady=false;
+function ritelDraftKey(){return 'pm-ritel:'+String(currentUser?.email||'').toLowerCase();}
+function openRitelDraftDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(RITEL_DRAFT_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('drafts'))req.result.createObjectStore('drafts',{keyPath:'key'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+async function writeRitelDraft(){
+ if(!currentUser||!ritelDraftReady)return;
+ const status=document.getElementById('ritelDraftStatus');
+ try{
+  const values={};
+  for(const el of form.elements){if(!el.name||el.type==='file'||el.type==='button'||el.type==='submit')continue;
+   if(el.type==='checkbox'||el.type==='radio'){if(!values[el.name])values[el.name]=[];if(el.checked)values[el.name].push(el.value);}
+   else values[el.name]=el.value;
+  }
+  const photos={};
+  for(const name of photoNames){const file=form.querySelector('input[type=file][name="'+CSS.escape(name)+'"]')?.files?.[0];if(file)photos[name]=file;}
+  const db=await openRitelDraftDb();
+  await new Promise((resolve,reject)=>{const tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').put({key:ritelDraftKey(),updated_at:new Date().toISOString(),values,photos});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+  db.close();status.textContent='Draft tersimpan otomatis di perangkat • '+new Date().toLocaleTimeString('id-ID');
+ }catch(err){status.textContent='Draft belum tersimpan: '+(err?.message||String(err));}
+}
+function scheduleRitelDraftSave(){if(!ritelDraftReady)return;clearTimeout(ritelDraftTimer);document.getElementById('ritelDraftStatus').textContent='Menyimpan draft…';ritelDraftTimer=setTimeout(writeRitelDraft,500);}
+async function restoreRitelDraft(){
+ const db=await openRitelDraftDb();
+ const draft=await new Promise((resolve,reject)=>{const tx=db.transaction('drafts','readonly');const req=tx.objectStore('drafts').get(ritelDraftKey());req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});
+ db.close();
+ if(!draft)return;
+ const vals=draft.values||{};
+ for(const el of form.elements){if(!el.name||el.type==='file'||!(el.name in vals))continue;
+  if(el.type==='checkbox'||el.type==='radio')el.checked=Array.isArray(vals[el.name])&&vals[el.name].includes(el.value);
+  else if(el.name!=='Nama_Pelaksana')el.value=vals[el.name]??'';
+ }
+ const chosen=Array.isArray(vals.Nama_Pelaksana)?vals.Nama_Pelaksana:String(vals.Nama_Pelaksana||'').split(',').map(x=>x.trim()).filter(Boolean);
+ document.querySelectorAll('#ritelExecutorOptions input[type=checkbox]').forEach(cb=>cb.checked=chosen.includes(cb.value));
+ syncRitelExecutors();
+ if(vals.Ref_Jadwal){scheduleSelect.value=vals.Ref_Jadwal;}
+ for(const [name,file] of Object.entries(draft.photos||{})){const input=form.querySelector('input[type=file][name="'+CSS.escape(name)+'"]');if(input&&typeof DataTransfer!=='undefined'){const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;}}
+ document.getElementById('ritelDraftStatus').textContent='Draft dipulihkan • terakhir disimpan '+new Date(draft.updated_at).toLocaleString('id-ID')+'. Periksa kembali foto dan isian sebelum submit.';
+}
+async function clearRitelDraft(){
+ if(!currentUser)return;
+ const db=await openRitelDraftDb();
+ await new Promise((resolve,reject)=>{const tx=db.transaction('drafts','readwrite');tx.objectStore('drafts').delete(ritelDraftKey());tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+ db.close();ritelDraftReady=false;
+}
+
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setNotice(message,bad=false){notice.className='rounded-xl border p-4 text-sm '+(bad?'border-rose-200 bg-rose-50 text-rose-800':'border-sky-200 bg-sky-50 text-sky-900');notice.textContent=message;}
 async function initRitel(){
@@ -111,7 +157,9 @@ async function initRitel(){
  if(!technicianRows.some(t=>String(t.display_name||'').toLowerCase()===String(name).toLowerCase())){technicianRows.push({email,display_name:name});renderRitelExecutors();}
  selectRitelExecutor(name);
  await loadRitelSchedules(email);
- setNotice('Siap digunakan. Pilih satu atau lebih teknisi pelaksana sebelum menyimpan laporan.');
+ await restoreRitelDraft();
+ ritelDraftReady=true;
+ setNotice('Siap digunakan. Draft otomatis aktif dan dapat dipulihkan setelah halaman ditutup.');
  } catch(err) {
   setNotice('Gagal menyiapkan form PM Ritel: '+(err?.message||String(err)),true);
   saveBtn.disabled=true;
@@ -224,6 +272,8 @@ async function saveRitel(e){
    const {error:scheduleError}=await sb.from('pm_ritel_schedule').update(update).eq('id',scheduleSelect.value);
    if(scheduleError)console.warn('Laporan tersimpan, tetapi status jadwal belum berubah:',scheduleError.message);
   }
+  await clearRitelDraft();
+  document.getElementById('ritelDraftStatus').textContent='Laporan resmi tersimpan. Draft lokal dibersihkan.';
   setNotice('Laporan PM Ritel berhasil disimpan. Membuka pratinjau PDF…');
   window.location.href='pm-ritel-report.html?id='+encodeURIComponent(reportId);
  }catch(err){
@@ -231,6 +281,9 @@ async function saveRitel(e){
   saveBtn.disabled=false;saveBtn.textContent='Simpan & Buat PDF PM Ritel';
  }
 }
+form.addEventListener('input',scheduleRitelDraftSave);
+form.addEventListener('change',scheduleRitelDraftSave);
+window.addEventListener('pagehide',()=>{if(ritelDraftReady)writeRitelDraft();});
 form.addEventListener('submit',saveRitel);
 initRitel();
 </script>
