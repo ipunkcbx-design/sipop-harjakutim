@@ -48,6 +48,22 @@
       <div class="card-head"><h2>Input analisis gangguan</h2><p>Masukkan referensi lokasi dan data pengukuran terbaru.</p></div>
       <div class="card-body">
         <form id="faultForm">
+          <div class="field full" style="margin-bottom:14px">
+            <label for="simpleTroubleshooting">Resume gangguan / hasil ukur terbaru</label>
+            <textarea id="simpleTroubleshooting" rows="5" placeholder="Tempel laporan WhatsApp atau hasil OTDR di sini. Contoh: GH B145, OTDR dari GH 1730 meter, event 1730 m, ukur balik dari JB TJPJ20607 371.66 m."></textarea>
+            <div class="hint">Cukup tempel ringkasan pekerjaan. Sistem akan membantu membaca kode lokasi dan angka jarak yang tertulis.</div>
+          </div>
+          <div class="field full" style="margin-bottom:14px">
+            <label for="simpleHistory">Histori jalur / pekerjaan sebelumnya</label>
+            <textarea id="simpleHistory" rows="4" placeholder="Tempel histori jalur, daftar JB/MH, koordinat, panjang kabel, atau catatan relokasi."></textarea>
+          </div>
+          <div class="actions" style="margin:0 0 14px">
+            <button class="btn" type="button" id="simpleAnalyzeBtn">Analisa ringkas</button>
+            <button class="btn secondary" type="button" id="simpleSampleBtn">Muat contoh B145</button>
+          </div>
+          <details class="advanced-fields" style="margin-bottom:14px">
+            <summary>Pengaturan teknis lanjutan (opsional)</summary>
+            <div class="advanced-inner">
           <div class="fields">
             <div class="field full"><label for="sourceName">Titik awal pengukuran (GH/ODC)</label><input id="sourceName" list="ghOptions" required placeholder="Cari kode GH/ODC"><datalist id="ghOptions"></datalist><div class="hint">Pilih titik awal dari Master Lokasi SIPOP.</div></div>
             <div class="field"><label for="historyDistance">Panjang history (meter)</label><input id="historyDistance" type="number" min="1" step="1" required placeholder="1900"></div>
@@ -78,6 +94,8 @@
             </div></details></div>
           </div>
           <div class="actions"><button class="btn" type="submit">Hitung selisih pengukuran</button><button class="btn secondary" type="reset" id="resetBtn">Reset</button></div>
+            </div>
+          </details>
         </form>
       </div>
     </section>
@@ -249,6 +267,48 @@
   html+='<p><b>Urutan tindak lanjut:</b></p><ul><li>Samakan core, port/JOSS, wavelength, IOR, pulse width, dan launch/receive condition.</li><li>Pastikan kedua hasil ukur berada pada span dan arah referensi yang benar.</li><li>Telusuri objek JB/MH pada jalur as-built yang sudah diverifikasi; cocokkan akumulasi panjang segmen, bukan jarak garis lurus.</li><li>Konfirmasi event di lapangan sebelum menetapkan titik gangguan.</li></ul>';
   box.innerHTML=html;box.style.display='block';
  }
+ function parseSimpleDistance(text,patterns){
+  const lines=String(text||'').split(/\\r?\\n/);
+  for(const line of lines){
+   for(const pattern of patterns){
+    const m=line.match(pattern);
+    if(m){const raw=m[1].replace(/\\s/g,'').replace(/\\.(?=\\d{3}(?:\\D|$))/g,'').replace(',','.');const n=Number(raw);if(Number.isFinite(n)&&n>0)return n;}
+   }
+  }
+  return null;
+ }
+ function prepareSimpleInputs(){
+  const t=$('simpleTroubleshooting').value,h=$('simpleHistory').value,all=t+'\\n'+h;
+  const source=(all.match(/\\b(?:GH|ODC|POP)\\s*[-_:]?\\s*([A-Z0-9_-]{2,})/i)||[])[0];
+  if(source)$('sourceName').value=source.replace(/^.*?((?:GH|ODC|POP)\\s*[-_:]?\\s*)/i,'').trim()||source.trim();
+  const history=parseSimpleDistance(h,[/(?:history|panjang\\s+(?:jalur|kabel)|jarak\\s+history)[^\\d]{0,35}(\\d[\\d.,]*)\\s*(?:m|meter)?/i]);
+  const current=parseSimpleDistance(t,[/OTDR[^\\d]{0,35}(\\d[\\d.,]*)\\s*(?:m|meter)\\b/i,/hasil\\s+ukur[^\\d]{0,25}(\\d[\\d.,]*)\\s*(?:m|meter)\\b/i]);
+  const reverse=parseSimpleDistance(t,[/(?:ukur\\s+balik|dari\\s+(?:sisi\\s+)?JB[^\\n]{0,60}?arah\\s+GH)[^\\d]{0,35}(\\d[\\d.,]*)\\s*(?:m|meter)\\b/i]);
+  const event=parseSimpleDistance(t,[/event[^\\d]{0,20}(\\d[\\d.,]*)\\s*(?:m|meter)\\b/i]);
+  if(history)$('historyDistance').value=history;
+  if(current)$('otdrDistance').value=current;
+  if(reverse)$('reverseDistance').value=reverse;
+  if(event)$('eventDistance').value=event;
+  const coords=extractCoordinates(all);
+  if(coords.length){
+   $('referenceObjects').value=coords.map((p,i)=>'Referensi '+(i+1)+': '+p.latitude.toFixed(6)+', '+p.longitude.toFixed(6)).join('\\n');
+  }
+  if(!history||!current){
+   setStatus('Angka history atau OTDR belum terbaca otomatis. Buka Pengaturan teknis lanjutan untuk mengisi manual.',true);
+   document.querySelector('.advanced-fields').open=true;
+   if(!history)$('historyDistance').focus();else $('otdrDistance').focus();
+   return false;
+  }
+  if(source){const hit=master.find(x=>String(x.kode_site||'').toLowerCase()===source.toLowerCase());if(hit)$('sourceName').value=hit.kode_site;}
+  if(!reverse&&$('reverseDistance').value==='')$('reverseDistance').value='';
+  return true;
+ }
+ $('simpleAnalyzeBtn').addEventListener('click',()=>{if(prepareSimpleInputs())form.requestSubmit();});
+ $('simpleSampleBtn').addEventListener('click',()=>{
+  $('simpleTroubleshooting').value='INSIDEN NO. 26121106940\\nGH B145 (-6.125440, 106.798590)\\nOPM RX Loss\\nOTDR dari GH: 1730 meter\\nOTDR dari JB TJPJ20607 ke arah GH: 371.66 meter\\nEvent 1: 77 meter; Event 2: 297.74 meter';
+  $('simpleHistory').value='History jarak dari GH B145: 1900 meter\\nJB Temporer: -6.134354, 106.792941\\nJB Eksisting: -6.132061, 106.792805\\nJB New 1 TJPJ20967: -6.132331, 106.792670\\nJB New 2 TJPJ20968: -6.132883, 106.792712\\nJB TJPJ20607: -6.134371, 106.792794';
+  prepareSimpleInputs();showToast('Contoh B145 dimuat. Tekan Analisa ringkas.');
+ });
  form.addEventListener('submit',function(event){
   event.preventDefault();
   const history=Number($('historyDistance').value),current=Number($('otdrDistance').value);
@@ -264,7 +324,7 @@
   renderBidirectionalAnalysis(history,current);
   empty.style.display='none';result.classList.add('show');$('mapResultStatus').textContent='Analisis jarak selesai. Peta hanya menampilkan titik referensi dari Master Lokasi dan histori; bukan prediksi titik putus.';if(sb&&master.length){loadHistory();$('mapResultStatus').textContent='Peta menampilkan titik referensi jaringan/histori. Tidak ada pin titik putus yang dibuat dari jarak OTDR.';}else{initMap();$('mapResultStatus').textContent='Peta menunggu sesi dan referensi koordinat SIPOP.';}setTimeout(()=>{if(map)map.invalidateSize();},180);
  });
- form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';});
+ form.addEventListener('reset',function(){result.classList.remove('show');empty.style.display='grid';$('simpleTroubleshooting').value='';$('simpleHistory').value='';});
  $('loadHistoryBtn').addEventListener('click',loadHistory);
  $('sourceName').addEventListener('change',loadHistory);
  $('historyQuery').addEventListener('change',loadHistory);
