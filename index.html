@@ -7848,7 +7848,7 @@ function toggleMasterSiteMap(){
     function syncNow() {
       const icon = document.getElementById('syncIcon');
       if (supabaseConnectInFlight) {
-        showToast('Sinkronisasi sedang berjalan, mohon tunggu...');
+        // Sinkronisasi sedang berjalan; klik ulang tidak perlu notifikasi.
         return;
       }
       if (icon) icon.classList.add('animate-spin');
