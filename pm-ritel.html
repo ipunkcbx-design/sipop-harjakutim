@@ -11,7 +11,19 @@
 <main class="max-w-4xl mx-auto px-4 py-6 space-y-4">
     <div><h2 class="text-2xl font-extrabold">Form Pemeriksaan PM Ritel</h2><p class="text-sm muted mt-1">Pemeriksaan jaringan akses User–FAT–FDT–OLT. Susunan kolom mengikuti Form AppSheet PM Ritel.</p></div>
     <div id="connectionNotice" class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">Menghubungkan akun dan memuat jadwal PM Ritel…</div>
-    <form id="pmRitelForm" class="space-y-5" autocomplete="off">
+    <section id="ritelAdminSchedule" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 space-y-3">
+ <div><h3 class="font-extrabold text-lg text-indigo-950">Penugasan jadwal PM Ritel</h3><p class="text-xs text-indigo-800">Khusus Admin. Jadwal yang dibuat akan muncul otomatis pada akun teknisi yang ditugaskan.</p></div>
+ <form id="ritelScheduleForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+  <label class="text-sm font-semibold">Nomor WO *<input id="rsWo" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
+  <label class="text-sm font-semibold">Nama project *<input id="rsProject" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
+  <label class="text-sm font-semibold">ID Site *<input id="rsSite" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
+  <label class="text-sm font-semibold">Nama lokasi<input id="rsLocation" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
+  <label class="text-sm font-semibold">Area<input id="rsArea" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
+  <label class="text-sm font-semibold">Tanggal plan *<input id="rsDate" type="date" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
+  <label class="text-sm font-semibold sm:col-span-2">Teknisi pelaksana *<select id="rsTech" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"><option value="">Memuat teknisi…</option></select></label>
+  <div class="sm:col-span-2 flex justify-end"><button id="rsSave" class="rounded-xl bg-indigo-700 px-5 py-3 text-sm font-bold text-white">Simpan penugasan</button></div>
+ </form><div id="rsNotice" class="text-xs text-slate-600"></div>
+</section>\n    <form id="pmRitelForm" class="space-y-5" autocomplete="off">
      <section class="card p-5 space-y-4">
       <div><h3 class="font-extrabold text-lg">01 · Identitas pekerjaan</h3><p class="text-xs muted">Identitas WO, site, pelaksana, dan jadwal.</p></div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -78,7 +90,7 @@ const form=document.getElementById('pmRitelForm');
 const notice=document.getElementById('connectionNotice');
 const saveBtn=document.getElementById('saveRitelBtn');
 const scheduleSelect=document.getElementById('ritelSchedule');
-let currentUser=null,currentRole='',scheduleRows=[];
+let currentUser=null,currentRole='',scheduleRows=[];\nlet technicianRows=[];
 const photoNames=['Foto Ukur OPM Input Before','Foto Ukur OPM Output Before','Foto Ukur OPM Input After','Foto Ukur OPM Output After','Foto_Tampak_Jauh','Foto_Tampak_Dekat','Foto Spare DW User Before','Foto Spare DW User After','Foto_Lubang_spare_Box'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setNotice(message,bad=false){notice.className='rounded-xl border p-4 text-sm '+(bad?'border-rose-200 bg-rose-50 text-rose-800':'border-sky-200 bg-sky-50 text-sky-900');notice.textContent=message;}
@@ -95,7 +107,24 @@ async function initRitel(){
  await loadRitelSchedules(email);
  setNotice('Siap digunakan. Laporan akan tersimpan atas nama '+name+'.');
 }
-async function loadRitelSchedules(email){
+
+async function loadRitelTechnicians(){
+ const {data,error}=await sb.from('sipop_user_access').select('email,display_name').eq('role','technician').eq('is_active',true).order('display_name');
+ if(error){document.getElementById('rsNotice').textContent='Gagal memuat teknisi: '+error.message;return;}
+ technicianRows=data||[];
+ document.getElementById('rsTech').innerHTML='<option value="">Pilih teknisi</option>'+technicianRows.map(t=>'<option value="'+esc(t.email)+'">'+esc(t.display_name||t.email)+'</option>').join('');
+}
+document.getElementById('ritelScheduleForm').addEventListener('submit',async e=>{
+ e.preventDefault();const tech=technicianRows.find(t=>t.email===document.getElementById('rsTech').value);if(!tech)return;
+ const b=document.getElementById('rsSave');b.disabled=true;b.textContent='Menyimpan…';
+ const payload={no_wo:document.getElementById('rsWo').value.trim().toUpperCase(),nama_project:document.getElementById('rsProject').value.trim(),id_site:document.getElementById('rsSite').value.trim(),nama_lokasi:document.getElementById('rsLocation').value.trim()||null,area:document.getElementById('rsArea').value.trim()||null,tanggal_plan:document.getElementById('rsDate').value,pelaksana:tech.display_name||tech.email,pelaksana_email:tech.email};
+ const {error}=await sb.from('pm_ritel_schedule').insert(payload);
+ b.disabled=false;b.textContent='Simpan penugasan';
+ if(error){document.getElementById('rsNotice').textContent='Gagal menyimpan jadwal: '+error.message;return;}
+ document.getElementById('ritelScheduleForm').reset();document.getElementById('rsNotice').textContent='Jadwal berhasil ditugaskan.';
+ await loadRitelSchedules((currentUser.email||'').toLowerCase());
+});
+\nasync function loadRitelSchedules(email){
  let q=sb.from('pm_ritel_schedule').select('id,no_wo,nama_project,id_site,nama_lokasi,area,tanggal_plan,pelaksana,status').in('status',['PLANNED','ASSIGNED','IN_PROGRESS']).order('tanggal_plan',{ascending:true}).limit(300);
  if(currentRole==='technician')q=q.eq('pelaksana_email',email);
  const {data,error}=await q;
