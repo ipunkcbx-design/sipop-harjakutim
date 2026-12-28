@@ -72,64 +72,61 @@
       const notice = document.createElement('div');
       notice.id = NOTICE_ID;
       notice.setAttribute('role', 'note');
-      notice.innerHTML = '<span aria-hidden="true">⚠</span><div><strong>TAHAP PERSIAPAN — BELUM ADA SENSOR FISIK TERPASANG</strong>Seluruh angka tegangan, arus, suhu, status perangkat, dan indikator online pada workspace 3D saat ini adalah data demo/simulasi. Belum ada telemetri aktual dari POP Kemayoran. Data demo tidak boleh digunaka      <div class="sph-readiness" aria-label="Ringkasan kesiapan perangkat">
-        <div class="sph-ready"><strong>0</strong><span>Perangkat terpasang</span></div>
-        <div class="sph-ready"><strong>8</strong><span>Kategori direncanakan</span></div>
-        <div class="sph-ready"><strong>0</strong><span>Sumber LIVE</span></div>
-        <div class="sph-ready"><strong>0</strong><span>Alarm operasional</span></div>
+      notice.innerHTML = '<span aria-hidden="true">⚠</span><div><strong>TAHAP PERSIAPAN — BELUM ADA SENSOR FISIK TERPASANG</strong>Seluruh angka tegangan, arus, suhu, status perangkat, dan indikator online pada workspace 3D saat ini adalah data demo/simulasi. Belum ada telemetri aktual dari POP Kemayoran. Data demo tidak boleh digunakan untuk alarm, keputusan operasional, atau histori gangguan.</div>';
+      workspace.insertAdjacentElement('beforebegin', notice);
+    }
+    const section = document.createElement('section');
+    section.id = PANEL_ID;
+    section.setAttribute('aria-label', 'Smart POP Hybrid Pilot Kemayoran');
+    section.innerHTML = `
+      <div class="sph-head">
+        <div>
+          <div class="sph-title">Integrasi Smart POP — POP_1TJP006 KEMAYORAN GI SHELTER PLN</div>
+          <div class="sph-sub"><strong>POP_1TJP006</strong> • Pilot Kemayoran • tahap persiapan: belum ada sensor fisik terpasang; seluruh telemetri yang tampil masih simulasi.</div>
+        </div>
+        <span class="sph-mode">● TAHAP PERSIAPAN • 0 SENSOR AKTUAL</span>
+      </div>
+      <div class="sph-readiness" aria-label="Ringkasan kesiapan perangkat">
+        <div class="sph-ready"><strong>0</strong><span>Perangkat terpasang</span></div><div class="sph-ready"><strong>8</strong><span>Kategori direncanakan</span></div><div class="sph-ready"><strong>0</strong><span>Sumber LIVE</span></div><div class="sph-ready"><strong>0</strong><span>Alarm operasional</span></div>
       </div>
       <div class="sph-section-label">Rencana perangkat monitoring</div>
       <div class="sph-grid">
+        <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">▤</span><span class="sph-card-title">Rectifier -48V</span></div><div class="sph-value">Emerson M830B • identitas historis</div><div class="sph-note">Unit tercatat pada laporan PM lama. Port komunikasi, firmware, dan akses read-only belum diverifikasi di lokasi.</div><span class="sph-state pending">BELUM TERHUBUNG</span></article>
+        <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">ϟ</span><span class="sph-card-title">Power AC</span></div><div class="sph-value">AC power meter 3 phase</div><div class="sph-note">Belum ada meter/sensor terpasang. Merek, model, titik ukur, dan protokol harus diidentifikasi.</div><span class="sph-state pending">MENUNGGU HARDWARE</span></article>
+        <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">▰</span><span class="sph-card-title">Power DC -48V</span></div><div class="sph-value">DC meter / sensor terisolasi</div><div class="sph-note">Belum ada sensor DC terpasang. Seluruh nilai tegangan dan arus yang tampil di workspace lama hanya simulasi.</div><span class="sph-state demo">SIMULASI • 0 LIVE</span></article>
+        <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">♨</span><span class="sph-card-title">Suhu Shelter</span></div><div class="sph-value">Temperature sensor RS485</div><div class="sph-note">Belum ada sensor suhu terpasang. Modbus RTU dan titik pemasangan masih perlu ditentukan.</div><span class="sph-state pending">MENUNGGU SENSOR</span></article>
+        <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">⇄</span><span class="sph-card-title">ATS</span></div><div class="sph-value">ATS controller</div><div class="sph-note">Merek/model controller belum diketahui. Status kontak/protokol harus diverifikasi; monitoring read-only saja.</div><span class="sph-state pending">IDENTIFIKASI</span></article>
+        <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">⚙</span><span class="sph-card-title">Genset</span></div><div class="sph-value">Controller genset</div><div class="sph-note">Data genset dari PM merupakan referensi historis, bukan status running aktual. Model controller belum diverifikasi.</div><span class="sph-state pending">IDENTIFIKASI</span></article>
+        <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">◉</span><span class="sph-card-title">CCTV POP</span></div><div class="sph-value">Kamera lokasi POP</div><div class="sph-note">BARDI Indoor yang diuji di rumah bukan perangkat CCTV POP. Kamera di lokasi dan dukungan RTSP/ONVIF belum dikonfirmasi.</div><span class="sph-state pending">BELUM TERSEDIA</span></article>
+        <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">▦</span><span class="sph-card-title">Local Gateway</span></div><div class="sph-value">Industrial gateway • kandidat PUSR</div><div class="sph-note">Model dan port belum diverifikasi. Kebutuhan: Ethernet, isolated RS485, buffer lokal, dan komunikasi aman.</div><span class="sph-state pending">BELUM DIPILIH</span></article>
+      </div>
         <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">▤</span><span class="sph-card-title">Rectifier -48V</span></div>
-          <div class="sph-value">Emerson M830B • identitas historis</div>
-          <div class="sph-note">Unit tercatat pada laporan PM lama. Port komunikasi, firmware, dan akses read-only belum diverifikasi di lokasi.</div>
-          <span class="sph-state pending">BELUM TERHUBUNG</span>
+          <div class="sph-card-top"><span class="sph-icon">◉</span><span class="sph-card-title">CCTV Monitoring</span></div>
+          <div class="sph-value">BARDI Indoor • uji awal di rumah</div>
+          <div class="sph-note">Kamera masih berada di rumah untuk uji konektivitas. Belum menjadi sumber CCTV POP Kemayoran; RTSP/ONVIF perlu diverifikasi.</div>
+          <span class="sph-state pending">MENUNGGU UJI RTSP</span>
         </article>
         <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">ϟ</span><span class="sph-card-title">Power AC</span></div>
-          <div class="sph-value">AC power meter 3 phase</div>
-          <div class="sph-note">Belum ada meter/sensor terpasang. Merek, model, titik ukur, dan protokol harus diidentifikasi.</div>
-          <span class="sph-state pending">MENUNGGU HARDWARE</span>
-        </article>
-        <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">▰</span><span class="sph-card-title">Power DC -48V</span></div>
-          <div class="sph-value">DC meter / sensor terisolasi</div>
-          <div class="sph-note">Belum ada sensor DC terpasang. Seluruh nilai tegangan dan arus yang tampil di workspace lama hanya simulasi.</div>
-          <span class="sph-state demo">SIMULASI • 0 LIVE</span>
-        </article>
-        <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">♨</span><span class="sph-card-title">Suhu Shelter</span></div>
-          <div class="sph-value">Temperature sensor RS485</div>
-          <div class="sph-note">Belum ada sensor suhu terpasang. Modbus RTU dan titik pemasangan masih perlu ditentukan.</div>
+          <div class="sph-card-top"><span class="sph-icon">♨</span><span class="sph-card-title">Temperature Ruangan</span></div>
+          <div class="sph-value">RS485 temperature sensor</div>
+          <div class="sph-note">Belum ada sensor suhu terpasang. Integrasi RS485 Modbus RTU masih berupa rencana.</div>
           <span class="sph-state pending">MENUNGGU SENSOR</span>
         </article>
         <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">⇄</span><span class="sph-card-title">ATS</span></div>
-          <div class="sph-value">ATS controller</div>
-          <div class="sph-note">Merek/model controller belum diketahui. Status kontak/protokol harus diverifikasi; monitoring read-only saja.</div>
-          <span class="sph-state pending">IDENTIFIKASI</span>
+          <div class="sph-card-top"><span class="sph-icon">ϟ</span><span class="sph-card-title">Power AC</span></div>
+          <div class="sph-value">AC power meter</div>
+          <div class="sph-note">Belum ada meter/sensor terpasang. Rencana pembacaan tegangan, arus, frekuensi, dan daya melalui meter AC industri.</div>
+          <span class="sph-state pending">MENUNGGU HARDWARE</span>
         </article>
         <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">⚙</span><span class="sph-card-title">Genset</span></div>
-          <div class="sph-value">Controller genset</div>
-          <div class="sph-note">Data genset yang tercatat pada PM merupakan referensi historis, bukan status running aktual. Model controller belum diverifikasi.</div>
-          <span class="sph-state pending">IDENTIFIKASI</span>
+          <div class="sph-card-top"><span class="sph-icon">▰</span><span class="sph-card-title">Power -48V DC</span></div>
+          <div class="sph-value">-48V DC power monitor</div>
+          <div class="sph-note">Rencana meter DC terisolasi untuk tegangan dan arus. Belum ada sensor DC terpasang. Seluruh nilai pada profil lama hanya simulasi, bukan pembacaan aktual.</div>
+          <span class="sph-state demo">SIMULASI • BELUM TERVERIFIKASI</span>
         </article>
         <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">◉</span><span class="sph-card-title">CCTV POP</span></div>
-          <div class="sph-value">Kamera lokasi POP</div>
-          <div class="sph-note">BARDI Indoor yang diuji di rumah bukan perangkat CCTV POP. Kamera di lokasi dan dukungan RTSP/ONVIF belum dikonfirmasi.</div>
-          <span class="sph-state pending">BELUM TERSEDIA</span>
-        </article>
-        <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">▦</span><span class="sph-card-title">Local Gateway</span></div>
-          <div class="sph-value">Industrial gateway • kandidat PUSR</div>
-          <div class="sph-note">Model dan port belum diverifikasi. Kebutuhan: Ethernet, isolated RS485, buffer lokal, dan komunikasi aman.</div>
-          <span class="sph-state pending">BELUM DIPILIH</span>
-        </article>
-      </div>
-div>
+          <div class="sph-card-top"><span class="sph-icon">⇄</span><span class="sph-card-title">ATS / Genset SCADA</span></div>
+          <div class="sph-value">ATS / Genset controller</div>
           <div class="sph-note">Merek/model controller belum diketahui. Integrasi Modbus atau dry contact ditentukan setelah inspeksi; tahap awal read-only.</div>
           <span class="sph-state pending">MENUNGGU IDENTIFIKASI</span>
         </article>
