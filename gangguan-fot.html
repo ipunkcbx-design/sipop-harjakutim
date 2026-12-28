@@ -381,7 +381,7 @@ function parseWaIncident(raw){
   return out.join('\n').trim();
  };
  const incidentLine=getLine(/^_?No\.?\s*Insiden_?\s*:/i);
- const incident=(incidentLine.match(/[A-Z0-9-]{6,}/ig)||[]).join(', ');
+ const incident=(incidentLine.match(/\b\d{6,}\b/g)||[]).join(', ');
  const services=lines.filter(x=>/^SID\s*\/\s*Layanan(?:\s*\d+)?\s*:/i.test(x)).map(x=>clean(x.replace(/^SID\s*\/\s*Layanan(?:\s*\d+)?\s*:/i,'')));
  const serviceIdentity=services.join('\n');
  const location=getLine(/^(?:📍\s*)?Lokasi\s*:/i);
@@ -408,18 +408,18 @@ function parseWaIncident(raw){
   const portMatch=deviceText.match(/(?:Fa|FastEthernet|Gi|GigabitEthernet|GE|Ethernet)\s*\d+(?:\/\d+){1,2}/i);
   if(portMatch)port=portMatch[0].replace(/\s+/g,'');
   const explicitInterface=deviceLines.find(x=>/^Interface\s*:/i.test(x));
-  if(explicitInterface)port=clean(explicitInterface.replace(/^Interface\s*:/i,''));
+  if(explicitInterface){const rawPort=clean(explicitInterface.replace(/^Interface\s*:/i,''));const parsedPort=rawPort.match(/(?:Fa|FastEthernet|Gi|GigabitEthernet|GE|Ethernet)\s*\d+(?:\/\d+){1,2}/i);port=parsedPort?parsedPort[0].replace(/\s+/g,''):rawPort;}
  }
  const troubleshooting=section('Troubleshooting awal',['Pemeriksaan yang dilakukan','Temuan \/ penyebab gangguan','Temuan','ACTION','TIM OSP']);
  const investigation=section('Pemeriksaan yang dilakukan',['Temuan \/ penyebab gangguan','Temuan','ACTION','TIM OSP']);
  const findings=section('Temuan \/ penyebab gangguan',['ACTION','TIM OSP']);
- const action=section('ACTION',['TIM OSP']);
+ const action=section('ACTION',['TIM OSP','NAMA TIM']);
  const teamLine=lines.find(x=>/^NAMA TIM\s*:/i.test(x));
  const teamNames=teamLine?clean(teamLine.replace(/^NAMA TIM\s*:/i,'' )).split(/,| dan /i).map(clean):[];
- const status=/TIKET\s+CLOSE|TICKET\s+CLOSE|CLOSE\s*✅/i.test(all)?'Selesai':'';
- const result=(action.match(/Konfirmasi EOS[^\n]*/i)||[])[0]||(/layanan internet sudah bisa digunakan[^\n]*/i.test(action)?(action.match(/[^\n]*layanan internet sudah bisa digunakan[^\n]*/i)||[])[0]:'');
+ const status=/TIKET\s+CLOSE|TICKET\s+CLOSE|CLOSE\s*✅|DAPAT\s+DI[- ]?CLOSE|EOS[^\n]*AMAN/i.test(all)?'Selesai':'';
+ const result=(action.match(/(?:Hasil|Konfirmasi EOS)\s*:[^\n]*/i)||[])[0]||(/layanan internet sudah bisa digunakan[^\n]*/i.test(action)?(action.match(/[^\n]*layanan internet sudah bisa digunakan[^\n]*/i)||[])[0]:'');
  return {
-  incident_no:incident,reported_at:reportedAt,route:location,category:'Configuration Error',
+  incident_no:incident,reported_at:reportedAt,route:location,category:/LOS|LINK\s+DOWN|LINK\s+DOWN|DOWN/i.test(all)?'Link Down':/INTERMITTENT/i.test(all)?'Intermittent':'Configuration Error',
   device_type:deviceType,hostname,interface_port:port,service_identity:serviceIdentity,
   symptom_description:troubleshooting,investigation_checks:investigation,findings_cause:findings,
   action_taken:action,config_change_notes:(action.match(/Config RouterOS[\s\S]*?(?=Ruangan I-VIP|Konfirmasi EOS|$)/i)||[])[0]||'',
