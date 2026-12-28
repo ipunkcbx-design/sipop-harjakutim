@@ -26,6 +26,14 @@
       #smartPopHybridPilot .sph-state{display:inline-flex;margin-top:9px;border-radius:999px;padding:5px 8px;font-size:9px;font-weight:850;letter-spacing:.02em;background:#f1f5f9;color:#475569}
       #smartPopHybridPilot .sph-state.pending{background:#fff7ed;color:#c2410c}
       #smartPopHybridPilot .sph-state.demo{background:#eff6ff;color:#1d4ed8}
+      #smartPopHybridPilot .sph-check-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;display:grid;gap:12px}
+      #smartPopHybridPilot .sph-check-title{font-size:13px;font-weight:850;color:#1e293b}
+      #smartPopHybridPilot .sph-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+      #smartPopHybridPilot .sph-check{border:1px solid #e2e8f0;border-radius:12px;padding:10px;min-width:0}
+      #smartPopHybridPilot .sph-check strong{display:block;font-size:11px;color:#334155}
+      #smartPopHybridPilot .sph-check span{display:block;font-size:10px;line-height:1.45;color:#64748b;margin-top:4px}
+      #smartPopHybridPilot .sph-check em{display:inline-block;font-style:normal;font-size:9px;font-weight:800;color:#9a3412;background:#fff7ed;border-radius:999px;padding:4px 7px;margin-top:7px}
+      @media(max-width:480px){#smartPopHybridPilot .sph-check-grid{grid-template-columns:1fr}}
       #smartPopHybridPilot .sph-event{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px}
       #smartPopHybridPilot .sph-event-dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;margin-top:4px;flex:0 0 8px}
       #smartPopHybridPilot .sph-event strong{display:block;font-size:11px;color:#334155}
@@ -95,9 +103,25 @@
           <span class="sph-state pending">BELUM DIPILIH</span>
         </article>
       </div>
+      <section class="sph-check-wrap" aria-label="Checklist inspeksi lapangan POP Kemayoran">
+        <div>
+          <div class="sph-check-title">Checklist Survei Lapangan — POP-KMY-001</div>
+          <div class="sph-sub">Daftar pemeriksaan awal. Semua item berstatus menunggu verifikasi; belum ada hasil inspeksi yang diinput.</div>
+        </div>
+        <div class="sph-check-grid">
+          <div class="sph-check"><strong>1. Identitas lokasi & akses</strong><span>Konfirmasi kode/nama POP, alamat internal, PIC, izin akses, foto overview ruang, dan jam kunjungan.</span><em>WAJIB DIVERIFIKASI</em></div>
+          <div class="sph-check"><strong>2. Meter listrik AC</strong><span>Catat merek/model, titik ukur, rentang ukur, tegangan/fasa, arus, frekuensi, protokol, baud rate, alamat Modbus, dan foto nameplate.</span><em>HANYA IDENTIFIKASI</em></div>
+          <div class="sph-check"><strong>3. Sistem -48V DC</strong><span>Catat rectifier, busbar/titik ukur yang disetujui, rentang tegangan dan arus, sensor/meter terisolasi, protokol, serta foto nameplate.</span><em>JANGAN SENTUH LIVE BUS</em></div>
+          <div class="sph-check"><strong>4. Suhu ruangan</strong><span>Tentukan titik pemasangan sensor, rentang suhu, jenis probe, panjang kabel, suplai, RS485 A/B, alamat perangkat, dan posisi sensor.</span><em>MENUNGGU PEMASANGAN</em></div>
+          <div class="sph-check"><strong>5. ATS & genset</strong><span>Foto nameplate controller, merek/model, terminal komunikasi, manual/protokol, status kontak yang tersedia, serta konfirmasi akses read-only.</span><em>READ-ONLY AWAL</em></div>
+          <div class="sph-check"><strong>6. Gateway & jaringan</strong><span>Verifikasi model gateway, port Ethernet/RS485, isolasi, catu daya, IP/VLAN, jalur VPN, broker MQTT/TLS, dan lokasi pemasangan.</span><em>KANDIDAT BELUM FINAL</em></div>
+          <div class="sph-check"><strong>7. CCTV</strong><span>Identifikasi kamera yang benar-benar berada di lokasi, dukungan RTSP/ONVIF, jaringan, kredensial melalui kanal aman, dan kebijakan akses.</span><em>BARDI RUMAH BUKAN CCTV POP</em></div>
+          <div class="sph-check"><strong>8. Uji komunikasi & bukti</strong><span>Catat hasil ping/jaringan, pembacaan register tanpa kontrol, timestamp, kualitas koneksi, foto instalasi, dan petugas pemeriksa.</span><em>SETELAH IZIN & VALIDASI</em></div>
+        </div>
+      </section>
       <div class="sph-event" role="status">
         <span class="sph-event-dot"></span>
-        <div><strong>Pemisahan data aktual dan simulasi</strong><span>Sumber aktual dan simulasi harus dibedakan pada kartu, histori, dan alarm. Nilai simulasi tidak boleh memicu alarm operasional atau dicatat sebagai kejadian nyata.</span></div>
+        <div><strong>Keselamatan dan validasi</strong><span>Checklist ini hanya panduan identifikasi. Pengukuran pada panel AC, bus DC, ATS, atau genset harus dilakukan petugas berwenang dengan prosedur keselamatan setempat. Jangan mengubah wiring, register kontrol, atau mode operasi. Data simulasi tidak boleh memicu alarm operasional atau dicatat sebagai kejadian nyata.</span></div>
       </div>
     `;
     workspace.insertAdjacentElement('afterend', section);
