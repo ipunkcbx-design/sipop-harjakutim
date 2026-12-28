@@ -17,12 +17,6 @@
       #smartPopHybridPilot .sph-title{font-size:17px;font-weight:850;color:#17345b;letter-spacing:-.02em}
       #smartPopHybridPilot .sph-sub{font-size:11px;color:#64748b;margin-top:4px;line-height:1.5}
       #smartPopHybridPilot .sph-mode{display:inline-flex;align-items:center;gap:6px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:7px 10px;font-size:10px;font-weight:800;white-space:nowrap}
-      #smartPopHybridPilot .sph-readiness{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-      #smartPopHybridPilot .sph-ready{padding:12px;border:1px solid #dbeafe;background:#f8fbff;border-radius:13px;min-width:0}
-      #smartPopHybridPilot .sph-ready strong{display:block;font-size:22px;line-height:1.1;color:#1d4ed8;font-weight:900}
-      #smartPopHybridPilot .sph-ready span{display:block;font-size:10px;color:#64748b;margin-top:5px;line-height:1.35}
-      #smartPopHybridPilot .sph-section-label{font-size:12px;font-weight:850;color:#334155;margin-bottom:-6px}
-      @media(max-width:480px){#smartPopHybridPilot .sph-readiness{grid-template-columns:repeat(2,minmax(0,1fr))}#smartPopHybridPilot .sph-ready{padding:10px}}
       #smartPopHybridPilot .sph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
       #smartPopHybridPilot .sph-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;min-width:0;box-shadow:0 3px 12px rgba(15,23,42,.035)}
       #smartPopHybridPilot .sph-card-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
@@ -99,43 +93,6 @@
         <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">⚙</span><span class="sph-card-title">Genset</span></div><div class="sph-value">Controller genset</div><div class="sph-note">Data genset dari PM merupakan referensi historis, bukan status running aktual. Model controller belum diverifikasi.</div><span class="sph-state pending">IDENTIFIKASI</span></article>
         <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">◉</span><span class="sph-card-title">CCTV POP</span></div><div class="sph-value">Kamera lokasi POP</div><div class="sph-note">BARDI Indoor yang diuji di rumah bukan perangkat CCTV POP. Kamera di lokasi dan dukungan RTSP/ONVIF belum dikonfirmasi.</div><span class="sph-state pending">BELUM TERSEDIA</span></article>
         <article class="sph-card"><div class="sph-card-top"><span class="sph-icon">▦</span><span class="sph-card-title">Local Gateway</span></div><div class="sph-value">Industrial gateway • kandidat PUSR</div><div class="sph-note">Model dan port belum diverifikasi. Kebutuhan: Ethernet, isolated RS485, buffer lokal, dan komunikasi aman.</div><span class="sph-state pending">BELUM DIPILIH</span></article>
-      </div>
-        <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">◉</span><span class="sph-card-title">CCTV Monitoring</span></div>
-          <div class="sph-value">BARDI Indoor • uji awal di rumah</div>
-          <div class="sph-note">Kamera masih berada di rumah untuk uji konektivitas. Belum menjadi sumber CCTV POP Kemayoran; RTSP/ONVIF perlu diverifikasi.</div>
-          <span class="sph-state pending">MENUNGGU UJI RTSP</span>
-        </article>
-        <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">♨</span><span class="sph-card-title">Temperature Ruangan</span></div>
-          <div class="sph-value">RS485 temperature sensor</div>
-          <div class="sph-note">Belum ada sensor suhu terpasang. Integrasi RS485 Modbus RTU masih berupa rencana.</div>
-          <span class="sph-state pending">MENUNGGU SENSOR</span>
-        </article>
-        <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">ϟ</span><span class="sph-card-title">Power AC</span></div>
-          <div class="sph-value">AC power meter</div>
-          <div class="sph-note">Belum ada meter/sensor terpasang. Rencana pembacaan tegangan, arus, frekuensi, dan daya melalui meter AC industri.</div>
-          <span class="sph-state pending">MENUNGGU HARDWARE</span>
-        </article>
-        <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">▰</span><span class="sph-card-title">Power -48V DC</span></div>
-          <div class="sph-value">-48V DC power monitor</div>
-          <div class="sph-note">Rencana meter DC terisolasi untuk tegangan dan arus. Belum ada sensor DC terpasang. Seluruh nilai pada profil lama hanya simulasi, bukan pembacaan aktual.</div>
-          <span class="sph-state demo">SIMULASI • BELUM TERVERIFIKASI</span>
-        </article>
-        <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">⇄</span><span class="sph-card-title">ATS / Genset SCADA</span></div>
-          <div class="sph-value">ATS / Genset controller</div>
-          <div class="sph-note">Merek/model controller belum diketahui. Integrasi Modbus atau dry contact ditentukan setelah inspeksi; tahap awal read-only.</div>
-          <span class="sph-state pending">MENUNGGU IDENTIFIKASI</span>
-        </article>
-        <article class="sph-card">
-          <div class="sph-card-top"><span class="sph-icon">▦</span><span class="sph-card-title">Local Gateway</span></div>
-          <div class="sph-value">Industrial gateway • kandidat PUSR</div>
-          <div class="sph-note">Kandidat gateway PUSR perlu verifikasi model dan port. Target: Ethernet, RS485 terisolasi, MQTT/TLS, buffer lokal, dan VPN.</div>
-          <span class="sph-state pending">BELUM DIPILIH</span>
-        </article>
       </div>
       <section class="sph-map-wrap" aria-label="Pemetaan komunikasi perangkat dari PM ISP">
         <div>
