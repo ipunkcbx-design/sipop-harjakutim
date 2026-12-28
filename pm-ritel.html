@@ -33,7 +33,7 @@
        <label class="text-sm font-semibold">Tanggal_Perbaikan<input name="Tanggal_Perbaikan" type="date" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
        <label class="text-sm font-semibold">Waktu_Validasi<input name="Waktu_Validasi" type="datetime-local" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
        <label class="text-sm font-semibold">Under OLT<input name="Under_OLT" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nama/perangkat OLT"></label>
-        <label class="text-sm font-semibold">Kode FAT<input name="ID_Site" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Kode FAT"></label>
+        <label class="text-sm font-semibold">Kode FAT<input name="ID_Site" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Kode FAT"></label><label class="text-sm font-semibold">Under FDT<input name="Under_FDT" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Kode FDT"></label><label class="text-sm font-semibold">Koordinat Under FDT<input name="Koordinat_Under_FDT" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Latitude, longitude"></label>
        <label class="text-sm font-semibold sm:col-span-2">Titik_Kordinat<div class="flex gap-2 mt-1"><input name="Titik_Kordinat" class="min-w-0 flex-1 rounded-xl border border-slate-300 p-3" placeholder="Latitude, longitude"><button type="button" id="getRitelLocation" class="shrink-0 rounded-xl border border-slate-300 px-3 text-xs font-bold">Ambil GPS</button></div></label>\n       <div id="ritelMapPreview" class="hidden sm:col-span-2 rounded-xl border border-slate-200 p-3 bg-slate-50"><div class="flex items-center justify-between gap-2 mb-2"><strong class="text-sm">Peta lokasi FAT</strong><a id="ritelMapOpen" class="text-xs font-bold text-blue-700" target="_blank" rel="noopener">Buka Google Maps ↗</a></div><iframe id="ritelMapFrame" title="Peta lokasi FAT" class="w-full rounded-lg border border-slate-200" height="220" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><p id="ritelMapCoords" class="mt-2 text-xs muted"></p></div>
        <div class="text-sm font-semibold sm:col-span-2"><span>Nama_Pelaksana</span><p class="text-xs font-normal muted mt-1">Pilih satu atau lebih teknisi pelaksana.</p><input type="hidden" name="Nama_Pelaksana" required><div id="ritelExecutorOptions" class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl border border-slate-300 p-3"><span class="text-xs muted">Memuat daftar teknisi…</span></div><p id="ritelExecutorCount" class="mt-1 text-xs muted">Belum ada teknisi dipilih.</p></div>
        <label class="text-sm font-semibold">Nama_Project<input name="Nama_Project" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Nama project"></label>
@@ -162,6 +162,8 @@ async function loadRitelScheduleForReport(id){
  scheduleSelect.value=s.id;
  form.elements.NO_WO.value=s.no_wo||'';
  form.elements.ID_Site.value=s.id_site||'';
+ form.elements.Under_FDT.value=s.under_fdt||'';
+ form.elements.Koordinat_Under_FDT.value=s.under_fdt_coordinate||'';
  form.elements.Nama_Project.value=s.nama_project||'';
  form.elements.Tanggal_Perbaikan.value=s.tanggal_plan||'';
  const loc=String(s.nama_lokasi||'');
@@ -186,6 +188,8 @@ async function loadRitelReportForEdit(id){
   Waktu_Validasi:p.Waktu_Validasi??(r.waktu_validasi?new Date(r.waktu_validasi).toISOString().slice(0,16):''),
   ID_Site:p.ID_Site??r.id_site,Titik_Kordinat:p.Titik_Kordinat??r.titik_kordinat,
   Under_OLT:p.Under_OLT??r.under_olt??r.raw_payload?.Under_OLT,
+  Under_FDT:p.Under_FDT??r.under_fdt??r.raw_payload?.Under_FDT,
+  Koordinat_Under_FDT:p.Koordinat_Under_FDT??r.under_fdt_coordinate??r.raw_payload?.Koordinat_Under_FDT,
   Nama_Project:p.Nama_Project??r.nama_project,Ref_Jadwal:p.Ref_Jadwal??r.ref_jadwal,
   Before_Input_Power_dBm:p.Before_Input_Power_dBm??r.before_input_power_dbm,
   Before_Output_Power_dBm:p.Before_Output_Power_dBm??r.before_output_power_dbm,
@@ -350,7 +354,7 @@ async function saveRitel(e){
  const materials=[...form.querySelectorAll('[name="Material_Terpakai"]:checked')].map(x=>x.value);
  const payload={
   NO_WO:value('NO_WO'),Tanggal_Perbaikan:value('Tanggal_Perbaikan'),Waktu_Validasi:value('Waktu_Validasi'),ID_Site:value('ID_Site'),
-  Titik_Kordinat:value('Titik_Kordinat'),Under_OLT:value('Under_OLT'),Nama_Pelaksana:value('Nama_Pelaksana'),Nama_Project:value('Nama_Project'),
+  Titik_Kordinat:value('Titik_Kordinat'),Under_OLT:value('Under_OLT'),Under_FDT:value('Under_FDT'),Koordinat_Under_FDT:value('Koordinat_Under_FDT'),Nama_Pelaksana:value('Nama_Pelaksana'),Nama_Project:value('Nama_Project'),
   Ref_Jadwal:scheduleSelect.value||null,Before_Input_Power_dBm:powerValue('Before_Input_Power_dBm'),
   Before_Output_Power_dBm:powerValue('Before_Output_Power_dBm'),Type_Prisma:value('Type_Prisma'),Kondisi_Awal:value('Kondisi_Awal'),
   Analisa_Kerusakan:value('Analisa_Kerusakan'),Tindakan_Perbaikan:actions,Material_Terpakai:materials,
@@ -385,7 +389,7 @@ async function saveRitel(e){
   const record={
    id:reportId,schedule_id:scheduleSelect.value||null,no_wo:payload.NO_WO,tanggal_perbaikan:payload.Tanggal_Perbaikan,
    waktu_validasi:payload.Waktu_Validasi?new Date(payload.Waktu_Validasi).toISOString():null,id_site:payload.ID_Site,
-   titik_kordinat:payload.Titik_Kordinat,nama_pelaksana:payload.Nama_Pelaksana,nama_project:payload.Nama_Project,
+   titik_kordinat:payload.Titik_Kordinat,under_fdt:payload.Under_FDT,under_fdt_coordinate:payload.Koordinat_Under_FDT,nama_pelaksana:payload.Nama_Pelaksana,nama_project:payload.Nama_Project,
    ref_jadwal:payload.Ref_Jadwal,before_input_power_dbm:payload.Before_Input_Power_dBm,before_output_power_dbm:payload.Before_Output_Power_dBm,
    type_prisma:payload.Type_Prisma,kondisi_awal:payload.Kondisi_Awal,analisa_kerusakan:payload.Analisa_Kerusakan,
    tindakan_perbaikan:actions,material_terpakai:materials,after_input_power_dbm:payload.After_Input_Power_dBm,
