@@ -60,8 +60,8 @@
     section.innerHTML = `
       <div class="sph-head">
         <div>
-          <div class="sph-title">Integrasi Smart POP — POP Shelter Kemayoran</div>
-          <div class="sph-sub"><strong>POP-KMY-001</strong> • Pilot Kemayoran • mode hybrid: telemetri aktual untuk perangkat terhubung, simulasi berlabel untuk perangkat yang belum tersedia.</div>
+          <div class="sph-title">Integrasi Smart POP — POP_1TJP006 KEMAYORAN GI SHELTER PLN</div>
+          <div class="sph-sub"><strong>POP_1TJP006</strong> • Pilot Kemayoran • mode hybrid: telemetri aktual untuk perangkat terhubung, simulasi berlabel untuk perangkat yang belum tersedia.</div>
         </div>
         <span class="sph-mode">● MODE HYBRID</span>
       </div>
@@ -105,7 +105,7 @@
       </div>
       <section class="sph-check-wrap" aria-label="Checklist inspeksi lapangan POP Kemayoran">
         <div>
-          <div class="sph-check-title">Checklist Survei Lapangan — POP-KMY-001</div>
+          <div class="sph-check-title">Checklist Survei Lapangan — POP_1TJP006</div>
           <div class="sph-sub">Daftar pemeriksaan awal. Semua item berstatus menunggu verifikasi; belum ada hasil inspeksi yang diinput.</div>
         </div>
         <div class="sph-check-grid">
