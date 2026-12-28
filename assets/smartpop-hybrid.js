@@ -58,10 +58,17 @@
     if (!view || !workspace || document.getElementById(PANEL_ID)) return false;
 
     addStyles();
-    // Existing 8/8 badge and profile telemetry are demonstration data until a live
-    // device feed is validated; prevent the legacy demo state looking live.
+    // No physical sensors are installed at the pilot site yet. Explicitly label
+    // all legacy 3D/device telemetry as demo data; never present it as live.
     const sensorBadge = document.getElementById('spSensorOnlineBadge');
-    if (sensorBadge) sensorBadge.innerHTML = '<i></i> Profil simulasi • 8 perangkat';
+    if (sensorBadge) sensorBadge.innerHTML = '<i></i> Belum ada sensor fisik • 0 aktual';
+    if (!document.getElementById(NOTICE_ID)) {
+      const notice = document.createElement('div');
+      notice.id = NOTICE_ID;
+      notice.setAttribute('role', 'note');
+      notice.innerHTML = '<span aria-hidden="true">⚠</span><div><strong>TAHAP PERSIAPAN — BELUM ADA SENSOR FISIK TERPASANG</strong>Seluruh angka tegangan, arus, suhu, status perangkat, dan indikator online pada workspace 3D saat ini adalah data demo/simulasi. Belum ada telemetri aktual dari POP Kemayoran. Data demo tidak boleh digunakan untuk alarm, keputusan operasional, atau histori gangguan.</div>';
+      workspace.insertAdjacentElement('beforebegin', notice);
+    }
     const section = document.createElement('section');
     section.id = PANEL_ID;
     section.setAttribute('aria-label', 'Smart POP Hybrid Pilot Kemayoran');
