@@ -17,6 +17,12 @@
       #smartPopHybridPilot .sph-title{font-size:17px;font-weight:850;color:#17345b;letter-spacing:-.02em}
       #smartPopHybridPilot .sph-sub{font-size:11px;color:#64748b;margin-top:4px;line-height:1.5}
       #smartPopHybridPilot .sph-mode{display:inline-flex;align-items:center;gap:6px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:7px 10px;font-size:10px;font-weight:800;white-space:nowrap}
+      #smartPopHybridPilot .sph-readiness{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+      #smartPopHybridPilot .sph-ready{padding:12px;border:1px solid #dbeafe;background:#f8fbff;border-radius:13px;min-width:0}
+      #smartPopHybridPilot .sph-ready strong{display:block;font-size:22px;line-height:1.1;color:#1d4ed8;font-weight:900}
+      #smartPopHybridPilot .sph-ready span{display:block;font-size:10px;color:#64748b;margin-top:5px;line-height:1.35}
+      #smartPopHybridPilot .sph-section-label{font-size:12px;font-weight:850;color:#334155;margin-bottom:-6px}
+      @media(max-width:480px){#smartPopHybridPilot .sph-readiness{grid-template-columns:repeat(2,minmax(0,1fr))}#smartPopHybridPilot .sph-ready{padding:10px}}
       #smartPopHybridPilot .sph-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
       #smartPopHybridPilot .sph-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;min-width:0;box-shadow:0 3px 12px rgba(15,23,42,.035)}
       #smartPopHybridPilot .sph-card-top{display:flex;align-items:center;gap:9px;margin-bottom:10px}
