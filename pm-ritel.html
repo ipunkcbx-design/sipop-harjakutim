@@ -281,7 +281,7 @@ async function loadRitelSchedules(email){
  const {data,error}=await q;
  if(error){setNotice('Jadwal tidak dapat dimuat: '+error.message,true);return;}
  scheduleRows=data||[];
- scheduleSelect.innerHTML='<option value="">Tanpa referensi jadwal (laporan langsung)</option>'+scheduleRows.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.no_wo)+' • '+esc(s.nama_project)+' • '+esc(s.id_site)+' • '+esc(s.tanggal_plan)+'</option>').join('');
+ scheduleSelect.innerHTML='<option value="">Tanpa referensi jadwal (laporan langsung)</option>'+scheduleRows.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.no_wo||'Tanpa WO')+' • '+esc(s.nama_project)+' • '+esc(s.id_site)+' • Under FDT '+esc(s.under_fdt||'-')+' • '+esc(s.tanggal_plan)+'</option>').join('');
 }
 scheduleSelect.addEventListener('change',()=>{
  const s=scheduleRows.find(x=>x.id===scheduleSelect.value);if(!s)return;
