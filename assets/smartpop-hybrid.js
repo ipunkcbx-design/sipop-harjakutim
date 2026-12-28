@@ -52,8 +52,8 @@
     section.innerHTML = `
       <div class="sph-head">
         <div>
-          <div class="sph-title">Integrasi Smart POP — Pilot Kemayoran</div>
-          <div class="sph-sub">Pilot POP Kemayoran • mode hybrid: telemetri aktual untuk perangkat terhubung, simulasi berlabel untuk perangkat yang belum tersedia.</div>
+          <div class="sph-title">Integrasi Smart POP — POP Shelter Kemayoran</div>
+          <div class="sph-sub"><strong>POP-KMY-001</strong> • Pilot Kemayoran • mode hybrid: telemetri aktual untuk perangkat terhubung, simulasi berlabel untuk perangkat yang belum tersedia.</div>
         </div>
         <span class="sph-mode">● MODE HYBRID</span>
       </div>
