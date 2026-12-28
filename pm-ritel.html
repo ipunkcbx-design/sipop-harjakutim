@@ -168,7 +168,7 @@ async function loadRitelScheduleForReport(id){
  form.elements.Tanggal_Perbaikan.value=s.tanggal_plan||'';
  const loc=String(s.nama_lokasi||'');
  const coord=loc.match(/Koordinat:\s*([^|]+)/i);
- if(coord&&form.elements.Titik_Kordinat)form.elements.Titik_Kordinat.value=coord[1].trim();
+ if(!s.titik_kordinat&&coord&&form.elements.Titik_Kordinat)form.elements.Titik_Kordinat.value=coord[1].trim();
  const olt=loc.split('|')[0].trim();
  if(form.elements.Under_OLT&&olt)form.elements.Under_OLT.value=olt;
  if(s.pelaksana)selectRitelExecutor(s.pelaksana);
@@ -287,6 +287,9 @@ scheduleSelect.addEventListener('change',()=>{
  const s=scheduleRows.find(x=>x.id===scheduleSelect.value);if(!s)return;
  form.elements.NO_WO.value=s.no_wo||'';
  form.elements.ID_Site.value=s.id_site||'';
+ form.elements.Under_FDT.value=s.under_fdt||'';
+ form.elements.Koordinat_Under_FDT.value=s.under_fdt_coordinate||'';
+ if(s.titik_kordinat)form.elements.Titik_Kordinat.value=s.titik_kordinat;
  form.elements.Nama_Project.value=s.nama_project||'';
  if(s.pelaksana)selectRitelExecutor(s.pelaksana);
  if(s.tanggal_plan&&!form.elements.Tanggal_Perbaikan.value)form.elements.Tanggal_Perbaikan.value=s.tanggal_plan;
