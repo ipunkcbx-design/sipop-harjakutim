@@ -32,6 +32,16 @@
   <div class="text-[11px] text-amber-800 bg-amber-50 rounded-xl p-3">Pastikan kode objek/lokasi cocok sebelum menyimpan. Sistem tidak menggabungkan laporan secara otomatis.</div>
  </section>
  <section class="card space-y-3">
+  <div><h2 class="font-extrabold">Tahapan Project UGC</h2><p class="text-xs muted mt-1">Pilih tahap pekerjaan pada project induk yang sama. Tahap 2 adalah update harian, Tahap 3 untuk Cut Over.</p></div>
+  <div class="grid grid-cols-2 gap-2">
+   <a id="stageLink1" class="btn border border-slate-200 bg-slate-50 text-slate-500 text-center opacity-50 pointer-events-none" href="#">Tahap 1 • Perencanaan</a>
+   <a id="stageLink2" class="btn border border-emerald-300 bg-emerald-50 text-emerald-800 text-center" href="#">Tahap 2 • Proses Pekerjaan ✓</a>
+   <a id="stageLink3" class="btn border border-violet-300 bg-violet-50 text-violet-800 text-center opacity-50 pointer-events-none" href="#">Tahap 3 • Cut Over</a>
+   <a id="stageLink4" class="btn border border-slate-200 bg-slate-50 text-slate-500 text-center opacity-50 pointer-events-none" href="#">Tahap 4 • Penyelesaian</a>
+  </div>
+  <p id="stageNavHint" class="text-xs muted">Pilih project induk terlebih dahulu untuk membuka tahapan.</p>
+ </section>
+ <section class="card space-y-3">
   <div><h2 class="font-extrabold">2. Tempel laporan WhatsApp</h2><p class="text-xs muted mt-1">Format bebas mengikuti laporan lapangan yang biasa dikirim tim.</p></div>
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
    <label class="text-xs font-bold text-slate-600">Tanggal update <input id="updateDate" type="date" class="field mt-1"></label>
@@ -223,7 +233,26 @@ async function loadEditUpdate(){
  if($('whatsappText').value){parsed=parseWhatsApp($('whatsappText').value);renderPreview(parsed);$('parseStatus').textContent='Mode edit: periksa dan koreksi seluruh field serta koordinat.';}
  $('saveStatus').textContent='Mode edit aktif. Perubahan akan memperbarui laporan ini, bukan membuat histori baru.';
 }
+function renderStageNavigation(){
+ const id=$('parentReport').value;
+ const stages=[
+  ['stageLink1','pm-ugc-survey.html?v=19&id='],
+  ['stageLink2','pm-ugc-update.html?id='],
+  ['stageLink3','pm-ugc-cutover.html?id='],
+  ['stageLink4','pm-ugc-completion.html?id=']
+ ];
+ stages.forEach(([linkId,path],i)=>{
+  const a=$(linkId);if(!a)return;
+  a.href=id?path+encodeURIComponent(id):'#';
+  a.classList.toggle('opacity-50',!id);
+  a.classList.toggle('pointer-events-none',!id);
+  a.setAttribute('aria-disabled',id?'false':'true');
+  if(i===1){a.classList.add('ring-2','ring-emerald-200');}
+ });
+ $('stageNavHint').textContent=id?'Project terpilih. Semua tahap membuka project induk yang sama; data tahap lain tidak dihapus.':'Pilih project induk terlebih dahulu untuk membuka tahapan.';
+}
 function renderParent(){
+ renderStageNavigation();
  const id=$('parentReport').value,r=reports.find(x=>x.id===id),items=objectsByReport[id]||[];
  if(r&&!$('updateTeam').value.trim())$('updateTeam').value=r.nama_pelaksana||'';
  $('parentDetail').textContent=r?(r.nama_project||r.catatan_umum||'Project UGC')+' • Status: '+(r.status_project||'Belum ditentukan')+' • Mulai: '+formatDate(r.tanggal_pelaksanaan)+' • Objek: '+(items.map(o=>(o.kode_objek||o.jenis_objek)+' '+(o.lokasi||'')).join(' | ')||'belum ada objek'):'Pilih pekerjaan untuk melihat objek yang sudah terdaftar.';
