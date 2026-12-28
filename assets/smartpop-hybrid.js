@@ -26,6 +26,13 @@
       #smartPopHybridPilot .sph-state{display:inline-flex;margin-top:9px;border-radius:999px;padding:5px 8px;font-size:9px;font-weight:850;letter-spacing:.02em;background:#f1f5f9;color:#475569}
       #smartPopHybridPilot .sph-state.pending{background:#fff7ed;color:#c2410c}
       #smartPopHybridPilot .sph-state.demo{background:#eff6ff;color:#1d4ed8}
+      #smartPopHybridPilot .sph-map-wrap{background:#f8fafc;border:1px solid #dbe3ee;border-radius:16px;padding:14px;display:grid;gap:10px}
+      #smartPopHybridPilot .sph-map-table{width:100%;border-collapse:collapse;font-size:10px}
+      #smartPopHybridPilot .sph-map-table th,#smartPopHybridPilot .sph-map-table td{padding:8px 7px;text-align:left;border-bottom:1px solid #e2e8f0;vertical-align:top}
+      #smartPopHybridPilot .sph-map-table th{color:#64748b;font-size:9px;text-transform:uppercase;letter-spacing:.04em}
+      #smartPopHybridPilot .sph-map-table td:first-child{font-weight:800;color:#334155}
+      #smartPopHybridPilot .sph-map-note{font-size:10px;line-height:1.5;color:#64748b}
+      @media(max-width:480px){#smartPopHybridPilot .sph-map-table{font-size:9px}#smartPopHybridPilot .sph-map-table th,#smartPopHybridPilot .sph-map-table td{padding:7px 4px}}
       #smartPopHybridPilot .sph-check-wrap{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;display:grid;gap:12px}
       #smartPopHybridPilot .sph-check-title{font-size:13px;font-weight:850;color:#1e293b}
       #smartPopHybridPilot .sph-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -103,6 +110,24 @@
           <span class="sph-state pending">BELUM DIPILIH</span>
         </article>
       </div>
+      <section class="sph-map-wrap" aria-label="Pemetaan komunikasi perangkat dari PM ISP">
+        <div>
+          <div class="sph-check-title">Pemetaan Komunikasi Perangkat — berdasarkan PM ISP</div>
+          <div class="sph-sub">Referensi awal untuk desain integrasi. Belum ada koneksi perangkat atau pembacaan register aktual.</div>
+        </div>
+        <table class="sph-map-table">
+          <thead><tr><th>Perangkat</th><th>Jalur kandidat</th><th>Yang harus dipastikan</th></tr></thead>
+          <tbody>
+            <tr><td>Emerson M830B</td><td>Ethernet + SNMPv3 (prioritas monitoring); Modbus sebagai alternatif</td><td>IP, firmware, SNMP enabled, credential read-only, MIB Netsure_ESNA, atau parameter Modbus dan register map sesuai versi.</td></tr>
+            <tr><td>Meter KWH 3 phase</td><td>Modbus RTU/TCP jika meter mendukung</td><td>Merek/model, foto nameplate, terminal/port, baud/parity atau IP, slave ID, CT/PT ratio, register map.</td></tr>
+            <tr><td>Sensor suhu</td><td>RS485 Modbus RTU</td><td>Model probe, address, baud/parity, register suhu, offset dan satuan.</td></tr>
+            <tr><td>ATS / genset</td><td>Protokol controller setelah identifikasi</td><td>Model controller, manual, port, status input; awal hanya baca status.</td></tr>
+            <tr><td>Gateway</td><td>Ethernet / isolated RS485 → MQTT over TLS</td><td>Model final, buffer offline, VPN, autentikasi dan timestamp sinkron.</td></tr>
+          </tbody>
+        </table>
+        <div class="sph-map-note"><strong>Baseline PM (bukan live):</strong> M830B mencatat 52 V dan beban 69,5 A pada 20 Okt 2026; meter energi mencatat 8.426 kWh pada laporan yang sama; suhu ruangan 26°C. Nilai ini hanya referensi historis, bukan setpoint, alarm threshold, atau pembacaan saat ini.</div>
+        <div class="sph-map-note"><strong>Catatan protokol M830B:</strong> dokumentasi pabrikan menyebut dukungan SNMP v2/v3, Modbus, serta Ethernet/RS232/RS485. Pilihan protokol aktual di POP harus diverifikasi tanpa mengubah konfigurasi operasional. Tidak ada alamat register yang diasumsikan di panel ini.</div>
+      </section>
       <section class="sph-check-wrap" aria-label="Checklist inspeksi lapangan POP Kemayoran">
         <div>
           <div class="sph-check-title">Checklist Survei Lapangan — POP_1TJP006</div>
