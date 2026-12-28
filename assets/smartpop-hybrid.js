@@ -5,13 +5,14 @@
   // Does not modify existing telemetry, 3D shelter, Supabase queries, or other modules.
   const STYLE_ID = 'smartPopHybridPilotStyles';
   const PANEL_ID = 'smartPopHybridPilot';
+  const NOTICE_ID = 'smartPopNoHardwareNotice';
 
   function addStyles() {
     if (document.getElementById(STYLE_ID)) return;
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      #smartPopHybridPilot{display:grid;gap:14px;margin-top:16px;min-width:0}
+      #smartPopNoHardwareNotice{display:flex;align-items:flex-start;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid #fed7aa;background:#fff7ed;border-radius:14px;color:#9a3412;font-size:11px;line-height:1.5}\n      #smartPopNoHardwareNotice strong{display:block;font-size:12px;margin-bottom:2px}\n      #smartPopHybridPilot{display:grid;gap:14px;margin-top:16px;min-width:0}
       #smartPopHybridPilot .sph-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
       #smartPopHybridPilot .sph-title{font-size:17px;font-weight:850;color:#17345b;letter-spacing:-.02em}
       #smartPopHybridPilot .sph-sub{font-size:11px;color:#64748b;margin-top:4px;line-height:1.5}
@@ -68,9 +69,9 @@
       <div class="sph-head">
         <div>
           <div class="sph-title">Integrasi Smart POP — POP_1TJP006 KEMAYORAN GI SHELTER PLN</div>
-          <div class="sph-sub"><strong>POP_1TJP006</strong> • Pilot Kemayoran • mode hybrid: telemetri aktual untuk perangkat terhubung, simulasi berlabel untuk perangkat yang belum tersedia.</div>
+          <div class="sph-sub"><strong>POP_1TJP006</strong> • Pilot Kemayoran • tahap persiapan: belum ada sensor fisik terpasang; seluruh telemetri yang tampil masih simulasi.</div>
         </div>
-        <span class="sph-mode">● MODE HYBRID</span>
+        <span class="sph-mode">● TAHAP PERSIAPAN • 0 SENSOR AKTUAL</span>
       </div>
       <div class="sph-grid">
         <article class="sph-card">
@@ -82,19 +83,19 @@
         <article class="sph-card">
           <div class="sph-card-top"><span class="sph-icon">♨</span><span class="sph-card-title">Temperature Ruangan</span></div>
           <div class="sph-value">RS485 temperature sensor</div>
-          <div class="sph-note">Rencana sensor suhu ruangan via RS485. Nilai profil lama hanya simulasi sampai sensor terpasang.</div>
+          <div class="sph-note">Belum ada sensor suhu terpasang. Integrasi RS485 Modbus RTU masih berupa rencana.</div>
           <span class="sph-state pending">MENUNGGU SENSOR</span>
         </article>
         <article class="sph-card">
           <div class="sph-card-top"><span class="sph-icon">ϟ</span><span class="sph-card-title">Power AC</span></div>
           <div class="sph-value">AC power meter</div>
-          <div class="sph-note">Rencana pembacaan tegangan, arus, frekuensi, dan daya melalui meter AC industri; belum ada data aktual.</div>
+          <div class="sph-note">Belum ada meter/sensor terpasang. Rencana pembacaan tegangan, arus, frekuensi, dan daya melalui meter AC industri.</div>
           <span class="sph-state pending">MENUNGGU HARDWARE</span>
         </article>
         <article class="sph-card">
           <div class="sph-card-top"><span class="sph-icon">▰</span><span class="sph-card-title">Power -48V DC</span></div>
           <div class="sph-value">-48V DC power monitor</div>
-          <div class="sph-note">Rencana meter DC terisolasi untuk tegangan dan arus. Nilai dari profil lama diberi label simulasi sampai meter tervalidasi.</div>
+          <div class="sph-note">Rencana meter DC terisolasi untuk tegangan dan arus. Belum ada sensor DC terpasang. Seluruh nilai pada profil lama hanya simulasi, bukan pembacaan aktual.</div>
           <span class="sph-state demo">SIMULASI • BELUM TERVERIFIKASI</span>
         </article>
         <article class="sph-card">
