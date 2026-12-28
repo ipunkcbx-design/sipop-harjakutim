@@ -1,0 +1,30 @@
+{
+  "project": "Smart POP Kemayoran",
+  "environment": "PROTOTYPE",
+  "data_source": "SIMULATION",
+  "operational_use_allowed": false,
+  "physical_hardware_installed": false,
+  "pop": {
+    "kode_pop": "POP_1TJP006",
+    "name": "POP_1TJP006 KEMAYORAN GI SHELTER PLN: POP-B",
+    "building": "Shelter CKD",
+    "area": "JKT 1 DAOP 2",
+    "coordinates": {
+      "latitude": -6.140591,
+      "longitude": 106.85254
+    }
+  },
+  "notice": "Seluruh status dan nilai pada workspace prototype adalah simulasi. Belum ada telemetri aktual.",
+  "devices": [
+    {"device_type":"RECTIFIER","install_status":"NOT_INSTALLED","model":null},
+    {"device_type":"AC_METER","install_status":"NOT_INSTALLED","model":null},
+    {"device_type":"DC_METER","install_status":"NOT_INSTALLED","model":null},
+    {"device_type":"TEMPERATURE","install_status":"NOT_INSTALLED","model":null},
+    {"device_type":"ATS","install_status":"NOT_INSTALLED","model":null},
+    {"device_type":"GENSET","install_status":"NOT_INSTALLED","model":null},
+    {"device_type":"CCTV","install_status":"NOT_INSTALLED","model":null},
+    {"device_type":"GATEWAY","install_status":"NOT_INSTALLED","model":null}
+  ],
+  "telemetry": [],
+  "events": []
+}
