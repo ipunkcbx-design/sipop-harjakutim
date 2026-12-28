@@ -66,8 +66,35 @@
     addStyles();
     // No physical sensors are installed at the pilot site yet. Explicitly label
     // all legacy 3D/device telemetry as demo data; never present it as live.
-    const sensorBadge = document.getElementById('spSensorOnlineBadge');
-    if (sensorBadge) sensorBadge.innerHTML = '<i></i> Belum ada sensor fisik • 0 aktual';
+    function applySimulationLabels() {
+      const badge = document.getElementById('spSensorOnlineBadge');
+      if (badge && !badge.textContent.includes('0 SENSOR LIVE')) badge.textContent = '0 SENSOR LIVE • TAHAP PERSIAPAN';
+      const labels = {
+        spBannerDoor: 'Door Lock: BELUM DIMONITOR',
+        spBannerMcb: 'MCB: BELUM DIMONITOR',
+        spBannerRect: 'Rectifier: DATA DEMO • BUKAN LIVE',
+        spBannerTemp: 'Suhu: DATA DEMO • BUKAN LIVE'
+      };
+      Object.entries(labels).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el && el.textContent.trim() !== value) el.textContent = value;
+      });
+      const count = document.getElementById('smartPopDeviceCount');
+      if (count) count.textContent = '0 sensor LIVE • perangkat belum terhubung';
+      const legend = document.querySelector('#smartPop3DStage .smartpop-3d-legend');
+      if (legend) legend.textContent = 'MODEL 3D • STATUS PERANGKAT SIMULASI';
+      const hint = document.querySelector('#smartPop3DStage .smartpop-stage-hint');
+      if (hint) hint.textContent = 'MODEL 3D • DEMO / SIMULASI';
+    }
+    applySimulationLabels();
+    // Existing legacy scripts may refresh these fields; keep the safety labels
+    // authoritative without changing the 3D model or its interactions.
+    if (!window.__smartPopSimulationLabelObserver) {
+      const observer = new MutationObserver(() => applySimulationLabels());
+      const target = document.getElementById('view-smartpop');
+      if (target) observer.observe(target, { childList: true, subtree: true, characterData: true });
+      window.__smartPopSimulationLabelObserver = observer;
+    }
     if (!document.getElementById(NOTICE_ID)) {
       const notice = document.createElement('div');
       notice.id = NOTICE_ID;
