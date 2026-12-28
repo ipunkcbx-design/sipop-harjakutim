@@ -80,11 +80,11 @@
         if (el && el.textContent.trim() !== value) el.textContent = value;
       });
       const count = document.getElementById('smartPopDeviceCount');
-      if (count) count.textContent = '0 sensor LIVE • perangkat belum terhubung';
+      if (count && count.textContent !== '0 sensor LIVE • perangkat belum terhubung') count.textContent = '0 sensor LIVE • perangkat belum terhubung';
       const legend = document.querySelector('#smartPop3DStage .smartpop-3d-legend');
-      if (legend) legend.textContent = 'MODEL 3D • STATUS PERANGKAT SIMULASI';
+      if (legend && legend.textContent !== 'MODEL 3D • STATUS PERANGKAT SIMULASI') legend.textContent = 'MODEL 3D • STATUS PERANGKAT SIMULASI';
       const hint = document.querySelector('#smartPop3DStage .smartpop-stage-hint');
-      if (hint) hint.textContent = 'MODEL 3D • DEMO / SIMULASI';
+      if (hint && hint.textContent !== 'MODEL 3D • DEMO / SIMULASI') hint.textContent = 'MODEL 3D • DEMO / SIMULASI';
     }
     applySimulationLabels();
     // Existing legacy scripts may refresh these fields; keep the safety labels
