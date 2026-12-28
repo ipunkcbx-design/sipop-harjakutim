@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Input PM Ritel — SIPOP</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>body{font-family:Inter,system-ui,sans-serif;background:#f4f7fb;color:#0f172a}.card{background:#fff;border:1px solid #e2e8f0;border-radius:18px}.muted{color:#64748b}</style>
 </head>
 <body>
@@ -86,6 +87,7 @@
     </form>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co';
 const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
@@ -164,13 +166,13 @@ async function loadRitelScheduleForReport(id){
  form.elements.ID_Site.value=s.id_site||'';
  form.elements.Under_FDT.value=s.under_fdt||'';
  form.elements.Koordinat_Under_FDT.value=s.under_fdt_coordinate||'';
+ updateRitelMap();
  form.elements.Nama_Project.value=s.nama_project||'';
  form.elements.Tanggal_Perbaikan.value=s.tanggal_plan||'';
  const loc=String(s.nama_lokasi||'');
  const coord=loc.match(/Koordinat:\s*([^|]+)/i);
  if(!s.titik_kordinat&&coord&&form.elements.Titik_Kordinat)form.elements.Titik_Kordinat.value=coord[1].trim();
- const olt=loc.split('|')[0].trim();
- if(form.elements.Under_OLT&&olt)form.elements.Under_OLT.value=olt;
+ updateRitelMap();
  if(s.pelaksana)selectRitelExecutor(s.pelaksana);
  if(form.elements.Ref_Jadwal)form.elements.Ref_Jadwal.value=s.no_wo||'';
  scheduleSelect.dispatchEvent(new Event('change',{bubbles:true}));
@@ -187,7 +189,6 @@ async function loadRitelReportForEdit(id){
   NO_WO:p.NO_WO??r.no_wo,Tanggal_Perbaikan:p.Tanggal_Perbaikan??r.tanggal_perbaikan,
   Waktu_Validasi:p.Waktu_Validasi??(r.waktu_validasi?new Date(r.waktu_validasi).toISOString().slice(0,16):''),
   ID_Site:p.ID_Site??r.id_site,Titik_Kordinat:p.Titik_Kordinat??r.titik_kordinat,
-  Under_OLT:p.Under_OLT??r.under_olt??r.raw_payload?.Under_OLT,
   Under_FDT:p.Under_FDT??r.under_fdt??r.raw_payload?.Under_FDT,
   Koordinat_Under_FDT:p.Koordinat_Under_FDT??r.under_fdt_coordinate??r.raw_payload?.Koordinat_Under_FDT,
   Nama_Project:p.Nama_Project??r.nama_project,Ref_Jadwal:p.Ref_Jadwal??r.ref_jadwal,
@@ -295,27 +296,52 @@ scheduleSelect.addEventListener('change',()=>{
  if(s.tanggal_plan&&!form.elements.Tanggal_Perbaikan.value)form.elements.Tanggal_Perbaikan.value=s.tanggal_plan;
  form.elements.Ref_Jadwal.dataset.scheduleId=s.id;
 });
-const coordinateInput=form.elements.Titik_Kordinat;
-function updateRitelMap(){
- const nums=String(coordinateInput?.value||'').match(/-?[0-9]+(?:[.,][0-9]+)?/g)||[];
- const lat=nums.length>=2?Number(nums[0].replace(',','.')):NaN,lon=nums.length>=2?Number(nums[1].replace(',','.')):NaN;
- const panel=document.getElementById('ritelMapPreview');
- if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){panel.classList.add('hidden');return;}
- const q=lat+','+lon;
- document.getElementById('ritelMapFrame').src='https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=17&output=embed';
- document.getElementById('ritelMapOpen').href='https://www.google.com/maps?q='+encodeURIComponent(q);
- document.getElementById('ritelMapCoords').textContent='Koordinat: '+lat.toFixed(7)+', '+lon.toFixed(7);
- panel.classList.remove('hidden');
+const fatCoordinateInput=form.elements.Titik_Kordinat;
+const fdtCoordinateInput=form.elements.Koordinat_Under_FDT;
+let ritelMap=null, fatMarker=null, fdtMarker=null;
+function parseRitelCoordinate(value){
+ const nums=String(value||'').match(/-?[0-9]+(?:[.,][0-9]+)?/g)||[];
+ if(nums.length<2)return null;
+ const lat=Number(nums[0].replace(',','.')),lon=Number(nums[1].replace(',','.'));
+ return Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180?[lat,lon]:null;
 }
-coordinateInput?.addEventListener('input',updateRitelMap);
-coordinateInput?.addEventListener('change',updateRitelMap);
+function updateRitelMap(){
+ const fat=parseRitelCoordinate(fatCoordinateInput?.value),fdt=parseRitelCoordinate(fdtCoordinateInput?.value);
+ const panel=document.getElementById('ritelMapPreview');
+ const coords=[];
+ if(fat)coords.push('FAT: '+fat.map(v=>v.toFixed(6)).join(', '));
+ if(fdt)coords.push('FDT: '+fdt.map(v=>v.toFixed(6)).join(', '));
+ document.getElementById('ritelMapCoords').textContent=coords.join('  |  ')||'Koordinat FAT dan FDT belum tersedia.';
+ if(!fat&&!fdt){panel.classList.add('hidden');return;}
+ panel.classList.remove('hidden');
+ if(!ritelMap){
+  ritelMap=L.map('ritelMap',{scrollWheelZoom:false}).setView(fat||fdt,15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(ritelMap);
+ }
+ if(fatMarker){ritelMap.removeLayer(fatMarker);fatMarker=null;}
+ if(fdtMarker){ritelMap.removeLayer(fdtMarker);fdtMarker=null;}
+ const points=[];
+ if(fat){fatMarker=L.marker(fat).addTo(ritelMap).bindPopup('<b>FAT</b><br>'+fat.map(v=>v.toFixed(6)).join(', '));points.push(fat);}
+ if(fdt){fdtMarker=L.marker(fdt,{icon:L.divIcon({className:'',html:'<div style="background:#2563eb;border:2px solid white;border-radius:50%;width:20px;height:20px;box-shadow:0 1px 5px #334155"></div>',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(ritelMap).bindPopup('<b>FDT</b><br>'+fdt.map(v=>v.toFixed(6)).join(', '));points.push(fdt);}
+ document.getElementById('ritelMapOpen').href='https://www.google.com/maps/dir/'+(fat?fat.join(','):'')+'/'+(fdt?fdt.join(','):'');
+ setTimeout(()=>{ritelMap.invalidateSize();if(points.length>1)ritelMap.fitBounds(L.latLngBounds(points),{padding:[35,35]});else ritelMap.setView(points[0],17);},100);
+}
+fatCoordinateInput?.addEventListener('input',updateRitelMap);
+fatCoordinateInput?.addEventListener('change',updateRitelMap);
+fdtCoordinateInput?.addEventListener('input',updateRitelMap);
+fdtCoordinateInput?.addEventListener('change',updateRitelMap);
 setTimeout(updateRitelMap,700);
-document.getElementById('getRitelLocation')?.addEventListener('click',()=>{
- const b=document.getElementById('getRitelLocation');
+function captureRitelGps(target,button){
  if(!navigator.geolocation){alert('GPS tidak didukung perangkat ini.');return;}
- b.disabled=true;b.textContent='Mengambil…';
- navigator.geolocation.getCurrentPosition(p=>{form.elements.Titik_Kordinat.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);updateRitelMap();b.disabled=false;b.textContent='Ambil GPS';},e=>{alert('Lokasi tidak berhasil diambil: '+e.message);b.disabled=false;b.textContent='Ambil GPS';},{enableHighAccuracy:true,timeout:12000});
-});
+ button.disabled=true;const oldText=button.textContent;button.textContent='Mengambil GPS…';
+ navigator.geolocation.getCurrentPosition(p=>{
+  target.value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);
+  target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));
+  button.disabled=false;button.textContent=oldText;
+ },e=>{alert('Lokasi tidak berhasil diambil: '+e.message);button.disabled=false;button.textContent=oldText;},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+document.getElementById('getFatLocation')?.addEventListener('click',e=>captureRitelGps(fatCoordinateInput,e.currentTarget));
+document.getElementById('getFdtLocation')?.addEventListener('click',e=>captureRitelGps(fdtCoordinateInput,e.currentTarget));
 document.querySelectorAll('#pmRitelForm input[type=file]').forEach((el,i)=>{
  const hint=document.getElementById('photoHint'+i);
  const preview=document.createElement('img');preview.id='photoPreview'+i;preview.alt='Pratinjau foto '+(el.name||'dokumentasi');preview.className='mt-2 hidden w-full max-w-xs max-h-56 rounded-xl border border-slate-200 object-contain bg-slate-50';
@@ -357,7 +383,7 @@ async function saveRitel(e){
  const materials=[...form.querySelectorAll('[name="Material_Terpakai"]:checked')].map(x=>x.value);
  const payload={
   NO_WO:value('NO_WO'),Tanggal_Perbaikan:value('Tanggal_Perbaikan'),Waktu_Validasi:value('Waktu_Validasi'),ID_Site:value('ID_Site'),
-  Titik_Kordinat:value('Titik_Kordinat'),Under_OLT:value('Under_OLT'),Under_FDT:value('Under_FDT'),Koordinat_Under_FDT:value('Koordinat_Under_FDT'),Nama_Pelaksana:value('Nama_Pelaksana'),Nama_Project:value('Nama_Project'),
+  Titik_Kordinat:value('Titik_Kordinat'),Under_FDT:value('Under_FDT'),Koordinat_Under_FDT:value('Koordinat_Under_FDT'),Nama_Pelaksana:value('Nama_Pelaksana'),Nama_Project:value('Nama_Project'),
   Ref_Jadwal:scheduleSelect.value||null,Before_Input_Power_dBm:powerValue('Before_Input_Power_dBm'),
   Before_Output_Power_dBm:powerValue('Before_Output_Power_dBm'),Type_Prisma:value('Type_Prisma'),Kondisi_Awal:value('Kondisi_Awal'),
   Analisa_Kerusakan:value('Analisa_Kerusakan'),Tindakan_Perbaikan:actions,Material_Terpakai:materials,
