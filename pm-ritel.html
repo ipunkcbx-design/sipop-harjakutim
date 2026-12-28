@@ -276,7 +276,7 @@ document.getElementById('ritelScheduleForm').addEventListener('submit',async e=>
 });
 
 async function loadRitelSchedules(email){
- let q=sb.from('pm_ritel_schedule').select('id,no_wo,nama_project,id_site,nama_lokasi,area,tanggal_plan,pelaksana,status').in('status',['PLANNED','ASSIGNED','IN_PROGRESS']).order('tanggal_plan',{ascending:true}).limit(300);
+ let q=sb.from('pm_ritel_schedule').select('id,no_wo,nama_project,id_site,nama_lokasi,titik_kordinat,under_fdt,under_fdt_coordinate,area,tanggal_plan,pelaksana,status').in('status',['PLANNED','ASSIGNED','IN_PROGRESS']).order('tanggal_plan',{ascending:true}).limit(300);
  if(currentRole==='technician')q=q.eq('pelaksana_email',email);
  const {data,error}=await q;
  if(error){setNotice('Jadwal tidak dapat dimuat: '+error.message,true);return;}
