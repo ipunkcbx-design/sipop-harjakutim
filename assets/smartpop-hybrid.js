@@ -42,6 +42,10 @@
     if (!view || !workspace || document.getElementById(PANEL_ID)) return false;
 
     addStyles();
+    // Existing 8/8 badge and profile telemetry are demonstration data until a live
+    // device feed is validated; prevent the legacy demo state looking live.
+    const sensorBadge = document.getElementById('spSensorOnlineBadge');
+    if (sensorBadge) sensorBadge.innerHTML = '<i></i> Profil simulasi • 8 perangkat';
     const section = document.createElement('section');
     section.id = PANEL_ID;
     section.setAttribute('aria-label', 'Smart POP Hybrid Pilot Kemayoran');
@@ -76,7 +80,7 @@
           <div class="sph-card-top"><span class="sph-icon">▰</span><span class="sph-card-title">Power -48V DC</span></div>
           <div class="sph-value">-48V DC power monitor</div>
           <div class="sph-note">Rencana meter DC terisolasi untuk tegangan dan arus. Nilai dari profil lama diberi label simulasi sampai meter tervalidasi.</div>
-          <span class="sph-state demo">VALIDASI DATA</span>
+          <span class="sph-state demo">SIMULASI • BELUM TERVERIFIKASI</span>
         </article>
         <article class="sph-card">
           <div class="sph-card-top"><span class="sph-icon">⇄</span><span class="sph-card-title">ATS / Genset SCADA</span></div>
