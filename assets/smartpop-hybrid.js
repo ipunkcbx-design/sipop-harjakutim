@@ -49,51 +49,51 @@
       <div class="sph-head">
         <div>
           <div class="sph-title">Integrasi Smart POP — Pilot Kemayoran</div>
-          <div class="sph-sub">Pengembangan pada dashboard Smart POP yang sudah ada. Status di bawah menunjukkan kesiapan integrasi, bukan pembacaan perangkat aktual.</div>
+          <div class="sph-sub">Pilot POP Kemayoran • mode hybrid: telemetri aktual untuk perangkat terhubung, simulasi berlabel untuk perangkat yang belum tersedia.</div>
         </div>
         <span class="sph-mode">● MODE HYBRID</span>
       </div>
       <div class="sph-grid">
         <article class="sph-card">
           <div class="sph-card-top"><span class="sph-icon">◉</span><span class="sph-card-title">CCTV Monitoring</span></div>
-          <div class="sph-value">BARDI Indoor Static</div>
-          <div class="sph-note">Uji awal di rumah melalui Wi-Fi dan aplikasi BARDI. RTSP/ONVIF belum diverifikasi.</div>
+          <div class="sph-value">BARDI Indoor • uji awal di rumah</div>
+          <div class="sph-note">Kamera masih berada di rumah untuk uji konektivitas. Belum menjadi sumber CCTV POP Kemayoran; RTSP/ONVIF perlu diverifikasi.</div>
           <span class="sph-state pending">MENUNGGU UJI RTSP</span>
         </article>
         <article class="sph-card">
           <div class="sph-card-top"><span class="sph-icon">♨</span><span class="sph-card-title">Temperature Ruangan</span></div>
-          <div class="sph-value">Sensor belum terdaftar</div>
-          <div class="sph-note">Siapkan sensor suhu ruangan; nilai pada profil lama tidak dianggap data aktual pilot.</div>
+          <div class="sph-value">RS485 temperature sensor</div>
+          <div class="sph-note">Rencana sensor suhu ruangan via RS485. Nilai profil lama hanya simulasi sampai sensor terpasang.</div>
           <span class="sph-state pending">MENUNGGU SENSOR</span>
         </article>
         <article class="sph-card">
           <div class="sph-card-top"><span class="sph-icon">ϟ</span><span class="sph-card-title">Power AC</span></div>
-          <div class="sph-value">Power meter belum terhubung</div>
-          <div class="sph-note">Rencana pembacaan tegangan, arus, frekuensi, dan daya melalui meter industri.</div>
+          <div class="sph-value">AC power meter</div>
+          <div class="sph-note">Rencana pembacaan tegangan, arus, frekuensi, dan daya melalui meter AC industri; belum ada data aktual.</div>
           <span class="sph-state pending">MENUNGGU HARDWARE</span>
         </article>
         <article class="sph-card">
           <div class="sph-card-top"><span class="sph-icon">▰</span><span class="sph-card-title">Power -48V DC</span></div>
-          <div class="sph-value">Perlu validasi sumber data</div>
-          <div class="sph-note">Integrasi meter DC terisolasi; status rectifier lama tetap diperlakukan sebagai profil demo sampai sumbernya diverifikasi.</div>
+          <div class="sph-value">-48V DC power monitor</div>
+          <div class="sph-note">Rencana meter DC terisolasi untuk tegangan dan arus. Nilai dari profil lama diberi label simulasi sampai meter tervalidasi.</div>
           <span class="sph-state demo">VALIDASI DATA</span>
         </article>
         <article class="sph-card">
           <div class="sph-card-top"><span class="sph-icon">⇄</span><span class="sph-card-title">ATS / Genset SCADA</span></div>
-          <div class="sph-value">Controller belum diketahui</div>
-          <div class="sph-note">Tentukan merek/model dan protokol Modbus atau dry contact. Tahap awal read-only.</div>
+          <div class="sph-value">ATS / Genset controller</div>
+          <div class="sph-note">Merek/model controller belum diketahui. Integrasi Modbus atau dry contact ditentukan setelah inspeksi; tahap awal read-only.</div>
           <span class="sph-state pending">MENUNGGU IDENTIFIKASI</span>
         </article>
         <article class="sph-card">
           <div class="sph-card-top"><span class="sph-icon">▦</span><span class="sph-card-title">Local Gateway</span></div>
-          <div class="sph-value">Spesifikasi dalam evaluasi</div>
-          <div class="sph-note">Gateway Linux/industrial dengan Ethernet, RS485 terisolasi, MQTT/TLS, dan buffer lokal.</div>
+          <div class="sph-value">Industrial gateway • kandidat PUSR</div>
+          <div class="sph-note">Kandidat gateway PUSR perlu verifikasi model dan port. Target: Ethernet, RS485 terisolasi, MQTT/TLS, buffer lokal, dan VPN.</div>
           <span class="sph-state pending">BELUM DIPILIH</span>
         </article>
       </div>
       <div class="sph-event" role="status">
         <span class="sph-event-dot"></span>
-        <div><strong>Event aktual belum tersedia</strong><span>Alarm dan histori akan aktif setelah perangkat pilot mengirim telemetri tervalidasi. Tidak ada data alarm simulasi yang dicatat sebagai kejadian nyata.</span></div>
+        <div><strong>Pemisahan data aktual dan simulasi</strong><span>Sumber aktual dan simulasi harus dibedakan pada kartu, histori, dan alarm. Nilai simulasi tidak boleh memicu alarm operasional atau dicatat sebagai kejadian nyata.</span></div>
       </div>
     `;
     workspace.insertAdjacentElement('afterend', section);
