@@ -392,14 +392,22 @@ function parseWaIncident(raw){
   const months={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
   reportedAt=dm[3]+'-'+months[dm[2].toLowerCase()]+'-'+String(dm[1]).padStart(2,'0')+'T'+String(dm[4]||'00').padStart(2,'0')+':'+(dm[5]||'00');
  }
- const deviceLine=lines.findIndex(x=>/^PERANGKAT\s*:?$/i.test(x));
+ const deviceLine=lines.findIndex(x=>/^PERANGKAT\s*:?$/i.test(x)||/^PERANGKAT\s*:/i.test(x));
  let deviceType='',hostname='',port='';
  if(deviceLine>=0){
-  for(let i=deviceLine+1;i<lines.length&&!/^(?:Troubleshooting awal|Pemeriksaan yang dilakukan|Temuan|ACTION|TIM OSP)/i.test(lines[i]);i++){
-   const x=lines[i];
-   if(/^Router\s*\/\s*Fortinet/i.test(x)){deviceType='Router';hostname=clean(x.replace(/^[-•]?\s*Router\s*\/\s*Fortinet\s*-?\s*/i,''));}
-   else if(/^Interface\s*:/i.test(x))port=clean(x.replace(/^Interface\s*:/i,''));
-  }
+  const first=lines[deviceLine].replace(/^PERANGKAT\s*:?\s*/i,'').trim();
+  const deviceLines=first?[first]:[];
+  for(let i=deviceLine+1;i<lines.length&&!/^(?:Troubleshooting awal|Pemeriksaan yang dilakukan|Temuan|ACTION|TIM OSP|NAMA TIM)/i.test(lines[i]);i++)deviceLines.push(lines[i]);
+  const deviceText=deviceLines.join(' ');
+  if(/Cisco|C3750|Switch/i.test(deviceText))deviceType='Switch';
+  else if(/MikroTik|Router|Huawei AR/i.test(deviceText))deviceType='Router';
+  else deviceType='Perangkat lainnya';
+  const hostMatch=deviceText.match(/(?:Cisco\s+)?(?:C\d{3,5}|[A-Z0-9][A-Z0-9._-]{5,})/i);
+  hostname=hostMatch?hostMatch[0]:deviceText.replace(/\s+(?:Fa|Gi|GE|Ethernet)\S*.*$/i,'').trim();
+  const portMatch=deviceText.match(/(?:Fa|FastEthernet|Gi|GigabitEthernet|GE|Ethernet)\s*\d+(?:\/\d+){1,2}/i);
+  if(portMatch)port=portMatch[0].replace(/\s+/g,'');
+  const explicitInterface=deviceLines.find(x=>/^Interface\s*:/i.test(x));
+  if(explicitInterface)port=clean(explicitInterface.replace(/^Interface\s*:/i,''));
  }
  const troubleshooting=section('Troubleshooting awal',['Pemeriksaan yang dilakukan','Temuan \/ penyebab gangguan','Temuan','ACTION','TIM OSP']);
  const investigation=section('Pemeriksaan yang dilakukan',['Temuan \/ penyebab gangguan','Temuan','ACTION','TIM OSP']);
@@ -535,7 +543,7 @@ function chooseExtraPop(name){
  $('#popSearchResults').classList.add('hidden');
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-const FOT_IMPLEMENTER_NAMES=['Purnomosidi','Mohamad Rizki','Ahmad Faqih','Rusdiansyah','Hasan Syazali','Bambang Priyanto','Andreas Jati','Bayu Devanda','Tim PM OSP Jakutim 3'];
+const FOT_IMPLEMENTER_NAMES=['Purnomosidi','Mohamad Rizki','Ahmad Faqih','Rusdiansyah','Hasan Syazali','Bambang Priyanto','Andreas Jati','Bayu Devanda','Tim PM OSP Jakutim 3','Tim PM OSP Jakutim'];
 async function loadTechnicians(){
  const box=$('#technicianOptions');
  // Daftar pelaksana adalah daftar personel/tim kerja, bukan daftar akun Google atau hak akses SIPOP.
