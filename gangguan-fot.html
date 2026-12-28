@@ -402,8 +402,9 @@ function parseWaIncident(raw){
   if(/Cisco|C3750|Switch/i.test(deviceText))deviceType='Switch';
   else if(/MikroTik|Router|Huawei AR/i.test(deviceText))deviceType='Router';
   else deviceType='Perangkat lainnya';
+  const parentHost=deviceText.match(/\(([^)]+)\)/);
   const hostMatch=deviceText.match(/(?:Cisco\s+)?(?:C\d{3,5}|[A-Z0-9][A-Z0-9._-]{5,})/i);
-  hostname=hostMatch?hostMatch[0]:deviceText.replace(/\s+(?:Fa|Gi|GE|Ethernet)\S*.*$/i,'').trim();
+  hostname=parentHost?parentHost[1].trim():(hostMatch?hostMatch[0]:deviceText.replace(/\s+(?:Fa|Gi|GE|Ethernet)\S*.*$/i,'').trim());
   const portMatch=deviceText.match(/(?:Fa|FastEthernet|Gi|GigabitEthernet|GE|Ethernet)\s*\d+(?:\/\d+){1,2}/i);
   if(portMatch)port=portMatch[0].replace(/\s+/g,'');
   const explicitInterface=deviceLines.find(x=>/^Interface\s*:/i.test(x));
