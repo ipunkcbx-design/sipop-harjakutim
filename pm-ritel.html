@@ -15,9 +15,9 @@
     <section id="ritelAdminSchedule" class="hidden rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5 space-y-3">
  <div><h3 class="font-extrabold text-lg text-indigo-950">Penugasan jadwal PM Ritel</h3><p class="text-xs text-indigo-800">Khusus Admin. Jadwal yang dibuat akan muncul otomatis pada akun teknisi yang ditugaskan.</p></div>
  <form id="ritelScheduleForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-  <label class="text-sm font-semibold">Nomor WO *<input id="rsWo" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
+  <label class="text-sm font-semibold">Nomor WO (menyusul)<input id="rsWo" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Diisi setelah WO terbit"></label>
   <label class="text-sm font-semibold">Nama project *<input id="rsProject" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
-  <label class="text-sm font-semibold">ID Site *<input id="rsSite" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
+  <label class="text-sm font-semibold">Kode FAT *<input id="rsSite" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label><label class="text-sm font-semibold">Koordinat FAT<input id="rsFatCoord" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="-6.xxxxxx, 106.xxxxxx"></label><label class="text-sm font-semibold">Under FDT<input id="rsUnderFdt" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="Kode FDT"></label><label class="text-sm font-semibold">Koordinat Under FDT<input id="rsFdtCoord" class="mt-1 w-full rounded-xl border border-slate-300 p-3" placeholder="-6.xxxxxx, 106.xxxxxx"></label>
   <label class="text-sm font-semibold">Nama lokasi<input id="rsLocation" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
   <label class="text-sm font-semibold">Area<input id="rsArea" class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
   <label class="text-sm font-semibold">Tanggal plan *<input id="rsDate" type="date" required class="mt-1 w-full rounded-xl border border-slate-300 p-3"></label>
@@ -267,7 +267,7 @@ function selectRitelExecutor(value){const key=String(value||'').toLowerCase();co
 document.getElementById('ritelScheduleForm').addEventListener('submit',async e=>{
  e.preventDefault();const tech=technicianRows.find(t=>t.email===document.getElementById('rsTech').value);if(!tech)return;
  const b=document.getElementById('rsSave');b.disabled=true;b.textContent='Menyimpan…';
- const payload={no_wo:document.getElementById('rsWo').value.trim().toUpperCase(),nama_project:document.getElementById('rsProject').value.trim(),id_site:document.getElementById('rsSite').value.trim(),nama_lokasi:document.getElementById('rsLocation').value.trim()||null,area:document.getElementById('rsArea').value.trim()||null,tanggal_plan:document.getElementById('rsDate').value,pelaksana:tech.display_name||tech.email,pelaksana_email:tech.email};
+ const payload={no_wo:document.getElementById('rsWo').value.trim().toUpperCase()||null,nama_project:document.getElementById('rsProject').value.trim(),id_site:document.getElementById('rsSite').value.trim(),nama_lokasi:document.getElementById('rsLocation').value.trim()||null,titik_kordinat:document.getElementById('rsFatCoord').value.trim()||null,under_fdt:document.getElementById('rsUnderFdt').value.trim()||null,under_fdt_coordinate:document.getElementById('rsFdtCoord').value.trim()||null,area:document.getElementById('rsArea').value.trim()||null,tanggal_plan:document.getElementById('rsDate').value,pelaksana:tech.display_name||tech.email,pelaksana_email:tech.email};
  const {error}=await sb.from('pm_ritel_schedule').insert(payload);
  b.disabled=false;b.textContent='Simpan penugasan';
  if(error){document.getElementById('rsNotice').textContent='Gagal menyimpan jadwal: '+error.message;return;}
