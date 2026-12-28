@@ -12,6 +12,21 @@
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
+      
+      /* Hide legacy simulated device telemetry until physical hardware is installed. */
+      #view-smartpop .smartpop-device-panel,
+      #view-smartpop #shelterDeviceInspector,
+      #view-smartpop #spBannerDoor,
+      #view-smartpop #spBannerMcb,
+      #view-smartpop #spBannerRect,
+      #view-smartpop #spBannerTemp { display:none !important; }
+      #view-smartpop .smartpop-3d-legend { display:none !important; }
+      #view-smartpop .smartpop-page-head .smartpop-hero-caption { font-size:0 !important; }
+      #view-smartpop .smartpop-page-head .smartpop-hero-caption::after {
+        content:"Visualisasi shelter • data perangkat belum tersedia";
+        font-size:14px; display:block; color:rgba(255,255,255,.88);
+      }
+
       #smartPopNoHardwareNotice{display:flex;align-items:flex-start;gap:10px;margin:12px 0;padding:12px 14px;border:1px solid #fed7aa;background:#fff7ed;border-radius:14px;color:#9a3412;font-size:11px;line-height:1.5}\n      #smartPopNoHardwareNotice strong{display:block;font-size:12px;margin-bottom:2px}\n      #smartPopHybridPilot{display:grid;gap:14px;margin-top:16px;min-width:0}
       #smartPopHybridPilot .sph-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
       #smartPopHybridPilot .sph-title{font-size:17px;font-weight:850;color:#17345b;letter-spacing:-.02em}
