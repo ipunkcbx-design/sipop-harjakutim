@@ -1,0 +1,46 @@
+name: SIPOP Browser Tests
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '**.html'
+      - 'tests/e2e/**'
+      - 'playwright.config.js'
+      - 'package.json'
+      - '.github/workflows/sipop-browser-tests.yml'
+  schedule:
+    - cron: '17 1 * * 1-6'
+permissions:
+  contents: read
+concurrency:
+  group: sipop-browser-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser-smoke:
+    name: Read-only browser smoke tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop and mobile smoke tests
+        run: npx playwright test
+        env:
+          SIPOP_BASE_URL: https://ipunkcbx-design.github.io/sipop-harjakutim/
+      - name: Upload test report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sipop-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
