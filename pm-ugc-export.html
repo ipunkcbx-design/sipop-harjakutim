@@ -659,10 +659,42 @@ async function downloadProjectPdf(){
   await Promise.all([...ugcPdfHost.querySelectorAll('.ugc-photo-card img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
   const previewFrame=ugcPdfHost.parentElement,oldTransform=ugcPdfHost.style.transform,oldFrameHeight=previewFrame?.style.height,oldFrameWidth=previewFrame?.style.width;
   ugcPdfHost.style.transform='none';if(previewFrame){previewFrame.style.width='1280px';previewFrame.style.height=ugcPdfHost.scrollHeight+'px';}
+  let pdfBlob;
   try{
-   await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:1},html2canvas:{scale:1.5,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[342,192.375],orientation:'landscape',compress:true},pagebreak:{mode:['css'],avoid:['.ugc-slide-map','.ugc-photo-card']}}).from(ugcPdfHost).save();
+   pdfBlob=await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:1},html2canvas:{scale:1.5,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[342,192.375],orientation:'landscape',compress:true},pagebreak:{mode:['css'],avoid:['.ugc-slide-map','.ugc-photo-card']}}).from(ugcPdfHost).outputPdf('blob');
   }finally{ugcPdfHost.style.transform=oldTransform;if(previewFrame){previewFrame.style.width=oldFrameWidth;previewFrame.style.height=oldFrameHeight;}}
-  el('status').textContent='PDF berhasil dibuat.';
+  if(!(pdfBlob instanceof Blob)||pdfBlob.size<1000)throw new Error('Hasil PDF kosong atau tidak valid.');
+  // Fingerprint konten PDF menjadi kunci idempotensi: unduh ulang PDF yang sama tidak membuat arsip ganda.
+  const pdfBytes=await pdfBlob.arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',pdfBytes);
+  const fingerprint=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const bytes=new Uint8Array(pdfBytes);let binary='';const chunkSize=0x8000;
+  for(let offset=0;offset<bytes.length;offset+=chunkSize)binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+chunkSize,bytes.length)));
+  const pdfBase64=btoa(binary);
+  let archiveResult=null,archiveError=null;
+  try{
+   const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+   if(sessionError||!sessionData?.session?.access_token)throw new Error('Sesi SIPOP tidak tersedia untuk upload.');
+   const {data,error}=await sb.functions.invoke('relokasi-ugc-drive-archive',{body:{
+    report_id:id,daily_update_id:selectedUpdate?.id||null,date:datePart,
+    content_fingerprint:fingerprint,pdf_base64:pdfBase64
+   }});
+   if(error)throw new Error(error.message||'Upload arsip gagal.');
+   if(!data?.ok)throw new Error(data?.error||'Upload arsip ke Drive gagal.');
+   archiveResult=data;
+  }catch(uploadError){archiveError=uploadError;console.error('Relokasi UGC Drive archive:',uploadError);}
+  // Selalu berikan file ke perangkat, meskipun koneksi arsip Drive sedang bermasalah.
+  const objectUrl=URL.createObjectURL(pdfBlob),downloadLink=document.createElement('a');
+  downloadLink.href=objectUrl;downloadLink.download=filename;document.body.appendChild(downloadLink);downloadLink.click();downloadLink.remove();
+  setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
+  if(archiveResult){
+   el('status').textContent=archiveResult.duplicate
+    ? 'PDF berhasil diunduh. Versi yang sama sudah ada di Arsip Drive (Rev '+archiveResult.revision_number+').'
+    : 'PDF berhasil diunduh dan diarsipkan ke Drive • Rev '+archiveResult.revision_number+'.';
+  }else{
+   el('status').textContent='PDF berhasil diunduh, tetapi upload Drive gagal: '+(archiveError?.message||'Periksa koneksi. Silakan coba arsipkan kembali.');
+   alert('PDF sudah diunduh ke perangkat, tetapi belum masuk Drive.\n\n'+(archiveError?.message||'Periksa koneksi lalu coba lagi.'));
+  }
  }catch(e){console.error('Create UGC PDF:',e);el('status').textContent='PDF gagal dibuat: '+(e?.message||e);alert('PDF belum berhasil dibuat: '+(e?.message||e));}
  finally{hidePdfLoading();button.disabled=false;button.textContent='Unduh PDF';}
 }
