@@ -316,8 +316,12 @@ function pdfRoutePanel(parent,title,points){
    node.append(marker,name,kindLabel,loc,c);
    const cableList=Array.isArray(o.activities)?o.activities.filter(Boolean):[];
    if(cableList.length){
+    const strandBox=document.createElement('span');
+    strandBox.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px auto 2px;width:38px';
+    cableList.forEach(()=>{const strand=document.createElement('i');strand.style.cssText='display:block;width:100%;height:2px;background:#0877a8;border-radius:3px';strandBox.appendChild(strand);});
+    node.appendChild(strandBox);
     const cableBox=document.createElement('span');
-    cableBox.style.cssText='display:block;margin:3px auto 0;max-width:96%;font:700 8px Arial;color:#075985;line-height:1.25;text-align:center;white-space:normal';
+    cableBox.style.cssText='display:block;margin:2px auto 0;max-width:96%;font:700 8px Arial;color:#075985;line-height:1.25;text-align:center;white-space:normal';
     cableBox.textContent=cableList.length+' KABEL: '+cableList.join(' • ');
     node.appendChild(cableBox);
    }
