@@ -9,7 +9,7 @@
  *   SIPOP_UGC_UPLOAD_SECRET = a long random secret shared with SIPOP
  *
  * POST JSON:
- * {secret, projectName, dailyUpdateId, date, fileName, pdfBase64}
+ * {secret, projectName, dailyUpdateId, revisionToken, date, fileName, pdfBase64}
  *
  * One project folder is created under the root. One PDF per daily update:
  * same dailyUpdateId updates the existing file instead of duplicating it.
@@ -42,37 +42,24 @@ function doPost(e) {
     const bytes = Utilities.base64Decode(body.pdfBase64);
     const blob = Utilities.newBlob(bytes, 'application/pdf', fileName);
 
-    const propsKey = 'UGC_FILE_' + String(body.dailyUpdateId).replace(/[^a-zA-Z0-9_-]/g, '_');
+    // Immutable archive: each export revision receives its own token and file.
+    // A retry with the same revisionToken returns the existing file, never overwrites it.
+    const revisionToken = String(body.revisionToken || '').trim();
+    if (!revisionToken) throw new Error('Field wajib kosong: revisionToken');
+    const propsKey = 'UGC_REV_' + revisionToken.replace(/[^a-zA-Z0-9_-]/g, '_');
     const savedFileId = props.getProperty(propsKey);
-    let file = null;
     if (savedFileId) {
       try {
-        file = DriveApp.getFileById(savedFileId);
-        if (file.getParents().hasNext()) {
-          const parents = file.getParents();
-          let inProjectFolder = false;
-          while (parents.hasNext()) if (parents.next().getId() === projectFolder.getId()) inProjectFolder = true;
-          if (!inProjectFolder) file = null;
-        }
-      } catch (_) { file = null; }
-    }
-    if (!file) {
-      const matches = projectFolder.getFilesByName(fileName);
-      if (matches.hasNext()) file = matches.next();
+        const existing = DriveApp.getFileById(savedFileId);
+        return json_({ ok: true, fileId: existing.getId(), fileUrl: existing.getUrl(),
+          folderId: projectFolder.getId(), folderUrl: projectFolder.getUrl(),
+          fileName: existing.getName(), action: 'already_archived' });
+      } catch (_) {
+        // A missing prior file permits a fresh create for the same token.
+      }
     }
 
-    if (file) {
-      const response = UrlFetchApp.fetch(
-        'https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(file.getId()) + '?uploadType=media',
-        { method: 'patch', contentType: 'application/pdf', payload: blob.getBytes(),
-          headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true }
-      );
-      if (response.getResponseCode() < 200 || response.getResponseCode() >= 300)
-        throw new Error('Gagal memperbarui PDF di Drive: ' + response.getContentText());
-      file = DriveApp.getFileById(file.getId());
-    } else {
-      file = projectFolder.createFile(blob);
-    }
+    const file = projectFolder.createFile(blob);
     file.setName(fileName);
     props.setProperty(propsKey, file.getId());
     return json_({ ok: true, fileId: file.getId(), fileUrl: file.getUrl(),
