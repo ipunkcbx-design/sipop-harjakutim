@@ -268,50 +268,42 @@ function pdfRoutePanel(parent,title,points){
   connectors.className='ugc-flow-html-connectors';
   connectors.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible';
   const pts=batch.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:cellW*(col+.5),y:row*rowH+18,row,col};});
-  const addSegment=(x1,y1,x2,y2)=>{
+  const addSegment=(x1,y1,x2,y2,offset=0)=>{
    const line=document.createElement('div');
    line.style.cssText='position:absolute;box-sizing:border-box;background:#173b55;border-radius:4px;z-index:0;';
    if(Math.abs(y2-y1)<1){
     line.style.left=(Math.min(x1,x2)/1000*100)+'%';
-    line.style.top=(y1/(rows*rowH)*100)+'%';
+    line.style.top=((y1+offset)/(rows*rowH)*100)+'%';
     line.style.width=(Math.abs(x2-x1)/1000*100)+'%';
-    line.style.height='4px';
+    line.style.height='3px';
    }else{
-    line.style.left=(x1/1000*100)+'%';
+    line.style.left=((x1+offset)/1000*100)+'%';
     line.style.top=(Math.min(y1,y2)/(rows*rowH)*100)+'%';
-    line.style.width='4px';
+    line.style.width='3px';
     line.style.height=(Math.abs(y2-y1)/(rows*rowH)*100)+'%';
    }
    connectors.appendChild(line);
   };
   for(let i=1;i<pts.length;i++){
    const prev=pts[i-1],cur=pts[i],edge=prev.col===cols-1?990:10;
-   if(prev.row===cur.row){
-    addSegment(prev.x,prev.y,cur.x,cur.y);
-   }else{
-    addSegment(prev.x,prev.y,edge,prev.y);
-    addSegment(edge,prev.y,edge,cur.y);
-    addSegment(edge,cur.y,cur.x,cur.y);
-   }
    const cableList=Array.isArray(batch[i-1].activities)?batch[i-1].activities.filter(Boolean):[];
+   const strandCount=Math.max(1,cableList.length),spacing=5;
+   for(let strand=0;strand<strandCount;strand++){
+    const offset=(strand-(strandCount-1)/2)*spacing;
+    if(prev.row===cur.row){
+     addSegment(prev.x,prev.y,cur.x,cur.y,offset);
+    }else{
+     addSegment(prev.x,prev.y,edge,prev.y,offset);
+     addSegment(edge,prev.y,edge,cur.y,offset);
+     addSegment(edge,cur.y,cur.x,cur.y,offset);
+    }
+   }
    const midX=(prev.x+cur.x)/2,midY=(prev.y+cur.y)/2;
    const label=document.createElement('span');
    label.textContent=cableList.length?cableList.length+' kabel':'jalur berikutnya';
    label.style.cssText='position:absolute;left:'+((midX/1000)*100)+'%;top:'+((midY/(rows*rowH))*100)+'%;transform:translate(-50%,-50%);padding:2px 6px;border:1px solid #b8cbd9;border-radius:8px;background:#fff;color:#24445e;font:700 9px Arial;white-space:nowrap;z-index:1';
    connectors.appendChild(label);
   }
-  // Nama kabel berasal dari laporan titik yang sama dan diletakkan di atas marker.
-  batch.forEach((o,i)=>{
-   const cableList=Array.isArray(o.activities)?o.activities.filter(Boolean):[];
-   if(!cableList.length)return;
-   const pos=pts[i],ns='http://www.w3.org/2000/svg';
-   cableList.forEach((label,j)=>{
-    const txt=document.createElementNS(ns,'text');
-    txt.setAttribute('x',String(pos.x));txt.setAttribute('y',String(pos.y-17-(cableList.length-1-j)*11));
-    txt.setAttribute('text-anchor','middle');txt.setAttribute('font-size','9');txt.setAttribute('font-weight','700');txt.setAttribute('fill','#075985');
-    txt.textContent=label;connectors.appendChild(txt);
-   });
-  });
   batch.forEach((o,i)=>{
    const pos=pts[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(offset+i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',coord=pointCoords(o);
    const node=document.createElement('a');node.className='ugc-technical-node';node.href=pointMapsUrl(o);node.target='_blank';node.rel='noopener noreferrer';node.title='Buka '+code+' di Google Maps';
@@ -321,7 +313,15 @@ function pdfRoutePanel(parent,title,points){
    const loc=document.createElement('span');loc.textContent=o.lokasi||o.location||'Lokasi belum diisi';
    const c=document.createElement('em');c.textContent=coord?coord.lat.toFixed(6)+', '+coord.lng.toFixed(6):'Koordinat belum diisi';
    const kindLabel=document.createElement('small');kindLabel.textContent=kind;
-   node.append(marker,name,kindLabel,loc,c);grid.appendChild(node);
+   node.append(marker,name,kindLabel,loc,c);
+   const cableList=Array.isArray(o.activities)?o.activities.filter(Boolean):[];
+   if(cableList.length){
+    const cableBox=document.createElement('span');
+    cableBox.style.cssText='display:block;margin:3px auto 0;max-width:96%;font:700 8px Arial;color:#075985;line-height:1.25;text-align:center;white-space:normal';
+    cableBox.textContent=cableList.length+' KABEL: '+cableList.join(' • ');
+    node.appendChild(cableBox);
+   }
+   grid.appendChild(node);
   });
   grid.appendChild(connectors);flow.appendChild(grid);page.body.appendChild(flow);host.appendChild(page.page);
  }
@@ -338,7 +338,7 @@ function pdfRoutePanel(parent,title,points){
  host.appendChild(mapPage.page);mapWrap.dataset.eventMap='pending';return mapWrap;
 }
 function cableLabels(o){const raw=o?.activities??o?.kabel??o?.daftar_kabel??o?.jenis_kabel??o?.cables??o?.cable_types??[];if(Array.isArray(raw))return raw.map(x=>typeof x==='string'?x:(x?.jenis||x?.nama||x?.type||x?.name||'')).filter(Boolean);if(typeof raw==='string')return raw.split(/[\\n;|]+/).map(x=>x.trim()).filter(Boolean);return [];}
-function normalizeUpdateObjects(u){const p=updatePayload(u);return (Array.isArray(p.objects)?p.objects:[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m,activities:cableLabels(o)}));}
+function normalizeUpdateObjects(u){const p=updatePayload(u);return (Array.isArray(p.objects)?p.objects:[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m,activities:cableLabels(o)})).filter(o=>!!pointCoords(o)||!!String(o.kode_objek||'').trim());}
 function updatePayload(u){let p=u?.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}return p&&typeof p==='object'?p:{};}
 function isCutoverUpdate(u){
  const p=updatePayload(u),s=p.summary||{};
