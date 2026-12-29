@@ -2549,7 +2549,7 @@
 }
 
  
-/* PM UGC dashboard — isolated visual layer; leaves shared header and other modules untouched. */
+/* Relokasi UGC dashboard — isolated visual layer; leaves shared header and other modules untouched. */
 #view-pmugc.ugc-dashboard{gap:16px!important}
 #view-pmugc .ugc-hero{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:22px;overflow:hidden;min-height:190px;padding:28px 32px;border-radius:0 0 30px 30px;background:radial-gradient(circle at 86% 12%,rgba(125,211,252,.24),transparent 28%),linear-gradient(120deg,#082f78 0%,#0755bd 54%,#0ea5e9 100%);color:#fff;box-shadow:0 14px 30px rgba(30,64,175,.18)}
 #view-pmugc .ugc-hero:after{content:"";position:absolute;z-index:-1;width:360px;height:360px;right:-90px;bottom:-270px;border:1px solid rgba(255,255,255,.18);border-radius:50%;box-shadow:0 0 0 30px rgba(255,255,255,.035),0 0 0 66px rgba(255,255,255,.025)}
@@ -2860,7 +2860,7 @@
                 <li class="pm-app-section"><div>Operasional lainnya</div></li>
                 <li><button type="button" onclick="window.location.href='ai-fault-location.html'" data-nav="aifault" class="nav-item pm-app-tile pm-module-tile w-full"><span class="pm-module-illustration" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="faultMenuGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8bd3f7"/><stop offset="1" stop-color="#2476bd"/></linearGradient></defs><path d="M32 5 53 17v25L32 59 11 47V22Z" fill="url(#faultMenuGrad)" stroke="#15558c" stroke-width="2"/><path d="m20 34 8-9 7 7 9-12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="34" r="3.5" fill="#fff"/><circle cx="44" cy="20" r="3.5" fill="#fff"/><path d="M32 5v10M11 22l9 5M53 17l-9 3" stroke="#dff4ff" stroke-width="2" stroke-linecap="round"/></svg></span><span class="pm-app-label">Analisis Gangguan FO</span><span class="pm-app-badge-slot"></span></button></li>
                  <li><button type="button" onclick="window.location.href='analisa-gangguan-fo-ai.html'" data-nav="aifaultai" class="nav-item pm-app-tile pm-module-tile w-full"><span class="pm-module-illustration" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="faultAiGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7a5ff"/><stop offset="1" stop-color="#5a45c8"/></linearGradient></defs><rect x="8" y="8" width="48" height="48" rx="15" fill="url(#faultAiGrad)" stroke="#4934a5" stroke-width="2"/><path d="M20 25h24M20 33h16M20 41h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M42 37v12m-6-6h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg></span><span class="pm-app-label">Analisa Gangguan FO – Tools</span><span class="pm-app-badge-slot"></span></button></li>
-                <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-9" aria-hidden="true"></span><span class="pm-app-label">PM UGC</span><span class="pm-app-badge-slot"></span></button></li>
+                <li><button onclick="navigate('pmugc')" data-nav="pmugc" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-9" aria-hidden="true"></span><span class="pm-app-label">Relokasi UGC</span><span class="pm-app-badge-slot"></span></button></li>
                 <li><button onclick="navigate('harian')" data-nav="harian" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-10" aria-hidden="true"></span><span class="pm-app-label">Report Harian</span><span class="pm-app-badge-slot"></span></button></li>
                 <li><button onclick="navigate('galeri')" data-nav="galeri" class="nav-item pm-app-tile w-full"><span class="sipop-app-art sipop-image-icon sipop-icon-11" aria-hidden="true"></span><span class="pm-app-label">Dokumentasi POP</span><span id="navGaleriBadge" class="pm-app-badge pm-app-badge-soft">0</span></button></li>
               </ul>
@@ -3311,7 +3311,7 @@
           </section>
 
           <!-- =============================================================== -->
-          <!-- VIEW: PM UGC                                                   -->
+          <!-- VIEW: Relokasi UGC                                                   -->
           <!-- =============================================================== -->
           <section id="view-pmosp" class="hidden space-y-5">
             <div>
@@ -3354,7 +3354,7 @@
               <a href="pm-ugc.html?v=12" class="ugc-action-primary"><span aria-hidden="true">＋</span> Buat Project Baru <b aria-hidden="true">›</b></a>
               <a href="pm-ugc-update.html" class="ugc-action-secondary"><span aria-hidden="true">↻</span> Update Project Berjalan <b aria-hidden="true">›</b></a>
             </div>
-            <div class="ugc-kpi-grid" aria-label="Ringkasan project PM UGC">
+            <div class="ugc-kpi-grid" aria-label="Ringkasan project Relokasi UGC">
               <article class="ugc-kpi-card ugc-kpi-total"><span class="ugc-kpi-icon" aria-hidden="true">▣</span><div class="ugc-kpi-copy"><span class="ugc-kpi-label">Jumlah Project</span><strong id="ugcDashReports" class="ugc-kpi-value">—</strong><span class="ugc-kpi-note">Total project terdaftar</span></div></article>
               <article class="ugc-kpi-card ugc-kpi-open"><span class="ugc-kpi-icon" aria-hidden="true">▱</span><div class="ugc-kpi-copy"><span class="ugc-kpi-label">Project Open</span><strong id="ugcDashActive" class="ugc-kpi-value">—</strong><span class="ugc-kpi-note">Sedang berjalan</span></div></article>
               <article class="ugc-kpi-card ugc-kpi-closed"><span class="ugc-kpi-icon" aria-hidden="true">✓</span><div class="ugc-kpi-copy"><span class="ugc-kpi-label">Project Closed</span><strong id="ugcDashClosed" class="ugc-kpi-value">—</strong><span class="ugc-kpi-note">Project selesai</span></div></article>
@@ -3398,7 +3398,7 @@ async function renderUgcLeafletMap(el){
   const bounds=L.latLngBounds(latlngs);
   map.fitBounds(bounds,{padding:[24,24],maxZoom:17});
   setTimeout(()=>{map.invalidateSize();map.fitBounds(bounds,{padding:[24,24],maxZoom:17});},180);
- }catch(e){console.warn('Peta PM UGC:',e);el.textContent='Peta tidak dapat dimuat. Gunakan tautan Google Maps.';}
+ }catch(e){console.warn('Peta Relokasi UGC:',e);el.textContent='Peta tidak dapat dimuat. Gunakan tautan Google Maps.';}
 }
 async function loadUgcPdfLibrary(){
  if(window.jspdf?.jsPDF&&window.jspdf.jsPDF.API.autoTable)return;
@@ -3425,7 +3425,7 @@ async function showUgcPdfPreview(blob,filename,pageCount){
  if(!overlay){
   overlay=document.createElement('div');overlay.id='ugcPdfPreview';
   overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(5,20,36,.92);display:flex;align-items:center;justify-content:center;padding:10px';
-  overlay.innerHTML='<section style="width:min(1100px,100%);height:94dvh;max-height:1000px;background:#eef2f7;border-radius:16px;overflow:hidden;display:flex;flex-direction:column"><header style="background:#073f5b;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Preview Laporan PM UGC</b><button id="ugcPdfPreviewClose" type="button" style="background:white;color:#073f5b;border:0;border-radius:8px;padding:9px 14px;font-weight:700">Tutup</button></header><div id="ugcPdfCanvasPages" style="flex:1;min-height:0;overflow:auto;background:#52616d;padding:10px;overscroll-behavior:contain"><div id="ugcPdfRenderStatus" style="color:white;text-align:center;padding:28px 12px">Menyiapkan preview PDF...</div></div><footer style="background:#073f5b;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span id="ugcPdfPreviewInfo" style="font-size:13px">Periksa seluruh halaman sebelum download.</span><button id="ugcPdfPreviewDownload" type="button" style="background:#f4d13d;color:#073f5b;border:0;border-radius:9px;padding:12px 18px;font-weight:800">Download PDF</button></footer></section>';
+  overlay.innerHTML='<section style="width:min(1100px,100%);height:94dvh;max-height:1000px;background:#eef2f7;border-radius:16px;overflow:hidden;display:flex;flex-direction:column"><header style="background:#073f5b;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Preview Laporan Relokasi UGC</b><button id="ugcPdfPreviewClose" type="button" style="background:white;color:#073f5b;border:0;border-radius:8px;padding:9px 14px;font-weight:700">Tutup</button></header><div id="ugcPdfCanvasPages" style="flex:1;min-height:0;overflow:auto;background:#52616d;padding:10px;overscroll-behavior:contain"><div id="ugcPdfRenderStatus" style="color:white;text-align:center;padding:28px 12px">Menyiapkan preview PDF...</div></div><footer style="background:#073f5b;color:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span id="ugcPdfPreviewInfo" style="font-size:13px">Periksa seluruh halaman sebelum download.</span><button id="ugcPdfPreviewDownload" type="button" style="background:#f4d13d;color:#073f5b;border:0;border-radius:9px;padding:12px 18px;font-weight:800">Download PDF</button></footer></section>';
   document.body.appendChild(overlay);
  }
  const pages=overlay.querySelector('#ugcPdfCanvasPages');
@@ -3460,7 +3460,7 @@ async function showUgcPdfPreview(blob,filename,pageCount){
    page.cleanup();
   }
  }catch(error){
-  console.error('Preview PDF PM UGC:',error);
+  console.error('Preview PDF Relokasi UGC:',error);
   pages.innerHTML='<div style="color:white;text-align:center;padding:28px 18px"><b>Preview belum dapat ditampilkan.</b><p style="margin:10px 0">'+String(error?.message||error)+'</p><p>PDF tetap dapat diunduh melalui tombol di bawah.</p></div>';
  }
 }
@@ -3627,7 +3627,7 @@ function ugcPdfEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;',
 async function loadUgcDashboard(){
  const status=document.getElementById('ugcDashStatus'),results=document.getElementById('ugcDashResults');
  if(!results)return;
- if(status)status.textContent='Mengambil laporan PM UGC dari Supabase...';
+ if(status)status.textContent='Mengambil laporan Relokasi UGC dari Supabase...';
  try{
   const sb=appState.supabaseClient||(appState.supabaseClient=window.supabase.createClient(DEFAULT_SB_URL,DEFAULT_SB_KEY));
   const {data:reports,error:rErr}=await sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(100);
@@ -3646,7 +3646,7 @@ async function loadUgcDashboard(){
   results.innerHTML='';
   results.classList.remove('hidden');
   results.removeAttribute('aria-hidden');
-  if(!reports.length){results.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada laporan PM UGC yang tersinkronisasi.</div>';}
+  if(!reports.length){results.innerHTML='<div class="rounded-xl border border-dashed border-slate-200 p-5 text-center text-sm text-slate-400">Belum ada laporan Relokasi UGC yang tersinkronisasi.</div>';}
   for(const r of reports){
    const operationalItems=objects.filter(o=>o.report_id===r.id);
    const projectSurveyItems=surveyItems.filter(o=>o.report_id===r.id).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
@@ -3845,10 +3845,10 @@ async function loadUgcDashboard(){
   }
   if(searchInput)searchInput.dispatchEvent(new Event('input'));
   if(status)status.textContent='Data berhasil dimuat • '+new Date().toLocaleString('id-ID');
- }catch(e){console.error('Dashboard PM UGC:',e);const message=e?.message||'Periksa login dan izin akses Supabase.';if(status){status.textContent='Gagal memuat data: '+message;status.classList.remove('hidden');}results.innerHTML='';const errorBox=document.createElement('div');errorBox.className='rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900';errorBox.textContent='Dashboard PM UGC belum dapat memuat data: '+message;results.appendChild(errorBox);results.classList.remove('hidden');results.removeAttribute('aria-hidden');}
+ }catch(e){console.error('Dashboard Relokasi UGC:',e);const message=e?.message||'Periksa login dan izin akses Supabase.';if(status){status.textContent='Gagal memuat data: '+message;status.classList.remove('hidden');}results.innerHTML='';const errorBox=document.createElement('div');errorBox.className='rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900';errorBox.textContent='Dashboard Relokasi UGC belum dapat memuat data: '+message;results.appendChild(errorBox);results.classList.remove('hidden');results.removeAttribute('aria-hidden');}
 }
 async function deleteUgcReport(reportId,button){
- if(!confirm('Hapus project PM UGC ini beserta seluruh update harian, survei, cut over, as-built, mapping core, objek, kabel, dan dokumentasinya? Tindakan ini tidak dapat dibatalkan.'))return;
+ if(!confirm('Hapus project Relokasi UGC ini beserta seluruh update harian, survei, cut over, as-built, mapping core, objek, kabel, dan dokumentasinya? Tindakan ini tidak dapat dibatalkan.'))return;
  const sb=appState.supabaseClient;if(!sb){showToast('Sesi Supabase belum tersedia. Login ulang.');return}
  if(button){button.disabled=true;button.textContent='Menghapus...'}
  try{
@@ -3885,8 +3885,8 @@ async function deleteUgcReport(reportId,button){
    await removeBy('trx_pm_ugc_objects','id',objectIds);
   }
   const {error}=await sb.from('trx_pm_ugc_reports').delete().eq('id',reportId);if(error)throw error;
-  showToast('Project PM UGC dan seluruh data turunannya berhasil dihapus.');await loadUgcDashboard();
- }catch(e){console.error('Hapus project PM UGC:',e);showToast('Gagal menghapus project: '+(e.message||'periksa izin akses.'));if(button){button.disabled=false;button.textContent='Hapus Project'}}
+  showToast('Project Relokasi UGC dan seluruh data turunannya berhasil dihapus.');await loadUgcDashboard();
+ }catch(e){console.error('Hapus project Relokasi UGC:',e);showToast('Gagal menghapus project: '+(e.message||'periksa izin akses.'));if(button){button.disabled=false;button.textContent='Hapus Project'}}
 }
 document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('ugcDashRefresh');if(b)b.addEventListener('click',loadUgcDashboard);});
 </script>
