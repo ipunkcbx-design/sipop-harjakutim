@@ -200,6 +200,31 @@ $('#pdfBtn').addEventListener('click',async()=>{
   document.body.appendChild(exportHost);
   const imgs=[...clone.querySelectorAll('img')];
   await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,8000)})));
+  // html2canvas pada sebagian browser Android dapat mengabaikan object-fit:contain
+  // dan merentangkan foto saat membuat PDF. Rasterisasi foto dokumentasi ke kanvas
+  // dengan rasio asli + ruang letterbox, hanya pada salinan export (preview tetap asli).
+  for(const img of clone.querySelectorAll('.doc img')){
+   if(!img.naturalWidth||!img.naturalHeight)continue;
+   const rect=img.getBoundingClientRect();
+   const cssWidth=Math.max(1,Math.round(rect.width));
+   const cssHeight=Math.max(1,Math.round(rect.height));
+   const pixelRatio=2;
+   const canvas=document.createElement('canvas');
+   canvas.width=cssWidth*pixelRatio;
+   canvas.height=cssHeight*pixelRatio;
+   canvas.style.display='block';
+   canvas.style.width='100%';
+   canvas.style.height=cssHeight+'px';
+   canvas.style.background='#e6ebf1';
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='#e6ebf1';
+   ctx.fillRect(0,0,canvas.width,canvas.height);
+   const scale=Math.min(canvas.width/img.naturalWidth,canvas.height/img.naturalHeight);
+   const drawWidth=img.naturalWidth*scale;
+   const drawHeight=img.naturalHeight*scale;
+   ctx.drawImage(img,(canvas.width-drawWidth)/2,(canvas.height-drawHeight)/2,drawWidth,drawHeight);
+   img.replaceWith(canvas);
+  }
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const opt={margin:0,filename:(()=>{
     if(!activeReport)throw new Error('Data laporan belum siap untuk penamaan PDF.');
