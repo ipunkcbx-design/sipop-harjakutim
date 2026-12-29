@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Detail Pekerjaan PM UGC • SIPOP</title>
+<html lang="id"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Detail Pekerjaan Relokasi UGC • SIPOP</title>
 <script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>body{background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:14px}.map{height:260px;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden}.node{min-width:125px;max-width:180px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;padding:10px;text-align:center;font-size:12px}.arrow{font-size:20px;color:#0284c7;font-weight:bold;align-self:center}@media print{body{background:#fff!important}#actions,#stagePanel,#status{display:none!important}main{max-width:none!important;padding:0!important}.card,header{break-inside:avoid;box-shadow:none!important}.map{height:230px!important}} </style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
@@ -25,7 +25,7 @@
 .ugc-pdf-export .ugc-page-foot{border-top:4px solid #0877b8;margin:24px -34px -28px;padding:10px 34px;color:#64748b;font-size:11px}
 </style>\n<link rel="stylesheet" href="assets/sipop-ui.css?v=1">\n</head>
 <body class="sipop-ops-page"><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
-<div class="flex items-center justify-between"><a href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke PM UGC</a><span class="text-[10px] font-bold text-slate-400">SIPOP • PM UGC</span></div>
+<div class="flex items-center justify-between"><a href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke Relokasi UGC</a><span class="text-[10px] font-bold text-slate-400">SIPOP • Relokasi UGC</span></div>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Detail pekerjaan</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
 <div id="actions" class="flex flex-wrap gap-2"></div><section id="stagePanel" class="card space-y-3"></section><div id="content" class="space-y-4"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
 </main>
@@ -132,7 +132,7 @@ async function load(){
   sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan'),
   sb.from('trx_pm_ugc_incident_impacts').select('*').eq('report_id',id).order('created_at',{ascending:true})
  ]);
- const optionalData=optionalResults.map((x,i)=>{if(x.status==='fulfilled'&&!x.value.error)return x.value.data||[];console.warn('PM UGC detail: bagian tambahan '+(i+1)+' belum tersedia',x.reason||x.value?.error);return []});
+ const optionalData=optionalResults.map((x,i)=>{if(x.status==='fulfilled'&&!x.value.error)return x.value.data||[];console.warn('Relokasi UGC detail: bagian tambahan '+(i+1)+' belum tersedia',x.reason||x.value?.error);return []});
  const [surveyItems,impacts,asbuiltItems,coreMappings,incidentImpacts]=optionalData;
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
@@ -256,7 +256,7 @@ async function runDetailLoad(){
   }
  }catch(e){
   clearTimeout(timeoutId);
-  console.error('PM UGC detail load:',e);
+  console.error('Relokasi UGC detail load:',e);
   el('title').textContent='Detail pekerjaan belum dapat dibuka';
   el('subtitle').textContent='Data belum berhasil dimuat.';
   el('status').textContent=e.message||'Terjadi kesalahan saat memuat data.';
