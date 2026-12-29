@@ -254,20 +254,20 @@ function pdfRoutePanel(parent,title,points){
  const host=parent.closest('.ugc-pdf-export')||parent;
  const valid=(points||[]).filter(p=>p&&((p.kode_objek||p.kode_item||p.code||p.jenis_objek||p.type||p.lokasi||p.location)));
  if(!valid.length){const page=pdfPage(title);pdfHeading(page.body,title,'Data flow titik belum tersedia.');const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Belum ada objek atau koordinat yang dapat ditampilkan.';page.body.appendChild(note);host.appendChild(page.page);return null;}
- const perFlowPage=9;
+ const perFlowPage=6;
  for(let offset=0;offset<valid.length;offset+=perFlowPage){
   const batch=valid.slice(offset,offset+perFlowPage),page=pdfPage('FLOW TEKNIS • '+title);
   pdfHeading(page.body,title+' • Titik '+(offset+1)+'–'+(offset+batch.length),'Titik pemeriksaan lapangan ditampilkan terpisah (tidak berurutan secara jalur). Garis kecil pada setiap titik mewakili kabel yang terdata di JB/MH/FAT/FDT tersebut.');
-  const flow=document.createElement('div');flow.className='ugc-slide-flow';flow.style.cssText='height:500px;overflow:hidden;display:block;padding:14px';
-  const cols=3,rows=Math.ceil(batch.length/cols),cellW=1000/cols,rowH=145;
-  const grid=document.createElement('div');grid.className='ugc-technical-flow';grid.style.height=(rows*rowH)+'px';grid.style.gridTemplateRows='repeat('+rows+','+rowH+'px)';grid.style.gridAutoRows='unset';
+  const flow=document.createElement('div');flow.className='ugc-slide-flow';flow.style.cssText='height:500px;overflow:visible;display:block;padding:12px';
+  const cols=3,rows=Math.ceil(batch.length/cols),cellW=1000/cols,rowH=220;
+  const grid=document.createElement('div');grid.className='ugc-technical-flow';grid.style.height=(rows*rowH)+'px';grid.style.gridTemplateRows='repeat('+rows+','+rowH+'px)';grid.style.gridAutoRows='unset';grid.style.alignItems='start';
   // Titik pemeriksaan tidak diasumsikan segaris atau berurutan.
   // Tidak ada connector antar titik; jumlah dan jenis kabel digambar lokal pada masing-masing node.
   const pts=batch.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:cellW*(col+.5),y:row*rowH+18,row,col};});
   batch.forEach((o,i)=>{
    const pos=pts[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(offset+i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',coord=pointCoords(o);
    const node=document.createElement('a');node.className='ugc-technical-node';node.href=pointMapsUrl(o);node.target='_blank';node.rel='noopener noreferrer';node.title='Buka '+code+' di Google Maps';
-   node.style.gridColumn=String(pos.col+1);node.style.gridRow=String(pos.row+1);node.style.position='relative';node.style.zIndex='2';
+   node.style.gridColumn=String(pos.col+1);node.style.gridRow=String(pos.row+1);node.style.position='relative';node.style.width='96%';node.style.maxWidth='300px';node.style.height='auto';node.style.minHeight='190px';node.style.overflow='visible';node.style.padding='9px 8px';node.style.gap='4px';node.style.background='#fff';node.style.border='1px solid #c7d8e5';node.style.borderRadius='10px';node.style.boxShadow='0 1px 4px #173b5518';node.style.zIndex='2';
    const marker=document.createElement('span');marker.className='ugc-flow-marker';marker.innerHTML='<i></i>';
    const name=document.createElement('b');name.textContent=code;
    const loc=document.createElement('span');loc.textContent=o.lokasi||o.location||'Lokasi belum diisi';
@@ -276,14 +276,28 @@ function pdfRoutePanel(parent,title,points){
    node.append(marker,name,kindLabel,loc,c);
    const cableList=Array.isArray(o.activities)?o.activities.filter(Boolean):[];
    if(cableList.length){
-    const strandBox=document.createElement('span');
-    strandBox.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px auto 2px;width:38px';
-    cableList.forEach(()=>{const strand=document.createElement('i');strand.style.cssText='display:block;width:100%;height:2px;background:#0877a8;border-radius:3px';strandBox.appendChild(strand);});
-    node.appendChild(strandBox);
-    const cableBox=document.createElement('span');
-    cableBox.style.cssText='display:block;margin:2px auto 0;max-width:96%;font:700 8px Arial;color:#075985;line-height:1.25;text-align:center;white-space:normal';
-    cableBox.textContent=cableList.length+' KABEL: '+cableList.join(' • ');
+    const cableTitle=document.createElement('strong');
+    cableTitle.textContent=cableList.length+' JENIS KABEL';
+    cableTitle.style.cssText='display:block;margin:4px 0 2px;font:800 10px Arial;color:#075985;text-align:left;width:100%;border-bottom:1px solid #d7e5ee;padding-bottom:3px';
+    node.appendChild(cableTitle);
+    const cableBox=document.createElement('div');
+    cableBox.style.cssText='display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;text-align:left';
+    cableList.forEach((label,index)=>{
+     const row=document.createElement('div');
+     row.style.cssText='display:flex;align-items:flex-start;gap:6px;font:600 9px/1.3 Arial;color:#23445d;white-space:normal;overflow-wrap:anywhere';
+     const strand=document.createElement('i');
+     strand.style.cssText='display:block;flex:0 0 20px;height:3px;margin-top:4px;background:#0877a8;border-radius:3px';
+     const name=document.createElement('span');
+     name.textContent=(index+1)+'. '+label;
+     name.style.cssText='display:block;flex:1;min-width:0';
+     row.append(strand,name);cableBox.appendChild(row);
+    });
     node.appendChild(cableBox);
+   }else{
+    const noCable=document.createElement('span');
+    noCable.textContent='Belum ada rincian kabel pada titik ini.';
+    noCable.style.cssText='font:italic 9px Arial;color:#718096;margin-top:5px';
+    node.appendChild(noCable);
    }
    grid.appendChild(node);
   });
