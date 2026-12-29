@@ -257,53 +257,13 @@ function pdfRoutePanel(parent,title,points){
  const perFlowPage=9;
  for(let offset=0;offset<valid.length;offset+=perFlowPage){
   const batch=valid.slice(offset,offset+perFlowPage),page=pdfPage('FLOW TEKNIS • '+title);
-  pdfHeading(page.body,title+' • Titik '+(offset+1)+'–'+(offset+batch.length),'Urutan titik pekerjaan • '+valid.length+' titik total. Setiap garis mewakili satu kabel.');
+  pdfHeading(page.body,title+' • Titik '+(offset+1)+'–'+(offset+batch.length),'Titik pemeriksaan lapangan ditampilkan terpisah (tidak berurutan secara jalur). Garis kecil pada setiap titik mewakili kabel yang terdata di JB/MH/FAT/FDT tersebut.');
   const flow=document.createElement('div');flow.className='ugc-slide-flow';flow.style.cssText='height:500px;overflow:hidden;display:block;padding:14px';
   const cols=3,rows=Math.ceil(batch.length/cols),cellW=1000/cols,rowH=145;
   const grid=document.createElement('div');grid.className='ugc-technical-flow';grid.style.height=(rows*rowH)+'px';grid.style.gridTemplateRows='repeat('+rows+','+rowH+'px)';grid.style.gridAutoRows='unset';
-  // Gunakan garis HTML/CSS, bukan SVG. html2canvas lebih konsisten merender border CSS
-  // pada PDF, terutama di Chrome Android. Satu garis menunjukkan urutan antar titik;
-  // jumlah kabel ditampilkan sebagai label agar tidak berubah menjadi kumpulan garis rapat.
-  const connectors=document.createElement('div');
-  connectors.className='ugc-flow-html-connectors';
-  connectors.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;overflow:visible';
+  // Titik pemeriksaan tidak diasumsikan segaris atau berurutan.
+  // Tidak ada connector antar titik; jumlah dan jenis kabel digambar lokal pada masing-masing node.
   const pts=batch.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:cellW*(col+.5),y:row*rowH+18,row,col};});
-  const addSegment=(x1,y1,x2,y2,offset=0)=>{
-   const line=document.createElement('div');
-   line.style.cssText='position:absolute;box-sizing:border-box;background:#173b55;border-radius:4px;z-index:0;';
-   if(Math.abs(y2-y1)<1){
-    line.style.left=(Math.min(x1,x2)/1000*100)+'%';
-    line.style.top=((y1+offset)/(rows*rowH)*100)+'%';
-    line.style.width=(Math.abs(x2-x1)/1000*100)+'%';
-    line.style.height='3px';
-   }else{
-    line.style.left=((x1+offset)/1000*100)+'%';
-    line.style.top=(Math.min(y1,y2)/(rows*rowH)*100)+'%';
-    line.style.width='3px';
-    line.style.height=(Math.abs(y2-y1)/(rows*rowH)*100)+'%';
-   }
-   connectors.appendChild(line);
-  };
-  for(let i=1;i<pts.length;i++){
-   const prev=pts[i-1],cur=pts[i],edge=prev.col===cols-1?990:10;
-   const cableList=Array.isArray(batch[i-1].activities)?batch[i-1].activities.filter(Boolean):[];
-   const strandCount=Math.max(1,cableList.length),spacing=5;
-   for(let strand=0;strand<strandCount;strand++){
-    const offset=(strand-(strandCount-1)/2)*spacing;
-    if(prev.row===cur.row){
-     addSegment(prev.x,prev.y,cur.x,cur.y,offset);
-    }else{
-     addSegment(prev.x,prev.y,edge,prev.y,offset);
-     addSegment(edge,prev.y,edge,cur.y,offset);
-     addSegment(edge,cur.y,cur.x,cur.y,offset);
-    }
-   }
-   const midX=(prev.x+cur.x)/2,midY=(prev.y+cur.y)/2;
-   const label=document.createElement('span');
-   label.textContent=cableList.length?cableList.length+' kabel':'jalur berikutnya';
-   label.style.cssText='position:absolute;left:'+((midX/1000)*100)+'%;top:'+((midY/(rows*rowH))*100)+'%;transform:translate(-50%,-50%);padding:2px 6px;border:1px solid #b8cbd9;border-radius:8px;background:#fff;color:#24445e;font:700 9px Arial;white-space:nowrap;z-index:1';
-   connectors.appendChild(label);
-  }
   batch.forEach((o,i)=>{
    const pos=pts[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(offset+i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',coord=pointCoords(o);
    const node=document.createElement('a');node.className='ugc-technical-node';node.href=pointMapsUrl(o);node.target='_blank';node.rel='noopener noreferrer';node.title='Buka '+code+' di Google Maps';
@@ -327,7 +287,7 @@ function pdfRoutePanel(parent,title,points){
    }
    grid.appendChild(node);
   });
-  grid.appendChild(connectors);flow.appendChild(grid);page.body.appendChild(flow);host.appendChild(page.page);
+  flow.style.height=(rows*rowH+28)+'px';flow.style.overflow='visible';grid.style.position='relative';grid.style.zIndex='1';flow.appendChild(grid);page.body.appendChild(flow);host.appendChild(page.page);
  }
  const mapPage=pdfPage('PETA JALUR • '+title);pdfHeading(mapPage.body,'Peta Lokasi dan Jalur','Peta seluruh '+valid.length+' titik pada event / tahapan ini');
  const coords=valid.map(pointCoords).filter(Boolean);
