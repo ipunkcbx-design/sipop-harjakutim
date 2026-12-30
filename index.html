@@ -2592,6 +2592,16 @@
 #view-pmugc .ugc-watch-item b{flex-shrink:0;color:#b45309;font-size:11px}
 #view-pmugc .ugc-watch-empty{padding:20px 12px;text-align:center;color:#64748b;font-size:11px;background:#f8fafc;border-radius:10px}
 @media(max-width:700px){#view-pmugc .ugc-monitor-grid{grid-template-columns:1fr}#view-pmugc #ugcGlobalMap{height:270px}#view-pmugc .ugc-watch-list{max-height:none}}
+#view-pmugc .ugc-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-pmugc .ugc-stage-summary,#view-pmugc .ugc-cable-summary,#view-pmugc .ugc-daily-list,#view-pmugc .ugc-action-list{display:grid;gap:8px}
+#view-pmugc .ugc-summary-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:11px;color:#475569}
+#view-pmugc .ugc-summary-track{grid-column:1/-1;height:7px;background:#edf2f7;border-radius:99px;overflow:hidden}
+#view-pmugc .ugc-summary-track i{display:block;height:100%;background:linear-gradient(90deg,#0284c7,#22c55e);border-radius:99px}
+#view-pmugc .ugc-data-row{padding:10px;border:1px solid #e5edf5;border-radius:10px;background:#fff;min-width:0}
+#view-pmugc .ugc-data-row strong{display:block;font-size:11px;color:#1e293b;line-height:1.4}
+#view-pmugc .ugc-data-row small{display:block;margin-top:4px;font-size:10px;color:#64748b;line-height:1.45}
+#view-pmugc .ugc-data-row a{display:inline-block;margin-top:6px;color:#0369a1;font-size:10px;font-weight:800}
+@media(max-width:700px){#view-pmugc .ugc-summary-grid{grid-template-columns:1fr}}
 #view-pmugc .ugc-search-card{display:grid;grid-template-columns:minmax(220px,.9fr) minmax(260px,1.4fr);align-items:center;column-gap:22px;row-gap:8px;padding:16px 18px;border:1px solid #e4ebf3;border-radius:17px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.045)}
 #view-pmugc .ugc-search-heading{display:flex;align-items:center;gap:12px;min-width:0}
 #view-pmugc .ugc-search-icon{display:grid;place-items:center;width:40px;height:40px;min-width:40px;border-radius:50%;background:#1764d2;color:#fff;font-size:25px}
@@ -3385,6 +3395,14 @@
                 <div id="ugcWatchList" class="ugc-watch-list"><div class="ugc-watch-empty">Memuat status project…</div></div>
               </article>
             </section>
+            <section class="ugc-monitor-grid ugc-summary-grid" aria-label="Ringkasan tahapan dan pekerjaan">
+              <article class="ugc-monitor-card"><div class="ugc-monitor-head"><h2>📊 Ringkasan Tahapan</h2><span id="ugcStageInfo">Status project</span></div><div id="ugcStageSummary" class="ugc-stage-summary"><div class="ugc-watch-empty">Menunggu data project…</div></div></article>
+              <article class="ugc-monitor-card"><div class="ugc-monitor-head"><h2>🧵 Monitoring Kabel</h2><span id="ugcCableInfo">Inventaris tersimpan</span></div><div id="ugcCableSummary" class="ugc-cable-summary"><div class="ugc-watch-empty">Menunggu data kabel…</div></div></article>
+            </section>
+            <section class="ugc-monitor-card" aria-label="Update harian dan tindak lanjut">
+              <div class="ugc-monitor-head"><h2>🗓️ Update Harian Terbaru</h2><span id="ugcDailyCount">0 update</span></div><div id="ugcDailySummary" class="ugc-daily-list"><div class="ugc-watch-empty">Memuat update harian…</div></div>
+              <div class="ugc-monitor-head" style="margin-top:16px"><h2>🛠️ Tindak Lanjut & Temuan</h2><span id="ugcActionCount">0 item</span></div><div id="ugcActionSummary" class="ugc-action-list"><div class="ugc-watch-empty">Memuat tindak lanjut…</div></div>
+            </section>
             <section class="ugc-search-card">
               <div class="ugc-search-heading"><span class="ugc-search-icon" aria-hidden="true">⌕</span><div><h2>Cari Objek Jalur UGC</h2><p>Cari berdasarkan nama objek, lokasi, atau ID jalur.</p></div></div>
               <div class="ugc-search-control"><input id="ugcDashSearch" type="search" autocomplete="off" placeholder="Masukkan ID JB, MH, kode objek, atau nama lokasi…"><span class="ugc-search-hint" aria-hidden="true">⌕</span></div>
@@ -3687,6 +3705,17 @@ async function loadUgcDashboard(){
    if(nok)watchItems.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',nok,date:latest?.tanggal_update||''});
   }
   renderUgcGlobalProjectMap(projectMapPoints);renderUgcWatchList(watchItems.sort((a,b)=>b.nok-a.nok));
+  const stageDefs=[['Perencanaan','status_perencanaan'],['Proses pekerjaan','status_proses'],['Cut over','status_cutover'],['Penyelesaian','status_penyelesaian']];
+  const stageEl=document.getElementById('ugcStageSummary');
+  if(stageEl)stageEl.innerHTML=stageDefs.map(([label,key])=>{const done=reports.filter(r=>String(r[key]||'').trim().toLowerCase()==='selesai').length,total=reports.length,pct=total?Math.round(done/total*100):0;return '<div class="ugc-summary-row"><strong>'+label+'</strong><span>'+done+'/'+total+' selesai</span><div class="ugc-summary-track"><i style="width:'+pct+'%"></i></div></div>';}).join('')||'<div class="ugc-watch-empty">Belum ada project.</div>';
+  const cableEl=document.getElementById('ugcCableSummary');
+  if(cableEl){const groups=new Map();cables.forEach(c=>{const type=String(c.jenis_kabel||c.nama_kabel||c.tipe_kabel||'Jenis belum dicatat');const old=groups.get(type)||{count:0,meters:0};old.count++;const length=Number(c.panjang_kabel_m??c.panjang_m??c.length_m??0);if(Number.isFinite(length))old.meters+=length;groups.set(type,old);});cableEl.innerHTML=groups.size?[...groups.entries()].map(([type,v])=>'<div class="ugc-data-row"><strong>'+type.replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</strong><small>'+v.count+' catatan • '+(v.meters?Math.round(v.meters).toLocaleString('id-ID')+' m tercatat':'panjang belum dicatat')+'</small></div>').join(''):'<div class="ugc-watch-empty">Belum ada inventaris kabel aktif.</div>';}
+  const recentUpdates=dailyUpdates.slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||''))||String(b.created_at||'').localeCompare(String(a.created_at||''))).slice(0,8);
+  const dailyEl=document.getElementById('ugcDailySummary'),dailyCount=document.getElementById('ugcDailyCount');if(dailyCount)dailyCount.textContent=dailyUpdates.length+' update';
+  if(dailyEl)dailyEl.innerHTML=recentUpdates.map(u=>{let p=u.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}const sum=p.summary||{},project=reports.find(r=>r.id===u.report_id);const progress=[sum.pendataan&&'Pendataan '+sum.pendataan,sum.penarikan_kabel&&'Tarik kabel '+sum.penarikan_kabel,sum.setting_jb&&'Setting JB '+sum.setting_jb,sum.cut_over&&'Cut over '+sum.cut_over].filter(Boolean).join(' • ');const esc=v=>String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));return '<div class="ugc-data-row"><strong>'+esc(project?.nama_project||'Project UGC')+'</strong><small>'+esc(u.tanggal_update||'-')+' • '+esc(u.tim_pelaksana||'Tim belum dicatat')+'</small><small>'+esc(progress||sum.pekerjaan||'Ringkasan belum diisi')+'</small><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(u.report_id)+'">Buka project ↗</a></div>';}).join('')||'<div class="ugc-watch-empty">Belum ada update harian.</div>';
+  const actionEl=document.getElementById('ugcActionSummary'),actionCount=document.getElementById('ugcActionCount');if(actionCount)actionCount.textContent=actions.length+' item';
+  if(actionEl)actionEl.innerHTML=actions.slice(0,10).map(a=>{const obj=objects.find(o=>o.id===a.object_id),project=reports.find(r=>r.id===obj?.report_id),esc=v=>String(v??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));return '<div class="ugc-data-row"><strong>'+esc(a.nama_aktivitas||a.aktivitas||a.deskripsi||a.keterangan||'Tindak lanjut UGC')+'</strong><small>'+esc(project?.nama_project||'Project tidak teridentifikasi')+' • '+esc(a.status||a.status_action||'Status belum dicatat')+'</small></div>';}).join('')||'<div class="ugc-watch-empty">Belum ada tindak lanjut pada tabel aktivitas.</div>';
+
   const normalizeProjectStatus=v=>String(v||'').trim().toLowerCase();
   const isClosed=r=>normalizeProjectStatus(r.status_project)==='closed';
   // Tahap selesai tidak otomatis berarti project sudah ditutup.
