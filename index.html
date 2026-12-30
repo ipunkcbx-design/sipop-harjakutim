@@ -3342,8 +3342,8 @@
             <header class="ugc-hero">
               <div class="ugc-hero-copy">
                 <span class="ugc-eyebrow">SIPOP • MODUL OPERASIONAL</span>
-                <h1>Preventive Maintenance UGC</h1>
-                <p>Dashboard hasil pekerjaan dan pemantauan laporan UGC.</p>
+                <h1>Project Control Relokasi UGC</h1>
+                <p>Pemantauan progres proyek, update teknisi, titik NOK, dan tahapan relokasi UGC.</p>
               </div>
               <div class="ugc-hero-meta">
                 <span class="ugc-project-count"><span aria-hidden="true">▣</span><span id="ugcDashProjectBadge">Memuat project</span></span>
@@ -3681,6 +3681,24 @@ async function loadUgcDashboard(){
    const projectTitle=String(r.nama_project||r.catatan_umum||'Project tanpa judul').trim();
    const title=document.createElement('h3');title.className='text-sm sm:text-base font-extrabold leading-snug text-slate-900';title.style.cssText='font-size:14px;font-weight:800;line-height:1.35;color:#0f172a;margin:0 0 5px;';title.textContent=projectTitle;article.appendChild(title);
    const projectIncidents=incidentImpacts.filter(x=>x.report_id===r.id);const effectiveCutoverStatus=String(r.status_cutover||'').toLowerCase()==='selesai'?'Selesai':(cutoverUpdates.length?'Dalam Proses':(r.status_cutover||'Belum Dimulai'));const meta=document.createElement('div');meta.className='text-xs text-slate-500';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(regularUpdates.length?' • '+regularUpdates.length+' update harian ('+updateDates+')':'')+(cutoverUpdates.length?' • '+cutoverUpdates.length+' proses cutover ('+cutoverDates+(latestCutoverPercent?' • '+latestCutoverPercent:'')+')':'')+(projectIncidents.length?' • '+projectIncidents.length+' incident ICRM':'')+' • Cut Over: '+effectiveCutoverStatus;article.appendChild(meta);
+   // Ringkasan progres dari update harian terbaru; tidak dirata-ratakan antarhari.
+   const latestUpdate=updates.slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||''))||String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
+   if(latestUpdate){
+    let payload=latestUpdate.ringkasan||{};
+    if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}
+    const summary=payload.summary||{};
+    const pts=Array.isArray(payload.objects)?payload.objects:[];
+    const nok=pts.filter(p=>String(p.status||'').trim().toUpperCase()==='NOK').length;
+    const metrics=[['Pendataan',summary.pendataan],['Tarik kabel',summary.penarikan_kabel],['Setting JB',summary.setting_jb],['Cut over',summary.cut_over]].filter(x=>String(x[1]??'').trim());
+    const box=document.createElement('section');box.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px;padding:10px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;';
+    const head=document.createElement('div');head.style.cssText='grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:#334155;';
+    const label=document.createElement('span');label.textContent='PROGRES UPDATE TERAKHIR';head.appendChild(label);
+    const date=document.createElement('span');date.style.cssText='font-size:10px;color:#64748b;';date.textContent=new Date(latestUpdate.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});head.appendChild(date);box.appendChild(head);
+    metrics.forEach(([name,value])=>{const cell=document.createElement('div');cell.style.cssText='padding:7px 8px;border:1px solid #e5e7eb;border-radius:9px;background:#fff;';const n=document.createElement('div');n.style.cssText='font-size:10px;color:#64748b;font-weight:700;';n.textContent=name;const v=document.createElement('div');v.style.cssText='margin-top:3px;font-size:13px;color:#0f172a;font-weight:800;';v.textContent=String(value);cell.append(n,v);box.appendChild(cell);});
+    if(nok){const warning=document.createElement('div');warning.style.cssText='grid-column:1/-1;padding:8px 10px;border-radius:9px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:11px;font-weight:800;';warning.textContent=nok+' temuan NOK pada update terakhir • perlu tindak lanjut dan verifikasi teknisi';box.appendChild(warning);}
+    if(!metrics.length&&!nok){const empty=document.createElement('div');empty.style.cssText='grid-column:1/-1;font-size:11px;color:#64748b;';empty.textContent='Update tercatat; rincian progres belum diisi.';box.appendChild(empty);}
+    article.appendChild(box);
+   }
    if(r.catatan_umum&&r.nama_project&&String(r.catatan_umum).trim()!==String(r.nama_project).trim()){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2 line-clamp-2';note.textContent=r.catatan_umum;article.appendChild(note);}
    if(list.length){
     const objectBox=document.createElement('div');objectBox.style.cssText='margin-top:7px;display:flex;flex-direction:column;gap:6px;';
