@@ -163,7 +163,9 @@ function attachDraftAutosave(){
 }
 function render(){ $('items').innerHTML=items.map(itemHtml).join('');document.querySelectorAll('.remove').forEach(b=>b.onclick=()=>{const n=b.closest('.item');items.splice([...$('items').children].indexOf(n),1);render();renderMap();persistLocalDraft()});document.querySelectorAll('.kind').forEach(s=>s.onchange=()=>{s.closest('.item').querySelector('.custom-kind').disabled=s.value!=='Lainnya';if(s.value!=='Lainnya')s.closest('.item').querySelector('.custom-kind').value='';});}
 function collect(){return [...$('items').children].map((n,i)=>{const kind=n.querySelector('.kind').value,custom=n.querySelector('.custom-kind').value.trim(),lat=n.querySelector('.lat').value,lng=n.querySelector('.lng').value;if((lat&&!lng)||(!lat&&lng))throw Error('Latitude dan longitude harus diisi berpasangan pada objek '+(i+1)+'.');if(lat&&(Math.abs(Number(lat))>90||Math.abs(Number(lng))>180))throw Error('Koordinat objek '+(i+1)+' di luar rentang yang valid.');if(!n.querySelector('.loc').value.trim())throw Error('Nama lokasi objek '+(i+1)+' wajib diisi.');if(kind==='Lainnya'&&!custom)throw Error('Isi jenis objek tambahan pada objek '+(i+1)+'.');return {id:n.dataset.id||crypto.randomUUID(),report_id:id,urutan:i+1,jenis_item:kind==='Lainnya'?custom:kind,kode_item:n.querySelector('.code').value.trim()||null,lokasi:n.querySelector('.loc').value.trim(),panjang_kabel_m:n.querySelector('.length').value===''?null:Number(n.querySelector('.length').value),latitude:lat===''?null:Number(lat),longitude:lng===''?null:Number(lng),kapasitas_core:n.querySelector('.core').value.trim()||null,konstruksi_kabel:n.querySelector('.construct').value.trim()||null,status:n.querySelector('.state').value,keterangan:n.querySelector('.note').value.trim()||null,created_by_email:user?.email||null};});}
-function renderMap(){
+let mapRouteRequest=0;
+async function renderMap(){
+ const requestId=++mapRouteRequest;
  const pts=[...$('items').children].map((n,i)=>({name:n.querySelector('.code').value||n.querySelector('.loc').value||('Objek '+(i+1)),kind:n.querySelector('.kind').value,lat:n.querySelector('.lat').value,lng:n.querySelector('.lng').value})).filter(p=>p.lat!==''&&p.lng!==''&&Math.abs(Number(p.lat))<=90&&Math.abs(Number(p.lng))<=180);
  $('mapLinks').innerHTML='';if(map){map.remove();map=null;}
  const validRoutes=routes.map(r=>(r.coordinates||[]).map(c=>[Number(c[0]),Number(c[1])]).filter(c=>Number.isFinite(c[0])&&Number.isFinite(c[1])&&Math.abs(c[0])<=90&&Math.abs(c[1])<=180)).filter(x=>x.length>1);
@@ -172,10 +174,30 @@ function renderMap(){
  const bounds=[];
  pts.forEach((p,i)=>{const ll=[Number(p.lat),Number(p.lng)];L.marker(ll).addTo(map).bindPopup('<b>Titik '+(i+1)+'. '+esc(p.kind)+' '+esc(p.name)+'</b><br>'+ll.join(', '));bounds.push(ll);});
  const planned=pts.map(p=>[Number(p.lat),Number(p.lng)]);
- if(planned.length>1){L.polyline(planned,{color:'#0f766e',weight:5,opacity:.9,dashArray:'8 6'}).addTo(map).bindPopup('<b>Jalur Relokasi UGC</b> • Koridor relokasi sama, konstruksi dari udara via tiang menjadi bawah tanah');}
- validRoutes.forEach((line,i)=>{L.polyline(line,{color:'#0f766e',weight:5,opacity:.9,dashArray:'8 6'}).addTo(map).bindPopup('<b>Jalur Relokasi UGC</b> • Geometri KMZ/KML '+(i+1));bounds.push(...line);});
+ let roadRoute=null;
+ if(validRoutes.length){
+  validRoutes.forEach((line,i)=>{L.polyline(line,{color:'#0f766e',weight:5,opacity:.9,dashArray:'8 6'}).addTo(map).bindPopup('<b>Jalur Relokasi UGC</b> • Geometri KMZ/KML '+(i+1));bounds.push(...line);});
+ }else if(planned.length>1){
+  $('mapHint').textContent='Menghitung perkiraan jalur mengikuti jalan...';
+  try{
+   const coords=planned.map(p=>p[1]+','+p[0]).join(';');
+   const response=await fetch('https://router.project-osrm.org/route/v1/driving/'+coords+'?overview=full&geometries=geojson&steps=false&alternatives=false');
+   if(!response.ok)throw new Error('Layanan routing tidak merespons ('+response.status+').');
+   const data=await response.json();
+   if(requestId!==mapRouteRequest)return;
+   if(data.code==='Ok'&&data.routes?.[0]?.geometry?.coordinates?.length>1){
+    roadRoute=data.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+    L.polyline(roadRoute,{color:'#0f766e',weight:5,opacity:.95,dashArray:'8 6'}).addTo(map).bindPopup('<b>Perkiraan Jalur Relokasi UGC</b> • Mengikuti jaringan jalan OpenStreetMap; perlu verifikasi lapangan untuk jalur duct bawah tanah.');
+    bounds.push(...roadRoute);
+   }else throw new Error('Rute jalan tidak ditemukan untuk urutan titik ini.');
+  }catch(err){
+   if(requestId!==mapRouteRequest)return;
+   L.polyline(planned,{color:'#d97706',weight:4,opacity:.9,dashArray:'5 7'}).addTo(map).bindPopup('<b>Garis penghubung titik survey</b> • Routing jalan gagal, bukan jalur detail.');
+   $('mapHint').textContent='Routing jalan belum tersedia ('+(err.message||'gangguan jaringan')+'). Ditampilkan garis penghubung titik sebagai fallback; garis ini bukan jalur detail.';
+  }
+ }
  if(bounds.length)map.fitBounds(bounds,{padding:[24,24]});
- $('mapHint').textContent=pts.length+' titik survey dan '+validRoutes.length+' geometri jalur relokasi ditampilkan. Koridor jalur tetap sama; perubahan pekerjaan adalah konstruksi dari kabel udara via tiang menjadi kabel bawah tanah (UGC).';
+ if(requestId===mapRouteRequest&&(!planned.length||validRoutes.length||roadRoute))$('mapHint').textContent=pts.length+' titik survey ditampilkan. '+(validRoutes.length?validRoutes.length+' geometri jalur dari KMZ/KML digunakan.':roadRoute?'Garis mengikuti jaringan jalan OpenStreetMap sebagai perkiraan, bukan hasil survey duct.':'')+' Koridor relokasi tetap sama; konstruksi berubah dari kabel udara via tiang menjadi kabel bawah tanah (UGC).';
  if(pts.length){const route=document.createElement('a');route.className='btn bg-emerald-700 text-white';route.target='_blank';route.rel='noopener noreferrer';const params=new URLSearchParams({api:'1',origin:planned[0].join(','),destination:planned[planned.length-1].join(','),travelmode:'driving'});if(planned.length>2)params.set('waypoints',planned.slice(1,-1).map(x=>x.join(',')).join('|'));route.href='https://www.google.com/maps/dir/?'+params.toString();route.textContent='Buka Jalur Relokasi di Google Maps ↗';$('mapLinks').appendChild(route);}
  pts.forEach((p,i)=>{const a=document.createElement('a');a.className='btn border border-slate-200 bg-white text-slate-700';a.target='_blank';a.rel='noopener noreferrer';a.href='https://www.google.com/maps?q='+encodeURIComponent(p.lat+','+p.lng);a.textContent='Titik '+(i+1)+' ↗';$('mapLinks').appendChild(a);});
 }
@@ -217,7 +239,7 @@ $('importWhatsapp').onclick=()=>{
  }catch(e){$('importMessage').textContent=e.message||String(e);}
 };
 
-$('items').addEventListener('input',e=>{if(e.target.matches('.lat,.lng,.loc,.code,.kind'))renderMap();});
+let mapRefreshTimer=null;$('items').addEventListener('input',e=>{if(e.target.matches('.lat,.lng,.loc,.code,.kind')){clearTimeout(mapRefreshTimer);mapRefreshTimer=setTimeout(()=>renderMap(),450);}});
 $('save').addEventListener('click',async(ev)=>{
  ev.preventDefault();
  const btn=$('save'),msg=$('message'),status=$('status');
