@@ -263,11 +263,13 @@ async function loadHistory(){
  const {data,error}=await sb.from('trx_pm_ugc_daily_updates').select('id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan,created_at').eq('report_id',id).order('tanggal_update',{ascending:false});if(error)throw error;
  $('historyList').innerHTML='';
  if(!data?.length){$('historyList').textContent='Belum ada update harian untuk pekerjaan ini.';return;}
+ const updateIds=data.map(u=>u.id),photoCounts={};
+ if(updateIds.length){const photos=await sb.from('trx_pm_ugc_daily_update_photos').select('daily_update_id').in('daily_update_id',updateIds);if(photos.error)throw photos.error;(photos.data||[]).forEach(p=>photoCounts[p.daily_update_id]=(photoCounts[p.daily_update_id]||0)+1);}
  data.forEach(u=>{
   const box=document.createElement('div');box.className='rounded-xl border border-slate-200 p-3';
   const title=document.createElement('div');title.className='font-bold text-slate-800';title.textContent=formatDate(u.tanggal_update);
   const team=document.createElement('div');team.className='text-xs muted mt-1';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');
-  const sums=u.ringkasan?.summary||{};const prog=document.createElement('div');prog.className='text-xs text-sky-800 mt-2';prog.textContent='Cut Over: '+(sums.cut_over||'Belum dicatat')+' • '+(u.ringkasan?.objects?.length||0)+' titik';
+  const sums=u.ringkasan?.summary||{},payload=u.ringkasan||{};const prog=document.createElement('div');prog.className='text-xs text-sky-800 mt-2';prog.textContent=(payload.job||sums.pekerjaan||'Update pekerjaan')+' • Cut Over: '+(sums.cut_over||'Belum dicatat')+' • '+(payload.objects?.length||0)+' titik • '+(photoCounts[u.id]||0)+' foto';
   const edit=document.createElement('a');edit.href='pm-ugc-update.html?id='+encodeURIComponent(id)+'&edit_update='+encodeURIComponent(u.id);edit.className='inline-block mt-2 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit laporan / titik koordinat';box.append(title,team,prog,edit);$('historyList').appendChild(box);
  });
 }
