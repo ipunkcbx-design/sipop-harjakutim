@@ -2603,6 +2603,13 @@
 #view-pmugc .ugc-collapsible[open]>summary .ugc-collapse-icon{transform:rotate(180deg)}
 #view-pmugc .ugc-collapse-body{padding:0 14px 14px}
 #view-pmugc .ugc-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){
+ #view-pmugc .ugc-monitor-grid,#view-pmugc .ugc-summary-grid{grid-template-columns:minmax(0,1fr)!important}
+ #view-pmugc .ugc-monitor-card{width:100%;min-width:0}
+ #view-pmugc #ugcGlobalMap{height:260px}
+ #view-pmugc .ugc-kpi-grid{grid-template-columns:1fr}
+ #view-pmugc .ugc-dashboard{overflow-x:hidden}
+}
 #view-pmugc .ugc-stage-summary,#view-pmugc .ugc-cable-summary,#view-pmugc .ugc-daily-list,#view-pmugc .ugc-action-list{display:grid;gap:8px}
 #view-pmugc .ugc-summary-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:11px;color:#475569}
 #view-pmugc .ugc-summary-track{grid-column:1/-1;height:7px;background:#edf2f7;border-radius:99px;overflow:hidden}
