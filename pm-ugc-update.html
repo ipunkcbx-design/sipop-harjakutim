@@ -337,7 +337,7 @@ $('saveUpdate').onclick=async()=>{
  const btn=$('saveUpdate');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
   const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary};
-  const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:nokResolution?('TINDAK LANJUT NOK '+JSON.stringify(nokResolution)+' | '+parsed.objects[0].status+' | '+parsed.objects[0].activities[0]+' | '+Date.now()):$('whatsappText').value};
+  const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:nokResolution?('TINDAK LANJUT NOK '+JSON.stringify(nokResolution)+' | '+parsed.objects[0].status+' | '+parsed.objects[0].activities[0]+' | TINDAK LANJUT'):$('whatsappText').value};
   let saved;
   if(nokResolution){
    const existing=await sb.from('trx_pm_ugc_daily_updates').select('id').eq('report_id',reportId).eq('tanggal_update',parsed.date).eq('raw_whatsapp',row.raw_whatsapp).maybeSingle();
