@@ -3719,8 +3719,15 @@ async function loadUgcDashboard(){
    surveyItems.filter(x=>x.report_id===projectId).forEach(x=>candidates.push({lat:x.latitude,lng:x.longitude}));
    objects.filter(x=>x.report_id===projectId).forEach(x=>candidates.push({lat:x.latitude,lng:x.longitude}));
    dailyUpdates.filter(x=>x.report_id===projectId).forEach(u=>{let payload=u.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}(Array.isArray(payload.objects)?payload.objects:[]).forEach(o=>candidates.push({lat:o.latitude??o.lat,lng:o.longitude??o.lng}));});
-   const valid=candidates.map(x=>normalizeUgcCoordinates(x.lat,x.lng)).filter(Boolean);
-   if(valid.length){const center=valid.reduce((a,c)=>({lat:a.lat+c.lat/valid.length,lng:a.lng+c.lng/valid.length}),{lat:0,lng:0});projectMapPoints.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',area:project.area||'',lat:center.lat,lng:center.lng});}
+   // Deduplikasi koordinat identik lintas survey, objek, dan update harian
+   // agar satu titik yang tersimpan di beberapa sumber tidak membebani titik tengah project.
+   const validMapPoints=new Map();
+   candidates.map(x=>normalizeUgcCoordinates(x.lat,x.lng)).filter(Boolean).forEach(c=>{
+    const key=c.lat.toFixed(6)+','+c.lng.toFixed(6);
+    if(!validMapPoints.has(key))validMapPoints.set(key,c);
+   });
+   const valid=[...validMapPoints.values()];
+   if(valid.length){const center=valid.reduce((a,c)=>({lat:a.lat+c.lat/valid.length,lng:a.lng+c.lng/valid.length}),{lat:0,lng:0});projectMapPoints.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',area:project.area||'',lat:center.lat,lng:center.lng,pointCount:valid.length});}
    const updatesForProject=dailyUpdates.filter(x=>x.report_id===projectId).slice().sort((a,b)=>String(a.tanggal_update||'').localeCompare(String(b.tanggal_update||''))||String(a.created_at||'').localeCompare(String(b.created_at||'')));
    const unresolved=new Map();
    updatesForProject.forEach(u=>{let payload=u.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}
