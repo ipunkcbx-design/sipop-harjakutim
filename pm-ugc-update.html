@@ -331,7 +331,7 @@ $('dailyPhotoFiles').addEventListener('change',e=>{
  e.target.value='';renderDailyPhotoQueue();
 });
 async function optimizeUgcPhoto(file){
- if(!file||!/^image\\/(jpeg|png|webp)$/i.test(file.type||''))throw new Error('Gunakan foto JPG, PNG, atau WebP: '+(file?.name||'file tidak dikenal'));
+ if(!file||!/^image\/(jpeg|png|webp)$/i.test(file.type||''))throw new Error('Gunakan foto JPG, PNG, atau WebP: '+(file?.name||'file tidak dikenal'));
  let source,cleanup=()=>{};
  try{
   if(typeof createImageBitmap==='function'){
@@ -352,7 +352,7 @@ async function optimizeUgcPhoto(file){
   if(!blob)throw new Error('Kompresi foto gagal.');
   if(blob.size>900*1024){blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.68));}
   if(!blob)throw new Error('Kompresi foto gagal.');
-  const name=(file.name||'dokumentasi').replace(/\\.[^.]+$/,'')+'.jpg';
+  const name=(file.name||'dokumentasi').replace(/\.[^.]+$/,'')+'.jpg';
   return new File([blob],name,{type:'image/jpeg',lastModified:file.lastModified||Date.now()});
  }catch(error){
   if(file.size<=9*1024*1024){console.warn('Kompresi foto gagal, memakai file asli:',error);return file;}
