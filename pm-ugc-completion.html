@@ -71,6 +71,23 @@ window.addEventListener('unhandledrejection',e=>showError('Async Error',e.reason
 $('copyError').onclick=async()=>{const t=JSON.stringify(window.lastSipopError||{},null,2);try{await navigator.clipboard.writeText(t);$('copyError').textContent='Detail Tersalin';}catch(e){$('errorDetails').textContent+='\n\nSalin manual:\n'+t;}};
 function setStatus(t){$('status').textContent=t}
 
+async function optimizeUgcPhoto(file){
+ if(!file||!/^image\\/(jpeg|png|webp)$/i.test(file.type||''))throw new Error('Gunakan foto JPG, PNG, atau WebP: '+(file?.name||'file tidak dikenal'));
+ let source,cleanup=()=>{};
+ try{
+  if(typeof createImageBitmap==='function'){try{source=await createImageBitmap(file);cleanup=()=>source?.close?.();}catch(_){source=null;}}
+  if(!source){const url=URL.createObjectURL(file);cleanup=()=>URL.revokeObjectURL(url);source=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Browser tidak dapat membaca foto '+file.name+'.'));img.src=url;});}
+  const w=source.width||source.naturalWidth,h=source.height||source.naturalHeight;if(!w||!h)throw new Error('Resolusi foto tidak terbaca.');
+  const scale=Math.min(1,1600/Math.max(w,h)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas foto tidak tersedia.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  let blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));if(!blob)throw new Error('Kompresi foto gagal.');
+  if(blob.size>900*1024)blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.68));if(!blob)throw new Error('Kompresi foto gagal.');
+  return new File([blob],(file.name||'dokumentasi').replace(/\\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified||Date.now()});
+ }catch(error){if(file.size<=9*1024*1024){console.warn('Kompresi foto gagal, memakai file asli:',error);return file;}throw new Error('Foto '+file.name+' tidak dapat dikompres dan melebihi 9 MB. Pilih foto yang lebih kecil.');}
+ finally{cleanup();}
+}
+
 $('evidenceFiles').addEventListener('change',async e=>{
  const files=Array.from(e.target.files||[]);if(!files.length)return;
  const btn=$('evidence'),status=$('evidenceUploadStatus');btn.disabled=true;
@@ -80,11 +97,11 @@ $('evidenceFiles').addEventListener('change',async e=>{
    if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Format tidak didukung: '+file.name);
    if(file.size>10*1024*1024)throw new Error('Ukuran melebihi 10 MB: '+file.name);
    status.textContent='Mengunggah '+(done+1)+'/'+files.length+' • '+file.name;
-   const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
-   const path=projectId+'/completion/'+crypto.randomUUID()+'.'+ext;
-   const up=await timeout(sb.storage.from('pm-ugc-dokumentasi').upload(path,file,{contentType:file.type,upsert:false}),'Upload dokumentasi');
+   const prepared=await optimizeUgcPhoto(file);
+   const path=projectId+'/completion/'+crypto.randomUUID()+'.jpg';
+   const up=await timeout(sb.storage.from('pm-ugc-dokumentasi').upload(path,prepared,{contentType:prepared.type,cacheControl:'86400',upsert:false}),'Upload dokumentasi');
    if(up.error)throw up.error;
-   const ins=await timeout(sb.from('trx_pm_ugc_completion_evidence').insert({report_id:projectId,kategori:'Lainnya',storage_path:path,caption:'Dokumentasi Pekerjaan • '+file.name,mime_type:file.type,file_size_bytes:file.size,uploaded_by_email:user?.email||null}),'Simpan data dokumentasi');
+   const ins=await timeout(sb.from('trx_pm_ugc_completion_evidence').insert({report_id:projectId,kategori:'Lainnya',storage_path:path,caption:'Dokumentasi Pekerjaan • '+file.name,mime_type:prepared.type,file_size_bytes:prepared.size,uploaded_by_email:user?.email||null}),'Simpan data dokumentasi');
    if(ins.error){await sb.storage.from('pm-ugc-dokumentasi').remove([path]);throw ins.error;}
    done++;
   }
