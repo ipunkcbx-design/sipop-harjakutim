@@ -373,6 +373,26 @@ document.querySelectorAll('#pmRitelForm input[type=file]').forEach((el,i)=>{
 function value(name){const el=form.elements.namedItem(name);return el?.value?.trim()||null;}
 function numberValue(name){const v=value(name);if(v===null)return null;const normalized=String(v).trim().replace(/\s*dBm\s*$/i,'').replace(',','.');const n=Number(normalized);return Number.isFinite(n)?n:null;}
 function powerValue(name){const v=value(name);if(v===null)return null;const match=String(v).trim().match(/^[-+]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:\s*dBm)?$/i);if(!match)throw new Error('Nilai '+name+' harus berupa angka, contoh 10.37 atau 10.37 dBm.');return Number(match[0].replace(/\s*dBm\s*$/i,'').replace(',','.'));}
+async function compressRitelPhoto(file){
+ if(!file||!file.type.startsWith('image/'))return file;
+ const maxSide=1920,quality=.82;
+ let bitmap;
+ try{bitmap=await createImageBitmap(file);}catch(err){return file;}
+ try{
+  const scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+  const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
+  if(scale===1&&file.size<=1200*1024)return file;
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)return file;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);ctx.drawImage(bitmap,0,0,width,height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',quality));
+  if(!blob)return file;
+  if(blob.size>=file.size)return file;
+  const base=(file.name||'foto').replace(/\\.[^.]+$/,'')||'foto';
+  return new File([blob],base+'.jpg',{type:'image/jpeg',lastModified:file.lastModified||Date.now()});
+ }finally{bitmap.close?.();}
+}
 async function saveRitel(e){
  e.preventDefault();
  if(!currentUser){setSaveFeedback('Sesi login tidak aktif. Silakan login ulang.');return;}
@@ -413,9 +433,9 @@ async function saveRitel(e){
    if(file.size>10*1024*1024)throw new Error('Foto '+photoName+' melebihi batas 10 MB.');
    const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
    const path=email+'/'+reportId+'/'+photoNames.indexOf(photoName)+'-'+crypto.randomUUID()+'.'+ext;
-   const {error:upError}=await sb.storage.from('pm-osp-ritel-photos').upload(path,file,{contentType:file.type,upsert:false});
+   const preparedFile=await compressRitelPhoto(file);\n   const preparedExt=preparedFile.type==='image/jpeg'?'jpg':ext;\n   const uploadPath=path.replace(/\\.[^.]+$/,'.'+preparedExt);\n   const {error:upError}=await sb.storage.from('pm-osp-ritel-photos').upload(uploadPath,preparedFile,{contentType:preparedFile.type,cacheControl:'86400',upsert:false});
    if(upError)throw new Error('Gagal upload '+photoName+': '+upError.message);
-   manifest[photoName]={path,name:file.name,mime_type:file.type,size:file.size};
+   manifest[photoName]={path:uploadPath,name:file.name,mime_type:preparedFile.type,size:preparedFile.size,original_size:file.size};
   }
   const record={
    id:reportId,schedule_id:scheduleSelect.value||null,no_wo:payload.NO_WO,tanggal_perbaikan:payload.Tanggal_Perbaikan,
