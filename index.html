@@ -2592,6 +2592,16 @@
 #view-pmugc .ugc-watch-item b{flex-shrink:0;color:#b45309;font-size:11px}
 #view-pmugc .ugc-watch-empty{padding:20px 12px;text-align:center;color:#64748b;font-size:11px;background:#f8fafc;border-radius:10px}
 @media(max-width:700px){#view-pmugc .ugc-monitor-grid{grid-template-columns:1fr}#view-pmugc #ugcGlobalMap{height:270px}#view-pmugc .ugc-watch-list{max-height:none}}
+#view-pmugc .ugc-activity-card{padding:0;overflow:hidden}
+#view-pmugc .ugc-collapsible{padding:0}
+#view-pmugc .ugc-collapsible+ .ugc-collapsible{border-top:1px solid #e8eef5}
+#view-pmugc .ugc-collapsible>summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:13px 16px;cursor:pointer;list-style:none;user-select:none}
+#view-pmugc .ugc-collapsible>summary::-webkit-details-marker{display:none}
+#view-pmugc .ugc-collapse-title{font-size:13px;font-weight:850;color:#172b49}
+#view-pmugc .ugc-collapse-meta{margin-left:auto;color:#8290a3;font-size:10px;white-space:nowrap}
+#view-pmugc .ugc-collapse-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#eef5fb;color:#17618a;font-size:17px;transition:transform .18s ease}
+#view-pmugc .ugc-collapsible[open]>summary .ugc-collapse-icon{transform:rotate(180deg)}
+#view-pmugc .ugc-collapse-body{padding:0 14px 14px}
 #view-pmugc .ugc-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #view-pmugc .ugc-stage-summary,#view-pmugc .ugc-cable-summary,#view-pmugc .ugc-daily-list,#view-pmugc .ugc-action-list{display:grid;gap:8px}
 #view-pmugc .ugc-summary-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:11px;color:#475569}
@@ -3399,9 +3409,15 @@
               <article class="ugc-monitor-card"><div class="ugc-monitor-head"><h2>📊 Ringkasan Tahapan</h2><span id="ugcStageInfo">Status project</span></div><div id="ugcStageSummary" class="ugc-stage-summary"><div class="ugc-watch-empty">Menunggu data project…</div></div></article>
               <article class="ugc-monitor-card"><div class="ugc-monitor-head"><h2>🧵 Monitoring Kabel</h2><span id="ugcCableInfo">Inventaris tersimpan</span></div><div id="ugcCableSummary" class="ugc-cable-summary"><div class="ugc-watch-empty">Menunggu data kabel…</div></div></article>
             </section>
-            <section class="ugc-monitor-card" aria-label="Update harian dan tindak lanjut">
-              <div class="ugc-monitor-head"><h2>🗓️ Update Harian Terbaru</h2><span id="ugcDailyCount">0 update</span></div><div id="ugcDailySummary" class="ugc-daily-list"><div class="ugc-watch-empty">Memuat update harian…</div></div>
-              <div class="ugc-monitor-head" style="margin-top:16px"><h2>🛠️ Tindak Lanjut & Temuan</h2><span id="ugcActionCount">0 item</span></div><div id="ugcActionSummary" class="ugc-action-list"><div class="ugc-watch-empty">Memuat tindak lanjut…</div></div>
+            <section class="ugc-monitor-card ugc-activity-card" aria-label="Update harian dan tindak lanjut">
+              <details class="ugc-collapsible">
+                <summary><span class="ugc-collapse-title">🗓️ Update Harian Terbaru</span><span class="ugc-collapse-meta" id="ugcDailyCount">0 update</span><span class="ugc-collapse-icon" aria-hidden="true">⌄</span></summary>
+                <div id="ugcDailySummary" class="ugc-daily-list ugc-collapse-body"><div class="ugc-watch-empty">Memuat update harian…</div></div>
+              </details>
+              <details class="ugc-collapsible ugc-action-collapse">
+                <summary><span class="ugc-collapse-title">🛠️ Tindak Lanjut & Temuan</span><span class="ugc-collapse-meta" id="ugcActionCount">0 item</span><span class="ugc-collapse-icon" aria-hidden="true">⌄</span></summary>
+                <div id="ugcActionSummary" class="ugc-action-list ugc-collapse-body"><div class="ugc-watch-empty">Memuat tindak lanjut…</div></div>
+              </details>
             </section>
             <section class="ugc-search-card">
               <div class="ugc-search-heading"><span class="ugc-search-icon" aria-hidden="true">⌕</span><div><h2>Cari Objek Jalur UGC</h2><p>Cari berdasarkan nama objek, lokasi, atau ID jalur.</p></div></div>
