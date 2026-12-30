@@ -72,7 +72,7 @@ $('copyError').onclick=async()=>{const t=JSON.stringify(window.lastSipopError||{
 function setStatus(t){$('status').textContent=t}
 
 async function optimizeUgcPhoto(file){
- if(!file||!/^image\\/(jpeg|png|webp)$/i.test(file.type||''))throw new Error('Gunakan foto JPG, PNG, atau WebP: '+(file?.name||'file tidak dikenal'));
+ if(!file||!/^image\/(jpeg|png|webp)$/i.test(file.type||''))throw new Error('Gunakan foto JPG, PNG, atau WebP: '+(file?.name||'file tidak dikenal'));
  let source,cleanup=()=>{};
  try{
   if(typeof createImageBitmap==='function'){try{source=await createImageBitmap(file);cleanup=()=>source?.close?.();}catch(_){source=null;}}
@@ -83,7 +83,7 @@ async function optimizeUgcPhoto(file){
   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);
   let blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));if(!blob)throw new Error('Kompresi foto gagal.');
   if(blob.size>900*1024)blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.68));if(!blob)throw new Error('Kompresi foto gagal.');
-  return new File([blob],(file.name||'dokumentasi').replace(/\\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified||Date.now()});
+  return new File([blob],(file.name||'dokumentasi').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg',lastModified:file.lastModified||Date.now()});
  }catch(error){if(file.size<=9*1024*1024){console.warn('Kompresi foto gagal, memakai file asli:',error);return file;}throw new Error('Foto '+file.name+' tidak dapat dikompres dan melebihi 9 MB. Pilih foto yang lebih kecil.');}
  finally{cleanup();}
 }
