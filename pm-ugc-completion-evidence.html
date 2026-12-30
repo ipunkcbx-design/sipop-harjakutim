@@ -60,7 +60,7 @@ $('gallery').appendChild(card);
 $('status').textContent='Dokumentasi berhasil dimuat.'}
 $('upload').onclick=async()=>{const btn=$('upload'),files=[...$('files').files];if(!files.length){$('status').textContent='Pilih minimal satu foto.';return}btn.disabled=true;
 try{for(const file of files){if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Format file tidak didukung: '+file.name);if(file.size>10*1024*1024)throw Error('Ukuran foto melebihi 10 MB: '+file.name);
-const prepared=await optimizeUgcPhoto(file),path=id+'/completion/'+crypto.randomUUID()+'.jpg';
+const prepared=await optimizeUgcPhoto(file),ext=prepared.type==='image/png'?'png':prepared.type==='image/webp'?'webp':'jpg',path=id+'/completion/'+crypto.randomUUID()+'.'+ext;
 const {error:up}=await sb.storage.from(BUCKET).upload(path,prepared,{contentType:prepared.type,cacheControl:'86400',upsert:false});if(up)throw up;
 const {error:db}=await sb.from('trx_pm_ugc_completion_evidence').insert({report_id:id,kategori:$('category').value,storage_path:path,caption:$('caption').value||null,mime_type:prepared.type,file_size_bytes:prepared.size,uploaded_by_email:user.email});
 if(db){await sb.storage.from(BUCKET).remove([path]);throw db}
