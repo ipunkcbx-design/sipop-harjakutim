@@ -498,7 +498,7 @@ async function loadExistingReport(id){
  for(const d of docs||[]){
   const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;align-items:center;padding:9px;border:1px solid #dbe4ee;border-radius:9px;margin:7px 0';
   const {data:urlData,error:urlError}=await sb.storage.from(BUCKET).createSignedUrl(d.file_path,1800);
-  if(urlData?.signedUrl){const img=document.createElement('img');img.src=urlData.signedUrl;img.style.cssText='width:62px;height:62px;object-fit:cover;border-radius:7px';row.append(img);}
+  if(urlData?.signedUrl){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=urlData.signedUrl;img.style.cssText='width:62px;height:62px;object-fit:cover;border-radius:7px';row.append(img);}
   const info=document.createElement('div');info.style.flex='1';info.textContent=d.stage+' · '+(d.caption||d.file_name||'Foto dokumentasi')+(urlError?' · File tidak ditemukan':'');row.append(info);
   if(activeUser.role==='admin'){
    const del=document.createElement('button');del.type='button';del.className='btn';del.textContent='Hapus';del.style.cssText='background:#fee2e2;color:#991b1b;padding:8px';del.addEventListener('click',async()=>{if(!confirm('Hapus dokumentasi ini?'))return;del.disabled=true;try{if(d.file_path){const rm=await sb.storage.from(BUCKET).remove([d.file_path]);if(rm.error)throw rm.error;}const rmRow=await sb.from('trx_gangguan_fot_dokumentasi').delete().eq('id',d.id);if(rmRow.error)throw rmRow.error;row.remove();}catch(e){alert('Gagal menghapus foto: '+e.message);del.disabled=false;}});row.append(del);
