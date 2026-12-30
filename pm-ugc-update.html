@@ -111,15 +111,28 @@ function parseWhatsApp(raw){
  const start=parseClock((all.match(/^Start\s*:\s*(.+)$/im)||[])[1]);
  const end=parseClock((all.match(/^End\s*:\s*(.+)$/im)||[])[1]);
  const objects=[];let current=null;
+ const statusOf=text=>{
+  const m=String(text||'').match(/\b(NOK|OK)\b|([❌✅])/i);
+  return m?((/^NOK$/i.test(m[1])||m[2]==='❌')?'NOK':'OK'):'BELUM ADA STATUS';
+ };
+ const addActivity=(point,text)=>{
+  const value=String(text||'').trim();if(!value)return;
+  point.activities.push(value);
+  point.activity_items.push({text:value,status:statusOf(value)});
+ };
  for(const line of lines){
   const numbered=line.match(/^(\d+)\.\s*(.+)$/);
-  if(numbered){
-   const body=numbered[2].trim();
+  const lettered=line.match(/^([a-z])\s*\.\s*(.+)$/i);
+  if(numbered||lettered){
+   const body=(numbered?numbered[2]:lettered[2]).trim();
+   // Huruf a., b., c. di level atas adalah objek; jika sudah berada di objek,
+   // huruf tetap diperlakukan sebagai subaktivitas untuk format bernomor lama.
+   if(lettered&&current){
+    addActivity(current,lettered[2]);continue;
+   }
    const coordMatch=body.match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
    const desc=coordMatch?body.slice(0,coordMatch.index).replace(/[\s:,-]+$/,'').trim():body;
    const tail=coordMatch?body.slice(coordMatch.index+coordMatch[0].length).replace(/^\s*[:：]?\s*/,'').trim():'';
-   const statusMatch=body.match(/(NOK|OK)\b|([❌✅])/i);
-   const pointStatus=statusMatch?((/^NOK$/i.test(statusMatch[1])||statusMatch[2]==='❌')?'NOK':'OK'):'BELUM ADA STATUS';
    const code=(desc.match(/\b(?:CKGJ|TNAJ|CKGS)\s*\d+\b/i)||[])[0]?.replace(/\s+/g,' ').toUpperCase()||'';
    let type='Kabel UGC';
    if(/\bJB\b/i.test(desc))type='JB';
@@ -127,22 +140,22 @@ function parseWhatsApp(raw){
    else if(/\bFAT\b/i.test(desc))type='FAT';
    else if(/\bFDT\b/i.test(desc))type='FDT';
    const location=desc.replace(/^\s*(?:JB|MH|FAT|FDT)\s*/i,'').replace(code,'').trim().replace(/\s{2,}/g,' ');
-   current={number:Number(numbered[1]),type,code,location,latitude:coordMatch?coordMatch[1]:'',longitude:coordMatch?coordMatch[2]:'',status:pointStatus,activities:[]};
-   if(tail)current.activities.push(tail);
-   else if(statusMatch)current.activities.push(statusMatch[1]);
-   objects.push(current);
-   continue;
+   current={number:numbered?Number(numbered[1]):objects.length+1,type,code,location,latitude:coordMatch?coordMatch[1]:'',longitude:coordMatch?coordMatch[2]:'',status:'BELUM ADA STATUS',activities:[],activity_items:[]};
+   if(tail)addActivity(current,tail);
+   objects.push(current);continue;
   }
   if(current){
-   const cleanActivityLine=line.replace(/^[▪◦●•-]\s*/,'').trim();
+   const cleanActivityLine=line.replace(/^[▪◦●•➢→-]\s*/,'').trim();
    if(/^(?:PROGRES\s+PEKERJAAN|Pendataan\s+Kabel|Penarikan\s+Kabel|Setting\s*&\s*Jointing|Cut\s*Over|Kendala\s*:|Waktu\s+Pelaksanaan\s*:|Start\s*:|End\s*:|Balik\s+kanan|NOTE\b)/i.test(cleanActivityLine)){current=null;continue;}
    const separateCoord=line.match(/^(?:Koordinat|Koord\.?|GPS)\s*:\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)$/i);
    if(separateCoord){current.latitude=separateCoord[1];current.longitude=separateCoord[2];continue;}
-   if(/^[a-z]\s*\./i.test(line)||/^[▪◦●•-]\s*/.test(line)){
-    current.activities.push(line.replace(/^[a-z]\s*\.\s*/i,'').replace(/^[▪◦●•-]\s*/,'').trim());
-   }
+   if(/^[▪◦●•➢→-]\s*/.test(line))addActivity(current,cleanActivityLine);
   }
  }
+ objects.forEach(point=>{
+  const statuses=point.activity_items.map(x=>x.status);
+  point.status=statuses.includes('NOK')?'NOK':(statuses.length&&statuses.every(x=>x==='OK')?'OK':'BELUM ADA STATUS');
+ });
  // Update harian boleh berisi progres umum tanpa daftar objek/koordinat baru.
  const getLine=prefix=>{const line=lines.find(x=>x.toLowerCase().startsWith(prefix.toLowerCase()));return line&&line.includes(':')?line.slice(line.indexOf(':')+1).trim():'';};
  const summary={
@@ -180,7 +193,17 @@ function renderPreview(data){
   status.addEventListener('change',()=>{o.status=status.value||'BELUM ADA STATUS';status.className='field w-full '+(o.status==='OK'?'border-emerald-400 bg-emerald-50':o.status==='NOK'?'border-rose-400 bg-rose-50':'');const count=data.objects.filter(x=>x.status==='OK').length,nok=data.objects.filter(x=>x.status==='NOK').length,missing=data.objects.length-count-nok;$('saveStatus').textContent='Status diperbarui: '+count+' OK • '+nok+' NOK • '+missing+' belum dipilih. Status akan tersimpan bersama update harian.';});
   status.className='field w-full '+(status.value==='OK'?'border-emerald-400 bg-emerald-50':status.value==='NOK'?'border-rose-400 bg-rose-50':'');
   statusWrap.append(statusLabel,status);
-  const acts=document.createElement('ul');acts.className='list-disc pl-5 mt-2 space-y-1 text-xs text-slate-600';o.activities.forEach(a=>{const li=document.createElement('li');li.textContent=a;acts.appendChild(li);});
+  const acts=document.createElement('div');acts.className='mt-3 space-y-2';
+  const items=o.activity_items?.length?o.activity_items:o.activities.map(text=>({text,status:'BELUM ADA STATUS'}));
+  items.forEach((item,j)=>{
+   const line=document.createElement('div');line.className='rounded-lg bg-slate-50 p-2';
+   const desc=document.createElement('div');desc.className='text-xs text-slate-700';desc.textContent=item.text;
+   const pick=document.createElement('select');pick.className='field mt-1 text-xs';pick.setAttribute('aria-label','Status aktivitas '+(i+1)+'.'+(j+1));
+   [['','Pilih status...'],['OK','✅ OK'],['NOK','❌ NOK']].forEach(([value,label])=>{const option=document.createElement('option');option.value=value;option.textContent=label;pick.appendChild(option);});
+   pick.value=item.status==='OK'||item.status==='NOK'?item.status:'';
+   pick.addEventListener('change',()=>{item.status=pick.value||'BELUM ADA STATUS';o.activity_items=items;o.status=items.some(x=>x.status==='NOK')?'NOK':(items.length&&items.every(x=>x.status==='OK')?'OK':'BELUM ADA STATUS');status.value=o.status==='OK'||o.status==='NOK'?o.status:'';});
+   line.append(desc,pick);acts.appendChild(line);
+  });
   card.append(title,coord,statusWrap,acts);$('previewObjects').appendChild(card);
  });
  $('previewMetrics').innerHTML='';
