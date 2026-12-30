@@ -55,22 +55,42 @@ function itemHtml(x,i){
  return '<article class="item space-y-2" data-id="'+esc(x.id||'')+'"><div class="flex justify-between items-center"><b class="text-xs text-sky-900">Objek '+(i+1)+'</b><button type="button" class="remove text-xs font-bold text-rose-600">Hapus</button></div><div class="grid2"><label><span class="label">Jenis Objek *</span><select class="field kind">'+kinds.map(v=>'<option value="'+esc(v)+'" '+(kind===v?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label><label><span class="label">Jenis Lainnya</span><input class="field custom-kind" value="'+esc(custom)+'" placeholder="Isi jenis objek jika pilih Lainnya" '+(kind==='Lainnya'?'':'disabled')+'></label><label><span class="label">Kode / ID Objek</span><input class="field code" value="'+esc(x.kode_item)+'" placeholder="Kode MH/JB/FAT/FDT"></label><label><span class="label">Nama Lokasi *</span><input class="field loc" value="'+esc(x.lokasi)+'" placeholder="Patokan lokasi"></label><label><span class="label">Latitude</span><input class="field lat" type="number" step="any" value="'+esc(x.latitude)+'" placeholder="-6.2"></label><label><span class="label">Longitude</span><input class="field lng" type="number" step="any" value="'+esc(x.longitude)+'" placeholder="106.9"></label><label><span class="label">Panjang Kabel (meter)</span><input class="field length" type="number" min="0" step="0.1" value="'+esc(x.panjang_kabel_m)+'"></label><label><span class="label">Kapasitas Core</span><input class="field core" value="'+esc(x.kapasitas_core)+'" placeholder="24C / 48C / 144C"></label><label><span class="label">Konstruksi Kabel</span><input class="field construct" value="'+esc(x.konstruksi_kabel)+'" placeholder="ADSS / Duct / Fig.8"></label><label><span class="label">Status Objek</span><select class="field state">'+['Rencana','Disurvey','Disetujui','Direvisi','Tidak digunakan'].map(v=>'<option '+((x.status||'Rencana')===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label><label class="col-span-full"><span class="label">Keterangan</span><textarea class="field note" rows="2">'+esc(x.keterangan)+'</textarea></label></div></article>';
 }
 function parseWhatsAppObjects(raw){
- const lines=String(raw||'').replace(/\r/g,'').split(/\n/).map(v=>v.trim()).filter(Boolean),out=[];let current=null;
+ const lines=String(raw||'').replace(/\r/g,'').split(/\n/).map(v=>v.trim()).filter(Boolean),out=[];
+ let pending=null,current=null;
+ const coordinatePattern=/^\(?\s*(-?\d{1,2}\.\d+)\s*[,;]\s*(-?\d{1,3}\.\d+)\s*\)?\s*$/;
+ const addPoint=(desc,coord)=>{
+  const clean=String(desc||'').replace(/^[\s•-]+/,'').replace(/[,:;\s-]+$/,'').trim();
+  const latitude=Number(coord[1]),longitude=Number(coord[2]);
+  if(!clean)throw Error('Nama objek kosong pada titik '+(out.length+1)+'.');
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180)throw Error('Koordinat tidak valid pada objek: '+clean);
+  const typeMatch=clean.match(/^\s*(JB\s*\+\s*MH|MH\s*\+\s*JB|JB|MH|FAT|FDT|HB\s*&\s*POLE)\b/i);
+  let type='Titik Jalur',location=clean;
+  if(typeMatch){
+   const rawType=typeMatch[1].toUpperCase().replace(/\s+/g,' ').replace(/\s*\+\s*/g,' + ');
+   type=rawType==='MH + JB'?'JB + MH':rawType==='HB & POLE'?'HB & Pole':rawType;
+   location=clean.slice(typeMatch[0].length).replace(/^\s*[-:–—]\s*/,'').trim()||clean;
+  }else if(/\bHB\s*&\s*POLE\b/i.test(clean)){type='HB & Pole';location=clean;}
+  else if(/\bKABEL\b/i.test(clean))type='Kabel UGC';
+  const codeMatch=location.match(/\b(?:CKGJ|TNAJ)\s*\d+\b|\b(?:MH|JB|FAT|FDT)[-_][A-Z0-9-]+\b/i);
+  const code=codeMatch?codeMatch[0].replace(/\s+/g,' ').toUpperCase():'';
+  if(code)location=location.replace(codeMatch[0],'').trim();
+  return {jenis_item:type,kode_item:code,lokasi:location||clean,latitude,longitude,status:'Disurvey',panjang_kabel_m:null,kapasitas_core:'',konstruksi_kabel:'',keterangan:''};
+ };
  for(const line of lines){
   const numbered=line.match(/^\d+\.\s*(.+)$/);
   if(numbered){
-   const body=numbered[1];
-   const coord=body.match(/\(?\s*(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)\s*\)?\s*:?$/);
-   if(!coord)continue;
-   const desc=body.slice(0,coord.index).replace(/[,:;\-\s]+$/,'').trim();
-   let type='Titik Jalur';
-   const prefix=desc.match(/^\s*(JB\s*\+\s*MH|MH\s*\+\s*JB|JB|MH|FAT|FDT)\b/i)?.[1]?.toUpperCase().replace(/\s+/g,' ').replace(/\s*\+\s*/g,' + ');
-   if(prefix)type=prefix==='MH + JB'?'JB + MH':prefix;else if(/\bkabel\b/i.test(desc))type='Kabel UGC';else if(/\bJB\b/i.test(desc))type='JB';else if(/\bMH\b/i.test(desc))type='MH';else if(/\bFAT\b/i.test(desc))type='FAT';else if(/\bFDT\b/i.test(desc))type='FDT';
-   const codeMatch=desc.match(/\b(?:CKGJ|TNAJ)\s*\d+\b|\b(?:MH|JB|FAT|FDT)[-_][A-Z0-9-]+\b/i);
-   const code=codeMatch?codeMatch[0].replace(/\s+/g,' ').toUpperCase():'';
-   const location=desc.replace(codeMatch?codeMatch[0]:'','').replace(/^(?:pendataan|lokasi|objek)\s+/i,'').trim()||desc;
-   current={jenis_item:type,kode_item:code,lokasi:location,latitude:Number(coord[1]),longitude:Number(coord[2]),status:'Disurvey',panjang_kabel_m:null,kapasitas_core:'',konstruksi_kabel:'',keterangan:''};
-   out.push(current);continue;
+   if(pending)throw Error('Koordinat belum ditemukan untuk objek: '+pending);
+   const body=numbered[1].trim(),inline=body.match(/(-?\d{1,2}\.\d+)\s*[,;]\s*(-?\d{1,3}\.\d+)\s*$/);
+   if(inline){out.push(addPoint(body.slice(0,inline.index),inline));current=out[out.length-1];}
+   else{pending=body;current=null;}
+   continue;
+  }
+  const standalone=line.match(coordinatePattern);
+  if(standalone&&pending){out.push(addPoint(pending,standalone));current=out[out.length-1];pending=null;continue;}
+  if(pending){
+   const embedded=line.match(/(-?\d{1,2}\.\d+)\s*[,;]\s*(-?\d{1,3}\.\d+)/);
+   if(embedded){out.push(addPoint(pending+' '+line.slice(0,embedded.index),embedded));current=out[out.length-1];pending=null;continue;}
+   pending+=' '+line;continue;
   }
   const detail=line.match(/^(?:[a-z]|[-•])(?:[.)]|\s+)\s*(.+)$/i);
   if(detail&&current){
@@ -80,8 +100,8 @@ function parseWhatsAppObjects(raw){
    current.keterangan+=(current.keterangan?'\n':'')+v;
   }
  }
- if(!out.length)throw Error('Belum ada objek bernomor dengan koordinat yang terbaca. Pastikan tiap objek ditulis seperti: 1. Nama objek -6.xxxxxx, 106.xxxxxx');
- for(const o of out){if(Math.abs(o.latitude)>90||Math.abs(o.longitude)>180)throw Error('Ada koordinat di luar rentang valid. Periksa laporan WhatsApp.');}
+ if(pending)throw Error('Koordinat belum ditemukan untuk objek: '+pending);
+ if(!out.length)throw Error('Belum ada objek bernomor dengan koordinat yang terbaca. Tulis nama objek dan koordinat pada baris yang sama atau baris berikutnya.');
  return out;
 }
 async function parseKmlFile(file){
