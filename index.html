@@ -2602,7 +2602,7 @@
 #view-pmugc .ugc-collapse-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#eef5fb;color:#17618a;font-size:17px;transition:transform .18s ease}
 #view-pmugc .ugc-collapsible[open]>summary .ugc-collapse-icon{transform:rotate(180deg)}
 #view-pmugc .ugc-collapse-body{padding:0 14px 14px}
-#view-pmugc .ugc-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-pmugc .ugc-summary-grid{grid-template-columns:minmax(0,1fr)}
 @media(max-width:900px){
  #view-pmugc .ugc-monitor-grid,#view-pmugc .ugc-summary-grid{grid-template-columns:minmax(0,1fr)!important}
  #view-pmugc .ugc-monitor-card{width:100%;min-width:0}
@@ -3413,7 +3413,6 @@
             </section>
             <section class="ugc-monitor-grid ugc-summary-grid" aria-label="Ringkasan tahapan dan pekerjaan">
               <article class="ugc-monitor-card"><div class="ugc-monitor-head"><h2>📊 Ringkasan Tahapan</h2><span id="ugcStageInfo">Status project</span></div><div id="ugcStageSummary" class="ugc-stage-summary"><div class="ugc-watch-empty">Menunggu data project…</div></div></article>
-              <article class="ugc-monitor-card"><div class="ugc-monitor-head"><h2>🧵 Monitoring Kabel</h2><span id="ugcCableInfo">Inventaris tersimpan</span></div><div id="ugcCableSummary" class="ugc-cable-summary"><div class="ugc-watch-empty">Menunggu data kabel…</div></div></article>
             </section>
             <section class="ugc-monitor-card ugc-activity-card" aria-label="Update harian dan tindak lanjut">
               <details class="ugc-collapsible">
