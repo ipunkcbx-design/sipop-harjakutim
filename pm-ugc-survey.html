@@ -67,7 +67,7 @@ function parseWhatsAppObjects(raw){
   let type='Titik Jalur',location=clean;
   if(typeMatch){
    const rawType=typeMatch[1].toUpperCase().replace(/\s+/g,' ').replace(/\s*\+\s*/g,' + ');
-   type=rawType==='MH + JB'?'JB + MH':rawType==='HB & POLE'?'HB & Pole':rawType;
+   type=rawType==='MH + JB'?'JB + MH':rawType==='HB & POLE'?'HB':rawType;
    location=clean.slice(typeMatch[0].length).replace(/^\s*[-:–—]\s*/,'').trim()||clean;
   }else if(/\bHB\s*&\s*POLE\b/i.test(clean)){type='HB & Pole';location=clean;}
   else if(/\bKABEL\b/i.test(clean))type='Kabel UGC';
