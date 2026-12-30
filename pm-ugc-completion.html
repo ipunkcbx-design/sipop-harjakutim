@@ -98,7 +98,8 @@ $('evidenceFiles').addEventListener('change',async e=>{
    if(file.size>10*1024*1024)throw new Error('Ukuran melebihi 10 MB: '+file.name);
    status.textContent='Mengunggah '+(done+1)+'/'+files.length+' • '+file.name;
    const prepared=await optimizeUgcPhoto(file);
-   const path=projectId+'/completion/'+crypto.randomUUID()+'.jpg';
+   const ext=prepared.type==='image/png'?'png':prepared.type==='image/webp'?'webp':'jpg';
+   const path=projectId+'/completion/'+crypto.randomUUID()+'.'+ext;
    const up=await timeout(sb.storage.from('pm-ugc-dokumentasi').upload(path,prepared,{contentType:prepared.type,cacheControl:'86400',upsert:false}),'Upload dokumentasi');
    if(up.error)throw up.error;
    const ins=await timeout(sb.from('trx_pm_ugc_completion_evidence').insert({report_id:projectId,kategori:'Lainnya',storage_path:path,caption:'Dokumentasi Pekerjaan • '+file.name,mime_type:prepared.type,file_size_bytes:prepared.size,uploaded_by_email:user?.email||null}),'Simpan data dokumentasi');
