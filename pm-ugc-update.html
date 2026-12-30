@@ -298,12 +298,34 @@ async function loadHistory(){
 }
 $('updateDate').value=new Date().toISOString().slice(0,10);
 $('parentReport').addEventListener('change',()=>{const r=reports.find(x=>x.id===$('parentReport').value);if(r&&!$('updateTeam').value)$('updateTeam').value=r.nama_pelaksana||'';});
-$('parseButton').onclick=()=>{
+$('parseButton').onclick=async()=>{
+ const raw=$('whatsappText').value;
+ if(!raw.trim()){$('parseStatus').textContent='Tempel laporan WhatsApp terlebih dahulu.';return;}
+ const button=$('parseButton');button.disabled=true;button.textContent='AI sedang membaca...';$('parseStatus').textContent='Gemini sedang mengenali titik JB/MH/FAT/FDT, koordinat, aktivitas, dan progres...';
  try{
-  const text=$('whatsappText').value;if(!text.trim())throw new Error('Tempel laporan WhatsApp terlebih dahulu.');
-  parsed=parseWhatsApp(text);renderPreview(parsed);
-  $('parseStatus').textContent='Terbaca: '+parsed.objects.length+' titik JB/MH/FAT/FDT.';
- }catch(e){parsed=null;$('previewCard').classList.add('hidden');$('parseStatus').textContent=e.message;}
+  const parent=reports.find(r=>r.id===$('parentReport').value);
+  const parentContext=parent?[parent.nama_project,parent.area,parent.nama_pelaksana,parent.catatan_umum].filter(Boolean).join(' • '):'';
+  const {data,error}=await sb.functions.invoke('ai-ugc-whatsapp',{body:{whatsappText:raw,selectedDate:$('updateDate').value,parentContext}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  if(!data||!Array.isArray(data.objects)||!data.summary)throw new Error('Hasil AI tidak lengkap. Silakan proses ulang.');
+  data.objects=data.objects.map((o,i)=>({
+   number:Number(o.number)||i+1,type:String(o.type||'Kabel UGC'),code:String(o.code||''),location:String(o.location||''),
+   latitude:String(o.latitude||''),longitude:String(o.longitude||''),status:['OK','NOK'].includes(o.status)?o.status:'BELUM ADA STATUS',
+   activities:Array.isArray(o.activities)?o.activities.map(String):[],
+   activity_items:Array.isArray(o.activity_items)?o.activity_items.map(x=>({text:String(x.text||''),status:['OK','NOK'].includes(x.status)?x.status:'BELUM ADA STATUS'})):[]
+  }));
+  parsed={date:String(data.date||$('updateDate').value),team:String(data.team||$('updateTeam').value.trim()),job:String(data.job||''),start:String(data.start||''),end:String(data.end||''),objects:data.objects,summary:data.summary,aiSource:data.source||'Gemini'};
+  if(!parsed.date)throw new Error('AI belum menemukan tanggal. Isi tanggal update lalu proses ulang.');
+  if(!parsed.team)parsed.team=$('updateTeam').value.trim();
+  if(!parsed.team)throw new Error('Nama tim belum terbaca. Isi kolom Tim pelaksana.');
+  $('updateDate').value=parsed.date;$('updateTeam').value=parsed.team;
+  renderPreview(parsed);
+  $('parseStatus').textContent='Dibaca oleh '+parsed.aiSource+': '+parsed.objects.length+' titik terdeteksi. Periksa hasil sebelum disimpan.';
+ }catch(e){
+  parsed=null;$('previewCard').classList.add('hidden');
+  $('parseStatus').textContent='AI gagal: '+(e?.message||String(e))+'. Data belum disimpan. Coba ulangi.';
+ }finally{button.disabled=false;button.textContent='Proses dengan AI Gemini';}
 };
 $('reparseButton').onclick=()=>$('parseButton').click();
 $('parentReport').onchange=renderParent;
