@@ -201,6 +201,7 @@ async function renderPhotoGroup(stage){
  for(const item of photos[stage]||[]){
   const card=document.createElement('div');card.className='border rounded-xl p-2 flex flex-col gap-2 w-full sm:max-w-[220px] bg-white';
   const img=document.createElement('img');img.className='w-full h-36 object-cover rounded-lg bg-slate-100';
+  img.loading='lazy';img.decoding='async';
   if(item.file)img.src=URL.createObjectURL(item.file);
   else if(item.path){const {data,error}=await sb.storage.from('improvement-isp-dokumentasi').createSignedUrl(item.path,3600);if(!error)img.src=data.signedUrl;else img.alt='Foto tidak dapat dibuka'}
   card.append(img);
