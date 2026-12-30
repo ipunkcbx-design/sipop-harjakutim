@@ -3478,7 +3478,14 @@ async function renderUgcGlobalProjectMap(points){
 function renderUgcWatchList(items){
  const list=document.getElementById('ugcWatchList'),count=document.getElementById('ugcWatchCount');if(!list)return;if(count)count.textContent=items.length+' project';
  if(!items.length){list.innerHTML='<div class="ugc-watch-empty">Belum ada project dengan titik NOK pada update harian terakhir.</div>';return;}
- list.innerHTML=items.map(x=>'<a class="ugc-watch-item '+(x.nok>=3?'is-critical':'')+'" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(x.id)+'"><span><strong>'+String(x.name||'Project UGC').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong><small>'+x.nok+' titik NOK'+(x.date?' • Update '+x.date:'')+'</small></span><b>Buka ↗</b></a>').join('');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ list.innerHTML=items.map(x=>{
+  const details=(x.details||[]).map(d=>{
+   const target=encodeURIComponent(JSON.stringify({type:d.type,code:d.code||'',location:d.location,date:d.date||'',latitude:d.latitude??null,longitude:d.longitude??null}));
+   return '<div class="flex flex-wrap items-center justify-between gap-2 border-t border-amber-100 pt-2 mt-2"><span class="text-xs text-slate-700">'+esc(d.type)+' '+esc(d.code||'')+' • '+esc(d.location)+'<small class="block text-slate-500">NOK sejak '+esc(d.date||'-')+'</small></span><a class="rounded-lg bg-amber-600 px-3 py-2 text-xs font-extrabold text-white" href="pm-ugc-update.html?id='+encodeURIComponent(x.id)+'&resolve_nok='+target+'">Update NOK</a></div>';
+  }).join('');
+  return '<div class="ugc-watch-item '+(x.nok>=3?'is-critical':'')+'"><div class="flex items-center justify-between gap-2"><span><strong>'+esc(x.name||'Project UGC')+'</strong><small>'+x.nok+' titik NOK'+(x.date?' • Update '+esc(x.date):'')+'</small></span><a class="text-xs font-bold text-sky-800" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(x.id)+'">Buka Project ↗</a></div>'+details+'</div>';
+ }).join('');
 }
 async function loadUgcPdfLibrary(){
  if(window.jspdf?.jsPDF&&window.jspdf.jsPDF.API.autoTable)return;
@@ -3730,7 +3737,7 @@ async function loadUgcDashboard(){
      if(status!=='NOK'&&status!=='OK')return;
      const location=String(o.location||o.lokasi||o.code||o.kode_objek||((o.type||'Objek')+' '+(o.number||''))).trim();
      const key=[String(o.type||o.jenis_objek||''),location].join('|').toLowerCase();
-     if(status==='NOK')unresolved.set(key,{location,type:o.type||o.jenis_objek||'Objek',date:u.tanggal_update||''});
+     if(status==='NOK')unresolved.set(key,{location,type:o.type||o.jenis_objek||'Objek',code:o.code||o.kode_objek||'',latitude:o.latitude??o.lat??null,longitude:o.longitude??o.lng??null,date:u.tanggal_update||''});
      else unresolved.delete(key);
     });
    });
