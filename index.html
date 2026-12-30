@@ -3478,7 +3478,12 @@ async function renderUgcGlobalProjectMap(points){
 function renderUgcWatchList(items){
  const list=document.getElementById('ugcWatchList'),count=document.getElementById('ugcWatchCount');if(!list)return;if(count)count.textContent=items.length+' project';
  if(!items.length){list.innerHTML='<div class="ugc-watch-empty">Belum ada project dengan titik NOK pada update harian terakhir.</div>';return;}
- list.innerHTML=items.map(x=>'<a class="ugc-watch-item '+(x.nok>=3?'is-critical':'')+'" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(x.id)+'"><span><strong>'+String(x.name||'Project UGC').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong><small>'+x.nok+' titik NOK'+(x.date?' • Update '+x.date:'')+'</small></span><b>Buka ↗</b></a>').join('');
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ list.innerHTML=items.map(x=>{
+  const editUrl=x.latestUpdateId?'pm-ugc-update.html?id='+encodeURIComponent(x.id)+'&edit_update='+encodeURIComponent(x.latestUpdateId):'pm-ugc-detail.html?v=5&id='+encodeURIComponent(x.id)+'#stage-process';
+  const action=x.latestUpdateId?'Edit update '+esc(x.date||'terbaru'):'Buka update harian';
+  return '<a class="ugc-watch-item '+(x.nok>=3?'is-critical':'')+'" href="'+editUrl+'"><span><strong>'+esc(x.name||'Project UGC')+'</strong><small>'+x.nok+' titik NOK • Update '+esc(x.date||'-')+'</small></span><b>'+action+' ↗</b></a>';
+ }).join('');
 }
 async function loadUgcPdfLibrary(){
  if(window.jspdf?.jsPDF&&window.jspdf.jsPDF.API.autoTable)return;
@@ -3730,12 +3735,12 @@ async function loadUgcDashboard(){
      if(status!=='NOK'&&status!=='OK')return;
      const location=String(o.location||o.lokasi||o.code||o.kode_objek||((o.type||'Objek')+' '+(o.number||''))).trim();
      const key=[String(o.type||o.jenis_objek||''),location].join('|').toLowerCase();
-     if(status==='NOK')unresolved.set(key,{location,type:o.type||o.jenis_objek||'Objek',date:u.tanggal_update||''});
+     if(status==='NOK')unresolved.set(key,{location,type:o.type||o.jenis_objek||'Objek',code:o.code||o.kode_objek||'',latitude:o.latitude??o.lat??null,longitude:o.longitude??o.lng??null,date:u.tanggal_update||''});
      else unresolved.delete(key);
     });
    });
    const nok=unresolved.size;
-   if(nok)watchItems.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',nok,date:updatesForProject[updatesForProject.length-1]?.tanggal_update||'',details:[...unresolved.values()]});
+   if(nok)watchItems.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',nok,date:updatesForProject[updatesForProject.length-1]?.tanggal_update||'',details:[...unresolved.values()],latestUpdateId:updatesForProject[updatesForProject.length-1]?.id||null});
   }
   renderUgcGlobalProjectMap(projectMapPoints);renderUgcWatchList(watchItems.sort((a,b)=>b.nok-a.nok));
   const stageDefs=[['Perencanaan','status_perencanaan'],['Proses pekerjaan','status_proses'],['Cut over','status_cutover'],['Penyelesaian','status_penyelesaian']];

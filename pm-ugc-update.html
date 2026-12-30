@@ -29,6 +29,7 @@
   <div><h2 class="font-extrabold">1. Pilih Project Berjalan</h2><p class="text-xs muted mt-1">Pilih project induk yang sudah dibuat. Update tanggal baru akan masuk ke histori project ini, bukan membuat laporan induk baru.</p></div>
   <select id="parentReport" class="field"><option value="">Memuat daftar pekerjaan...</option></select>
   <div id="parentDetail" class="rounded-xl bg-slate-50 p-3 text-xs muted">Pilih pekerjaan untuk melihat objek yang sudah terdaftar.</div>
+  <div id="nokResolutionCard" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3"><div class="font-extrabold text-amber-950">Tindak lanjut titik NOK</div><div id="nokResolutionTarget" class="text-sm text-amber-900"></div><div><label class="block text-xs font-bold mb-1">Status hasil perbaikan</label><select id="nokResolutionStatus" class="field"><option value="OK">OK — sudah diperbaiki</option><option value="NOK">NOK — masih bermasalah</option></select></div><div><label class="block text-xs font-bold mb-1">Catatan tindakan perbaikan</label><textarea id="nokResolutionNote" class="field" rows="3" placeholder="Jelaskan tindakan dan hasil pengecekan di lapangan..."></textarea></div><p class="text-xs text-amber-800">Status OK wajib disertai minimal satu foto bukti. Setiap penyimpanan membuat histori update harian baru; laporan NOK sebelumnya tidak diubah.</p></div>
   <div class="text-[11px] text-amber-800 bg-amber-50 rounded-xl p-3">Pastikan kode objek/lokasi cocok sebelum menyimpan. Sistem tidak menggabungkan laporan secara otomatis.</div>
  </section>
  <section class="card space-y-3">
@@ -94,7 +95,7 @@ End : 16.00 WIB"></textarea>
 const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co';
 const SUPABASE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const $=id=>document.getElementById(id);
-let sb=null,user=null,role=null,reports=[],objectsByReport={},parsed=null,selectedDailyPhotos=[];const editUpdateId=new URLSearchParams(location.search).get('edit_update');
+let sb=null,user=null,role=null,reports=[],objectsByReport={},parsed=null,selectedDailyPhotos=[];const pageParams=new URLSearchParams(location.search);const editUpdateId=pageParams.get('edit_update');let nokResolution=null;
 const months={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function formatDate(v){if(!v)return '-';const d=new Date(v+'T00:00:00');return d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});}
@@ -199,6 +200,7 @@ async function connect(){
  $('connectionStatus').textContent='Terhubung sebagai '+role+' • '+user.email;
  await loadReports();
  if(editUpdateId)await loadEditUpdate();
+ if(pageParams.has('resolve_nok'))setupNokResolution();
 }
 async function loadReports(){
  const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status').order('updated_at',{ascending:false}).limit(200);if(error)throw error;
@@ -216,6 +218,20 @@ async function loadReports(){
  else if(reports.length===1)select.value=reports[0].id;
  if(select.value)renderParent();
  await loadHistory();
+}
+function setupNokResolution(){
+ try{
+  nokResolution=JSON.parse(pageParams.get('resolve_nok')||'');
+  if(!nokResolution||!nokResolution.type||!nokResolution.location)throw new Error('Data titik NOK tidak lengkap.');
+  const card=$('nokResolutionCard');card.classList.remove('hidden');
+  $('nokResolutionTarget').textContent=nokResolution.type+' '+(nokResolution.code||'')+' • '+nokResolution.location+' • NOK sejak '+formatDate(nokResolution.date);
+  $('updateDate').value=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});
+  $('updateTeam').value=reports.find(r=>r.id===$('parentReport').value)?.nama_pelaksana||user.email||'';
+  $('whatsappText').value='';$('whatsappText').placeholder='Catatan khusus tindak lanjut NOK akan disimpan pada histori update harian.';
+  $('parseStatus').textContent='Mode tindak lanjut NOK aktif. Isi catatan, pilih status, dan lampirkan foto bila dinyatakan OK.';
+  $('saveUpdate').textContent='Simpan Tindak Lanjut NOK';
+  $('parseButton').classList.add('hidden');$('reparseButton').classList.add('hidden');
+ }catch(e){$('saveStatus').textContent='Link tindak lanjut NOK tidak valid: '+e.message;}
 }
 async function loadEditUpdate(){
  const {data:u,error}=await sb.from('trx_pm_ugc_daily_updates').select('*').eq('id',editUpdateId).single();if(error)throw error;
@@ -308,14 +324,29 @@ $('dailyPhotoFiles').addEventListener('change',e=>{
 $('saveUpdate').onclick=async()=>{
  const reportId=$('parentReport').value;
  if(!reportId){$('saveStatus').textContent='Pilih pekerjaan induk terlebih dahulu.';return;}
- if(!parsed){$('saveStatus').textContent='Proses laporan WhatsApp terlebih dahulu.';return;}
+ if(nokResolution){
+  const status=$('nokResolutionStatus').value,note=$('nokResolutionNote').value.trim();
+  if(!note){$('saveStatus').textContent='Catatan tindakan perbaikan wajib diisi.';return;}
+  if(status==='OK'&&!selectedDailyPhotos.length){$('saveStatus').textContent='Lampirkan minimal satu foto bukti sebelum menutup NOK dengan status OK.';return;}
+  const date=$('updateDate').value;if(!date){$('saveStatus').textContent='Tanggal update belum diisi.';return;}
+  const team=$('updateTeam').value.trim()||user.email||'';
+  const obj={type:nokResolution.type,code:nokResolution.code||'',location:nokResolution.location,latitude:nokResolution.latitude??null,longitude:nokResolution.longitude??null,status,activities:[note]};
+  parsed={date,team,job:'Tindak lanjut titik NOK',start:null,end:null,objects:[obj],summary:{pekerjaan:'Tindak lanjut titik NOK',aktivitas_harian:[note],kendala:'',resolution:{source:'dashboard_nok_watchlist',object_type:obj.type,object_code:obj.code,object_location:obj.location,original_nok_date:nokResolution.date||'',status,note}}};
+ }else if(!parsed){$('saveStatus').textContent='Proses laporan WhatsApp terlebih dahulu.';return;}
  if(!parsed.team){$('saveStatus').textContent='Nama tim belum terbaca. Isi kolom Tim pelaksana terlebih dahulu.';return;}
  const btn=$('saveUpdate');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
   const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary};
-  const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:$('whatsappText').value};
+  const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:nokResolution?('TINDAK LANJUT NOK '+JSON.stringify(nokResolution)+' | '+parsed.objects[0].status+' | '+parsed.objects[0].activities[0]+' | TINDAK LANJUT'):$('whatsappText').value};
   let saved;
-  if(editUpdateId){
+  if(nokResolution){
+   const existing=await sb.from('trx_pm_ugc_daily_updates').select('id').eq('report_id',reportId).eq('tanggal_update',parsed.date).eq('raw_whatsapp',row.raw_whatsapp).maybeSingle();
+   if(existing.error)throw existing.error;
+   if(existing.data){saved=existing.data;}else{
+    const result=await sb.from('trx_pm_ugc_daily_updates').insert({...row,created_by_email:(user.email||'').toLowerCase()}).select('id').single();
+    if(result.error)throw result.error;saved=result.data;
+   }
+  }else if(editUpdateId){
    const result=await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId).select('id').single();
    if(result.error)throw result.error;saved=result.data;
   }else{
@@ -376,7 +407,7 @@ $('saveUpdate').onclick=async()=>{
   $('whatsappText').value='';parsed=null;selectedDailyPhotos=[];renderDailyPhotoQueue();$('previewCard').classList.add('hidden');$('parseStatus').textContent='';
   await loadHistory();
  }catch(e){$('saveStatus').textContent='Proses belum tuntas: '+(e.message||'Periksa koneksi dan akses SIPOP.')+' Update utama yang sudah tersimpan tidak akan dibuat duplikat. Pilih kembali foto yang belum selesai (boleh pilih semua foto yang sama), lalu tekan Simpan lagi untuk melanjutkan.';}
- finally{btn.disabled=false;btn.textContent=editUpdateId?'Simpan Perubahan Update':'Simpan Update Harian';}
+ finally{btn.disabled=false;btn.textContent=nokResolution?'Simpan Tindak Lanjut NOK':(editUpdateId?'Simpan Perubahan Update':'Simpan Update Harian');}
 };
 
 connect().catch(e=>{$('connectionStatus').textContent='Koneksi gagal: '+e.message;$('connectionStatus').className='text-xs text-rose-700 text-center';});
