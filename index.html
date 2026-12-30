@@ -3716,10 +3716,20 @@ async function loadUgcDashboard(){
    dailyUpdates.filter(x=>x.report_id===projectId).forEach(u=>{let payload=u.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}(Array.isArray(payload.objects)?payload.objects:[]).forEach(o=>candidates.push({lat:o.latitude??o.lat,lng:o.longitude??o.lng}));});
    const valid=candidates.map(x=>normalizeUgcCoordinates(x.lat,x.lng)).filter(Boolean);
    if(valid.length){const center=valid.reduce((a,c)=>({lat:a.lat+c.lat/valid.length,lng:a.lng+c.lng/valid.length}),{lat:0,lng:0});projectMapPoints.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',area:project.area||'',lat:center.lat,lng:center.lng});}
-   const updatesForProject=dailyUpdates.filter(x=>x.report_id===projectId).slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')));
-   const latest=updatesForProject[0];let payload=latest?.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}
-   const latestObjects=Array.isArray(payload.objects)?payload.objects:[],nok=latestObjects.filter(o=>String(o.status||o.status_objek||'').toLowerCase().includes('nok')).length;
-   if(nok)watchItems.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',nok,date:latest?.tanggal_update||''});
+   const updatesForProject=dailyUpdates.filter(x=>x.report_id===projectId).slice().sort((a,b)=>String(a.tanggal_update||'').localeCompare(String(b.tanggal_update||''))||String(a.created_at||'').localeCompare(String(b.created_at||'')));
+   const unresolved=new Map();
+   updatesForProject.forEach(u=>{let payload=u.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}
+    (Array.isArray(payload.objects)?payload.objects:[]).forEach(o=>{
+     const status=String(o.status||o.status_objek||'').trim().toUpperCase();
+     if(status!=='NOK'&&status!=='OK')return;
+     const location=String(o.location||o.lokasi||o.code||o.kode_objek||((o.type||'Objek')+' '+(o.number||''))).trim();
+     const key=[String(o.type||o.jenis_objek||''),location].join('|').toLowerCase();
+     if(status==='NOK')unresolved.set(key,{location,type:o.type||o.jenis_objek||'Objek',date:u.tanggal_update||''});
+     else unresolved.delete(key);
+    });
+   });
+   const nok=unresolved.size;
+   if(nok)watchItems.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',nok,date:updatesForProject[updatesForProject.length-1]?.tanggal_update||'',details:[...unresolved.values()]});
   }
   renderUgcGlobalProjectMap(projectMapPoints);renderUgcWatchList(watchItems.sort((a,b)=>b.nok-a.nok));
   const stageDefs=[['Perencanaan','status_perencanaan'],['Proses pekerjaan','status_proses'],['Cut over','status_cutover'],['Penyelesaian','status_penyelesaian']];
