@@ -3423,6 +3423,7 @@ function ensureUgcLeaflet(){
  return ugcLeafletLoading;
 }
 function normalizeUgcCoordinates(lat,lng){
+ if(lat===null||lat===undefined||lng===null||lng===undefined||String(lat).trim()===''||String(lng).trim()==='')return null;
  let a=Number(lat),b=Number(lng);
  if(!Number.isFinite(a)||!Number.isFinite(b))return null;
  if(Math.abs(a)>90&&Math.abs(b)<=90){const t=a;a=b;b=t;}
