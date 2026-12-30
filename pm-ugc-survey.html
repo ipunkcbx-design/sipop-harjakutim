@@ -135,7 +135,7 @@ async function parseKmlFile(file){
  return {points,lines};
 }
 function renderKmzRoutes(){
- $('kmzRoutes').innerHTML=routes.length?'<b>Jalur rencana terbaca:</b>'+routes.map((r,i)=>'<div>'+(i+1)+'. '+esc(r.nama_jalur)+' — '+r.coordinates.length+' koordinat</div>').join(''):'Belum ada jalur KMZ yang diimport.';
+ $('kmzRoutes').innerHTML=routes.length?'<b>Geometri jalur terbaca:</b>'+routes.map((r,i)=>'<div>'+(i+1)+'. <b>'+esc(String(r.sumber||'NEW').toUpperCase())+'</b> — '+esc(r.nama_jalur)+' — '+r.coordinates.length+' koordinat</div>').join(''):'Belum ada geometri jalur OLD/NEW yang diimport.';
 }
 
 const draftKey=()=> 'sipop_pm_ugc_stage1_draft_'+id;
@@ -200,10 +200,15 @@ $('importKmz').onclick=async()=>{
  btn.disabled=true;btn.textContent='Membaca file...';$('kmzMessage').textContent='Sedang membaca titik dan jalur dari KMZ...';
  try{
   const parsed=await parseKmlFile(file);const routeLayer=$('kmzRouteType')?.value==='OLD'?'OLD':'NEW';parsed.lines=parsed.lines.map(r=>({...r,sumber:routeLayer}));
-  if((items.length||routes.length)&&!confirm('Ganti daftar objek dan jalur draft dengan '+parsed.points.length+' titik dan '+parsed.lines.length+' jalur dari file ini? Data server belum berubah sampai disimpan.'))return;
-  items=parsed.points;routes=parsed.lines;render();renderKmzRoutes();renderMap();
-  $('kmzMessage').textContent='Berhasil: '+items.length+' titik dan '+routes.length+' jalur berhasil dibaca. Periksa hasil di daftar objek dan peta, lalu Simpan Tahap 1.';
-  persistLocalDraft();document.getElementById('items').scrollIntoView({behavior:'smooth',block:'start'});
+  const otherLayerRoutes=routes.filter(r=>String(r.sumber||'NEW').toUpperCase()!==routeLayer);
+  const confirmText=routeLayer==='OLD'
+   ?'Import '+parsed.lines.length+' geometri jalur OLD. Titik survey NEW dan geometri NEW yang sudah ada akan dipertahankan.'
+   :'Import '+parsed.points.length+' titik dan '+parsed.lines.length+' geometri jalur NEW. Geometri OLD yang sudah ada akan dipertahankan.';
+  if((items.length||routes.length)&&!confirm(confirmText+' Data server belum berubah sampai Simpan Tahap 1.'))return;
+  if(routeLayer==='NEW')items=parsed.points;
+  routes=[...otherLayerRoutes,...parsed.lines];render();renderKmzRoutes();renderMap();
+  $('kmzMessage').textContent=routeLayer+' berhasil diimport: '+(routeLayer==='NEW'?parsed.points.length+' titik dan ':'')+parsed.lines.length+' geometri jalur. Layer '+(routeLayer==='OLD'?'NEW':'OLD')+' yang sudah ada tetap dipertahankan. Periksa peta lalu Simpan Tahap 1.';
+  persistLocalDraft();if(routeLayer==='NEW')document.getElementById('items').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){$('kmzMessage').textContent='Import gagal: '+(e.message||String(e));}
  finally{btn.disabled=false;btn.textContent='Import KMZ / KML';}
 };
