@@ -3725,11 +3725,27 @@ async function loadUgcDashboard(){
    const unresolved=new Map();
    updatesForProject.forEach(u=>{let payload=u.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}
     (Array.isArray(payload.objects)?payload.objects:[]).forEach(o=>{
+     const type=String(o.type||o.jenis_objek||'Objek').trim();
+     const location=String(o.location||o.lokasi||o.code||o.kode_objek||((type)+' '+(o.number||''))).trim();
+     const objectKey=[type,location].join('|').toLowerCase();
+     const activities=Array.isArray(o.activities)?o.activities:[];
+     const hasActivityStatus=activities.some(a=>a&&typeof a==='object'&&['NOK','OK'].includes(String(a.status||a.status_aktivitas||'').trim().toUpperCase()));
+     if(hasActivityStatus){
+      activities.forEach((a,index)=>{
+       if(!a||typeof a!=='object')return;
+       const status=String(a.status||a.status_aktivitas||'').trim().toUpperCase();
+       if(status!=='NOK'&&status!=='OK')return;
+       const activityText=String(a.text||a.aktivitas||a.deskripsi||('Aktivitas '+(index+1))).trim();
+       const key=objectKey+'|activity|'+activityText.toLowerCase();
+       if(status==='NOK')unresolved.set(key,{location,type,date:u.tanggal_update||'',activity:activityText});
+       else unresolved.delete(key);
+      });
+      return;
+     }
      const status=String(o.status||o.status_objek||'').trim().toUpperCase();
      if(status!=='NOK'&&status!=='OK')return;
-     const location=String(o.location||o.lokasi||o.code||o.kode_objek||((o.type||'Objek')+' '+(o.number||''))).trim();
-     const key=[String(o.type||o.jenis_objek||''),location].join('|').toLowerCase();
-     if(status==='NOK')unresolved.set(key,{location,type:o.type||o.jenis_objek||'Objek',date:u.tanggal_update||''});
+     const key=objectKey+'|object';
+     if(status==='NOK')unresolved.set(key,{location,type,date:u.tanggal_update||''});
      else unresolved.delete(key);
     });
    });
