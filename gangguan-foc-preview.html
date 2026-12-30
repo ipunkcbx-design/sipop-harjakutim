@@ -296,7 +296,7 @@ async function loadExistingFocReport(id){
  for(const doc of docs||[]){
   const row=document.createElement('div');row.className='photo';
   const {data:urlData,error:urlError}=await sb.storage.from(FOC_BUCKET).createSignedUrl(doc.file_path,1800);
-  if(urlData?.signedUrl){const img=document.createElement('img');img.src=urlData.signedUrl;row.append(img);}
+  if(urlData?.signedUrl){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=urlData.signedUrl;row.append(img);}
   const info=document.createElement('div');info.textContent=doc.stage+' · '+(doc.caption||doc.file_name||'Dokumentasi')+(urlError?' · Foto tidak dapat dibuka':'');row.append(info);
   list.append(row);
  }
