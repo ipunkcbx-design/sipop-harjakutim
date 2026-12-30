@@ -201,6 +201,12 @@ async function load(){
  const auth=await timeout(sb.auth.getSession(),'Sesi login');
  if(auth.error)throw auth.error;if(!auth.data.session)throw new Error('Sesi SIPOP tidak aktif. Silakan login ulang melalui halaman utama SIPOP.');
  user=auth.data.session.user;
+ step='Memverifikasi hak akses Admin/Teknisi';
+ const {data:access,error:accessError}=await timeout(sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(user.email||'').toLowerCase()).eq('is_active',true).maybeSingle(),'Verifikasi hak akses');
+ if(accessError)throw accessError;
+ const userRole=String(access?.role||'').toLowerCase();
+ if(!access||!['admin','technician'].includes(userRole))throw new Error('Akses Tahap 4 hanya untuk Admin dan Teknisi SIPOP aktif.');
+ $('status').textContent='Terhubung sebagai '+(userRole==='admin'?'Admin':'Teknisi')+' • '+user.email;
  step='Membaca data induk project';setStatus('Memuat project...');
  const pr=await timeout(sb.from('trx_pm_ugc_reports').select('nama_project,area,tanggal_pelaksanaan,tanggal_penyelesaian,jalur_lama,jalur_baru,jalur_asbuilt').eq('id',projectId).single(),'Data project');
  if(pr.error)throw pr.error;const p=pr.data;
