@@ -97,7 +97,23 @@ function renderMap(container,objects){
  const map=L.map(container,{scrollWheelZoom:false});container._leaflet_map=map;const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});tiles.addTo(map);
  const ll=pts.map(o=>[Number(o.latitude),Number(o.longitude)]);
  pts.forEach((o,i)=>L.marker(ll[i]).addTo(map).bindPopup('<b>'+(i+1)+'. '+safe(o.kode_objek||o.code||o.jenis_objek||o.type)+'</b><br>'+safe(o.lokasi||o.location||'')+'<br>'+ll[i].join(', ')));
- if(ll.length>1)L.polyline(ll,{color:'#087ca5',weight:4}).addTo(map);map.fitBounds(ll,{padding:[24,24]});
+ map.fitBounds(ll,{padding:[24,24]});
+ if(ll.length>1){
+  const routeNote=document.createElement('div');routeNote.className='px-2 py-1 text-xs text-slate-600';routeNote.textContent='Menghitung jalur mengikuti jalan...';container.appendChild(routeNote);
+  const routeCoords=ll.map(([lat,lng])=>lng+','+lat).join(';');
+  fetch('https://router.project-osrm.org/route/v1/driving/'+routeCoords+'?overview=full&geometries=geojson&steps=false')
+   .then(res=>{if(!res.ok)throw new Error('Routing tidak tersedia');return res.json();})
+   .then(data=>{
+    if(data.code!=='Ok'||!data.routes?.[0]?.geometry?.coordinates?.length)throw new Error('Jalur jalan tidak ditemukan');
+    const roadLine=data.routes[0].geometry.coordinates.map(([lng,lat])=>[lat,lng]);
+    L.polyline(roadLine,{color:'#087ca5',weight:5,opacity:.9}).addTo(map);
+    routeNote.textContent='Jalur mengikuti jaringan jalan • OpenStreetMap / OSRM';
+    map.fitBounds(L.latLngBounds(roadLine),{padding:[24,24]});
+   })
+   .catch(()=>{
+    routeNote.textContent='Jalur jalan otomatis tidak tersedia. Marker tetap ditampilkan; garis lurus tidak dibuat agar tidak menyesatkan.';
+   });
+ }
 }
 function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
 function renderGoogleMapsRoute(container,points){
