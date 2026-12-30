@@ -330,6 +330,36 @@ $('dailyPhotoFiles').addEventListener('change',e=>{
  }
  e.target.value='';renderDailyPhotoQueue();
 });
+async function optimizeUgcPhoto(file){
+ if(!file||!/^image\\/(jpeg|png|webp)$/i.test(file.type||''))throw new Error('Gunakan foto JPG, PNG, atau WebP: '+(file?.name||'file tidak dikenal'));
+ let source,cleanup=()=>{};
+ try{
+  if(typeof createImageBitmap==='function'){
+   try{source=await createImageBitmap(file);cleanup=()=>source?.close?.();}
+   catch(_){source=null;}
+  }
+  if(!source){
+   const url=URL.createObjectURL(file);cleanup=()=>URL.revokeObjectURL(url);
+   source=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('Browser tidak dapat membaca foto '+file.name+'. Simpan ulang sebagai JPG/PNG.'));img.src=url;});
+  }
+  const w=source.width||source.naturalWidth,h=source.height||source.naturalHeight;
+  if(!w||!h)throw new Error('Resolusi foto tidak terbaca: '+file.name);
+  const maxSide=1600,scale=Math.min(1,maxSide/Math.max(w,h));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw new Error('Canvas foto tidak tersedia.');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  let blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.78));
+  if(!blob)throw new Error('Kompresi foto gagal.');
+  if(blob.size>900*1024){blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.68));}
+  if(!blob)throw new Error('Kompresi foto gagal.');
+  const name=(file.name||'dokumentasi').replace(/\\.[^.]+$/,'')+'.jpg';
+  return new File([blob],name,{type:'image/jpeg',lastModified:file.lastModified||Date.now()});
+ }catch(error){
+  if(file.size<=9*1024*1024){console.warn('Kompresi foto gagal, memakai file asli:',error);return file;}
+  throw new Error('Foto '+file.name+' tidak dapat dikompres dan melebihi 9 MB. Pilih foto JPG/PNG yang lebih kecil.');
+ }finally{cleanup();}
+}
+
 $('saveUpdate').onclick=async()=>{
  const reportId=$('parentReport').value;
  if(!reportId){$('saveStatus').textContent='Pilih pekerjaan induk terlebih dahulu.';return;}
@@ -383,15 +413,16 @@ $('saveUpdate').onclick=async()=>{
   const existingPhotoRows=existingPhotos.data||[];
   let uploaded=0;
   for(let i=0;i<selectedDailyPhotos.length;i++){
-   const item=selectedDailyPhotos[i],ext=item.file.type==='image/png'?'png':item.file.type==='image/webp'?'webp':'jpg';
-   const path=reportId+'/'+updateId+'/photo_'+photoKey(item.file)+'.'+ext;
+   const item=selectedDailyPhotos[i],prepared=await optimizeUgcPhoto(item.file);
+   const path=reportId+'/'+updateId+'/photo_'+photoKey(item.file)+'.jpg';
    $('dailyPhotoStatus').textContent='Memeriksa foto '+(i+1)+' dari '+selectedDailyPhotos.length+'...';
    const caption=item.caption||item.file.name;
    const alreadyRecorded=existingPhotoRows.some(p=>p.storage_path===path||(Number(p.file_size_bytes)===item.file.size&&p.mime_type===item.file.type&&p.caption===caption));
    if(documented.has(path)||alreadyRecorded){uploaded++;continue;}
-   const upload=await sb.storage.from('pm-ugc-dokumentasi').upload(path,item.file,{contentType:item.file.type,upsert:true});
+   $('dailyPhotoStatus').textContent='Mengunggah foto '+(i+1)+' dari '+selectedDailyPhotos.length+' · '+Math.round(prepared.size/1024)+' KB';
+   const upload=await sb.storage.from('pm-ugc-dokumentasi').upload(path,prepared,{contentType:prepared.type,cacheControl:'86400',upsert:true});
    if(upload.error)throw new Error('Foto '+item.file.name+' gagal diunggah: '+upload.error.message);
-   const photoRow={report_id:reportId,daily_update_id:updateId,storage_path:path,caption:item.caption||item.file.name,mime_type:item.file.type,file_size_bytes:item.file.size,uploaded_by_email:(user.email||'').toLowerCase()};
+   const photoRow={report_id:reportId,daily_update_id:updateId,storage_path:path,caption:item.caption||item.file.name,mime_type:prepared.type,file_size_bytes:prepared.size,uploaded_by_email:(user.email||'').toLowerCase()};
    const savedPhoto=await sb.from('trx_pm_ugc_daily_update_photos').insert(photoRow);
    if(savedPhoto.error)throw new Error('Metadata foto '+item.file.name+' gagal disimpan: '+savedPhoto.error.message);
    documented.add(path);
