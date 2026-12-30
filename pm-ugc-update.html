@@ -221,7 +221,7 @@ async function loadReports(){
 }
 function setupNokResolution(){
  try{
-  nokResolution=JSON.parse(decodeURIComponent(pageParams.get('resolve_nok')||''));
+  nokResolution=JSON.parse(pageParams.get('resolve_nok')||'');
   if(!nokResolution||!nokResolution.type||!nokResolution.location)throw new Error('Data titik NOK tidak lengkap.');
   const card=$('nokResolutionCard');card.classList.remove('hidden');
   $('nokResolutionTarget').textContent=nokResolution.type+' '+(nokResolution.code||'')+' • '+nokResolution.location+' • NOK sejak '+formatDate(nokResolution.date);
@@ -340,8 +340,12 @@ $('saveUpdate').onclick=async()=>{
   const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:nokResolution?('TINDAK LANJUT NOK '+JSON.stringify(nokResolution)+' | '+parsed.objects[0].status+' | '+parsed.objects[0].activities[0]+' | '+Date.now()):$('whatsappText').value};
   let saved;
   if(nokResolution){
-   const result=await sb.from('trx_pm_ugc_daily_updates').insert({...row,created_by_email:(user.email||'').toLowerCase()}).select('id').single();
-   if(result.error)throw result.error;saved=result.data;
+   const existing=await sb.from('trx_pm_ugc_daily_updates').select('id').eq('report_id',reportId).eq('tanggal_update',parsed.date).eq('raw_whatsapp',row.raw_whatsapp).maybeSingle();
+   if(existing.error)throw existing.error;
+   if(existing.data){saved=existing.data;}else{
+    const result=await sb.from('trx_pm_ugc_daily_updates').insert({...row,created_by_email:(user.email||'').toLowerCase()}).select('id').single();
+    if(result.error)throw result.error;saved=result.data;
+   }
   }else if(editUpdateId){
    const result=await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId).select('id').single();
    if(result.error)throw result.error;saved=result.data;
