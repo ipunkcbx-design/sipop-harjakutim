@@ -174,13 +174,19 @@ async function renderMap(){
  const bounds=[];
  pts.forEach((p,i)=>{const ll=[Number(p.lat),Number(p.lng)];L.marker(ll).addTo(map).bindPopup('<b>Titik '+(i+1)+'. '+esc(p.kind)+' '+esc(p.name)+'</b><br>'+ll.join(', '));bounds.push(ll);});
  const planned=pts.map(p=>[Number(p.lat),Number(p.lng)]);
+ // Order route waypoints along the overall survey corridor to avoid a backtrack
+ // when adjacent survey entries were recorded out of geographic sequence.
+ const start=planned[0],end=planned[planned.length-1];
+ const dx=end[1]-start[1],dy=end[0]-start[0],denom=(dx*dx)+(dy*dy);
+ const routePoints=planned.map((point,index)=>({point,index,progress:denom?(((point[1]-start[1])*dx)+((point[0]-start[0])*dy))/denom:index}))
+  .sort((a,b)=>a.progress-b.progress||a.index-b.index).map(x=>x.point);
  let roadRoute=null;
  if(validRoutes.length){
   validRoutes.forEach((line,i)=>{L.polyline(line,{color:'#0f766e',weight:5,opacity:.9,dashArray:'8 6'}).addTo(map).bindPopup('<b>Jalur Relokasi UGC</b> • Geometri KMZ/KML '+(i+1));bounds.push(...line);});
  }else if(planned.length>1){
   $('mapHint').textContent='Menghitung perkiraan jalur mengikuti jalan...';
   try{
-   const coords=planned.map(p=>p[1]+','+p[0]).join(';');
+   const coords=routePoints.map(p=>p[1]+','+p[0]).join(';');
    const response=await fetch('https://router.project-osrm.org/route/v1/driving/'+coords+'?overview=full&geometries=geojson&steps=false&alternatives=false');
    if(!response.ok)throw new Error('Layanan routing tidak merespons ('+response.status+').');
    const data=await response.json();
@@ -198,7 +204,7 @@ async function renderMap(){
  }
  if(bounds.length)map.fitBounds(bounds,{padding:[24,24]});
  if(requestId===mapRouteRequest&&(!planned.length||validRoutes.length||roadRoute))$('mapHint').textContent=pts.length+' titik survey ditampilkan. '+(validRoutes.length?validRoutes.length+' geometri jalur dari KMZ/KML digunakan.':roadRoute?'Garis mengikuti jaringan jalan OpenStreetMap sebagai perkiraan, bukan hasil survey duct.':'')+' Koridor relokasi tetap sama; konstruksi berubah dari kabel udara via tiang menjadi kabel bawah tanah (UGC).';
- if(pts.length){const route=document.createElement('a');route.className='btn bg-emerald-700 text-white';route.target='_blank';route.rel='noopener noreferrer';const params=new URLSearchParams({api:'1',origin:planned[0].join(','),destination:planned[planned.length-1].join(','),travelmode:'driving'});if(planned.length>2)params.set('waypoints',planned.slice(1,-1).map(x=>x.join(',')).join('|'));route.href='https://www.google.com/maps/dir/?'+params.toString();route.textContent='Buka Jalur Relokasi di Google Maps ↗';$('mapLinks').appendChild(route);}
+ if(pts.length){const route=document.createElement('a');route.className='btn bg-emerald-700 text-white';route.target='_blank';route.rel='noopener noreferrer';const params=new URLSearchParams({api:'1',origin:planned[0].join(','),destination:planned[planned.length-1].join(','),travelmode:'driving'});if(routePoints.length>2)params.set('waypoints',routePoints.slice(1,-1).map(x=>x.join(',')).join('|'));route.href='https://www.google.com/maps/dir/?'+params.toString();route.textContent='Buka Jalur Relokasi di Google Maps ↗';$('mapLinks').appendChild(route);}
  pts.forEach((p,i)=>{const a=document.createElement('a');a.className='btn border border-slate-200 bg-white text-slate-700';a.target='_blank';a.rel='noopener noreferrer';a.href='https://www.google.com/maps?q='+encodeURIComponent(p.lat+','+p.lng);a.textContent='Titik '+(i+1)+' ↗';$('mapLinks').appendChild(a);});
 }
 async function init(){
