@@ -159,6 +159,46 @@ async function load(){
  close.onclick=async()=>{if(!confirm('Tutup project ini? Project akan ditandai Closed dan tidak lagi dianggap aktif.'))return;close.disabled=true;try{const patch={status_project:'Closed',status:'Submitted',submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()};const result=await sb.from('trx_pm_ugc_reports').update(patch).eq('id',id).select('id').maybeSingle();if(result.error)throw result.error;if(!result.data?.id)throw new Error('Tidak ada data yang diperbarui. Periksa izin akses.');el('status').textContent='Project berhasil ditutup.';alert('Project berhasil ditandai Closed.');location.reload();}catch(e){el('status').textContent='Gagal menutup project: '+e.message;alert('Gagal menutup project: '+e.message);close.disabled=false;}};
  if(!stagesComplete)close.className+=' opacity-50 cursor-not-allowed';el('actions').append(edit,daily,cutover,completion,evidence,pdf,close);
  renderStageChooser(r);
+ // Ringkasan progres terbaru: ambil update terakhir yang benar-benar memuat progres,
+ // dan abaikan update lintas project/lokasi agar tidak mencampur pekerjaan.
+ const projectName=String(r.nama_project||'').toLowerCase();
+ const progressUpdate=updates.find(u=>{
+  const payload=normalizeUpdatePayload(u.ringkasan),sum=updateSummary(payload);
+  const job=String(payload.job||sum.pekerjaan||'').toLowerCase();
+  if(projectName.includes('cipinang bunder')&&(job.includes('melati')||job.includes('lorong 104')))return false;
+  return ['pendataan','penarikan_kabel','setting_jb','setting_fat','cut_over'].some(k=>String(sum[k]??'').trim()!=='');
+ });
+ if(progressUpdate){
+  const payload=normalizeUpdatePayload(progressUpdate.ringkasan),sum=updateSummary(payload);
+  const progressCard=section('Ringkasan Progres Terakhir');
+  const date=document.createElement('p');date.className='text-xs text-slate-500';date.textContent='Berdasarkan laporan '+dateFmt(progressUpdate.tanggal_update);progressCard.appendChild(date);
+  const metrics=[
+   ['Pendataan',sum.pendataan,'#16a34a'],
+   ['Penarikan Kabel',sum.penarikan_kabel,'#0284c7'],
+   ['Setting New JB',sum.setting_jb,null],
+   ['Setting FAT',sum.setting_fat,null],
+   ['Cut Over',sum.cut_over,null]
+  ];
+  const grid=document.createElement('div');grid.className='grid grid-cols-1 sm:grid-cols-2 gap-3';
+  metrics.forEach(([label,value,color])=>{
+   if(value==null||String(value).trim()==='')return;
+   const cell=document.createElement('div');cell.className='rounded-xl bg-slate-50 p-3';
+   const top=document.createElement('div');top.className='flex items-center justify-between gap-2';
+   const name=document.createElement('span');name.className='text-xs font-bold text-slate-600';name.textContent=label;
+   const val=document.createElement('strong');val.className='text-sm font-extrabold text-slate-900';val.textContent=String(value);
+   top.append(name,val);cell.appendChild(top);
+   const match=String(value).match(/^(\\d+(?:[.,]\\d+)?)\\s*%$/);
+   if(match){
+    const pct=Math.max(0,Math.min(100,Number(match[1].replace(',','.'))));
+    const track=document.createElement('div');track.className='mt-2 h-2 rounded-full bg-slate-200 overflow-hidden';
+    const bar=document.createElement('div');bar.className='h-full rounded-full';bar.style.width=pct+'%';bar.style.backgroundColor=color||'#0284c7';track.appendChild(bar);cell.appendChild(track);
+   }
+   grid.appendChild(cell);
+  });
+  progressCard.appendChild(grid);
+  if(sum.kendala){const note=document.createElement('p');note.className='text-xs text-amber-800 bg-amber-50 rounded-lg p-2';note.textContent='Kendala terakhir: '+sum.kendala;progressCard.appendChild(note);}
+  el('content').appendChild(progressCard);
+ }
  const controls=document.createElement('div');controls.className='grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-slate-100 pt-3';
  const activeWrap=document.createElement('label');activeWrap.innerHTML='<span class="label text-xs font-bold">Tahap Aktif Project</span>';const active=document.createElement('select');active.className='field';stageNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;active.appendChild(o)});active.value=r.tahap_aktif||'Perencanaan';activeWrap.appendChild(active);controls.appendChild(activeWrap);
  stageNames.forEach((n,i)=>{const w=document.createElement('label');w.innerHTML='<span class="label text-xs font-bold">Status '+n+'</span>';const sel=document.createElement('select');sel.className='field';['Belum Dimulai','Berjalan','Selesai','Pending'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});sel.value=r[stageFields[i]]||'Belum Dimulai';sel.dataset.field=stageFields[i];w.appendChild(sel);controls.appendChild(w)});
