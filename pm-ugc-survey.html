@@ -218,7 +218,13 @@ $('save').addEventListener('click',async(ev)=>{
   if(!$('area').value.trim())throw Error('Area wajib diisi.');
   if(!$('surveyDate').value)throw Error('Tanggal survey wajib diisi.');
   msg.textContent='Memeriksa data objek dan jalur...';
-  const rows=collect();
+  const allowedSurveyTypes=new Set(['Titik Jalur','MH','JB','JB + MH','FAT','FDT','Kabel UGC','Lainnya','HB','HH','Pole','FO','TB','Untitled','HH PIT','Pole Ex PLN','FO 48 C','FO 144 C','FO 144 C Putusan','Untitled Path']);
+  const rows=collect().map((row,i)=>{
+   const raw=String(row.jenis_item||'').trim();
+   const normalized=/^HB\\s*&\\s*POLE$/i.test(raw)?'HB':raw;
+   if(!allowedSurveyTypes.has(normalized))throw Error('Jenis objek "'+raw+'" pada objek '+(i+1)+' belum didukung database. Pilih jenis yang tersedia atau ubah menjadi HB/Pole sesuai objek.');
+   return {...row,jenis_item:normalized};
+  });
   const {data:existing,error:ee}=await sb.from('trx_pm_ugc_survey_items').select('id').eq('report_id',id);if(ee)throw ee;
   const {data:existingRoutes,error:er}=await sb.from('trx_pm_ugc_survey_routes').select('id').eq('report_id',id);if(er)throw er;
   if(rows.length){msg.textContent='Menyimpan '+rows.length+' objek...';const {error}=await sb.from('trx_pm_ugc_survey_items').upsert(rows,{onConflict:'id'});if(error)throw error;}
