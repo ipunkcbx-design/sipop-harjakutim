@@ -225,7 +225,7 @@ async function loadRitelReportForEdit(id){
   const {data}=await sb.storage.from('pm-osp-ritel-photos').createSignedUrl(path,3600);
   const input=form.querySelector('input[type=file][name="'+CSS.escape(name)+'"]');
   const idx=photoNames.indexOf(name),preview=document.getElementById('photoPreview'+idx),hint=document.getElementById('photoHint'+idx);
-  if(data?.signedUrl&&preview){preview.src=data.signedUrl;preview.classList.remove('hidden');preview.dataset.existingUrl='1';}
+  if(data?.signedUrl&&preview){preview.loading='lazy';preview.decoding='async';preview.src=data.signedUrl;preview.classList.remove('hidden');preview.dataset.existingUrl='1';}
   if(hint)hint.textContent='Foto tersimpan: '+(item?.name||name)+' (pilih foto baru untuk mengganti)';
  }
  document.querySelector('h1')?.scrollIntoView({behavior:'instant',block:'start'});
