@@ -84,9 +84,15 @@ function renderFlow(container,objects){
  const n=document.createElement('div');n.className='node';n.innerHTML='<div class="font-extrabold text-sky-900">'+(i+1)+'. '+safe(o.jenis_objek||o.jenis_item||o.type||'Objek')+'</div><div class="font-bold mt-1">'+safe(o.kode_objek||o.kode_item||o.code||'')+'</div><div class="text-slate-600 mt-1">'+safe(o.lokasi||o.location||'')+'</div>';wrap.appendChild(n);});
  container.appendChild(wrap);
 }
+function hasValidCoordinate(o){
+ const rawLat=o?.latitude,rawLng=o?.longitude;
+ if(rawLat==null||rawLng==null||String(rawLat).trim()===''||String(rawLng).trim()==='')return false;
+ const lat=Number(rawLat),lng=Number(rawLng);
+ return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
+}
 function renderMap(container,objects){
  if(!window.L){container.textContent='Peta tidak dapat dimuat karena layanan peta belum tersedia. Flow dan data koordinat tetap ditampilkan.';container.className+=' flex items-center justify-center text-sm text-slate-500 p-3';return;}
- const pts=objects.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
+ const pts=objects.filter(hasValidCoordinate);
  if(!pts.length){container.textContent='Koordinat belum tersedia untuk update ini.';container.className+=' flex items-center justify-center text-sm text-slate-500';return;}
  const map=L.map(container,{scrollWheelZoom:false});container._leaflet_map=map;const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});tiles.addTo(map);
  const ll=pts.map(o=>[Number(o.latitude),Number(o.longitude)]);
@@ -95,7 +101,7 @@ function renderMap(container,objects){
 }
 function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
 function renderGoogleMapsRoute(container,points){
- const valid=(points||[]).filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)));
+ const valid=(points||[]).filter(hasValidCoordinate);
  const box=document.createElement('div');box.className='mt-2 flex flex-wrap gap-2';
  if(!valid.length){const note=document.createElement('p');note.className='text-xs text-slate-500';note.textContent='Link Google Maps belum tersedia karena koordinat titik belum diisi.';container.appendChild(note);return;}
  valid.forEach((p,i)=>{
