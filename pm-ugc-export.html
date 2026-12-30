@@ -688,12 +688,17 @@ async function downloadProjectPdf(){
   downloadLink.href=objectUrl;downloadLink.download=filename;document.body.appendChild(downloadLink);downloadLink.click();downloadLink.remove();
   setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
   if(archiveResult){
-   el('status').textContent=archiveResult.duplicate
-    ? 'PDF berhasil diunduh. Versi yang sama sudah ada di Arsip Drive (Rev '+archiveResult.revision_number+').'
-    : 'PDF berhasil diunduh dan diarsipkan ke Drive • Rev '+archiveResult.revision_number+'.';
+   const driveUrl=archiveResult.drive_file_url||archiveResult.file_url||'';
+   const revisionLabel='Rev '+(archiveResult.revision_number||'-');
+   const successMessage=archiveResult.duplicate
+    ? 'PDF berhasil diunduh. Arsip dengan isi yang sama sudah tersedia di Google Drive ('+revisionLabel+').'
+    : 'PDF berhasil diunduh dan berhasil diupload ke Google Drive ('+revisionLabel+').';
+   el('status').textContent=successMessage+(driveUrl?' Link Drive: '+driveUrl:'');
+   alert(successMessage+(driveUrl?'\\n\\nBuka arsip: '+driveUrl:''));
   }else{
-   el('status').textContent='PDF berhasil diunduh, tetapi upload Drive gagal: '+(archiveError?.message||'Periksa koneksi. Silakan coba arsipkan kembali.');
-   alert('PDF sudah diunduh ke perangkat, tetapi belum masuk Drive.\n\n'+(archiveError?.message||'Periksa koneksi lalu coba lagi.'));
+   const errorMessage=archiveError?.message||'Penyebab belum diketahui. Periksa koneksi dan log Edge Function.';
+   el('status').textContent='PDF berhasil diunduh ke perangkat, tetapi GAGAL diupload ke Google Drive. Error: '+errorMessage;
+   alert('UPLOAD GOOGLE DRIVE GAGAL\\n\\nPDF sudah diunduh ke perangkat, tetapi belum masuk Drive.\\n\\nPenyebab: '+errorMessage+'\\n\\nJangan upload berulang sebelum status arsip diperiksa.');
   }
  }catch(e){console.error('Create UGC PDF:',e);el('status').textContent='PDF gagal dibuat: '+(e?.message||e);alert('PDF belum berhasil dibuat: '+(e?.message||e));}
  finally{hidePdfLoading();button.disabled=false;button.textContent='Unduh PDF';}
