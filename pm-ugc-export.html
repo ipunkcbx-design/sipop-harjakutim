@@ -122,7 +122,7 @@ const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishabl
 let sb=null;
 function ensureSupabase(){
  if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat. Periksa koneksi internet/CDN, lalu tekan Coba Muat Ulang.');
- if(!sb)sb=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ if(!sb)sb=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:(input,init={})=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);const external=init.signal;if(external){if(external.aborted)controller.abort();else external.addEventListener('abort',()=>controller.abort(),{once:true});}return fetch(input,{...init,signal:controller.signal}).finally(()=>clearTimeout(timer));}}});
  return sb;
 }
 const id=new URLSearchParams(location.search).get('id');
@@ -718,9 +718,11 @@ async function downloadProjectPdf(){
 async function load(){
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
  ensureSupabase();
- const {data:session,error:sessionError}=await sb.auth.getSession();
+ const sessionResult=await Promise.race([sb.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membaca sesi login habis. Muat ulang halaman dan login SIPOP kembali.')),20000))]);
+ const {data:session,error:sessionError}=sessionResult;
  if(sessionError)throw new Error('Gagal membaca sesi SIPOP: '+sessionError.message);if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
- const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw new Error('Gagal membaca project: '+error.message);
+ const reportResult=await Promise.race([sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membaca data project habis. Periksa koneksi atau sesi login SIPOP.')),22000))]);
+ const {data:r,error}=reportResult;if(error)throw new Error('Gagal membaca project: '+error.message);
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent='Project ditemukan. Memuat objek dan riwayat pekerjaan...';
  const [objectsResult,updatesResult]=await Promise.all([
