@@ -8391,7 +8391,7 @@ function toggleMasterSiteMap(){
       // Pulihkan sesi OAuth Google dan validasi role Admin/Teknisi aktif setiap kali aplikasi dibuka.
       try {
         if (typeof window.supabase !== 'undefined') {
-          const authClient = appState.supabaseClient || window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'sipop-supabase-auth-v1' } });
+          const authClient = appState.supabaseClient || window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
           appState.supabaseClient = authClient;
           const { data: authData } = await authClient.auth.getSession();
           if (authData?.session) {
