@@ -94,6 +94,28 @@
 </div>
 <div class="workspaceShade" id="workspaceShade"><section class="workspaceFrame"><header><b id="workspaceTitle">Update Relokasi UGC</b><button type="button" id="closeWorkspace">Tutup ✕</button></header><iframe id="workspaceIframe" title="Form operasional Relokasi UGC" src="about:blank"></iframe></section></div>
 <script>
+/* SIPOP UGC startup watchdog — intentionally separate from the main app script. */
+(function(){
+ const status=()=>document.getElementById('loadStatus');
+ const initial='Menghubungkan database SIPOP…';
+ const show=(message)=>{const el=status();if(el)el.textContent=message};
+ window.addEventListener('error',function(e){
+  const detail=e.message||'Kesalahan JavaScript tidak diketahui';
+  show('ERROR JAVASCRIPT: '+detail+(e.filename?' ('+e.filename.split('/').pop()+':'+(e.lineno||'?')+')':''));
+ });
+ window.addEventListener('unhandledrejection',function(e){
+  const reason=e.reason;show('ERROR ASINKRON: '+(reason&&reason.message?reason.message:String(reason||'Promise ditolak')));
+ });
+ setTimeout(function(){
+  const el=status();
+  if(el&&el.textContent.trim()===initial){
+   el.textContent='DIAGNOSIS SIPOP: script utama Peta UGC tidak mulai berjalan. Cek error JavaScript / cache browser.';
+  }
+ },12000);
+ window.__SIPOP_UGC_DIAGNOSTIC_BUILD__='2027-01-01-watchdog-1';
+})();
+</script>
+<script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co',SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 let sb=null;
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
