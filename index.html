@@ -3831,18 +3831,18 @@ async function loadUgcDashboard(){
    const projectTitle=String(r.nama_project||r.catatan_umum||'Project tanpa judul').trim();
    const title=document.createElement('h3');title.className='text-sm sm:text-base font-extrabold leading-snug text-slate-900';title.style.cssText='font-size:14px;font-weight:800;line-height:1.35;color:#0f172a;margin:0 0 5px;';title.textContent=projectTitle;article.appendChild(title);
    const projectIncidents=incidentImpacts.filter(x=>x.report_id===r.id);const effectiveCutoverStatus=String(r.status_cutover||'').toLowerCase()==='selesai'?'Selesai':(cutoverUpdates.length?'Dalam Proses':(r.status_cutover||'Belum Dimulai'));const meta=document.createElement('div');meta.className='text-xs text-slate-500';meta.textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+list.length+' objek'+(regularUpdates.length?' • '+regularUpdates.length+' update harian ('+updateDates+')':'')+(cutoverUpdates.length?' • '+cutoverUpdates.length+' proses cutover ('+cutoverDates+(latestCutoverPercent?' • '+latestCutoverPercent:'')+')':'')+(projectIncidents.length?' • '+projectIncidents.length+' incident ICRM':'')+' • Cut Over: '+effectiveCutoverStatus;article.appendChild(meta);
-   // Ringkasan progres dari update harian terbaru; tidak dirata-ratakan antarhari.
-   const latestUpdate=updates.slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||''))||String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
+   // Gunakan update terakhir yang benar-benar memuat progres tahapan pekerjaan.
+   // Update logistik/material tanpa field progres (mis. delivery 30 Des) tidak
+   // menggantikan progres fisik terakhir yang dilaporkan (27 Des).
+   const progressUpdates=updates.filter(u=>{let p=u.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}const s=p.summary||{};return ['pendataan','penarikan_kabel','setting_jb','setting_fat','cut_over'].some(k=>s[k]!==null&&s[k]!==undefined&&String(s[k]).trim()!=='');});
+   const latestUpdate=progressUpdates.slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||''))||String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
    if(latestUpdate){
     let payload=latestUpdate.ringkasan||{};
     if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}
     const summary=payload.summary||{};
     const pts=Array.isArray(payload.objects)?payload.objects:[];
     const nok=pts.filter(p=>String(p.status||'').trim().toUpperCase()==='NOK').length;
-    let metrics=[['Pendataan',summary.pendataan],['Tarik kabel',summary.penarikan_kabel],['Setting JB',summary.setting_jb],['Cut over',summary.cut_over]].filter(x=>String(x[1]??'').trim());
-    // Bila update berisi pekerjaan material/logistik (mis. spare & delivery),
-    // tampilkan status aktual dari ringkasan, bukan pesan progres kosong.
-    if(!metrics.length){const fallback=[['Material',summary.material],['Reservasi',summary.reservasi],['Serah terima',summary.serah_terima],['Delivery',summary.delivery],['Sudah di lokasi',summary.sudah_di_lokasi===true?'Ya':summary.sudah_di_lokasi],['Catatan',summary.catatan]];metrics=fallback.filter(x=>x[1]!==null&&x[1]!==undefined&&String(x[1]).trim()).slice(0,4);}
+    const metrics=[['Pendataan',summary.pendataan],['Tarik kabel',summary.penarikan_kabel],['Setting JB',summary.setting_jb],['Cut over',summary.cut_over]].filter(x=>String(x[1]??'').trim());
     const box=document.createElement('section');box.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px;padding:10px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;';
     const head=document.createElement('div');head.style.cssText='grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:#334155;';
     const label=document.createElement('span');label.textContent='PROGRES UPDATE TERAKHIR';head.appendChild(label);
