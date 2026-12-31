@@ -2567,6 +2567,26 @@
 #view-pmugc .ugc-action-primary{background:#075bd8;color:#fff;box-shadow:0 5px 14px rgba(37,99,235,.2)}
 #view-pmugc .ugc-action-primary b,#view-pmugc .ugc-action-secondary b{font-size:18px;line-height:1}
 #view-pmugc .ugc-action-secondary{border:1px solid #b7ead0;background:#e8f8ef;color:#16804b}
+#view-pmugc .ugc-import-hub{border:1px solid #cfe1ed;border-radius:19px;background:linear-gradient(135deg,#f0f9ff,#fff 58%,#f0fdfa);padding:17px;box-shadow:0 5px 18px rgba(15,23,42,.04)}
+#view-pmugc .ugc-import-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#view-pmugc .ugc-import-eyebrow{font-size:9px;font-weight:850;letter-spacing:.13em;color:#0e7490}
+#view-pmugc .ugc-import-heading h2{margin:4px 0 0;color:#12344b;font-size:18px;font-weight:850}
+#view-pmugc .ugc-import-heading p{margin:5px 0 0;color:#64748b;font-size:11px;line-height:1.5}
+#view-pmugc .ugc-import-ai{white-space:nowrap;border:1px solid #a7e5d0;border-radius:999px;background:#dcfce7;color:#047857;padding:5px 8px;font-size:9px;font-weight:900}
+#view-pmugc .ugc-import-label{display:block;margin:13px 0 5px;color:#475569;font-size:11px;font-weight:800}
+#view-pmugc .ugc-import-select{width:100%;min-height:44px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;padding:9px 11px;color:#1e293b;font-size:13px}
+#view-pmugc .ugc-import-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:11px}
+#view-pmugc .ugc-import-btn{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;min-height:104px;padding:12px;border:1px solid #dbe5ef;border-radius:13px;background:#fff;color:#17354b;text-decoration:none}
+#view-pmugc .ugc-import-btn>span{font-size:20px;line-height:1}
+#view-pmugc .ugc-import-btn b{font-size:12px;line-height:1.3}
+#view-pmugc .ugc-import-btn small{color:#64748b;font-size:10px;line-height:1.4}
+#view-pmugc .ugc-import-send{border-color:#b7d8ff;background:#eff6ff}
+#view-pmugc .ugc-import-resume{border-color:#c7d9e9;background:#f8fafc}
+#view-pmugc .ugc-import-kmz{border-color:#f4d68b;background:#fffbeb}
+#view-pmugc .ugc-import-btn.is-disabled{opacity:.55;pointer-events:none}
+#view-pmugc .ugc-import-hint,#view-pmugc .ugc-import-note{margin:9px 0 0;color:#64748b;font-size:10px;line-height:1.5}
+@media(max-width:620px){#view-pmugc .ugc-import-actions{grid-template-columns:1fr}#view-pmugc .ugc-import-btn{min-height:0;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:8px;align-items:center}#view-pmugc .ugc-import-btn>span{grid-row:1/3}#view-pmugc .ugc-import-btn small{grid-column:2}#view-pmugc .ugc-import-heading h2{font-size:16px}}
+
 #view-pmugc .ugc-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 #view-pmugc .ugc-kpi-card{display:flex;align-items:center;gap:13px;min-width:0;min-height:106px;padding:17px;border:1px solid #e5edf6;border-radius:17px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.045)}
 #view-pmugc .ugc-kpi-icon{display:grid;place-items:center;width:48px;height:48px;min-width:48px;border-radius:15px;background:#e8f1ff;color:#1764c0;font-size:23px;font-weight:800}
@@ -3396,6 +3416,18 @@
               <a href="pm-ugc.html?v=13" class="ugc-action-primary"><span aria-hidden="true">＋</span> Buat Project Baru <b aria-hidden="true">›</b></a>
               <a href="pm-ugc-update.html" class="ugc-action-secondary"><span aria-hidden="true">↻</span> Update Project Berjalan <b aria-hidden="true">›</b></a>
             </div>
+            <section class="ugc-import-hub" aria-label="Pusat input laporan lapangan dan import data">
+              <div class="ugc-import-heading"><div><span class="ugc-import-eyebrow">INPUT LAPANGAN • ADMIN & TEKNISI</span><h2>Input Laporan & Import Data Pekerjaan</h2><p>Pilih project induk agar laporan WhatsApp dan jalur KMZ/KML tersimpan pada project yang benar.</p></div><span class="ugc-import-ai">AI READY</span></div>
+              <label class="ugc-import-label" for="ugcQuickProject">Project tujuan</label>
+              <select id="ugcQuickProject" class="ugc-import-select"><option value="">Memuat daftar project…</option></select>
+              <div class="ugc-import-actions">
+                <a id="ugcQuickSend" class="ugc-import-btn ugc-import-send" href="pm-ugc-update.html"><span>✉</span><b>Kirim laporan lapangan</b><small>Form WhatsApp + preview sebelum simpan</small></a>
+                <a id="ugcQuickResume" class="ugc-import-btn ugc-import-resume" href="pm-ugc-update.html#historyList"><span>▤</span><b>Resume WA laporan terbaru</b><small>Buka riwayat update project terpilih</small></a>
+                <a id="ugcQuickKmz" class="ugc-import-btn ugc-import-kmz" href="pm-ugc-survey.html"><span>⌖</span><b>Update / Tambah KMZ</b><small>Import titik dan geometri jalur relokasi</small></a>
+              </div>
+              <p class="ugc-import-note">Hasil pembacaan AI Gemini tetap harus diperiksa sebelum disimpan. Data tidak langsung digabungkan ke project tanpa pilihan project tujuan.</p>
+              <p id="ugcQuickHint" class="ugc-import-hint">Pilih project tujuan untuk mengaktifkan tautan input.</p>
+            </section>
             <div class="ugc-kpi-grid" aria-label="Ringkasan project Relokasi UGC">
               <article class="ugc-kpi-card ugc-kpi-total"><span class="ugc-kpi-icon" aria-hidden="true">▣</span><div class="ugc-kpi-copy"><span class="ugc-kpi-label">Jumlah Project</span><strong id="ugcDashReports" class="ugc-kpi-value">—</strong><span class="ugc-kpi-note">Total project terdaftar</span></div></article>
               <article class="ugc-kpi-card ugc-kpi-open"><span class="ugc-kpi-icon" aria-hidden="true">▱</span><div class="ugc-kpi-copy"><span class="ugc-kpi-label">Project Open</span><strong id="ugcDashActive" class="ugc-kpi-value">—</strong><span class="ugc-kpi-note">Sedang berjalan</span></div></article>
@@ -3822,6 +3854,19 @@ async function loadUgcDashboard(){
   document.getElementById('ugcDashReports').textContent=reports.length;
   document.getElementById('ugcDashActive').textContent=reports.filter(isActive).length;
   document.getElementById('ugcDashClosed').textContent=reports.filter(isClosed).length;
+  const quickSelect=document.getElementById('ugcQuickProject'),quickSend=document.getElementById('ugcQuickSend'),quickResume=document.getElementById('ugcQuickResume'),quickKmz=document.getElementById('ugcQuickKmz'),quickHint=document.getElementById('ugcQuickHint');
+  if(quickSelect){
+   const previous=quickSelect.value;
+   quickSelect.innerHTML='<option value="">Pilih project tujuan…</option>'+reports.map(r=>'<option value="'+String(r.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(r.nama_project||r.judul||'Project UGC').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+' • '+String(r.area||'Area belum dicatat').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</option>').join('');
+   if(reports.some(r=>r.id===previous))quickSelect.value=previous;
+   const updateQuickLinks=()=>{
+    const id=quickSelect.value,enabled=!!id;
+    [[quickSend,'pm-ugc-update.html?id='+encodeURIComponent(id)],[quickResume,'pm-ugc-update.html?id='+encodeURIComponent(id)+'#historyList'],[quickKmz,'pm-ugc-survey.html?v=20&id='+encodeURIComponent(id)]].forEach(([link,href])=>{if(!link)return;link.href=enabled?href:'#';link.classList.toggle('is-disabled',!enabled);link.setAttribute('aria-disabled',String(!enabled));});
+    if(quickHint)quickHint.textContent=enabled?'Project tujuan dipilih. Laporan baru akan masuk ke histori project ini. Periksa hasil pembacaan sebelum menyimpan.':'Pilih project tujuan untuk mengaktifkan tautan input.';
+   };
+   quickSelect.removeEventListener('change',quickSelect._ugcQuickChange||(()=>{}));
+   quickSelect._ugcQuickChange=updateQuickLinks;quickSelect.addEventListener('change',updateQuickLinks);updateQuickLinks();
+  }
   const projectBadge=document.getElementById('ugcDashProjectBadge');if(projectBadge)projectBadge.textContent=reports.length+' Project Terdaftar';
   const updatedLabel=document.getElementById('ugcDashStatus');if(updatedLabel)updatedLabel.textContent='Terakhir diperbarui • '+new Date().toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
   results.innerHTML='';
