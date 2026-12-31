@@ -3804,7 +3804,11 @@ async function exportUgcProjectPdf(report,reportObjects,progress,allObjects,acti
 function ugcPdfEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 
-async function loadUgcDashboard(){
+async function loadUgcDashboard(forceRefresh=false){
+ // Cache dashboard selama 60 detik agar perpindahan menu tidak selalu mengulang seluruh query Supabase.
+ if(!forceRefresh&&window.__sipopUgcDashboardLoadedAt&&Date.now()-window.__sipopUgcDashboardLoadedAt<60000)return;
+ if(window.__sipopUgcDashboardPromise)return window.__sipopUgcDashboardPromise;
+
  const status=document.getElementById('ugcDashStatus'),results=document.getElementById('ugcDashResults');
  if(!results)return;
  if(status)status.textContent='Mengambil laporan Relokasi UGC dari Supabase...';
@@ -3869,6 +3873,7 @@ async function loadUgcDashboard(){
   window.ugcMapPoints=projectMapPoints;window.ugcMapRoutes=projectMapRoutes;window.ugcMapProjectCount=reports.length;
   console.info('[UGC MAP READY]',{points:projectMapPoints.length,routes:projectMapRoutes.length,unlocated:Math.max(0,reports.length-new Set([...projectMapPoints.map(p=>p.id),...projectMapRoutes.map(r=>r.report_id)]).size)});
   renderUgcGlobalProjectMap(projectMapPoints,projectMapRoutes,reports.length);renderUgcWatchList(watchItems.sort((a,b)=>b.nok-a.nok));
+  window.__sipopUgcDashboardLoadedAt=Date.now();
   const stageDefs=[['Perencanaan','status_perencanaan'],['Proses pekerjaan','status_proses'],['Cut over','status_cutover'],['Penyelesaian','status_penyelesaian']];
   const stageEl=document.getElementById('ugcStageSummary');
   const stageInfo=document.getElementById('ugcStageInfo');
@@ -4190,7 +4195,7 @@ async function deleteUgcReport(reportId,button){
   showToast('Project Relokasi UGC dan seluruh data turunannya berhasil dihapus.');await loadUgcDashboard();
  }catch(e){console.error('Hapus project Relokasi UGC:',e);showToast('Gagal menghapus project: '+(e.message||'periksa izin akses.'));if(button){button.disabled=false;button.textContent='Hapus Project'}}
 }
-document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('ugcDashRefresh');if(b)b.addEventListener('click',loadUgcDashboard);});
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('ugcDashRefresh');if(b)b.addEventListener('click',()=>loadUgcDashboard(true));});
 </script>
           <!-- VIEW 5: REPORT HARIAN                                           -->
           <!-- =============================================================== -->
