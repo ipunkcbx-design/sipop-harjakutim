@@ -8391,15 +8391,17 @@ function toggleMasterSiteMap(){
       // Pulihkan sesi OAuth Google dan validasi role Admin/Teknisi aktif setiap kali aplikasi dibuka.
       try {
         if (typeof window.supabase !== 'undefined') {
-          const authClient = appState.supabaseClient || window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+          const authClient = appState.supabaseClient || window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'sipop-supabase-auth-v1' } });
           appState.supabaseClient = authClient;
           const { data: authData } = await authClient.auth.getSession();
           if (authData?.session) {
             const accepted = await acceptGoogleAdminSession(authClient, authData.session);
             if (!accepted) return;
           } else if (appState.authSession?.authProvider === 'google') {
-            appState.authSession = null;
-            localStorage.removeItem('sipop_auth_session_v5');
+            // Jangan hapus identitas lokal hanya karena sesi belum terbaca saat tab kembali aktif.
+            // Tampilkan shell dalam mode pemulihan; query/write tetap tunduk pada Supabase RLS.
+            console.warn('Sesi Supabase belum tersedia saat pemulihan; mempertahankan halaman terakhir dan mencoba ulang.');
+            appState.sessionRecoveryPending = true;
           }
           authClient.auth.onAuthStateChange(async (event, session) => {
             if (event === 'SIGNED_IN' && session) await acceptGoogleAdminSession(authClient, session);
