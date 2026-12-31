@@ -54,6 +54,7 @@
   <div class="legendItem"><b style="color:#7c3aed">MH</b> Manhole</div>
   <div class="legendItem"><b style="color:#ea580c">FAT</b> FAT</div>
   <div class="legendItem"><b style="color:#0891b2">FDT</b> FDT</div>
+  <div class="legendItem"><b style="color:#0f766e">HB</b> Handhole Bersama</div>
  </div>
  <div class="legendNote">Garis utuh mengikuti KMZ / KML. Garis putus-putus hanya menghubungkan titik survey berurutan bila geometri KMZ belum tersedia; bukan jalur kabel terverifikasi. Klik jalur atau label project untuk detail dan Google Maps.</div>
 </aside>
@@ -107,7 +108,8 @@ function objectType(o){
  if(/\bMH\b|MANHOLE/.test(raw))return 'MH';
  if(/\bFAT\b/.test(raw))return 'FAT';
  if(/\bFDT\b/.test(raw))return 'FDT';
- return 'TITIK';
+ if(/\bHB\b|HANDHOLE\s*BERSAMA/.test(raw))return 'HB';
+ return 'HB';
 }
 function issueState(o){
  const raw=String([o.status,o.kondisi,o.status_temuan,o.catatan,o.keterangan,o.hasil_pemeriksaan,o.remark].filter(Boolean).join(' ')).toLowerCase();
@@ -143,11 +145,11 @@ function buildProjectLayer(p){
   const key=coord.map(n=>n.toFixed(6)).join(','),type=objectType(o),issue=issueState(o);
   const dedupeKey=key+'|'+type+'|'+String(o.kode_item||o.kode_objek||o.lokasi||'');
   if(seen.has(dedupeKey))return;seen.add(dedupeKey);
-  const typeColor=({JB:'#2563eb',MH:'#7c3aed',FAT:'#ea580c',FDT:'#0891b2',TITIK:'#64748b'})[type];
+  const typeColor=({JB:'#2563eb',MH:'#7c3aed',FAT:'#ea580c',FDT:'#0891b2',HB:'#0f766e'})[type];
   const border=issue==='open'?'#dc2626':issue==='resolved'?'#166534':'#fff';
   const icon=L.divIcon({className:'mapObjectIcon',html:'<span style="display:flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 4px;border:3px solid '+border+';border-radius:8px;background:'+typeColor+';color:#fff;font-size:9px;font-weight:950;line-height:1;box-shadow:0 2px 7px #0f172a66">'+type+'</span>',iconSize:[31,31],iconAnchor:[15,15]});
   const label=o.kode_item||o.kode_objek||o.lokasi||o.jenis_item||o.jenis_objek||type;
-  L.marker(coord,{icon,title:code(p)+' • '+type+' • '+label}).addTo(group).bindPopup(popup(p,(type==='TITIK'?'Titik UGC':type)+' • '+label+(issue?' • '+(issue==='open'?'ADA KENDALA':'KENDALA SELESAI'):''),coord));
+  L.marker(coord,{icon,title:code(p)+' • '+type+' • '+label}).addTo(group).bindPopup(popup(p,type+' • '+label+(issue?' • '+(issue==='open'?'ADA KENDALA':'KENDALA SELESAI'):''),coord));
   bounds.push(coord);points++;if(issue)issues++;
  });
  if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];L.marker(center,{interactive:true,icon:L.divIcon({className:'mapLabel',html:'<span>'+esc(code(p))+'</span>',iconSize:[80,24],iconAnchor:[40,12]})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center))}
