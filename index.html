@@ -3858,7 +3858,9 @@ async function loadUgcDashboard(){
    if(nok)watchItems.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',nok,date:updatesForProject[updatesForProject.length-1]?.tanggal_update||'',details:[...unresolved.values()]});
   }
   const locatedIds=new Set([...projectMapPoints.map(p=>p.id),...projectMapRoutes.map(r=>r.report_id)]);const unlocatedEl=document.getElementById('ugcDashUnlocated');if(unlocatedEl)unlocatedEl.textContent=Math.max(0,reports.length-locatedIds.size);
-  window.ugcMapPoints=projectMapPoints;window.ugcMapRoutes=projectMapRoutes;window.ugcMapProjectCount=reports.length;\n  console.info('[UGC MAP READY]',{points:projectMapPoints.length,routes:projectMapRoutes.length,unlocated:Math.max(0,reports.length-new Set([...projectMapPoints.map(p=>p.id),...projectMapRoutes.map(r=>r.report_id)]).size)});\n  renderUgcGlobalProjectMap(projectMapPoints,projectMapRoutes,reports.length);renderUgcWatchList(watchItems.sort((a,b)=>b.nok-a.nok));
+  window.ugcMapPoints=projectMapPoints;window.ugcMapRoutes=projectMapRoutes;window.ugcMapProjectCount=reports.length;
+  console.info('[UGC MAP READY]',{points:projectMapPoints.length,routes:projectMapRoutes.length,unlocated:Math.max(0,reports.length-new Set([...projectMapPoints.map(p=>p.id),...projectMapRoutes.map(r=>r.report_id)]).size)});
+  renderUgcGlobalProjectMap(projectMapPoints,projectMapRoutes,reports.length);renderUgcWatchList(watchItems.sort((a,b)=>b.nok-a.nok));
   const stageDefs=[['Perencanaan','status_perencanaan'],['Proses pekerjaan','status_proses'],['Cut over','status_cutover'],['Penyelesaian','status_penyelesaian']];
   const stageEl=document.getElementById('ugcStageSummary');
   const stageInfo=document.getElementById('ugcStageInfo');
