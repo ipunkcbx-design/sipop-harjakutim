@@ -95,8 +95,11 @@
 <div class="workspaceShade" id="workspaceShade"><section class="workspaceFrame"><header><b id="workspaceTitle">Update Relokasi UGC</b><button type="button" id="closeWorkspace">Tutup ✕</button></header><iframe id="workspaceIframe" title="Form operasional Relokasi UGC" src="about:blank"></iframe></section></div>
 <script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co',SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let sb=null;
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function withTimeout(promise,ms,label){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' (timeout '+Math.round(ms/1000)+' detik)')),ms))])}
+function loadScript(src,timeout=12000){return new Promise((resolve,reject)=>{const s=document.createElement('script');let settled=false;const done=(err)=>{if(settled)return;settled=true;clearTimeout(timer);err?reject(err):resolve()};const timer=setTimeout(()=>done(new Error('Waktu habis memuat '+src)),timeout);s.src=src;s.onload=()=>done();s.onerror=()=>done(new Error('Gagal memuat '+src));document.head.appendChild(s)})}
+async function ensureSupabase(){if(window.supabase?.createClient)return;const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];let last;for(const url of urls){try{await loadScript(url);if(window.supabase?.createClient)return;last=new Error('Library Supabase tidak menyediakan createClient')}catch(e){last=e}}throw last||new Error('Library Supabase tidak tersedia')}
 let map,baseLayers,projectLayers=new Map(),projects=[],ugcMapLoading=false,ugcMapLoaded=false;
 const COLORS={start:'#9ca3af',pull:'#dc2626',cable:'#ea580c',survey:'#f2b51b',jb:'#168bd2',cut:'#9333a8',done:'#26964b'};
 function code(p){return p.kode_project||((String(p.nama_project||'').match(/UGC[- ]?\d+/i)||[])[0])||('UGC-'+String(p.id||'').slice(0,5).toUpperCase())}
@@ -228,20 +231,20 @@ async function load(force=false){
  ugcMapLoading=true;
  $('loadStatus').textContent='Memeriksa sesi login SIPOP…';
  try{
-  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+  const {data:sessionData,error:sessionError}=await withTimeout(sb.auth.getSession(),15000,'Koneksi sesi login SIPOP tidak merespons');
   if(sessionError)throw sessionError;
   if(!sessionData?.session){
    $('loadStatus').innerHTML='Sesi login belum tersedia pada alamat preview ini. <a href="index.html" style="display:block;margin-top:8px;padding:9px 12px;background:#087f89;color:#fff;border-radius:9px;text-align:center;font-weight:800;text-decoration:none">Login SIPOP di domain preview ↗</a><small style="display:block;margin-top:6px">Setelah login berhasil, kembali ke tab peta dan tekan Coba muat ulang.</small>';
    return;
   }
   $('loadStatus').textContent='Memuat data relokasi…';
-  const [pr,ob,su,ro,du]=await Promise.all([
+  const [pr,ob,su,ro,du]=await withTimeout(Promise.all([
    sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(1000),
    sb.from('trx_pm_ugc_objects').select('*').order('created_at',{ascending:true}).limit(5000),
    sb.from('trx_pm_ugc_survey_items').select('*').order('urutan',{ascending:true}).limit(10000),
    sb.from('trx_pm_ugc_survey_routes').select('*').order('urutan',{ascending:true}).limit(3000),
    sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,ringkasan,created_at').order('tanggal_update',{ascending:false}).limit(3000)
-  ]);
+  ]),25000,'Pengambilan data project UGC dari Supabase tidak merespons');
   for(const x of [pr,ob,su,ro,du])if(x.error)throw x.error;
   projects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id),dailyUpdates:(du.data||[]).filter(u=>u.report_id===p.id)}));
   projectLayers.clear();
@@ -298,21 +301,30 @@ $('search').addEventListener('input',renderList);
 $('toggleLegend').onclick=()=>{const panel=$('legendPanel'),collapsed=panel.classList.toggle('collapsed');$('toggleLegend').textContent=collapsed?'Tampilkan':'Sembunyikan';$('toggleLegend').setAttribute('aria-expanded',String(!collapsed));};
 $('showAll').onclick=()=>{projectLayers.forEach(x=>setProjectVisibility(x,true));syncZoomLayers();renderList()};
 $('hideAll').onclick=()=>{projectLayers.forEach(x=>setProjectVisibility(x,false));renderList()};
-function startRelokasiMap(){
- if(window.L){initMap();load();return}
- $('loadStatus').textContent='Library peta belum termuat. Mencoba server cadangan…';
- const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
- const js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
- js.onload=()=>{try{initMap();load()}catch(e){console.error(e);$('loadStatus').textContent='Peta gagal diinisialisasi: '+(e.message||e)}};
- js.onerror=()=>{$('loadStatus').textContent='Library peta gagal diunduh. Periksa koneksi lalu muat ulang halaman.'};
- document.head.appendChild(js);
+async function startRelokasiMap(){
+ try{
+  $('loadStatus').textContent='Memeriksa library koneksi SIPOP…';
+  await withTimeout(ensureSupabase(),28000,'Library koneksi SIPOP tidak berhasil dimuat');
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  if(!window.L){
+   $('loadStatus').textContent='Memuat library peta…';
+   const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+   await withTimeout(loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'),15000,'Library peta tidak berhasil dimuat');
+  }
+  if(!window.L)throw new Error('Library Leaflet tidak tersedia');
+  initMap();
+  await load();
+  sb.auth.onAuthStateChange((event,session)=>{if(session&&(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'))load(true)});
+ }catch(e){
+  console.error('Peta UGC gagal dimulai',e);
+  $('loadStatus').textContent='Peta UGC gagal memulai: '+(e.message||e)+' — periksa koneksi lalu muat ulang.';
+ }
 }
 startRelokasiMap();
 window.addEventListener('resize',()=>{if(map)setTimeout(()=>map.invalidateSize({pan:false}),150)});
 window.addEventListener('pageshow',()=>{if(map)setTimeout(()=>map.invalidateSize({pan:false}),150)});
 
-sb.auth.onAuthStateChange((event,session)=>{if(session&&(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'))load(true)});
-window.addEventListener('focus',()=>load(true));
-window.addEventListener('pageshow',()=>load(true));
+window.addEventListener('focus',()=>{if(sb)load(true)});
+window.addEventListener('pageshow',()=>{if(sb)load(true)});
 </script>
 </body></html>
