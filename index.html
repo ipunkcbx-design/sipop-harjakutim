@@ -3853,9 +3853,9 @@ async function loadUgcDashboard(){
     article.appendChild(box);
    }
    if(r.catatan_umum&&r.nama_project&&String(r.catatan_umum).trim()!==String(r.nama_project).trim()){const note=document.createElement('p');note.className='text-xs text-slate-600 mt-2 line-clamp-2';note.textContent=r.catatan_umum;article.appendChild(note);}
-   if(list.length){
+   if(list.length||updatePoints.length){
     const objectBox=document.createElement('div');objectBox.style.cssText='margin-top:7px;display:flex;flex-direction:column;gap:6px;';
-    const objectHeading=document.createElement('div');objectHeading.className='text-xs font-bold text-slate-700';objectHeading.textContent='Daftar Objek / Jalur ('+list.length+')';objectBox.appendChild(objectHeading);
+    if(list.length){const objectHeading=document.createElement('div');objectHeading.className='text-xs font-bold text-slate-700';objectHeading.textContent='Daftar Objek / Jalur ('+list.length+')';objectBox.appendChild(objectHeading);}
     list.forEach(o=>{
      const row=document.createElement('div');row.className='rounded-lg border border-slate-100 bg-slate-50';row.style.cssText='padding:7px 9px;border-radius:9px;';row.dataset.objectSearch=[o.jenis_objek,o.kode_objek,o.lokasi,o.status,o.latitude,o.longitude].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
      const top=document.createElement('div');top.style.cssText='display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;';
@@ -3866,7 +3866,7 @@ async function loadUgcDashboard(){
      objectBox.appendChild(row);
     });
     const objectDetails=document.createElement('details');objectDetails.style.cssText='margin-top:7px;border-top:1px solid #e2e8f0;padding-top:7px;';
-    const objectSummary=document.createElement('summary');objectSummary.style.cssText='cursor:pointer;list-style:none;font-size:11px;font-weight:700;color:#0369a1;padding:3px 0;';objectSummary.textContent='Lihat daftar objek / jalur ('+list.length+')';objectDetails.appendChild(objectSummary);objectDetails.appendChild(objectBox);article.appendChild(objectDetails);
+    const objectSummary=document.createElement('summary');objectSummary.style.cssText='cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:#0369a1;padding:7px 0;';objectSummary.textContent='Lihat detail project / jalur ('+(list.length+updatePoints.length)+' titik)';objectDetails.appendChild(objectSummary);if(list.length)objectDetails.appendChild(objectBox);article.appendChild(objectDetails);
    }
    const globalPoints=list.filter(o=>o.latitude!=null&&o.longitude!=null&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))).map(o=>({lat:Number(o.latitude),lng:Number(o.longitude),label:[o.jenis_objek,o.kode_objek,o.lokasi].filter(Boolean).join(' • ')}));
    const globalSection=document.createElement('section');globalSection.style.cssText='margin-top:10px;padding:10px;border:1px solid #dbeafe;border-radius:12px;background:#fff;';
