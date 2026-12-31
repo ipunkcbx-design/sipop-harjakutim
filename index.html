@@ -3394,7 +3394,6 @@
             <div class="ugc-action-row">
               <a href="pm-ugc.html?v=13" class="ugc-action-primary"><span aria-hidden="true">＋</span> Buat Project Baru <b aria-hidden="true">›</b></a>
               <a href="pm-ugc-update.html" class="ugc-action-secondary"><span aria-hidden="true">↻</span> Update Project Berjalan <b aria-hidden="true">›</b></a>
-              <a href="peta-ugc.html?v=1" class="ugc-action-secondary"><span aria-hidden="true">📍</span> Buka Peta UGC <b aria-hidden="true">›</b></a>
             </div>
             <div class="ugc-kpi-grid" aria-label="Ringkasan project Relokasi UGC">
               <article class="ugc-kpi-card ugc-kpi-total"><span class="ugc-kpi-icon" aria-hidden="true">▣</span><div class="ugc-kpi-copy"><span class="ugc-kpi-label">Jumlah Project</span><strong id="ugcDashReports" class="ugc-kpi-value">—</strong><span class="ugc-kpi-note">Total project terdaftar</span></div></article>
@@ -3403,9 +3402,10 @@
             </div>
             <section class="ugc-monitor-grid" aria-label="Peta dan daftar project yang perlu dimonitor">
               <article class="ugc-monitor-card">
-                <div class="ugc-monitor-head"><h2>📍 Peta Project Aktif</h2><span id="ugcMapInfo">Menyiapkan koordinat…</span></div>
-                <div id="ugcGlobalMap" role="img" aria-label="Peta lokasi project Relokasi UGC"></div>
-                <p class="mt-2 text-[10px] text-slate-500">Marker mewakili lokasi project berdasarkan koordinat objek atau titik survei yang tersimpan. Klik marker untuk membuka detail project.</p>
+                <div class="ugc-monitor-head"><h2>📍 Peta Jalur & Titik Relokasi UGC</h2><span id="ugcMapInfo">Menyiapkan koordinat…</span></div>
+                <div id="ugcGlobalMap" role="img" aria-label="Peta jalur dan titik project Relokasi UGC"></div>
+                <div class="mt-3 flex flex-wrap gap-x-3 gap-y-2 text-[10px] font-semibold text-slate-600"><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2563eb;margin-right:4px"></i>JB</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#7c3aed;margin-right:4px"></i>MH</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ea580c;margin-right:4px"></i>FAT</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#0891b2;margin-right:4px"></i>FDT</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;margin-right:4px"></i>Titik lain</span><span>Garis = jalur KMZ/KML</span></div>
+                <p class="mt-2 text-[10px] text-slate-500">Klik titik atau jalur untuk membuka detail project. Semua project tetap terdaftar meskipun belum memiliki koordinat.</p>
               </article>
               <article class="ugc-monitor-card">
                 <div class="ugc-monitor-head"><h2>⚠️ Project Perlu Dimonitor</h2><span id="ugcWatchCount">0 project</span></div>
@@ -3467,12 +3467,36 @@ async function renderUgcLeafletMap(el){
   setTimeout(()=>{map.invalidateSize();map.fitBounds(bounds,{padding:[24,24],maxZoom:17});},180);
  }catch(e){console.warn('Peta Relokasi UGC:',e);el.textContent='Peta tidak dapat dimuat. Gunakan tautan Google Maps.';}
 }
-async function renderUgcGlobalProjectMap(points){
+async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
  const el=document.getElementById('ugcGlobalMap'),info=document.getElementById('ugcMapInfo');if(!el)return;
- if(!points.length){el.innerHTML='<div style="display:grid;place-items:center;height:100%;padding:20px;text-align:center;color:#64748b;font-size:12px">Belum ada koordinat project yang dapat dipetakan. Lengkapi koordinat pada titik survei atau objek project.</div>';if(info)info.textContent='0 project berkoordinat';return;}
- try{await ensureUgcLeaflet();if(!el.isConnected)return;if(el._ugcMap){el._ugcMap.remove();el._ugcMap=null;}el.innerHTML='';const map=L.map(el,{scrollWheelZoom:false});el._ugcMap=map;L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);const bounds=[];
- points.forEach(p=>{const marker=L.marker([p.lat,p.lng]).addTo(map);const esc=v=>String(v||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));marker.bindPopup('<div style="min-width:160px"><b>'+esc(p.name)+'</b>'+(p.area?'<div style="font-size:11px;color:#64748b;margin-top:3px">'+esc(p.area)+'</div>':'')+'<a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'" style="display:inline-block;margin-top:8px;color:#075985;font-weight:800">Buka Detail Project ↗</a></div>');bounds.push([p.lat,p.lng]);});
- if(bounds.length===1)map.setView(bounds[0],14);else map.fitBounds(bounds,{padding:[28,28],maxZoom:13});setTimeout(()=>{if(el._ugcMap)el._ugcMap.invalidateSize();},180);if(info)info.textContent=points.length+' project berkoordinat';
+ try{
+  await ensureUgcLeaflet();if(!el.isConnected)return;
+  if(el._ugcMap){el._ugcMap.remove();el._ugcMap=null;}el.innerHTML='';
+  const map=L.map(el,{scrollWheelZoom:false});el._ugcMap=map;
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  const bounds=[],styles={JB:'#2563eb',MH:'#7c3aed',FAT:'#ea580c',FDT:'#0891b2',TITIK:'#64748b'};
+  let lineCount=0;
+  const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  routes.forEach(r=>{
+   const pts=Array.isArray(r.coordinates)?r.coordinates:(()=>{try{return JSON.parse(r.coordinates||'[]')}catch(_){return []}})();
+   const ll=pts.map(p=>Array.isArray(p)?normalizeUgcCoordinates(p[0],p[1]):normalizeUgcCoordinates(p.lat??p.latitude,p.lng??p.longitude)).filter(Boolean).map(p=>[p.lat,p.lng]);
+   if(ll.length<2)return;
+   const project=r._project||{};
+   L.polyline(ll,{color:project.color||'#0e7490',weight:4,opacity:.82,lineCap:'round'}).addTo(map)
+    .bindPopup('<b>'+esc(project.name||'Project UGC')+'</b><div style="font-size:11px;color:#64748b;margin:4px 0">'+esc(r.nama_jalur||'Jalur KMZ/KML')+'</div><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(project.id||r.report_id||'')+'" style="color:#075985;font-weight:800">Buka Detail Project ↗</a>');
+   bounds.push(...ll);lineCount++;
+  });
+  points.forEach(p=>{
+   const color=styles[p.type]||styles.TITIK;
+   const icon=L.divIcon({className:'',html:'<span style="display:flex;align-items:center;justify-content:center;min-width:27px;height:24px;padding:0 4px;border:2px solid white;border-radius:8px;background:'+color+';color:white;font-size:9px;font-weight:900;box-shadow:0 1px 6px #172b3a66">'+esc(p.type)+'</span>',iconSize:[31,28],iconAnchor:[15,14]});
+   L.marker([p.lat,p.lng],{icon,title:p.type+' • '+(p.label||'Titik')}).addTo(map).bindPopup('<b>'+esc(p.name)+'</b><div style="font-size:11px;color:#64748b;margin:3px 0">'+esc(p.area||'')+' • '+esc(p.type)+' • '+esc(p.label||'Titik')+'</div><div style="font-size:10px;color:#64748b">'+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+'</div><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'" style="display:inline-block;margin-top:7px;color:#075985;font-weight:800">Buka Detail Project ↗</a>');
+   bounds.push([p.lat,p.lng]);
+  });
+  if(bounds.length===1)map.setView(bounds[0],15);else if(bounds.length>1)map.fitBounds(bounds,{padding:[26,26],maxZoom:16});else map.setView([-6.22,106.91],11);
+  setTimeout(()=>{if(el._ugcMap)el._ugcMap.invalidateSize();},180);
+  const noCoord=Math.max(0,projectCount-new Set(points.map(p=>p.id)).size);
+  if(info)info.textContent=points.length+' titik • '+lineCount+' jalur • '+noCoord+' project tanpa koordinat';
+  if(!points.length&&!routes.length)el.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#64748b;font-size:12px;pointer-events:none">Belum ada koordinat atau jalur tersimpan. Semua project tetap tersedia pada daftar dashboard.</div>');
  }catch(e){console.warn('Peta global Relokasi UGC:',e);el.textContent='Peta gagal dimuat. Periksa koneksi internet.';if(info)info.textContent='Peta tidak tersedia';}
 }
 function renderUgcWatchList(items){
@@ -3716,22 +3740,18 @@ async function loadUgcDashboard(){
   // tetapi disembunyikan dari ringkasan/dashboard agar tidak memenuhi tampilan.
   const reports=allReports||[];
   const ids=(reports||[]).map(r=>r.id);let objects=[],progressRows=[],actions=[],cables=[],dailyUpdates=[],surveyItems=[],incidentImpacts=[];
-  if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('*').in('report_id',ids).order('created_at',{ascending:true});if(q.error)throw q.error;objects=q.data||[];const objIds=objects.map(o=>o.id);const [p,a,c,u,v,ii]=await Promise.all([sb.from('trx_pm_ugc_progress').select('*').in('report_id',ids),objIds.length?sb.from('trx_pm_ugc_actions').select('*').in('object_id',objIds):Promise.resolve({data:[],error:null}),objIds.length?sb.from('trx_pm_ugc_cables').select('*').in('object_id',objIds).eq('is_active',true):Promise.resolve({data:[],error:null}),sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan,created_at').in('report_id',ids).order('tanggal_update',{ascending:false}),sb.from('trx_pm_ugc_survey_items').select('*').in('report_id',ids).order('urutan',{ascending:true}),sb.from('trx_pm_ugc_incident_impacts').select('id,report_id,incident_id,status_tiket,sumber').in('report_id',ids).order('created_at',{ascending:false})]);if(p.error)throw p.error;if(a.error)throw a.error;if(c.error)throw c.error;if(u.error)throw u.error;if(v.error)throw v.error;if(ii.error)throw ii.error;progressRows=p.data||[];actions=a.data||[];cables=c.data||[];dailyUpdates=u.data||[];surveyItems=v.data||[];incidentImpacts=ii.data||[];}
-  const projectMapPoints=[],watchItems=[];
+  if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('*').in('report_id',ids).order('created_at',{ascending:true});if(q.error)throw q.error;objects=q.data||[];const objIds=objects.map(o=>o.id);const [p,a,c,u,v,ii,routeResult]=await Promise.all([sb.from('trx_pm_ugc_progress').select('*').in('report_id',ids),objIds.length?sb.from('trx_pm_ugc_actions').select('*').in('object_id',objIds):Promise.resolve({data:[],error:null}),objIds.length?sb.from('trx_pm_ugc_cables').select('*').in('object_id',objIds).eq('is_active',true):Promise.resolve({data:[],error:null}),sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan,created_at').in('report_id',ids).order('tanggal_update',{ascending:false}),sb.from('trx_pm_ugc_survey_items').select('*').in('report_id',ids).order('urutan',{ascending:true}),sb.from('trx_pm_ugc_incident_impacts').select('id,report_id,incident_id,status_tiket,sumber').in('report_id',ids).order('created_at',{ascending:false}),sb.from('trx_pm_ugc_survey_routes').select('*').in('report_id',ids).order('urutan',{ascending:true})]);if(p.error)throw p.error;if(a.error)throw a.error;if(c.error)throw c.error;if(u.error)throw u.error;if(v.error)throw v.error;if(ii.error)throw ii.error;if(routeResult.error)throw routeResult.error;progressRows=p.data||[];actions=a.data||[];cables=c.data||[];dailyUpdates=u.data||[];surveyItems=v.data||[];incidentImpacts=ii.data||[];var surveyRoutes=routeResult.data||[];}
+  const projectMapPoints=[],watchItems=[],projectMapRoutes=[];
+  const mapProjectById=new Map(reports.map(r=>[r.id,r]));
+  const mapType=o=>{const raw=[o.jenis_item,o.jenis_objek,o.type,o.kode_item,o.kode_objek,o.lokasi,o.keterangan].filter(Boolean).join(' ').toUpperCase();if(/\\bFDT\\b/.test(raw))return 'FDT';if(/\\bFAT\\b/.test(raw))return 'FAT';if(/\\bMH\\b|MANHOLE/.test(raw))return 'MH';if(/\\bJB\\b|JUNCTION/.test(raw))return 'JB';return 'TITIK';};
+  const mapProjectColor=r=>String(r.status_project||'').toLowerCase()==='closed'?'#16a34a':/perencanaan|belum/i.test(String(r.status_project||''))?'#64748b':'#d97706';
+  for(const route of (surveyRoutes||[])){const project=mapProjectById.get(route.report_id);if(project)projectMapRoutes.push({...route,_project:{id:project.id,name:project.nama_project||project.judul||'Project UGC',color:mapProjectColor(project)}});}
   for(const project of reports){
-   const projectId=project.id,candidates=[];
-   surveyItems.filter(x=>x.report_id===projectId).forEach(x=>candidates.push({lat:x.latitude,lng:x.longitude}));
-   objects.filter(x=>x.report_id===projectId).forEach(x=>candidates.push({lat:x.latitude,lng:x.longitude}));
-   dailyUpdates.filter(x=>x.report_id===projectId).forEach(u=>{let payload=u.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}(Array.isArray(payload.objects)?payload.objects:[]).forEach(o=>candidates.push({lat:o.latitude??o.lat,lng:o.longitude??o.lng}));});
-   // Deduplikasi koordinat identik lintas survey, objek, dan update harian
-   // agar satu titik yang tersimpan di beberapa sumber tidak membebani titik tengah project.
-   const validMapPoints=new Map();
-   candidates.map(x=>normalizeUgcCoordinates(x.lat,x.lng)).filter(Boolean).forEach(c=>{
-    const key=c.lat.toFixed(6)+','+c.lng.toFixed(6);
-    if(!validMapPoints.has(key))validMapPoints.set(key,c);
-   });
-   const valid=[...validMapPoints.values()];
-   if(valid.length){const center=valid.reduce((a,c)=>({lat:a.lat+c.lat/valid.length,lng:a.lng+c.lng/valid.length}),{lat:0,lng:0});projectMapPoints.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',area:project.area||'',lat:center.lat,lng:center.lng,pointCount:valid.length});}
+   const projectId=project.id,seenMapPoints=new Set();
+   const addMapPoint=(o,sourceLabel)=>{const normalized=normalizeUgcCoordinates(o.latitude??o.lat,o.longitude??o.lng);if(!normalized)return;const key=normalized.lat.toFixed(6)+','+normalized.lng.toFixed(6);if(seenMapPoints.has(key))return;seenMapPoints.add(key);projectMapPoints.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',area:project.area||'',lat:normalized.lat,lng:normalized.lng,type:mapType(o),label:o.kode_item||o.kode_objek||o.lokasi||o.jenis_item||o.jenis_objek||sourceLabel||'Titik',source:sourceLabel});};
+   surveyItems.filter(x=>x.report_id===projectId).forEach(x=>addMapPoint(x,'Survey'));
+   objects.filter(x=>x.report_id===projectId).forEach(x=>addMapPoint(x,'Objek'));
+   dailyUpdates.filter(x=>x.report_id===projectId).forEach(u=>{let payload=u.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}(Array.isArray(payload.objects)?payload.objects:[]).forEach(o=>addMapPoint(o,'Update Harian'));});
    const updatesForProject=dailyUpdates.filter(x=>x.report_id===projectId).slice().sort((a,b)=>String(a.tanggal_update||'').localeCompare(String(b.tanggal_update||''))||String(a.created_at||'').localeCompare(String(b.created_at||'')));
    const unresolved=new Map();
    updatesForProject.forEach(u=>{let payload=u.ringkasan||{};if(typeof payload==='string'){try{payload=JSON.parse(payload)}catch(e){payload={}}}
@@ -3763,7 +3783,7 @@ async function loadUgcDashboard(){
    const nok=unresolved.size;
    if(nok)watchItems.push({id:projectId,name:project.nama_project||project.judul||'Project UGC',nok,date:updatesForProject[updatesForProject.length-1]?.tanggal_update||'',details:[...unresolved.values()]});
   }
-  renderUgcGlobalProjectMap(projectMapPoints);renderUgcWatchList(watchItems.sort((a,b)=>b.nok-a.nok));
+  renderUgcGlobalProjectMap(projectMapPoints,projectMapRoutes,reports.length);renderUgcWatchList(watchItems.sort((a,b)=>b.nok-a.nok));
   const stageDefs=[['Perencanaan','status_perencanaan'],['Proses pekerjaan','status_proses'],['Cut over','status_cutover'],['Penyelesaian','status_penyelesaian']];
   const stageEl=document.getElementById('ugcStageSummary');
   const stageInfo=document.getElementById('ugcStageInfo');
