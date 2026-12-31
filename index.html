@@ -3527,8 +3527,7 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
   const bounds=[],styles={JB:'#2563eb',MH:'#7c3aed',FAT:'#ea580c',FDT:'#0891b2',TITIK:'#64748b'};
   const projectCode=id=>{const p=(reports||[]).find(x=>x.id===id);return p?.kode_project||'UGC';};
   const markerLayer=(L.markerClusterGroup?L.markerClusterGroup({chunkedLoading:true,chunkInterval:100,chunkDelay:20,animate:false,animateAddingMarkers:false,removeOutsideVisibleBounds:true,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:16,maxClusterRadius:48}):L.layerGroup()).addTo(map);
-  const iconCache=new Map();
-  const pointIcon=type=>{if(iconCache.has(type))return iconCache.get(type);const color=styles[type]||styles.TITIK;const icon=L.divIcon({className:'',html:'<span style="display:flex;align-items:center;justify-content:center;min-width:27px;height:24px;padding:0 4px;border:2px solid white;border-radius:8px;background:'+color+';color:white;font-size:9px;font-weight:900;box-shadow:0 1px 6px #172b3a66">'+type+'</span>',iconSize:[31,28],iconAnchor:[15,14]});iconCache.set(type,icon);return icon;};
+  const pointIcon=p=>{const color=styles[p.type]||styles.TITIK;const code=esc(projectCode(p.id));const name=esc(p.name||'Project UGC');return L.divIcon({className:'ugc-project-map-marker',html:'<span style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:118px;max-width:190px;padding:5px 8px;border:2px solid #fff;border-left:5px solid '+color+';border-radius:8px;background:#fff;color:#0f2940;font-size:9px;font-weight:800;line-height:1.25;white-space:normal;box-shadow:0 2px 8px #172b3a55"><b style="color:'+color+';font-size:10px">'+code+'</b><span style="display:block;max-width:168px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+name+'</span></span>',iconSize:[190,42],iconAnchor:[95,21]});};
   let lineCount=0;
   const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   routes.forEach(r=>{
@@ -3541,8 +3540,8 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
    bounds.push(...ll);lineCount++;
   });
   points.forEach(p=>{
-   const icon=pointIcon(p.type);
-   const marker=L.marker([p.lat,p.lng],{icon,title:projectCode(p.id)+' • '+p.type+' • '+(p.label||'Titik')});
+   const icon=pointIcon(p);
+   const marker=L.marker([p.lat,p.lng],{icon,title:projectCode(p.id)+' • '+(p.name||'Project UGC')+' • '+p.type+' • '+(p.label||'Titik')});
    marker.bindPopup('<b>'+esc(p.name)+'</b><div style="font-size:11px;color:#64748b;margin:3px 0">'+esc(projectCode(p.id))+' • '+esc(p.area||'')+' • '+esc(p.type)+' • '+esc(p.label||'Titik')+'</div><div style="font-size:10px;color:#64748b">'+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+'</div><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'" style="display:inline-block;margin-top:7px;color:#075985;font-weight:800">Buka Detail Project ↗</a>',{autoPan:false});
    marker.addTo(markerLayer);
    bounds.push([p.lat,p.lng]);
