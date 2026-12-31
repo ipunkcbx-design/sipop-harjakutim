@@ -19,6 +19,7 @@
 .legendNote{font-size:10px;color:#667085;line-height:1.45;margin-top:9px}
 .drawerShade{display:none;position:fixed;inset:0;background:#0f172a66;z-index:900}.drawerShade.open{display:block}
 .drawer{position:absolute;left:0;top:0;bottom:0;width:min(370px,88vw);background:#fff;box-shadow:8px 0 30px #0f172a33;display:flex;flex-direction:column}
+.returnMainBtn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 10px;border-radius:9px;background:#fff;color:#08747c;text-decoration:none;font-size:11px;font-weight:900;white-space:nowrap;border:1px solid #c9eeee}.returnMainBtn:active{transform:scale(.98)}
 .drawerHead{padding:18px 16px 12px;background:linear-gradient(120deg,#075d70,#087f89);color:#fff}.drawerHead h2{font-size:17px;margin:0;font-weight:900}.drawerHead p{font-size:11px;margin:5px 0 0;color:#d9f5f5}
 .drawerTools{padding:11px 12px;border-bottom:1px solid #e5e7eb}.search{height:40px;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:0 11px;font-size:13px}.drawerActions{display:flex;gap:7px;margin-top:8px}.smallBtn{border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800;color:#334155}
 .projectList{overflow:auto;padding:8px 10px;flex:1}.projectRow{display:flex;gap:9px;align-items:flex-start;padding:10px 7px;border-bottom:1px solid #eef2f6}.projectRow input{margin-top:4px;accent-color:#087f89}.projectText{min-width:0;flex:1}.projectText b{display:block;font-size:12px;color:#1f2937}.projectText span{display:block;font-size:10px;color:#667085;margin-top:3px}.focusBtn{border:0;background:#e6f5f5;color:#08747c;border-radius:8px;padding:7px;font-size:10px;font-weight:850}
@@ -65,7 +66,7 @@
 <div class="drawerShade" id="drawerShade">
  <section class="drawer">
   <header class="drawerHead">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h2>Peta UGC Jakutim</h2><p>Workspace operasional Relokasi UGC • semua update dari satu peta</p></div><button class="smallBtn" id="closeList">✕</button></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h2>Peta UGC Jakutim</h2><p>Workspace operasional Relokasi UGC • semua update dari satu peta</p></div><div style="display:flex;gap:6px;align-items:center"><a class="returnMainBtn" href="index.html" title="Tutup peta dan kembali ke SIPOP utama">↩ SIPOP Utama</a><button class="smallBtn" id="closeList" aria-label="Tutup menu operasional">✕</button></div></div>
    <div class="statGrid"><div class="statTile"><b id="statDone">0</b><span>Selesai</span></div><div class="statTile"><b id="statRun">0</b><span>Berjalan</span></div><div class="statTile"><b id="statTodo">0</b><span>Belum mulai</span></div></div>
    <div class="projectActionPicker">
     <label for="projectPickerSearch">CARI PROJECT, LALU PILIH DARI DAFTAR</label>
