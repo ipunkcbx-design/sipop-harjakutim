@@ -307,12 +307,12 @@ function pdfRoutePanel(parent,title,points){
   });
   flow.style.height=(rows*rowH+28)+'px';flow.style.overflow='visible';grid.style.position='relative';grid.style.zIndex='1';flow.appendChild(grid);page.body.appendChild(flow);host.appendChild(page.page);
  }
- const mapPage=pdfPage('PETA JALUR • '+title);pdfHeading(mapPage.body,'Peta Lokasi dan Jalur','Peta seluruh '+valid.length+' titik pada event / tahapan ini');
+ const mapPage=pdfPage('PETA JALUR • '+title);const savedRoutes=window.ugcPdfData?.surveyRoutes||[];pdfHeading(mapPage.body,'Peta Lokasi dan Jalur','Peta '+valid.length+' titik dan '+savedRoutes.length+' geometri jalur KMZ/KML tersimpan pada project ini');
  const coords=valid.map(pointCoords).filter(Boolean);
  const mapWrap=document.createElement('div');mapWrap.className='ugc-slide-map';mapWrap.style.cssText='height:500px;min-height:500px;width:100%;border:1px solid #d4e0eb;border-radius:10px;overflow:hidden;background:#eef4f8';
  if(coords.length){
   mapPage.body.appendChild(mapWrap);
-  const routeInfo=document.createElement('p');routeInfo.className='ugc-slide-sub';routeInfo.textContent=coords.length+' titik berkoordinat ditampilkan sebagai marker terpisah tanpa garis penghubung.';mapPage.body.appendChild(routeInfo);
+  const routeInfo=document.createElement('p');routeInfo.className='ugc-slide-sub';routeInfo.textContent=coords.length+' titik berkoordinat ditampilkan sebagai marker.'+(savedRoutes.length?' '+savedRoutes.length+' geometri jalur KMZ/KML ditampilkan sebagai garis tersimpan.':' Belum ada geometri jalur KMZ/KML tersimpan; titik tidak dihubungkan secara otomatis.');mapPage.body.appendChild(routeInfo);
   const pointLinks=document.createElement('div');pointLinks.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
   valid.forEach((point,index)=>{const coord=pointCoords(point);if(!coord)return;const a=document.createElement('a');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coord.lat+','+coord.lng);a.target='_blank';a.rel='noopener noreferrer';a.textContent='Google Maps • Titik '+(index+1);a.style.cssText='display:inline-block;padding:9px 12px;background:#e7f4fb;border-radius:8px;color:#075985;font-weight:800;font-size:12px';pointLinks.appendChild(a);});
   mapPage.body.appendChild(pointLinks);
