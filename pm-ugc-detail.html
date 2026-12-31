@@ -242,6 +242,15 @@ async function load(){
  const cableBox=section('Monitoring Kabel • Plan vs Realisasi');
  const distanceMeters=coords=>{let total=0;for(let i=1;i<coords.length;i++){const a=coords[i-1],b=coords[i];if(!Array.isArray(a)||!Array.isArray(b)||a.length<2||b.length<2)continue;const rad=v=>v*Math.PI/180,R=6371000,dLat=rad(Number(b[0])-Number(a[0])),dLng=rad(Number(b[1])-Number(a[1])),lat1=rad(Number(a[0])),lat2=rad(Number(b[0]));const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLng/2)**2;total+=2*R*Math.asin(Math.sqrt(h));}return total;};
  const cablePlan=routeRows.reduce((sum,x)=>sum+distanceMeters(Array.isArray(x.coordinates)?x.coordinates:[]),0);
+  // Rekap geometri per kapasitas yang tercatat pada data KMZ.
+  const capacityGroups=routeRows.reduce((acc,route)=>{
+   const capacity=String(route.kapasitas||'Belum ditentukan').trim()||'Belum ditentukan';
+   if(!acc[capacity])acc[capacity]={segments:0,meters:0,coordinates:0};
+   acc[capacity].segments++;
+   acc[capacity].meters+=distanceMeters(Array.isArray(route.coordinates)?route.coordinates:[]);
+   acc[capacity].coordinates+=(Array.isArray(route.coordinates)?route.coordinates.length:0);
+   return acc;
+  },{});
  // Pisahkan update penarikan dari update material: pengiriman kabel bukan realisasi penarikan.
  const latestPullUpdate=updates.find(u=>{const p=normalizeUpdatePayload(u.ringkasan),z=updateSummary(p);return String(z.penarikan_kabel??'').trim()!==''||(z.realized_cable_m!==null&&z.realized_cable_m!==undefined&&String(z.realized_cable_m).trim()!=='');});
  const latestMaterialUpdate=updates.find(u=>{const p=normalizeUpdatePayload(u.ringkasan),z=updateSummary(p);return String(z.material??'').trim()!==''||(Array.isArray(p.materials)&&p.materials.length>0);});
@@ -256,8 +265,18 @@ async function load(){
  const realizedMeters=latestPullSummary.realized_cable_m??latestPullPayload?.summary?.realized_cable_m;
  cableMetric('REALISASI • Meter kabel tertarik',realizedMeters!=null?Number(realizedMeters).toLocaleString('id-ID')+' m':'Belum dicatat','Meter aktual yang diinput tim dari pengukuran lapangan.');
  const materialText=latestMaterialSummary.material||latestMaterialPayload?.summary?.material||(Array.isArray(latestMaterialPayload.materials)?latestMaterialPayload.materials.map(x=>typeof x==='string'?x:(x.nama||x.material||JSON.stringify(x))).join(', '):'')||'Belum ada rincian material';
- cableMetric('MATERIAL • Catatan terakhir',String(materialText),latestMaterialUpdate?'Update material '+dateFmt(latestMaterialUpdate.tanggal_update):'Catatan material/delivery; bukan realisasi penarikan.');
- const caution=document.createElement('p');caution.className='mt-2 text-[11px] text-amber-800';caution.textContent='Catatan: panjang PLAN dari geometri jalur dan REALISASI dari laporan harian memakai dasar pengukuran berbeda. Meter realisasi perlu dicatat terpisah agar selisih PLAN vs REALISASI akurat.';cableBox.append(cableGrid,caution);el('content').appendChild(cableBox);
+ cableMetric('MATERIAL • Catatan terakhir',String(materialText),latestMaterialUpdate?'Update material '+dateFmt(latestMaterialUpdate.tanggal_update):'Catatan material/delivery; bukan realisasi penarikan.');  const caution=document.createElement('p');caution.className='mt-2 text-[11px] text-amber-800';caution.textContent='Catatan: panjang PLAN dari geometri jalur dan REALISASI dari laporan harian memakai dasar pengukuran berbeda. Meter realisasi perlu dicatat terpisah agar selisih PLAN vs REALISASI akurat.';
+  const capacityBox=document.createElement('div');capacityBox.className='mt-3 rounded-xl border border-slate-200 p-3';
+  const capacityTitle=document.createElement('h3');capacityTitle.className='text-sm font-extrabold text-slate-800';capacityTitle.textContent='Rekap Jalur berdasarkan Kapasitas';
+  const capacityList=document.createElement('div');capacityList.className='mt-2 space-y-2';
+  Object.entries(capacityGroups).sort((a,b)=>a[0].localeCompare(b[0],'id')).forEach(([capacity,stats])=>{
+   const row=document.createElement('div');row.className='flex items-center justify-between gap-3 border-t border-slate-100 pt-2 text-xs';
+   const left=document.createElement('div');const name=document.createElement('b');name.textContent=capacity;const detail=document.createElement('div');detail.className='mt-1 text-slate-500';detail.textContent=stats.segments+' segmen • '+stats.coordinates+' koordinat';left.append(name,detail);
+   const meters=document.createElement('b');meters.className='text-right text-slate-800';meters.textContent=stats.meters.toLocaleString('id-ID',{maximumFractionDigits:0})+' m';row.append(left,meters);capacityList.appendChild(row);
+  });
+  if(!Object.keys(capacityGroups).length){const empty=document.createElement('p');empty.className='mt-2 text-xs text-slate-500';empty.textContent='Belum ada jalur tersimpan.';capacityList.appendChild(empty);}
+  const capacityNote=document.createElement('p');capacityNote.className='mt-2 text-[10px] text-slate-500';capacityNote.textContent='Jalur tanpa label kapasitas tetap dikelompokkan sebagai Belum ditentukan. Angka meter adalah panjang geometri KMZ, bukan stok atau realisasi kabel.';
+  capacityBox.append(capacityTitle,capacityList,capacityNote);cableBox.append(cableGrid,caution,capacityBox);el('content').appendChild(cableBox);
  const stage2=document.createElement('div');stage2.id='stage-process';stage2.className='scroll-mt-4';const h2=document.createElement('h2');h2.className='text-base font-extrabold text-sky-950';h2.textContent='TAHAP 2 • PROSES PEKERJAAN';stage2.appendChild(h2);el('content').appendChild(stage2);
  const base=section('Objek pada laporan utama');if(r.catatan_umum){const p=document.createElement('p');p.className='text-sm text-slate-600';p.textContent=r.catatan_umum;base.appendChild(p)}
  const rows=document.createElement('div');rows.className='space-y-2';objects.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-sm';x.innerHTML='<b>'+(i+1)+'. '+safe(o.jenis_objek)+' • '+safe(o.kode_objek)+'</b><div class="text-slate-500">'+safe(o.lokasi)+'</div><div class="text-xs text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+' • '+safe(o.status)+'</div>';rows.appendChild(x)});base.appendChild(rows);
