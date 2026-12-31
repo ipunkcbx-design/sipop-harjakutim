@@ -126,8 +126,13 @@ async function load(){
  const {data:session,error:sessionError}=await sb.auth.getSession();
  if(sessionError)throw new Error('Gagal membaca sesi SIPOP: '+sessionError.message);if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
  const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw new Error('Gagal membaca project: '+error.message);
- el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
- el('subtitle').textContent='Project ditemukan. Memuat objek dan riwayat pekerjaan...';
+ const projectCode='UGC-'+String(r.id||id).replace(/-/g,'').slice(0,8).toUpperCase();
+ el('title').textContent=r.nama_project||r.judul||'Project Relokasi UGC';
+ el('subtitle').textContent=[projectCode,r.area||'Area belum dicatat',r.status_project||'Status belum dicatat',r.tahap_aktif||'Tahap belum dipilih'].join(' • ');
+ const idChip=document.createElement('div');idChip.className='mt-3 flex flex-wrap items-center gap-2';
+ const idBadge=document.createElement('span');idBadge.className='inline-flex rounded-lg border border-sky-300/40 bg-sky-400/15 px-3 py-1.5 text-xs font-extrabold tracking-wide text-sky-100';idBadge.textContent='ID PROJECT • '+projectCode;idBadge.title='ID database: '+r.id;
+ const copyId=document.createElement('button');copyId.type='button';copyId.className='rounded-lg border border-white/25 px-3 py-1.5 text-xs font-bold text-white';copyId.textContent='Salin ID';copyId.onclick=async()=>{try{await navigator.clipboard.writeText(projectCode);copyId.textContent='Tersalin ✓';}catch(_){copyId.textContent=projectCode;}};
+ idChip.append(idBadge,copyId);el('subtitle').after(idChip);
  const [objectsResult,updatesResult]=await Promise.all([
   sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
   sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false})
@@ -207,10 +212,14 @@ async function load(){
  const stage1=document.createElement('div');stage1.id='stage-planning';stage1.className='scroll-mt-4';const h1=document.createElement('h2');h1.className='text-base font-extrabold text-sky-950';h1.textContent='TAHAP 1 • PERENCANAAN';stage1.appendChild(h1);el('content').appendChild(stage1);
  const project=section('Identitas Project Relokasi');
  const meta=[
- ['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],
+ ['ID Project',projectCode],['Area',r.area],['Tanggal Pelaksanaan',r.tanggal_pelaksanaan?dateFmt(r.tanggal_pelaksanaan):''],
+ ['Pelaksana / Mitra',r.nama_pelaksana],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],
  ['Tanggal Permintaan',r.tanggal_permintaan?dateFmt(r.tanggal_permintaan):''],['Target Selesai',r.target_selesai?dateFmt(r.target_selesai):''],
- ['Status Project',r.status_project],['Alasan Relokasi',r.alasan_relocasi],['Jalur Lama',r.jalur_lama]
- ].filter(x=>x[1]);
+ ['Status Project',r.status_project],['Tahap Aktif',r.tahap_aktif],['Status Perencanaan',r.status_perencanaan],
+ ['Status Proses',r.status_proses],['Status Cut Over',r.status_cutover],['Status Penyelesaian',r.status_penyelesaian],
+ ['Alasan Relokasi',r.alasan_relocasi],['Jalur Lama',r.jalur_lama],['Jalur Baru',r.jalur_baru],
+ ['Estimasi Panjang Kabel',r.estimasi_panjang_kabel_m!=null?Number(r.estimasi_panjang_kabel_m).toLocaleString('id-ID')+' m':'']
+ ].filter(x=>x[1]!==null&&x[1]!==undefined&&String(x[1]).trim()!=='');
  if(meta.length){const grid=document.createElement('div');grid.className='grid grid-cols-1 sm:grid-cols-2 gap-3';meta.forEach(([k,v])=>{const cell=document.createElement('div');cell.className='rounded-xl bg-slate-50 p-3';const label=document.createElement('div');label.className='text-[11px] font-bold text-slate-500';label.textContent=k;const value=document.createElement('div');value.className='mt-1 text-sm font-semibold text-slate-800 whitespace-pre-wrap';value.textContent=v;cell.append(label,value);grid.appendChild(cell)});project.appendChild(grid)}else{const empty=document.createElement('p');empty.className='text-sm text-slate-500';empty.textContent='Identitas project belum dilengkapi.';project.appendChild(empty)}
  el('content').appendChild(project); 
  const surveyBox=section('Hasil Survey Jalur Existing (OLD)');
