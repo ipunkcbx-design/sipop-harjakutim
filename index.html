@@ -3502,7 +3502,7 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
   });
   if(bounds.length===1)map.setView(bounds[0],15);else if(bounds.length>1)map.fitBounds(bounds,{padding:[26,26],maxZoom:16});else map.setView([-6.22,106.91],11);
   setTimeout(()=>{if(el._ugcMap)el._ugcMap.invalidateSize();},180);
-  const noCoord=Math.max(0,projectCount-new Set(points.map(p=>p.id)).size);
+  const locatedProjectIds=new Set([...points.map(p=>p.id),...routes.map(r=>r.report_id||r._project?.id).filter(Boolean)]);const noCoord=Math.max(0,projectCount-locatedProjectIds.size);
   if(info)info.textContent=points.length+' titik • '+lineCount+' jalur • '+noCoord+' project tanpa koordinat';
   if(!points.length&&!routes.length)el.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#64748b;font-size:12px;pointer-events:none">Belum ada koordinat atau jalur tersimpan. Semua project tetap tersedia pada daftar dashboard.</div>');
  }catch(e){console.warn('Peta global Relokasi UGC:',e);el.textContent='Peta gagal dimuat. Periksa koneksi internet.';if(info)info.textContent='Peta tidak tersedia';}
@@ -4026,7 +4026,7 @@ async function loadUgcDashboard(){
      const rows=[...card.querySelectorAll('[data-object-search]')];
      let cardObjects=0;
      rows.forEach(row=>{
-      const match=reportMatch||!q||row.dataset.objectSearch.includes(q);
+      const match=reportMatch||(statusMatch&&(!q||row.dataset.objectSearch.includes(q)));
       row.style.display=match?'':'none';
       if(match)cardObjects++;
      });
