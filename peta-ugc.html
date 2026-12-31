@@ -188,7 +188,9 @@ function openProjectPdf(id){
  if(!id){$('projectPicker')?.focus();$('projectPickerHint').textContent='⚠ Pilih project dahulu untuk export PDF.';return}
  const p=projects.find(x=>String(x.id)===String(id));if(!p){alert('Project tidak ditemukan.');return}
  const url='pm-ugc-export.html?v=20261229-drivearchive&id='+encodeURIComponent(p.id);
- window.open(url,'_blank','noopener');
+ $('workspaceTitle').textContent='Export PDF Project • '+code(p);
+ $('workspaceIframe').src=url;
+ $('workspaceShade').classList.add('open');
 }
 function openUgcWorkspace(kind,id){
  const chosenId=id||$('projectPicker')?.value;
