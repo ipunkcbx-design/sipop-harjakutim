@@ -24,7 +24,7 @@
 .projectList{overflow:auto;padding:8px 10px;flex:1}.projectRow{display:flex;gap:9px;align-items:flex-start;padding:10px 7px;border-bottom:1px solid #eef2f6}.projectRow input{margin-top:4px;accent-color:#087f89}.projectText{min-width:0;flex:1}.projectText b{display:block;font-size:12px;color:#1f2937}.projectText span{display:block;font-size:10px;color:#667085;margin-top:3px}.focusBtn{border:0;background:#e6f5f5;color:#08747c;border-radius:8px;padding:7px;font-size:10px;font-weight:850}
 .mapLabel{background:transparent!important;border:0!important}.mapLabel span{display:block;white-space:nowrap;background:#102b36f2;color:white;border:1px solid #fff;border-left:4px solid #087f89;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:950;line-height:1;box-shadow:0 3px 10px #0f172a66;text-shadow:0 1px 1px #0003}
 .popup{min-width:180px}.popup b{font-size:12px}.popup .sub{font-size:10px;color:#667085;margin:4px 0}.popup a{display:inline-block;margin:7px 7px 0 0;color:#087f89;font-size:11px;font-weight:850;text-decoration:none}
-.projectActionPicker{background:#e8f7f8;border:1px solid #9ed9dc;border-radius:14px;padding:12px;margin:12px 0 8px}.projectActionPicker label{display:block;font-size:11px;font-weight:900;letter-spacing:.06em;color:#0d6670;margin-bottom:7px}.projectActionPicker select{width:100%;min-height:48px;border:2px solid #0f7881;border-radius:11px;background:#fff;padding:10px 12px;font-size:14px;font-weight:750;color:#12333a}.projectActionPicker small{display:block;margin-top:6px;color:#45666a;font-size:11px}.workspaceActions button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
+.projectActionPicker{background:#e8f7f8;border:1px solid #9ed9dc;border-radius:14px;padding:12px;margin:12px 0 8px}.projectActionPicker label{display:block;font-size:11px;font-weight:900;letter-spacing:.06em;color:#0d6670;margin-bottom:7px}.projectActionPicker input,.projectActionPicker select{width:100%;min-height:46px;border:2px solid #0f7881;border-radius:11px;background:#fff;padding:10px 12px;font-size:14px;font-weight:700;color:#12333a;margin-bottom:7px}.projectActionPicker small{display:block;margin-top:6px;color:#45666a;font-size:11px}.workspaceActions button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
 .workspaceActions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.workspaceActions button{border:1px solid #ffffff88;border-radius:10px;padding:10px 8px;background:#ffffff;color:#08747c;font-size:11px;font-weight:900;cursor:pointer}.workspaceActions button.primary{grid-column:1/-1;background:#fff}.workspaceActions button.gold{background:#ffe7a3;color:#5b4300;border-color:#f6d36b}
 .statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.statTile{background:#ffffff20;border:1px solid #ffffff20;border-radius:10px;padding:9px}.statTile b{display:block;font-size:21px;line-height:1.2}.statTile span{font-size:10px;color:#e1f5f5}
 .filterChips{display:flex;gap:7px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #e5e7eb}.filterChip{border:1px solid #cbd5e1;background:#fff;border-radius:22px;padding:7px 10px;font-size:10px;font-weight:850;color:#344054}.filterChip.active{background:#102b36;color:#fff;border-color:#102b36}
@@ -67,8 +67,9 @@
    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h2>Peta UGC Jakutim</h2><p>Workspace operasional Relokasi UGC • semua update dari satu peta</p></div><button class="smallBtn" id="closeList">✕</button></div>
    <div class="statGrid"><div class="statTile"><b id="statDone">0</b><span>Selesai</span></div><div class="statTile"><b id="statRun">0</b><span>Berjalan</span></div><div class="statTile"><b id="statTodo">0</b><span>Belum mulai</span></div></div>
    <div class="projectActionPicker">
-    <label for="projectPicker">PILIH PROJECT SEBELUM UPDATE</label>
-    <select id="projectPicker"><option value="">Cari dan pilih project UGC…</option></select>
+    <label for="projectPickerSearch">CARI PROJECT, LALU PILIH DARI DAFTAR</label>
+    <input id="projectPickerSearch" type="search" placeholder="Ketik ID UGC / nama project / area…" autocomplete="off">
+    <select id="projectPicker"><option value="">Pilih project UGC…</option></select>
     <small id="projectPickerHint">Pilih satu project. Semua tombol update di bawah akan diarahkan ke project tersebut.</small>
    </div>
    <div class="workspaceActions">
@@ -190,10 +191,7 @@ function renderList(){
  $('projectList').querySelectorAll('[data-focus]').forEach(x=>x.onclick=()=>{const item=projectLayers.get(x.dataset.focus);if(!item)return;if(!item.visible){item.visible=true;item.group.addTo(map)}if(item.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:16});$('drawerShade').classList.remove('open')});
  $('projectList').querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>{if(x.dataset.action==='newpoint')openNewObject(x.dataset.id);else openUgcWorkspace(x.dataset.action,x.dataset.id)});
  updateWorkspaceStats();
- const picker=$('projectPicker'),selected=picker.value;
- picker.innerHTML='<option value="">Cari dan pilih project UGC…</option>'+projects.slice().sort((a,b)=>code(a).localeCompare(code(b),undefined,{numeric:true})).map(p=>'<option value="'+esc(p.id)+'">'+esc(code(p)+' • '+(p.nama_project||'Project UGC')+' — '+(p.area||'Area belum dicatat')+' — '+status(p).name)+'</option>').join('');
- if(projects.some(p=>String(p.id)===String(selected)))picker.value=selected;
- syncProjectPicker();
+ refreshProjectPicker();
  $('counter').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik';
 }
 async function load(force=false){
@@ -246,6 +244,15 @@ $('editStage').onchange=()=>{const p=projects.find(x=>String(x.id)===String($('e
 $('cancelEdit').onclick=closeMapEdit;
 document.addEventListener('click',e=>{const a=e.target.closest('.ugc-edit-point');if(!a)return;e.preventDefault();openObjectEdit(a.dataset.objectId,a.dataset.projectId)});
 $('openList').onclick=()=>$('drawerShade').classList.add('open');$('closeList').onclick=()=>$('drawerShade').classList.remove('open');
+function refreshProjectPicker(){
+ const picker=$('projectPicker'),selected=picker.value,q=($('projectPickerSearch')?.value||'').trim().toLowerCase();
+ const rows=projects.filter(p=>!q||[code(p),p.nama_project,p.area,status(p).name].join(' ').toLowerCase().includes(q)).sort((a,b)=>code(a).localeCompare(code(b),undefined,{numeric:true}));
+ picker.innerHTML='<option value="">'+(rows.length?'Pilih project UGC ('+rows.length+' ditemukan)…':'Project tidak ditemukan')+'</option>'+rows.map(p=>'<option value="'+esc(p.id)+'">'+esc(code(p)+' • '+(p.nama_project||'Project UGC')+' — '+(p.area||'Area belum dicatat')+' — '+status(p).name)+'</option>').join('');
+ if(rows.some(p=>String(p.id)===String(selected)))picker.value=selected;
+ else if(selected){picker.value='';}
+ syncProjectPicker();
+}
+$('projectPickerSearch').addEventListener('input',refreshProjectPicker);
 function syncProjectPicker(){
  const selected=Boolean($('projectPicker')?.value);
  document.querySelectorAll('[data-workspace]').forEach(b=>b.disabled=!selected);
