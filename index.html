@@ -3806,7 +3806,7 @@ function ugcPdfEsc(v){return String(v??'-').replace(/[&<>"']/g,c=>({'&':'&amp;',
 
 async function loadUgcDashboard(forceRefresh=false){
  // Cache dashboard selama 60 detik agar perpindahan menu tidak selalu mengulang seluruh query Supabase.
- if(!forceRefresh&&window.__sipopUgcDashboardLoadedAt&&Date.now()-window.__sipopUgcDashboardLoadedAt<60000)return;
+ if(!forceRefresh&&window.__sipopUgcDashboardLoadedAt&&Date.now()-window.__sipopUgcDashboardLoadedAt<600000)return;
  if(window.__sipopUgcDashboardPromise)return window.__sipopUgcDashboardPromise;
 
  const status=document.getElementById('ugcDashStatus'),results=document.getElementById('ugcDashResults');
