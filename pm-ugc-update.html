@@ -459,7 +459,7 @@ $('saveUpdate').onclick=async()=>{
    else if(lat!==null&&lng!==null)objectRows.push(row);
    const sameItem=x=>lat!==null&&lng!==null&&Number(x.latitude)===lat&&Number(x.longitude)===lng&&normalized(x.jenis_item)===normalized(type)&&normalized(x.kode_item)===normalized(code)&&normalized(x.lokasi)===normalized(location);
    const oldItem=(oldItems||[]).find(sameItem);
-   const itemRow={report_id:reportId,urutan:Number(o.number)||i+1,jenis_item:type,kode_item:code||null,lokasi:location||null,latitude:lat,longitude:lng,status:o.status||'BELUM ADA STATUS',keterangan:(o.activities||[]).join(' • ')||null};
+   const itemRow={report_id:reportId,urutan:Number(o.number)||i+1,jenis_item:type,kode_item:code||null,lokasi:location||null,latitude:lat,longitude:lng,status:o.status||'BELUM ADA STATUS',keterangan:(o.activities||[]).join(' • ')||null,created_by_email:(user.email||'').toLowerCase()};
    if(oldItem){const q=await sb.from('trx_pm_ugc_survey_items').update(itemRow).eq('id',oldItem.id);if(q.error)throw q.error;}
    else if(lat!==null&&lng!==null)surveyRows.push(itemRow);
   }
