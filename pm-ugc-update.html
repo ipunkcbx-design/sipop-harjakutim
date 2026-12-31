@@ -70,6 +70,7 @@ End : 16.00 WIB"></textarea>
   <div class="flex items-center justify-between gap-2"><h2 class="font-extrabold">3. Periksa hasil pembacaan</h2><span class="text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">Preview</span></div>
   <div id="previewSummary" class="grid grid-cols-2 gap-2"></div>
   <div><div class="text-sm font-bold mb-2">Rincian objek dan aktivitas</div><div id="previewObjects" class="space-y-2"></div></div>
+  <div><div class="text-sm font-bold mb-2">Rincian material / volume pekerjaan</div><div id="previewMaterials" class="space-y-2"></div></div>
   <div><div class="text-sm font-bold mb-2">Ringkasan progres</div><div id="previewMetrics" class="space-y-1 text-sm"></div></div>
   <div class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-2">
    <div class="font-bold text-sm text-slate-800">Dokumentasi foto pekerjaan ini</div>
@@ -206,6 +207,12 @@ function renderPreview(data){
   });
   card.append(title,coord,statusWrap,acts);$('previewObjects').appendChild(card);
  });
+ $('previewMaterials')?.replaceChildren();
+ if($('previewMaterials')){
+  if(data.materials?.length){
+   data.materials.forEach((m,i)=>{const line=document.createElement('div');line.className='rounded-lg border border-slate-200 p-2 text-xs flex justify-between gap-3';const name=document.createElement('span');name.className='font-semibold';name.textContent=(i+1)+'. '+m.description+(m.notes?' • '+m.notes:'');const qty=document.createElement('span');qty.className='font-bold whitespace-nowrap';qty.textContent=[m.quantity,m.unit].filter(Boolean).join(' ');line.append(name,qty);$('previewMaterials').appendChild(line);});
+  }else{$('previewMaterials').textContent='Tidak ada rincian material yang terdeteksi.';}
+ }
  $('previewMetrics').innerHTML='';
  Object.entries(data.summary).filter(([k,v])=>v&&k!=='pekerjaan').forEach(([k,v])=>{const line=document.createElement('div');line.className='flex justify-between gap-3 border-b border-slate-100 py-1';const a=document.createElement('span');a.className='text-slate-500';a.textContent=k.replaceAll('_',' ');const b=document.createElement('span');b.className='text-right font-semibold text-slate-800';b.textContent=v;$('previewMetrics').append(line,a,b);});
  $('saveStatus').textContent='Periksa tanggal, project induk, tim, dan aktivitas. Update tanpa titik koordinat baru tetap bisa disimpan sebagai riwayat pekerjaan.';
@@ -292,7 +299,7 @@ async function loadHistory(){
   const box=document.createElement('div');box.className='rounded-xl border border-slate-200 p-3';
   const title=document.createElement('div');title.className='font-bold text-slate-800';title.textContent=formatDate(u.tanggal_update);
   const team=document.createElement('div');team.className='text-xs muted mt-1';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');
-  const sums=u.ringkasan?.summary||{},payload=u.ringkasan||{};const prog=document.createElement('div');prog.className='text-xs text-sky-800 mt-2';prog.textContent=(payload.job||sums.pekerjaan||'Update pekerjaan')+' • Cut Over: '+(sums.cut_over||'Belum dicatat')+' • '+(payload.objects?.length||0)+' titik • '+(photoCounts[u.id]||0)+' foto';
+  const sums=u.ringkasan?.summary||{},payload=u.ringkasan||{};const prog=document.createElement('div');prog.className='text-xs text-sky-800 mt-2';prog.textContent=(payload.job||sums.pekerjaan||'Update pekerjaan')+' • Cut Over: '+(sums.cut_over||'Belum dicatat')+' • '+(payload.objects?.length||0)+' titik • '+(payload.materials?.length||0)+' item material • '+(photoCounts[u.id]||0)+' foto';
   const edit=document.createElement('a');edit.href='pm-ugc-update.html?id='+encodeURIComponent(id)+'&edit_update='+encodeURIComponent(u.id);edit.className='inline-block mt-2 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit laporan / titik koordinat';box.append(title,team,prog,edit);$('historyList').appendChild(box);
  });
 }
@@ -316,7 +323,7 @@ $('parseButton').onclick=async()=>{
    activities:Array.isArray(o.activities)?o.activities.map(String):[],
    activity_items:Array.isArray(o.activity_items)?o.activity_items.map(x=>({text:String(x.text||''),status:['OK','NOK'].includes(x.status)?x.status:'BELUM ADA STATUS'})):[]
   }));
-  parsed={date:String(data.date||$('updateDate').value),team:String(data.team||$('updateTeam').value.trim()),job:String(data.job||''),start:String(data.start||''),end:String(data.end||''),objects:data.objects,summary:data.summary,aiSource:data.source||'Gemini'};
+  parsed={date:String(data.date||$('updateDate').value),team:String(data.team||$('updateTeam').value.trim()),job:String(data.job||''),start:String(data.start||''),end:String(data.end||''),objects:data.objects,materials:Array.isArray(data.materials)?data.materials.map((m,i)=>({number:Number(m.number)||i+1,description:String(m.description||''),quantity:String(m.quantity||''),unit:String(m.unit||''),notes:String(m.notes||'')})):[],summary:data.summary,aiSource:data.source||'Gemini'};
   if(!parsed.date)throw new Error('AI belum menemukan tanggal. Isi tanggal update lalu proses ulang.');
   if(!parsed.team)parsed.team=$('updateTeam').value.trim();
   if(!parsed.team)throw new Error('Nama tim belum terbaca. Isi kolom Tim pelaksana.');
