@@ -22,7 +22,7 @@
  </div>
  <section class="rounded-2xl bg-sky-950 text-white p-5">
   <div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Input cepat dari WhatsApp</div>
-  <h1 class="text-2xl font-extrabold mt-1">Update Progres Harian UGC</h1>
+  <h1 id="updatePageTitle" class="text-2xl font-extrabold mt-1">Update Progres Harian UGC</h1>
   <p class="text-sm text-sky-100 mt-2">Pilih pekerjaan induk, tempel laporan WhatsApp, periksa hasil pembacaan, lalu simpan sebagai histori tanggal baru. Jika upload foto terputus, pilih kembali foto yang sama dan tekan simpan untuk melanjutkan tanpa menggandakan data.</p>
  </section>
  <section class="card space-y-3">
@@ -516,6 +516,7 @@ $('whatsappText').addEventListener('input',()=>invalidateParsedPreview('teks Wha
 $('updateDate').addEventListener('change',()=>invalidateParsedPreview('tanggal update'));
 $('updateTeam').addEventListener('input',()=>invalidateParsedPreview('tim pelaksana'));
 $('parentReport').addEventListener('change',()=>invalidateParsedPreview('project induk'));
+const updateMode=new URLSearchParams(location.search).get('mode');if(updateMode==='cable'){document.getElementById('updatePageTitle').textContent='Update Tarikan Kabel UGC';const intro=document.querySelector('main section h1')?.parentElement?.querySelector('p');if(intro)intro.textContent='Catat realisasi tarikan kabel aktual, tim pelaksana, tanggal, dan lampirkan laporan WhatsApp lapangan pada project yang dipilih.';const meter=document.getElementById('realizedCableMeters');if(meter){meter.closest('label').style.border='2px solid #0e7490';meter.closest('label').style.borderRadius='12px';meter.closest('label').style.padding='12px';meter.closest('label').scrollIntoView({block:'center',behavior:'smooth'});meter.focus({preventScroll:true});}}
 connect().catch(e=>{$('connectionStatus').textContent='Koneksi gagal: '+e.message;$('connectionStatus').className='text-xs text-rose-700 text-center';});
 </script>
 </body></html>
