@@ -98,6 +98,7 @@ const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,
 let map,baseLayers,projectLayers=new Map(),projects=[],ugcMapLoading=false,ugcMapLoaded=false;
 const COLORS={start:'#9ca3af',pull:'#dc2626',cable:'#ea580c',survey:'#f2b51b',jb:'#168bd2',cut:'#9333a8',done:'#26964b'};
 function code(p){return p.kode_project||((String(p.nama_project||'').match(/UGC[- ]?\d+/i)||[])[0])||('UGC-'+String(p.id||'').slice(0,5).toUpperCase())}
+function formatDate(v){if(!v)return 'Tanggal belum dicatat';const d=new Date(String(v).slice(0,10)+'T00:00:00');return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}
 function status(p){
  const norm=v=>String(v??'').trim().toLowerCase();
  const completed=[p.status_penyelesaian,p.status_project].some(v=>/^(closed|selesai|complete|completed|closed project)$/i.test(norm(v)));
