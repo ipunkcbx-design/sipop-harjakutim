@@ -182,8 +182,15 @@ function renderList(){
  $('counter').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik';
 }
 async function load(){
- $('loadStatus').textContent='Memuat data relokasi…';
+ $('loadStatus').textContent='Memeriksa sesi SIPOP…';
  try{
+  const {data:authData,error:authError}=await sb.auth.getSession();
+  if(authError)throw authError;
+  if(!authData?.session){
+   $('loadStatus').innerHTML='Preview peta ini memakai alamat berbeda dari SIPOP utama, jadi sesi login belum terbawa. <a href="index.html?view=pmugc" style="display:inline-block;margin-top:6px;padding:7px 10px;border-radius:8px;background:#087f89;color:white;font-weight:800;text-decoration:none">Login SIPOP di preview ini ↗</a>';
+   return;
+  }
+  $('loadStatus').textContent='Memuat data relokasi…';
   const [pr,ob,su,ro]=await Promise.all([
    sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(1000),
    sb.from('trx_pm_ugc_objects').select('*').order('created_at',{ascending:true}).limit(5000),
