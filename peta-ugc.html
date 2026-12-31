@@ -68,7 +68,7 @@
    <div class="workspaceActions">
     <button class="primary" data-workspace="progress">Kirim laporan lapangan / Update Progress</button><button data-workspace="resume">Resume WA laporan terbaru</button>
     <button data-workspace="survey" class="gold">Update / Tambah KMZ</button>
-    <button data-workspace="progress">Update Tarikan Kabel</button>
+    <button data-workspace="cable">Update Tarikan Kabel</button>
     <button data-workspace="cutover">Update Cut Over</button>
     <button data-workspace="completion">Penyelesaian / As-Built</button>
     <button data-workspace="evidence">Tambah Foto / Evidence</button>
@@ -128,7 +128,7 @@ function initMap(){
 function popup(p,label,latlng){
  const st=status(p),loc=latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML';
  const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
- return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><div>'+esc(label||'Jalur relokasi')+'</div><div class="sub">'+esc(loc)+'</div><div class="workspaceActions"><button class="primary" onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Update Progress</button><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Update Tarikan Kabel</button><button class="gold" onclick="openUgcWorkspace(\'survey\',\''+esc(p.id)+'\')">Update Survey</button><button onclick="openUgcWorkspace(\'cutover\',\''+esc(p.id)+'\')">Cut Over</button><button onclick="openUgcWorkspace(\'completion\',\''+esc(p.id)+'\')">Penyelesaian</button><button onclick="openUgcWorkspace(\'evidence\',\''+esc(p.id)+'\')">Tambah Foto</button></div><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'</div>';
+ return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><div>'+esc(label||'Jalur relokasi')+'</div><div class="sub">'+esc(loc)+'</div><div class="workspaceActions"><button class="primary" onclick="openUgcWorkspace(\'cable\',\''+esc(p.id)+'\')">Update Progress</button><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Update Tarikan Kabel</button><button class="gold" onclick="openUgcWorkspace(\'survey\',\''+esc(p.id)+'\')">Update Survey</button><button onclick="openUgcWorkspace(\'cutover\',\''+esc(p.id)+'\')">Cut Over</button><button onclick="openUgcWorkspace(\'completion\',\''+esc(p.id)+'\')">Penyelesaian</button><button onclick="openUgcWorkspace(\'evidence\',\''+esc(p.id)+'\')">Tambah Foto</button></div><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'</div>';
 }
 function projectVisible(p){return projectLayers.get(p.id)?.group?.options?.pane!=='hidden' && projectLayers.get(p.id)?.visible!==false}
 function buildProjectLayer(p){
@@ -162,7 +162,7 @@ function progressValue(p){
 }
 function openUgcWorkspace(kind,id){
  const p=projects.find(x=>String(x.id)===String(id))||projects[0];if(!p){alert('Data project belum tersedia.');return}
- const routes={progress:['Update Progress / Tarikan Kabel','pm-ugc-update.html?id='],resume:['Resume WA Laporan Terbaru','pm-ugc-update.html?id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id=']};
+ const routes={progress:['Update Progress Harian','pm-ugc-update.html?id='],cable:['Update Tarikan Kabel','pm-ugc-update.html?mode=cable&id='],resume:['Resume WA Laporan Terbaru','pm-ugc-update.html?id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id=']};
  const item=routes[kind]||routes.progress;$('workspaceTitle').textContent=item[0]+' • '+code(p);$('workspaceIframe').src=item[1]+encodeURIComponent(p.id);$('workspaceShade').classList.add('open');
 }
 function updateWorkspaceStats(){
