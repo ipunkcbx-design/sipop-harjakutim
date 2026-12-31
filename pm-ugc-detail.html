@@ -238,6 +238,20 @@ async function load(){
   routeBox.appendChild(routeList);
  }else{const empty=document.createElement('p');empty.className='text-sm text-slate-500';empty.textContent='Belum ada geometri jalur KMZ/KML tersimpan untuk project ini. Titik survei tetap ditampilkan tanpa menghubungkan titik secara otomatis.';routeBox.appendChild(empty);}
  el('content').appendChild(routeBox);
+ // Monitoring kabel: panjang rencana dihitung dari geometri KMZ, realisasi ditampilkan hanya jika dilaporkan.
+ const cableBox=section('Monitoring Kabel • Plan vs Realisasi');
+ const distanceMeters=coords=>{let total=0;for(let i=1;i<coords.length;i++){const a=coords[i-1],b=coords[i];if(!Array.isArray(a)||!Array.isArray(b)||a.length<2||b.length<2)continue;const rad=v=>v*Math.PI/180,R=6371000,dLat=rad(Number(b[0])-Number(a[0])),dLng=rad(Number(b[1])-Number(a[1])),lat1=rad(Number(a[0])),lat2=rad(Number(b[0]));const h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLng/2)**2;total+=2*R*Math.asin(Math.sqrt(h));}return total;};
+ const cablePlan=routeRows.reduce((sum,x)=>sum+distanceMeters(Array.isArray(x.coordinates)?x.coordinates:[]),0);
+ const latestCableUpdate=updates.find(u=>{const p=normalizeUpdatePayload(u.ringkasan),z=updateSummary(p);return z.penarikan_kabel||z.material||JSON.stringify(p).toLowerCase().includes('kabel');});
+ const latestPayload=latestCableUpdate?normalizeUpdatePayload(latestCableUpdate.ringkasan):{};
+ const latestSummary=latestCableUpdate?updateSummary(latestPayload):{};
+ const cableGrid=document.createElement('div');cableGrid.className='grid grid-cols-1 sm:grid-cols-3 gap-2';
+ const cableMetric=(label,value,note)=>{const card=document.createElement('div');card.className='rounded-xl border border-slate-100 bg-slate-50 p-3';const l=document.createElement('div');l.className='text-[11px] font-bold text-slate-500';l.textContent=label;const v=document.createElement('div');v.className='mt-1 text-lg font-extrabold text-slate-900';v.textContent=value;const n=document.createElement('div');n.className='mt-1 text-[10px] text-slate-500';n.textContent=note;card.append(l,v,n);cableGrid.appendChild(card);};
+ cableMetric('PLAN • Panjang geometri KMZ',cablePlan.toLocaleString('id-ID',{maximumFractionDigits:0})+' m','Akumulasi panjang 39 segmen jalur; bukan panjang kabel terpasang.');
+ cableMetric('REALISASI • Penarikan terakhir',latestSummary.penarikan_kabel||'Belum dilaporkan','Mengikuti persentase pada update harian terakhir.');
+ const materialText=latestSummary.material||latestPayload?.summary?.material||'Belum ada rincian material pada update terakhir';
+ cableMetric('MATERIAL • Catatan terakhir',String(materialText),'Catatan material/delivery; tidak otomatis dihitung sebagai kabel tertarik.');
+ const caution=document.createElement('p');caution.className='mt-2 text-[11px] text-amber-800';caution.textContent='Catatan: panjang PLAN dari geometri jalur dan REALISASI dari laporan harian memakai dasar pengukuran berbeda. Meter realisasi perlu dicatat terpisah agar selisih PLAN vs REALISASI akurat.';cableBox.append(cableGrid,caution);el('content').appendChild(cableBox);
  const stage2=document.createElement('div');stage2.id='stage-process';stage2.className='scroll-mt-4';const h2=document.createElement('h2');h2.className='text-base font-extrabold text-sky-950';h2.textContent='TAHAP 2 • PROSES PEKERJAAN';stage2.appendChild(h2);el('content').appendChild(stage2);
  const base=section('Objek pada laporan utama');if(r.catatan_umum){const p=document.createElement('p');p.className='text-sm text-slate-600';p.textContent=r.catatan_umum;base.appendChild(p)}
  const rows=document.createElement('div');rows.className='space-y-2';objects.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-sm';x.innerHTML='<b>'+(i+1)+'. '+safe(o.jenis_objek)+' • '+safe(o.kode_objek)+'</b><div class="text-slate-500">'+safe(o.lokasi)+'</div><div class="text-xs text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+' • '+safe(o.status)+'</div>';rows.appendChild(x)});base.appendChild(rows);
