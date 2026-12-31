@@ -248,7 +248,9 @@ async function load(){
  const cableGrid=document.createElement('div');cableGrid.className='grid grid-cols-1 sm:grid-cols-3 gap-2';
  const cableMetric=(label,value,note)=>{const card=document.createElement('div');card.className='rounded-xl border border-slate-100 bg-slate-50 p-3';const l=document.createElement('div');l.className='text-[11px] font-bold text-slate-500';l.textContent=label;const v=document.createElement('div');v.className='mt-1 text-lg font-extrabold text-slate-900';v.textContent=value;const n=document.createElement('div');n.className='mt-1 text-[10px] text-slate-500';n.textContent=note;card.append(l,v,n);cableGrid.appendChild(card);};
  cableMetric('PLAN • Panjang geometri KMZ',cablePlan.toLocaleString('id-ID',{maximumFractionDigits:0})+' m','Akumulasi panjang 39 segmen jalur; bukan panjang kabel terpasang.');
- cableMetric('REALISASI • Penarikan terakhir',latestSummary.penarikan_kabel||'Belum dilaporkan','Mengikuti persentase pada update harian terakhir.');
+ cableMetric('REALISASI • Persentase penarikan',latestSummary.penarikan_kabel||'Belum dilaporkan','Persentase dari laporan harian terakhir.');
+ const realizedMeters=latestSummary.realized_cable_m??latestPayload?.summary?.realized_cable_m;
+ cableMetric('REALISASI • Meter kabel tertarik',realizedMeters!=null?Number(realizedMeters).toLocaleString('id-ID')+' m':'Belum dicatat','Meter aktual yang diinput tim dari pengukuran lapangan.');
  const materialText=latestSummary.material||latestPayload?.summary?.material||'Belum ada rincian material pada update terakhir';
  cableMetric('MATERIAL • Catatan terakhir',String(materialText),'Catatan material/delivery; tidak otomatis dihitung sebagai kabel tertarik.');
  const caution=document.createElement('p');caution.className='mt-2 text-[11px] text-amber-800';caution.textContent='Catatan: panjang PLAN dari geometri jalur dan REALISASI dari laporan harian memakai dasar pengukuran berbeda. Meter realisasi perlu dicatat terpisah agar selisih PLAN vs REALISASI akurat.';cableBox.append(cableGrid,caution);el('content').appendChild(cableBox);
