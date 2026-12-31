@@ -232,6 +232,8 @@ async function load(){
  const surveyMapLinks=section('Jalur Existing • Google Maps');renderGoogleMapsRoute(surveyMapLinks,surveyItems||[]);surveyBox.appendChild(surveyMapLinks);const surveyMap=document.createElement('div');surveyMap.className='map';surveyBox.appendChild(surveyMap);renderMap(surveyMap,surveyItems||[]);el('content').appendChild(surveyBox);
  const routeBox=section('Geometri Jalur KMZ / KML Tersimpan');
  const routeRows=Array.isArray(surveyRoutes)?surveyRoutes:[];
+  const {data:materialMovements,error:materialMovementError}=await sb.from('trx_pm_ugc_material_movements').select('*').eq('report_id',id).order('tanggal',{ascending:false}).order('created_at',{ascending:false});
+  if(materialMovementError)throw new Error('Gagal membaca mutasi material: '+materialMovementError.message);
  if(routeRows.length){
   const routeList=document.createElement('div');routeList.className='space-y-2';
   routeRows.forEach((route,index)=>{const coords=Array.isArray(route.coordinates)?route.coordinates:[];const row=document.createElement('div');row.className='rounded-lg border border-slate-100 p-3 text-sm';const title=document.createElement('b');title.textContent=(index+1)+'. '+(route.nama_jalur||'Jalur UGC');const meta=document.createElement('div');meta.className='mt-1 text-xs text-slate-500';meta.textContent=(route.kapasitas||'Kapasitas belum dicatat')+' • '+coords.length+' koordinat • '+(route.sumber||'Sumber tidak dicatat');row.append(title,meta);routeList.appendChild(row);});
@@ -276,7 +278,41 @@ async function load(){
   });
   if(!Object.keys(capacityGroups).length){const empty=document.createElement('p');empty.className='mt-2 text-xs text-slate-500';empty.textContent='Belum ada jalur tersimpan.';capacityList.appendChild(empty);}
   const capacityNote=document.createElement('p');capacityNote.className='mt-2 text-[10px] text-slate-500';capacityNote.textContent='Jalur tanpa label kapasitas tetap dikelompokkan sebagai Belum ditentukan. Angka meter adalah panjang geometri KMZ, bukan stok atau realisasi kabel.';
-  capacityBox.append(capacityTitle,capacityList,capacityNote);cableBox.append(cableGrid,caution,capacityBox);el('content').appendChild(cableBox);
+  capacityBox.append(capacityTitle,capacityList,capacityNote);
+  const stockBox=document.createElement('div');stockBox.className='mt-3 rounded-xl border border-slate-200 p-3';
+  const stockTitle=document.createElement('h3');stockTitle.className='text-sm font-extrabold text-slate-800';stockTitle.textContent='Stok Material Kabel • Masuk dan Terpakai';
+  const stockHint=document.createElement('p');stockHint.className='mt-1 text-[11px] text-slate-500';stockHint.textContent='Catat material yang diterima sebagai MASUK dan material yang benar-benar digunakan sebagai TERPAKAI. Pengiriman ke lokasi belum berarti kabel sudah tertarik.';
+  const stockForm=document.createElement('div');stockForm.className='mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2';
+  const field=(label,control)=>{const wrap=document.createElement('label');wrap.className='block text-xs font-bold text-slate-600';const cap=document.createElement('span');cap.textContent=label;wrap.append(cap,control);control.classList.add('field','mt-1');return wrap;};
+  const materialDate=document.createElement('input');materialDate.type='date';materialDate.value=new Date().toISOString().slice(0,10);
+  const materialName=document.createElement('input');materialName.type='text';materialName.placeholder='Contoh: Kabel FO';
+  const materialCapacity=document.createElement('select');['24 Core','48 Core','144 Core','Lainnya / Non-kabel'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;materialCapacity.appendChild(o)});
+  const movementType=document.createElement('select');[['MASUK','Material masuk'],['TERPAKAI','Material terpakai']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;movementType.appendChild(o)});
+  const materialMeters=document.createElement('input');materialMeters.type='number';materialMeters.min='0.01';materialMeters.step='0.01';materialMeters.placeholder='Jumlah meter';
+  const materialNote=document.createElement('input');materialNote.type='text';materialNote.placeholder='No. delivery / lokasi / keterangan';
+  stockForm.append(field('Tanggal',materialDate),field('Nama material',materialName),field('Kapasitas',materialCapacity),field('Jenis mutasi',movementType),field('Jumlah (meter)',materialMeters),field('Keterangan',materialNote));
+  const saveMaterial=document.createElement('button');saveMaterial.type='button';saveMaterial.className='mt-3 rounded-lg bg-sky-800 px-3 py-2 text-xs font-bold text-white';saveMaterial.textContent='Simpan Mutasi Material';
+  const stockMessage=document.createElement('p');stockMessage.className='mt-2 text-xs text-slate-500';
+  const stockSummary=document.createElement('div');stockSummary.className='mt-3 grid grid-cols-3 gap-2';
+  const stockList=document.createElement('div');stockList.className='mt-3 space-y-2';
+  const renderStock=()=>{
+   const totals={};
+   (materialMovements||[]).forEach(m=>{const k=m.kapasitas_core||'Lainnya';if(!totals[k])totals[k]={in:0,used:0};if(m.jenis_mutasi==='MASUK')totals[k].in+=Number(m.jumlah_meter||0);else if(m.jenis_mutasi==='TERPAKAI')totals[k].used+=Number(m.jumlah_meter||0);});
+   stockSummary.replaceChildren();const totalIn=Object.values(totals).reduce((s,x)=>s+x.in,0),totalUsed=Object.values(totals).reduce((s,x)=>s+x.used,0);
+   [['Masuk',totalIn],['Terpakai',totalUsed],['Sisa',totalIn-totalUsed]].forEach(([label,value])=>{const c=document.createElement('div');c.className='rounded-lg bg-slate-50 p-2';const l=document.createElement('div');l.className='text-[10px] font-bold text-slate-500';l.textContent=label;const v=document.createElement('b');v.className='text-sm';v.textContent=Number(value).toLocaleString('id-ID',{maximumFractionDigits:2})+' m';c.append(l,v);stockSummary.appendChild(c);});
+   stockList.replaceChildren();
+   Object.entries(totals).sort((a,b)=>a[0].localeCompare(b[0],'id')).forEach(([k,v])=>{const row=document.createElement('div');row.className='flex justify-between gap-2 border-t border-slate-100 pt-2 text-xs';const l=document.createElement('b');l.textContent=k;const val=document.createElement('span');val.textContent='Masuk '+v.in.toLocaleString('id-ID')+' m • Terpakai '+v.used.toLocaleString('id-ID')+' m • Sisa '+(v.in-v.used).toLocaleString('id-ID')+' m';row.append(l,val);stockList.appendChild(row);});
+   if(!(materialMovements||[]).length){const empty=document.createElement('p');empty.className='text-xs text-slate-500';empty.textContent='Belum ada mutasi material yang dicatat.';stockList.appendChild(empty);}
+   (materialMovements||[]).forEach(m=>{const row=document.createElement('div');row.className='border-t border-slate-100 pt-2 text-xs';const top=document.createElement('div');top.className='flex justify-between gap-2';const label=document.createElement('b');label.textContent=m.tanggal+' • '+m.nama_material+' • '+(m.kapasitas_core||'Tanpa kapasitas');const amount=document.createElement('b');amount.textContent=(m.jenis_mutasi==='MASUK'?'+':'−')+Number(m.jumlah_meter).toLocaleString('id-ID')+' m';top.append(label,amount);const note=document.createElement('p');note.className='mt-1 text-slate-500';note.textContent=(m.jenis_mutasi==='MASUK'?'Material masuk':'Material terpakai')+(m.keterangan?' • '+m.keterangan:'');row.append(top,note);stockList.appendChild(row);});
+  };
+  renderStock();
+  saveMaterial.onclick=async()=>{
+   const meters=Number(materialMeters.value);if(!materialName.value.trim()){stockMessage.textContent='Isi nama material terlebih dahulu.';return;}if(!Number.isFinite(meters)||meters<=0){stockMessage.textContent='Jumlah meter harus lebih dari nol.';return;}
+   saveMaterial.disabled=true;saveMaterial.textContent='Menyimpan...';
+   try{const email=session.session.user.email;const {data,error}=await sb.from('trx_pm_ugc_material_movements').insert({report_id:id,tanggal:materialDate.value,nama_material:materialName.value.trim(),kapasitas_core:materialCapacity.value,jenis_mutasi:movementType.value,jumlah_meter:meters,keterangan:materialNote.value.trim()||null,recorded_by_email:email}).select('*').single();if(error)throw error;materialMovements.unshift(data);materialName.value='';materialMeters.value='';materialNote.value='';renderStock();stockMessage.textContent='Mutasi material tersimpan.';}catch(e){stockMessage.textContent='Gagal menyimpan: '+e.message;}finally{saveMaterial.disabled=false;saveMaterial.textContent='Simpan Mutasi Material';}
+  };
+  stockBox.append(stockTitle,stockHint,stockForm,saveMaterial,stockMessage,stockSummary,stockList);
+  cableBox.append(cableGrid,caution,capacityBox,stockBox);el('content').appendChild(cableBox);
  const stage2=document.createElement('div');stage2.id='stage-process';stage2.className='scroll-mt-4';const h2=document.createElement('h2');h2.className='text-base font-extrabold text-sky-950';h2.textContent='TAHAP 2 • PROSES PEKERJAAN';stage2.appendChild(h2);el('content').appendChild(stage2);
  const base=section('Objek pada laporan utama');if(r.catatan_umum){const p=document.createElement('p');p.className='text-sm text-slate-600';p.textContent=r.catatan_umum;base.appendChild(p)}
  const rows=document.createElement('div');rows.className='space-y-2';objects.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-sm';x.innerHTML='<b>'+(i+1)+'. '+safe(o.jenis_objek)+' • '+safe(o.kode_objek)+'</b><div class="text-slate-500">'+safe(o.lokasi)+'</div><div class="text-xs text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+' • '+safe(o.status)+'</div>';rows.appendChild(x)});base.appendChild(rows);
