@@ -185,8 +185,15 @@ async function load(force=false){
  if(ugcMapLoading)return;
  if(ugcMapLoaded&&!force)return;
  ugcMapLoading=true;
- $('loadStatus').textContent='Memuat data relokasi…';
+ $('loadStatus').textContent='Memeriksa sesi login SIPOP…';
  try{
+  const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData?.session){
+   $('loadStatus').innerHTML='Sesi login belum tersedia pada alamat preview ini. <a href="index.html" style="display:block;margin-top:8px;padding:9px 12px;background:#087f89;color:#fff;border-radius:9px;text-align:center;font-weight:800;text-decoration:none">Login SIPOP di domain preview ↗</a><small style="display:block;margin-top:6px">Setelah login berhasil, kembali ke tab peta dan tekan Coba muat ulang.</small>';
+   return;
+  }
+  $('loadStatus').textContent='Memuat data relokasi…';
   const [pr,ob,su,ro]=await Promise.all([
    sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(1000),
    sb.from('trx_pm_ugc_objects').select('*').order('created_at',{ascending:true}).limit(5000),
@@ -203,7 +210,8 @@ async function load(force=false){
   $('loadStatus').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik • '+[...projectLayers.values()].reduce((n,x)=>n+x.issues,0)+' indikator kendala';
  }catch(e){
   console.error('Peta Relokasi UGC',e);
-  $('loadStatus').innerHTML='Gagal memuat data: '+esc(e.message||e)+' <button type="button" onclick="load(true)" style="display:block;margin-top:7px;padding:7px 10px;border:0;border-radius:8px;background:#087f89;color:#fff;font-weight:800">Coba muat ulang</button>';
+  const msg=String(e.message||e);
+  $('loadStatus').innerHTML='Gagal memuat data: '+esc(msg)+(msg.toLowerCase().includes('permission denied')?'<a href="index.html" style="display:block;margin-top:8px;padding:9px 12px;background:#087f89;color:#fff;border-radius:9px;text-align:center;font-weight:800;text-decoration:none">Login / perbarui sesi SIPOP ↗</a>':'')+' <button type="button" onclick="load(true)" style="display:block;margin-top:7px;padding:7px 10px;border:0;border-radius:8px;background:#087f89;color:#fff;font-weight:800">Coba muat ulang</button>';
  }finally{ugcMapLoading=false}
 }
 function closeMapEdit(){$('editShade').classList.remove('open');$('editMessage').textContent=''}
@@ -233,5 +241,9 @@ function startRelokasiMap(){
 startRelokasiMap();
 window.addEventListener('resize',()=>{if(map)setTimeout(()=>map.invalidateSize({pan:false}),150)});
 window.addEventListener('pageshow',()=>{if(map)setTimeout(()=>map.invalidateSize({pan:false}),150)});
+
+sb.auth.onAuthStateChange((event,session)=>{if(session&&(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'))load(true)});
+window.addEventListener('focus',()=>load(true));
+window.addEventListener('pageshow',()=>load(true));
 </script>
 </body></html>
