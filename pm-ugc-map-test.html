@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Peta Relokasi UGC • SIPOP</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box}html,body,#map{height:100%;width:100%;margin:0}body{font-family:Inter,system-ui,-apple-system,sans-serif;overflow:hidden;background:#e8eef2}
+#map{position:fixed;inset:0;z-index:1}.leaflet-control-zoom{border:0!important;box-shadow:0 3px 14px #0f172a22!important}.leaflet-control-zoom a{color:#0f2937!important}
+.topbar{position:fixed;z-index:800;top:max(14px,env(safe-area-inset-top));left:14px;display:flex;gap:8px;align-items:center}
+.menuBtn{border:0;border-radius:28px;background:#087f89;color:white;box-shadow:0 4px 14px #0f172a33;padding:12px 17px;font-size:14px;font-weight:850;cursor:pointer}
+.counter{border-radius:20px;background:#102b36eF;color:#fff;padding:9px 12px;font-size:11px;font-weight:800;box-shadow:0 3px 12px #0f172a22}
+.legend{position:fixed;z-index:700;right:10px;bottom:max(38px,env(safe-area-inset-bottom));width:min(270px,calc(100vw - 24px));background:#fffffff2;border:1px solid #dbe3e8;border-radius:14px;padding:13px 15px;box-shadow:0 5px 22px #0f172a2b;backdrop-filter:blur(8px)}
+.legend h3{font-size:13px;margin:0 0 8px;font-weight:900;color:#1f2937}.legendGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}.legendItem{display:flex;align-items:center;gap:8px;font-size:11px;color:#344054;white-space:nowrap}
+.swatch{width:12px;height:12px;border-radius:50%;flex:0 0 12px}.ring{width:12px;height:12px;border-radius:50%;border:3px solid;flex:0 0 12px}
+.legendNote{font-size:10px;color:#667085;line-height:1.45;margin-top:9px}
+.drawerShade{display:none;position:fixed;inset:0;background:#0f172a66;z-index:900}.drawerShade.open{display:block}
+.drawer{position:absolute;left:0;top:0;bottom:0;width:min(370px,88vw);background:#fff;box-shadow:8px 0 30px #0f172a33;display:flex;flex-direction:column}
+.drawerHead{padding:18px 16px 12px;background:linear-gradient(120deg,#075d70,#087f89);color:#fff}.drawerHead h2{font-size:17px;margin:0;font-weight:900}.drawerHead p{font-size:11px;margin:5px 0 0;color:#d9f5f5}
+.drawerTools{padding:11px 12px;border-bottom:1px solid #e5e7eb}.search{height:40px;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:0 11px;font-size:13px}.drawerActions{display:flex;gap:7px;margin-top:8px}.smallBtn{border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800;color:#334155}
+.projectList{overflow:auto;padding:8px 10px;flex:1}.projectRow{display:flex;gap:9px;align-items:flex-start;padding:10px 7px;border-bottom:1px solid #eef2f6}.projectRow input{margin-top:4px;accent-color:#087f89}.projectText{min-width:0;flex:1}.projectText b{display:block;font-size:12px;color:#1f2937}.projectText span{display:block;font-size:10px;color:#667085;margin-top:3px}.focusBtn{border:0;background:#e6f5f5;color:#08747c;border-radius:8px;padding:7px;font-size:10px;font-weight:850}
+.mapLabel{background:transparent!important;border:0!important}.mapLabel span{display:block;white-space:nowrap;background:#142b36eF;color:white;border:1px solid #ffffffaa;border-radius:6px;padding:5px 7px;font-size:10px;font-weight:900;line-height:1;box-shadow:0 2px 7px #0f172a55}
+.popup{min-width:180px}.popup b{font-size:12px}.popup .sub{font-size:10px;color:#667085;margin:4px 0}.popup a{display:inline-block;margin:7px 7px 0 0;color:#087f89;font-size:11px;font-weight:850;text-decoration:none}
+#loadStatus{position:fixed;z-index:750;left:10px;bottom:max(10px,env(safe-area-inset-bottom));background:#ffffffed;border-radius:8px;padding:6px 9px;font-size:10px;color:#475467;box-shadow:0 2px 8px #0f172a22;max-width:calc(100vw - 300px)}
+@media(max-width:520px){.counter{display:none}.legend{width:245px;padding:11px 12px}.legendGrid{grid-template-columns:1fr 1fr}.legendItem{font-size:10px}.mapLabel span{font-size:9px;padding:4px 6px}#loadStatus{max-width:calc(100vw - 270px);font-size:9px}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="topbar"><button class="menuBtn" id="openList">☰ Daftar relokasi</button><span class="counter" id="counter">Memuat project…</span></div>
+<aside class="legend">
+ <h3>Status relokasi</h3>
+ <div class="legendGrid">
+  <div class="legendItem"><i class="swatch" style="background:#9ca3af"></i>Belum Mulai</div>
+  <div class="legendItem"><i class="swatch" style="background:#dc2626"></i>Cek Tarikan</div>
+  <div class="legendItem"><i class="swatch" style="background:#ea580c"></i>Kirim Kabel</div>
+  <div class="legendItem"><i class="swatch" style="background:#f2b51b"></i>Pendataan</div>
+  <div class="legendItem"><i class="swatch" style="background:#168bd2"></i>Setting JB</div>
+  <div class="legendItem"><i class="swatch" style="background:#9333a8"></i>Cutover</div>
+  <div class="legendItem"><i class="swatch" style="background:#26964b"></i>Selesai</div>
+  <div class="legendItem"><i class="ring" style="border-color:#dc2626"></i>Ada kendala</div>
+  <div class="legendItem"><i class="ring" style="border-color:#166534"></i>Kendala selesai</div>
+ </div>
+ <div class="legendNote">Garis mengikuti geometri KMZ / KML tersimpan. Klik jalur atau label project untuk detail dan Google Maps.</div>
+</aside>
+<div id="loadStatus">Menghubungkan database SIPOP…</div>
+<div class="drawerShade" id="drawerShade">
+ <section class="drawer">
+  <header class="drawerHead"><h2>Daftar Relokasi UGC</h2><p>Pilih project untuk menampilkan atau fokus ke jalurnya.</p></header>
+  <div class="drawerTools"><input id="search" class="search" type="search" placeholder="Cari ID UGC / nama project / area…"><div class="drawerActions"><button class="smallBtn" id="showAll">Tampilkan semua</button><button class="smallBtn" id="hideAll">Sembunyikan semua</button><button class="smallBtn" id="closeList">Tutup</button></div></div>
+  <div class="projectList" id="projectList"><div style="padding:15px;font-size:12px;color:#667085">Memuat data project…</div></div>
+ </section>
+</div>
+<script>
+const SB_URL='https://engyuzaleykweuymexso.supabase.co',SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let map,baseLayers,projectLayers=new Map(),projects=[];
+const COLORS={start:'#9ca3af',pull:'#dc2626',cable:'#ea580c',survey:'#f2b51b',jb:'#168bd2',cut:'#9333a8',done:'#26964b'};
+function code(p){return p.kode_project||((String(p.nama_project||'').match(/UGC[- ]?\d+/i)||[])[0])||('UGC-'+String(p.id||'').slice(0,5).toUpperCase())}
+function status(p){
+ const s=[p.status_project,p.tahap_aktif,p.status_penyelesaian,p.status_cutover,p.status_proses,p.status_perencanaan].filter(Boolean).join(' ').toLowerCase();
+ if(/closed|selesai|complete|completed/.test(s))return {name:'Selesai',color:COLORS.done};
+ if(/cut.?over|cutover/.test(s))return {name:'Cutover',color:COLORS.cut};
+ if(/setting.?jb|setting jb/.test(s))return {name:'Setting JB',color:COLORS.jb};
+ if(/kirim kabel|penarikan kabel|tarik kabel/.test(s))return {name:'Kirim Kabel',color:COLORS.cable};
+ if(/cek tarikan|cek tarik/.test(s))return {name:'Cek Tarikan',color:COLORS.pull};
+ if(/pendataan|survey|survei/.test(s))return {name:'Pendataan',color:COLORS.survey};
+ if(/belum mulai|perencanaan|plan/.test(s))return {name:'Belum Mulai',color:COLORS.start};
+ return {name:String(p.status_project||'Belum Mulai'),color:COLORS.start};
+}
+function validCoord(a,b){if(a==null||b==null||String(a).trim()===''||String(b).trim()==='')return null;let x=Number(a),y=Number(b);if(!Number.isFinite(x)||!Number.isFinite(y))return null;if(Math.abs(x)>90&&Math.abs(y)<=90){const t=x;x=y;y=t}return Math.abs(x)<=90&&Math.abs(y)<=180?[x,y]:null}
+function routeCoords(v){if(typeof v==='string'){try{v=JSON.parse(v)}catch(_){return []}}if(!Array.isArray(v))return [];return v.map(c=>Array.isArray(c)?validCoord(c[0],c[1]):validCoord(c.lat??c.latitude,c.lng??c.longitude)).filter(Boolean)}
+function initMap(){
+ map=L.map('map',{zoomControl:true,scrollWheelZoom:true});
+ const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'});
+ const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'});
+ street.addTo(map);baseLayers={'Peta jalan':street,'Satelit':imagery};L.control.layers(baseLayers,null,{position:'topright',collapsed:true}).addTo(map);
+ map.setView([-6.2,106.85],11);
+}
+function popup(p,label,latlng){
+ const st=status(p),loc=latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML';
+ const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
+ return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><div>'+esc(label||'Jalur relokasi')+'</div><div class="sub">'+esc(loc)+'</div><a href="pm-ugc-detail.html?id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'<a href="pm-ugc-completion-evidence.html?id='+encodeURIComponent(p.id)+'">Foto ↗</a></div>';
+}
+function projectVisible(p){return projectLayers.get(p.id)?.group?.options?.pane!=='hidden' && projectLayers.get(p.id)?.visible!==false}
+function buildProjectLayer(p){
+ const st=status(p),group=L.featureGroup(),bounds=[];let lines=0,points=0;
+ (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:5,opacity:.9,lineCap:'round',lineJoin:'round'}).addTo(group).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]));bounds.push(...pts);lines++});
+ const seen=new Set();
+ [...(p.survey||[]),...(p.objects||[])].forEach(o=>{const c=validCoord(o.latitude,o.longitude);if(!c)return;const key=c.map(n=>n.toFixed(6)).join(',');if(seen.has(key))return;seen.add(key);const marker=L.circleMarker(c,{radius:5,color:'#fff',weight:2,fillColor:st.color,fillOpacity:1}).addTo(group).bindPopup(popup(p,o.kode_item||o.kode_objek||o.lokasi||o.jenis_item||o.jenis_objek||'Titik UGC',c));bounds.push(c);points++});
+ if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const label=L.marker(center,{interactive:true,icon:L.divIcon({className:'mapLabel',html:'<span>'+esc(code(p))+'</span>',iconSize:[70,24],iconAnchor:[35,12]})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center));}
+ return {group,bounds,lines,points,visible:true};
+}
+function renderList(){
+ const q=$('search').value.trim().toLowerCase();const rows=projects.filter(p=>(code(p)+' '+(p.nama_project||'')+' '+(p.area||'')).toLowerCase().includes(q));
+ $('projectList').innerHTML=rows.length?rows.map(p=>{const st=status(p),state=projectVisible(p);return '<div class="projectRow"><input type="checkbox" data-toggle="'+esc(p.id)+'" '+(state?'checked':'')+'><div class="projectText"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project UGC')+'</b><span>'+esc(p.area||'Area belum dicatat')+' · '+esc(st.name)+'</span></div><button class="focusBtn" data-focus="'+esc(p.id)+'">Fokus</button></div>'}).join(''):'<div style="padding:15px;font-size:12px;color:#667085">Project tidak ditemukan.</div>';
+ $('projectList').querySelectorAll('[data-toggle]').forEach(x=>x.onchange=()=>{const item=projectLayers.get(x.dataset.toggle);if(!item)return;item.visible=x.checked;if(x.checked)item.group.addTo(map);else map.removeLayer(item.group)});
+ $('projectList').querySelectorAll('[data-focus]').forEach(x=>x.onclick=()=>{const item=projectLayers.get(x.dataset.focus);if(!item)return;if(!item.visible){item.visible=true;item.group.addTo(map);renderList()}if(item.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:16});$('drawerShade').classList.remove('open')});
+ $('counter').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur KMZ';
+}
+async function load(){
+ $('loadStatus').textContent='Memuat data relokasi…';
+ try{
+  const [pr,ob,su,ro]=await Promise.all([
+   sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(1000),
+   sb.from('trx_pm_ugc_objects').select('*').order('created_at',{ascending:true}).limit(5000),
+   sb.from('trx_pm_ugc_survey_items').select('*').order('urutan',{ascending:true}).limit(10000),
+   sb.from('trx_pm_ugc_survey_routes').select('*').order('urutan',{ascending:true}).limit(3000)
+  ]);
+  for(const x of [pr,ob,su,ro])if(x.error)throw x.error;
+  projects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id)}));
+  projectLayers.clear();projects.forEach(p=>{const item=buildProjectLayer(p);projectLayers.set(p.id,item);item.group.addTo(map)});
+  const allBounds=[...projectLayers.values()].flatMap(x=>x.bounds);if(allBounds.length)map.fitBounds(allBounds,{padding:[25,25],maxZoom:13});
+  renderList();$('loadStatus').textContent=projects.length+' project dimuat • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur';
+ }catch(e){console.error('Peta Relokasi UGC',e);$('loadStatus').textContent='Gagal memuat data: '+(e.message||e)+' • Pastikan login SIPOP dan izin SELECT aktif.'}
+}
+$('openList').onclick=()=>$('drawerShade').classList.add('open');$('closeList').onclick=()=>$('drawerShade').classList.remove('open');
+$('drawerShade').addEventListener('click',e=>{if(e.target===$('drawerShade'))$('drawerShade').classList.remove('open')});
+$('search').addEventListener('input',renderList);
+$('showAll').onclick=()=>{projectLayers.forEach(x=>{x.visible=true;x.group.addTo(map)});renderList()};
+$('hideAll').onclick=()=>{projectLayers.forEach(x=>{x.visible=false;map.removeLayer(x.group)});renderList()};
+initMap();load();
+</script>
+</body></html>
