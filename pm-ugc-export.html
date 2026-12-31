@@ -122,7 +122,7 @@ const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishabl
 let sb=null;
 function ensureSupabase(){
  if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat. Periksa koneksi internet/CDN, lalu tekan Coba Muat Ulang.');
- if(!sb)sb=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:(input,init={})=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);const external=init.signal;if(external){if(external.aborted)controller.abort();else external.addEventListener('abort',()=>controller.abort(),{once:true});}return fetch(input,{...init,signal:controller.signal}).finally(()=>clearTimeout(timer));}}});
+ if(!sb)sb=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  return sb;
 }
 const id=new URLSearchParams(location.search).get('id');
@@ -359,14 +359,6 @@ async function createProjectReport(r,selectedDate='ALL'){
   const rawText=String(u.raw_whatsapp||'Teks WhatsApp asli tidak tersedia pada event ini.');
   const rawPage=pdfPage('LAPORAN WHATSAPP ASLI');pdfHeading(rawPage.body,'Seluruh Isi Laporan WhatsApp','Teks asli dipadatkan dalam 4 kolom pada satu halaman.');const raw=document.createElement('pre');raw.className='ugc-wa-columns';raw.textContent=rawText;rawPage.body.appendChild(raw);host.appendChild(rawPage.page);
   const points=normalizeUpdateObjects(u);if(points.length){pdfRoutePanel(host,'FLOW TITIK EVENT',points);}
-  // Peta event terpisah agar koordinat titik dan jalur tersimpan ikut masuk preview PDF.
-  const eventMapPage=pdfPage('PETA LOKASI EVENT');
-  pdfHeading(eventMapPage.body,'Peta Lokasi & Jalur • '+dateFmt(u.tanggal_update),'Titik pekerjaan tanggal terpilih dan geometri jalur project yang tersimpan.');
-  const eventMapContainer=document.createElement('div');eventMapContainer.className='map';eventMapContainer.style.cssText='height:500px;min-height:500px;width:100%;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#e8eef3';
-  eventMapPage.body.appendChild(eventMapContainer);host.appendChild(eventMapPage.page);
-  renderEventMap(eventMapContainer,points,d.surveyRoutes||[]);
-  if(eventMapContainer._leaflet_map){eventMapContainer._leaflet_map.invalidateSize(true);setTimeout(()=>{try{eventMapContainer._leaflet_map.invalidateSize(true);eventMapContainer._leaflet_map.fitBounds(eventMapContainer._ugc_map_bounds,{padding:[35,35],maxZoom:17});}catch(e){}},350);}
-
   let dailyPhotos=[];let photoLoadWarning='';try{const photoQuery=sb.from('trx_pm_ugc_daily_update_photos').select('id,daily_update_id,storage_path,caption,mime_type,created_at').eq('report_id',id).eq('daily_update_id',u.id).order('created_at',{ascending:true}).limit(200);const photoResult=await Promise.race([photoQuery,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu muat dokumentasi melewati 12 detik')),12000))]);if(photoResult.error)throw photoResult.error;dailyPhotos=photoResult.data||[];}catch(photoError){console.warn('Foto event belum termuat:',photoError);photoLoadWarning='Dokumentasi foto belum dapat dimuat: '+(photoError.message||photoError);}
   const photoPerPage=6;
   if(!dailyPhotos.length){const photoPage=pdfPage('DOKUMENTASI EVENT');pdfHeading(photoPage.body,'Dokumentasi Foto Event','0 foto');const note=document.createElement('p');note.className='ugc-slide-note';note.textContent=photoLoadWarning||'Belum ada foto yang terhubung ke event ini.';photoPage.body.appendChild(note);host.appendChild(photoPage.page);}
@@ -716,17 +708,11 @@ async function downloadProjectPdf(){
  finally{hidePdfLoading();button.disabled=false;button.textContent='Unduh PDF';}
 }
 async function load(){
- el('status').textContent='Tahap 1/4 • Memeriksa ID project...';
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
- el('status').textContent='Tahap 2/4 • Menghubungkan ke Supabase...';
  ensureSupabase();
- el('status').textContent='Tahap 3/4 • Memeriksa sesi login...';
- const sessionResult=await Promise.race([sb.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membaca sesi login habis. Muat ulang halaman dan login SIPOP kembali.')),10000))]);
- const {data:session,error:sessionError}=sessionResult;
+ const {data:session,error:sessionError}=await sb.auth.getSession();
  if(sessionError)throw new Error('Gagal membaca sesi SIPOP: '+sessionError.message);if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
- el('status').textContent='Tahap 4/4 • Mengambil data project...';
- const reportResult=await Promise.race([sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membaca data project habis. Periksa koneksi atau sesi login SIPOP.')),12000))]);
- const {data:r,error}=reportResult;if(error)throw new Error('Gagal membaca project: '+error.message);
+ const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw new Error('Gagal membaca project: '+error.message);
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent='Project ditemukan. Memuat objek dan riwayat pekerjaan...';
  const [objectsResult,updatesResult]=await Promise.all([
@@ -842,29 +828,6 @@ async function load(){
  if(al.childElementCount)stage4.appendChild(al);else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Inventaris as-built belum diinput.';stage4.appendChild(p)}
  const coreNote=document.createElement('p');coreNote.className='text-xs text-slate-500 mt-2';coreNote.textContent='Foto Data Core ditampilkan pada setiap objek JB/MH/FAT/FDT di Tahap 3.';stage4.appendChild(coreNote);
  const editCompletion=document.createElement('a');editCompletion.href='pm-ugc-completion.html?id='+encodeURIComponent(id);editCompletion.className='inline-block rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white mt-2';editCompletion.textContent='Input / Edit As-Built & Mapping Core';stage4.appendChild(editCompletion);el('content').appendChild(stage4);
- const [materialResult,verifyResult]=await Promise.all([
-  sb.from('trx_pm_ugc_material_movements').select('nama_material,kapasitas_core,jenis_mutasi,jumlah_meter').eq('report_id',id),
-  sb.from('trx_pm_ugc_nok_verifications').select('finding_key,status,evidence_note,verified_by_email,verified_at').eq('report_id',id).eq('status','VERIFIED')
- ]);
- const materialRows=materialResult.error?[]:(materialResult.data||[]);
- const verifiedRows=verifyResult.error?[]:(verifyResult.data||[]);
- const materialTotals=new Map();
- materialRows.forEach(m=>{const key=[m.nama_material,m.kapasitas_core||'-'].join('|');if(!materialTotals.has(key))materialTotals.set(key,{name:m.nama_material,capacity:m.kapasitas_core||'-',in:0,used:0});const x=materialTotals.get(key);if(m.jenis_mutasi==='MASUK')x.in+=Number(m.jumlah_meter||0);if(m.jenis_mutasi==='TERPAKAI')x.used+=Number(m.jumlah_meter||0);});
- const closeout=section('REKAP AKHIR PROJECT • PENYELESAIAN');
- const intro=document.createElement('p');intro.className='text-xs text-slate-500';intro.textContent='Rekap otomatis dari data project yang tersimpan di SIPOP.';closeout.appendChild(intro);
- const metrics=document.createElement('div');metrics.className='grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3';
- const totalPulled=updates.reduce((best,u)=>{const sum=updateSummary(normalizeUpdatePayload(u.ringkasan));const n=Number(sum.realized_cable_m);return Number.isFinite(n)?Math.max(best,n):best;},0);
- const stats=[['Objek',objects.length+' titik'],['Update harian',updates.length+' laporan'],['Kabel tertarik',totalPulled.toLocaleString('id-ID')+' m'],['Temuan NOK terverifikasi',verifiedRows.length+' temuan'],['As-built',asbuiltItems.length+' item'],['Mapping core',coreMappings.length+' item']];
- stats.forEach(([k,v])=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-200 bg-slate-50 p-3';const a=document.createElement('div');a.className='text-[10px] font-bold text-slate-500';a.textContent=k;const b=document.createElement('div');b.className='text-sm font-extrabold mt-1';b.textContent=v;d.append(a,b);metrics.appendChild(d);});closeout.appendChild(metrics);
- const mh=document.createElement('h3');mh.className='font-extrabold text-sm mt-4';mh.textContent='Rekap Material';closeout.appendChild(mh);
- const totalIn=[...materialTotals.values()].reduce((a,x)=>a+x.in,0),totalUsed=[...materialTotals.values()].reduce((a,x)=>a+x.used,0);
- const mt=document.createElement('p');mt.className='text-xs text-slate-600';mt.textContent='Material masuk: '+totalIn.toLocaleString('id-ID')+' m • Terpakai: '+totalUsed.toLocaleString('id-ID')+' m • Sisa tercatat: '+(totalIn-totalUsed).toLocaleString('id-ID')+' m';closeout.appendChild(mt);
- if(materialTotals.size){materialTotals.forEach(x=>{const row=document.createElement('p');row.className='text-xs border-b border-slate-100 py-2';row.textContent=x.name+' • '+x.capacity+' | Masuk '+x.in.toLocaleString('id-ID')+' m | Terpakai '+x.used.toLocaleString('id-ID')+' m | Sisa '+(x.in-x.used).toLocaleString('id-ID')+' m';closeout.appendChild(row);});}
- const stages=document.createElement('p');stages.className='text-xs text-slate-600 mt-3';stages.textContent='Status tahap: '+stageNames.map((n,i)=>n+': '+(r[stageFields[i]]||'Belum dimulai')).join(' • ');closeout.appendChild(stages);
- const nok=document.createElement('h3');nok.className='font-extrabold text-sm mt-4';nok.textContent='Daftar Verifikasi NOK';closeout.appendChild(nok);
- if(verifiedRows.length){verifiedRows.forEach(v=>{const row=document.createElement('div');row.className='border-b border-slate-100 py-2 text-xs';row.textContent=v.finding_key+' • '+(v.evidence_note||'Perbaikan diverifikasi')+' • '+(v.verified_by_email||'Admin')+' • '+(v.verified_at?new Date(v.verified_at).toLocaleString('id-ID'):'');closeout.appendChild(row);});}
- else{const empty=document.createElement('p');empty.className='text-xs text-slate-500';empty.textContent='Belum ada temuan NOK yang diverifikasi.';closeout.appendChild(empty);}
- el('content').appendChild(closeout);
  el('status').textContent='Data pekerjaan berhasil dimuat.';
  window.ugcCurrentReport=r;
 }
@@ -895,8 +858,6 @@ async function runDetailLoad(){
   }
  }
 }
-window.addEventListener('error',event=>{const status=document.getElementById('status');if(status)status.textContent='Kesalahan JavaScript: '+(event.message||'skrip gagal dijalankan');console.error('UGC PDF page error',event.error||event.message);});
-window.addEventListener('unhandledrejection',event=>{const status=document.getElementById('status');if(status)status.textContent='Proses gagal: '+(event.reason?.message||String(event.reason||'unknown'));console.error('UGC PDF unhandled rejection',event.reason);});
 const eventPreviewButton=el('showSelectedEventButton');if(eventPreviewButton)eventPreviewButton.onclick=()=>createProjectReport(window.ugcCurrentReport,el('ugcExportEvent')?.value||'ALL');
 renderStageChooser(null);
  runDetailLoad();
