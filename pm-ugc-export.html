@@ -716,12 +716,16 @@ async function downloadProjectPdf(){
  finally{hidePdfLoading();button.disabled=false;button.textContent='Unduh PDF';}
 }
 async function load(){
+ el('status').textContent='Tahap 1/4 • Memeriksa ID project...';
  if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
+ el('status').textContent='Tahap 2/4 • Menghubungkan ke Supabase...';
  ensureSupabase();
- const sessionResult=await Promise.race([sb.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membaca sesi login habis. Muat ulang halaman dan login SIPOP kembali.')),20000))]);
+ el('status').textContent='Tahap 3/4 • Memeriksa sesi login...';
+ const sessionResult=await Promise.race([sb.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membaca sesi login habis. Muat ulang halaman dan login SIPOP kembali.')),10000))]);
  const {data:session,error:sessionError}=sessionResult;
  if(sessionError)throw new Error('Gagal membaca sesi SIPOP: '+sessionError.message);if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
- const reportResult=await Promise.race([sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membaca data project habis. Periksa koneksi atau sesi login SIPOP.')),22000))]);
+ el('status').textContent='Tahap 4/4 • Mengambil data project...';
+ const reportResult=await Promise.race([sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membaca data project habis. Periksa koneksi atau sesi login SIPOP.')),12000))]);
  const {data:r,error}=reportResult;if(error)throw new Error('Gagal membaca project: '+error.message);
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent='Project ditemukan. Memuat objek dan riwayat pekerjaan...';
@@ -891,6 +895,8 @@ async function runDetailLoad(){
   }
  }
 }
+window.addEventListener('error',event=>{const status=document.getElementById('status');if(status)status.textContent='Kesalahan JavaScript: '+(event.message||'skrip gagal dijalankan');console.error('UGC PDF page error',event.error||event.message);});
+window.addEventListener('unhandledrejection',event=>{const status=document.getElementById('status');if(status)status.textContent='Proses gagal: '+(event.reason?.message||String(event.reason||'unknown'));console.error('UGC PDF unhandled rejection',event.reason);});
 const eventPreviewButton=el('showSelectedEventButton');if(eventPreviewButton)eventPreviewButton.onclick=()=>createProjectReport(window.ugcCurrentReport,el('ugcExportEvent')?.value||'ALL');
 renderStageChooser(null);
  runDetailLoad();
