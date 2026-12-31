@@ -3854,7 +3854,7 @@ async function loadUgcDashboard(){
     });
    });
    const article=document.createElement('article');article.className='rounded-xl border border-slate-200';article.style.cssText='padding:8px 10px;margin-bottom:8px;border-radius:12px;';
-   article.dataset.reportSearch=[r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
+   article.dataset.reportSearch=[r.nama_project,r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
    article.dataset.projectStatus=String(r.status_project||'').trim().toLowerCase()==='closed'?'closed':String(r.status_project||'').trim().toLowerCase().includes('perencanaan')?'planning':'progress';
    const updateDates=regularUpdates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
    const cutoverDates=cutoverUpdates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
