@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Peta UGC Jakutim • SIPOP</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fa;color:#172b3a;font-family:Inter,system-ui,-apple-system,sans-serif}.wrap{max-width:1500px;margin:auto;padding:14px}.hero{background:linear-gradient(120deg,#075d70,#087f88);color:#fff;border-radius:0 0 22px 22px;padding:20px 22px;margin:-14px -14px 14px}.hero h1{font-size:clamp(22px,3vw,30px);font-weight:850;margin:0}.hero p{font-size:12px;line-height:1.55;color:#d8f4f4;margin:7px 0 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:10px 14px;border-radius:11px;border:1px solid #cbd5e1;background:white;color:#075b68;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}.btn.primary{background:#087b86;color:#fff;border-color:#087b86}.btn.gold{background:#fff1b8;color:#694b00;border-color:#f2d36b}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.kpi{background:#fff;border:1px solid #e1e8ef;border-radius:14px;padding:13px}.kpi b{display:block;font-size:27px;line-height:1.1}.kpi span{font-size:11px;color:#64748b}.toolbar{display:grid;grid-template-columns:minmax(200px,1fr) auto;gap:10px;align-items:center;margin:12px 0}.search{width:100%;height:44px;border:1px solid #cbd5e1;border-radius:11px;padding:0 13px;font-size:13px;background:#fff}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{border:1px solid #cbd5e1;border-radius:99px;padding:8px 11px;background:#fff;color:#334155;font-size:11px;font-weight:750;cursor:pointer}.filter.active{background:#142b36;color:#fff;border-color:#142b36}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.85fr);gap:12px;align-items:start}.panel{background:#fff;border:1px solid #e1e8ef;border-radius:16px;padding:12px;min-width:0}.panel h2{font-size:14px;font-weight:850;margin:0 0 9px}.map{height:min(70vh,690px);min-height:440px;border-radius:12px;overflow:hidden;background:#e8eff2}.legend{display:flex;flex-wrap:wrap;gap:10px;margin:10px 2px 0;font-size:10px;color:#52616d}.ugc-point-icon{background:transparent!important;border:0!important}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.list{display:grid;gap:8px;max-height:calc(70vh + 45px);overflow:auto}.project{border:1px solid #e2e8f0;border-left:4px solid #94a3b8;border-radius:12px;padding:11px;background:#fff}.project h3{font-size:13px;font-weight:850;line-height:1.35;margin:0}.meta{font-size:10px;color:#64748b;margin-top:5px;line-height:1.5}.pill{font-size:10px;font-weight:800;display:inline-block;border-radius:99px;padding:4px 8px;margin-top:7px;background:#eef2f6;color:#334155}.project-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.project-actions .btn{min-height:34px;padding:7px 9px;font-size:10px}.empty{padding:22px 12px;text-align:center;color:#64748b;font-size:12px}.foot{font-size:10px;color:#7b8794;text-align:center;padding:14px}.unlocated{margin-top:10px;border:1px dashed #cbd5e1;border-radius:11px;padding:10px;background:#f8fafc}.unlocated h3{font-size:11px;font-weight:850;color:#475569;margin:0 0 6px}.unlocated-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #e2e8f0;font-size:11px}.unlocated-item a{font-weight:800;color:#087b86;text-decoration:none;white-space:nowrap}.leaflet-popup-content{min-width:190px}.map-link{color:#087b86;font-weight:800;text-decoration:none}.loading{padding:22px;color:#64748b;font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.map{height:58vh;min-height:340px}.list{max-height:none}.toolbar{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:18px}.wrap{padding:10px}.hero{margin:-10px -10px 10px}}
+@media(max-width:390px){.kpi{padding:10px}.kpi b{font-size:23px}.filter{padding:7px 9px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+ <div style="font-size:10px;font-weight:850;letter-spacing:.14em;color:#bdebed;margin-bottom:7px">SIPOP • OPERASIONAL JAKARTA TIMUR</div>
+ <h1>📍 Peta UGC Jakutim</h1>
+ <p>Peta jalur relokasi, titik JB / MH / FAT / FDT, progres pekerjaan, dokumentasi, kendala, dan laporan PDF project.</p>
+</header>
+<div class="actions">
+ <a class="btn" href="index.html?view=pmugc">← Dashboard Relokasi UGC</a>
+ <a class="btn primary" href="pm-ugc.html?v=13">＋ Buat Project</a>
+ <button class="btn" id="refresh">↻ Muat Ulang</button>
+</div>
+<section class="kpis">
+ <div class="kpi"><b id="total">—</b><span>Total Project</span></div>
+ <div class="kpi"><b id="active">—</b><span>Berjalan</span></div>
+ <div class="kpi"><b id="closed">—</b><span>Selesai / Closed</span></div>
+ <div class="kpi"><b id="mapped">—</b><span>Project Berkoordinat</span></div>
+</section>
+<div class="toolbar">
+ <input id="search" class="search" type="search" placeholder="Cari nama project, ID UGC, lokasi, JB, MH, FAT, FDT, mitra...">
+ <div class="filters">
+  <button class="filter active" data-filter="all">Semua Status</button>
+  <button class="filter" data-filter="open">Berjalan</button>
+  <button class="filter" data-filter="closed">Selesai</button>
+  <button class="filter" data-filter="mapped">Ada Jalur KMZ</button>
+  <button class="filter" data-filter="issue">Kendala / Pending</button>
+ </div>
+</div>
+<div class="layout">
+ <section class="panel">
+  <h2>Peta Jalur dan Titik Relokasi UGC</h2>
+  <div id="map" class="map"><div class="loading">Menyiapkan peta…</div></div>
+  <div class="legend">
+   <span><i class="dot" style="background:#16a34a"></i>Project selesai</span>
+   <span><i class="dot" style="background:#e89b16"></i>Project berjalan</span>
+   <span><i class="dot" style="background:#64748b"></i>Perencanaan</span>
+   <span><b style="color:#2563eb">JB</b> Junction Box</span>
+   <span><b style="color:#7c3aed">MH</b> Manhole</span>
+   <span><b style="color:#ea580c">FAT</b> FAT</span>
+   <span><b style="color:#0891b2">FDT</b> FDT</span>
+   <span>Garis = jalur KMZ/KML tersimpan</span>
+  </div>
+  <p id="mapInfo" class="meta">Memuat koordinat project…</p><div id="unlocatedProjects" class="unlocated" hidden></div>
+ </section>
+ <section class="panel">
+  <h2>Daftar Project <span id="resultCount" style="font-weight:500;color:#84919d"></span></h2>
+  <div id="projects" class="list"><div class="loading">Mengambil data project dari Supabase…</div></div>
+ </section>
+</div>
+<div id="status" class="foot" role="status">Menghubungkan database SIPOP…</div>
+<div class="foot">SIPOP • Peta UGC Jakutim • Data project berasal dari database Relokasi UGC yang sudah berjalan.</div>
+</main>
+<script>
+const SB_URL='https://engyuzaleykweuymexso.supabase.co';
+const SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let allProjects=[],map=null,layerGroup=null,activeFilter='all';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const closed=p=>['closed','selesai','complete','completed'].includes(String(p.status_project||'').trim().toLowerCase())||String(p.status_penyelesaian||'').trim().toLowerCase()==='selesai';
+const statusLabel=p=>closed(p)?'Selesai':String(p.status_project||'').trim()||'Belum Mulai';
+const statusColor=p=>closed(p)?'#16a34a':(/pending|kendala|hold/i.test(statusLabel(p))?'#dc4242':(/perencanaan|survey|belum/i.test(statusLabel(p))?'#64748b':'#e89b16'));
+function pointType(o){const raw=[o.jenis_item,o.jenis_objek,o.type,o.kode_item,o.kode_objek,o.lokasi,o.keterangan].filter(Boolean).join(' ').toUpperCase();if(/\bFDT\b/.test(raw))return 'FDT';if(/\bFAT\b/.test(raw))return 'FAT';if(/\bMH\b|MANHOLE/.test(raw))return 'MH';if(/\bJB\b|JUNCTION/.test(raw))return 'JB';return 'TITIK'}
+const pointStyle={JB:{color:'#2563eb',bg:'#dbeafe'},MH:{color:'#7c3aed',bg:'#ede9fe'},FAT:{color:'#ea580c',bg:'#ffedd5'},FDT:{color:'#0891b2',bg:'#cffafe'},TITIK:{color:'#475569',bg:'#e2e8f0'}};
+function pointIcon(p,type){const s=pointStyle[type]||pointStyle.TITIK;const code=esc(projectCode(p));const name=esc(p.nama_project||'Project UGC');return L.divIcon({className:'ugc-point-icon',html:'<span style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;max-width:190px;min-width:118px;padding:5px 8px;border:2px solid #fff;border-left:5px solid '+s.color+';border-radius:8px;background:#fff;color:#0f2940;font-size:9px;font-weight:800;line-height:1.25;white-space:normal;box-shadow:0 2px 8px #172b3a55"><b style="color:'+s.color+';font-size:10px">'+code+'</b><span style="display:block;max-width:168px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+name+'</span></span>',iconSize:[190,42],iconAnchor:[95,21]})}
+function coords(lat,lng){if(lat==null||lng==null||String(lat).trim()===''||String(lng).trim()==='')return null;let a=Number(lat),b=Number(lng);if(!Number.isFinite(a)||!Number.isFinite(b))return null;if(Math.abs(a)>90&&Math.abs(b)<=90){const t=a;a=b;b=t}return Math.abs(a)<=90&&Math.abs(b)<=180?[a,b]:null}
+function routeCoords(value){if(typeof value==='string'){try{value=JSON.parse(value)}catch(_){return []}}if(!Array.isArray(value))return [];return value.map(c=>Array.isArray(c)?coords(c[0],c[1]):coords(c.lat??c.latitude,c.lng??c.longitude)).filter(Boolean)}
+function kmzFlag(p){return (p.routes||[]).some(r=>routeCoords(r.coordinates).length>=2)}
+function projectText(p){return [p.nama_project,p.area,p.instansi_pemohon,p.nama_pelaksana,p.id,...(p.objects||[]).flatMap(o=>[o.jenis_item,o.jenis_objek,o.kode_item,o.kode_objek,o.lokasi,o.keterangan])].join(' ').toLowerCase()}
+function filtered(){const q=$('search').value.trim().toLowerCase();return allProjects.filter(p=>{if(activeFilter==='open'&&closed(p))return false;if(activeFilter==='closed'&&!closed(p))return false;if(activeFilter==='mapped'&&!kmzFlag(p))return false;if(activeFilter==='issue'&&!(/pending|kendala|hold/i.test(statusLabel(p))||(p.updates||[]).some(u=>JSON.stringify(u.ringkasan||{}).toLowerCase().includes('nok'))))return false;return !q||projectText(p).includes(q)})}
+function initMap(){if(map)return;map=L.map('map',{scrollWheelZoom:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap'}).addTo(map);layerGroup=L.featureGroup().addTo(map);map.setView([-6.22,106.91],11)}
+function popup(p,kind,label,latlng){const loc=latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Koordinat jalur';return '<div style="min-width:190px"><b>'+esc(projectCode(p)+' • '+(p.nama_project||'Project UGC'))+'</b><div style="font-size:11px;color:#64748b;margin:4px 0">'+esc(p.area||'Jakarta Timur')+' • '+esc(statusLabel(p))+'</div><div style="font-size:11px">'+esc(label||kind||'Jalur UGC')+'</div><div style="font-size:10px;color:#64748b;margin-top:3px">'+esc(loc)+'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><a class="map-link" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail Project ↗</a><a class="map-link" href="pm-ugc-export.html?v=20261229-drivearchive&id='+encodeURIComponent(p.id)+'">PDF ↗</a></div></div>'}
+function drawMap(rows){initMap();layerGroup.clearLayers();const bounds=[];let pointCount=0,lineCount=0;const noCoords=[];rows.forEach(p=>{const color=statusColor(p);let projectHasPoint=false;(p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length>=2){projectHasPoint=true;L.polyline(pts,{color,weight:5,opacity:.86,lineCap:'round'}).addTo(layerGroup).bindPopup(popup(p,'Jalur KMZ',r.nama_jalur,pts[0]));bounds.push(...pts);lineCount++}});const pts=[];(p.survey||[]).forEach(o=>{const c=coords(o.latitude,o.longitude);if(c)pts.push({c,raw:o,label:o.kode_item||o.lokasi||o.jenis_item||'Titik Survey',kind:o.jenis_item||'Survey'})});(p.objects||[]).forEach(o=>{const c=coords(o.latitude,o.longitude);if(c)pts.push({c,raw:o,label:o.kode_objek||o.lokasi||o.jenis_objek||'Objek UGC',kind:o.jenis_objek||'Objek'})});const seen=new Set();pts.forEach(o=>{projectHasPoint=true;const k=o.c.map(x=>x.toFixed(6)).join(',');if(seen.has(k))return;seen.add(k);const type=pointType(o.raw||{});const icon=pointIcon(p,type);L.marker(o.c,{icon,title:projectCode(p)+' • '+(p.nama_project||'Project UGC')+' • '+type+' • '+o.label}).addTo(layerGroup).bindPopup(popup(p,type+' • '+o.kind,o.label,o.c));bounds.push(o.c);pointCount++});if(!projectHasPoint)noCoords.push(p)});if(bounds.length){map.fitBounds(bounds,{padding:[24,24],maxZoom:15});if(bounds.length===1)map.setZoom(15)}else map.setView([-6.22,106.91],11);setTimeout(()=>map.invalidateSize(),100);$('mapInfo').textContent=rows.length+' project ditampilkan • '+pointCount+' titik • '+lineCount+' jalur KMZ/KML tergambar • '+noCoords.length+' project belum memiliki koordinat';const box=$('unlocatedProjects');box.hidden=!noCoords.length;if(noCoords.length){box.innerHTML='<h3>PROJECT TETAP DITAMPILKAN • BELUM ADA KOORDINAT PETA ('+noCoords.length+')</h3>'+noCoords.map(p=>'<div class="unlocated-item"><span><b>'+esc(p.nama_project||'Project UGC')+'</b><br><span style="color:#64748b">'+esc(statusLabel(p))+' • '+esc(p.area||'Jakarta Timur')+'</span></span><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Buka Detail ↗</a></div>').join('')}}
+function renderList(){const rows=filtered();$('resultCount').textContent='('+rows.length+')';$('projects').innerHTML=rows.length?rows.map(p=>{const n=(p.survey||[]).length+(p.objects||[]).length,kmz=(p.routes||[]).filter(r=>routeCoords(r.coordinates).length>=2).length;return '<article class="project" style="border-left-color:'+statusColor(p)+'"><h3>'+esc(p.nama_project||'Project UGC')+'</h3><div class="meta">'+esc(p.area||'Jakarta Timur')+' • '+esc(p.instansi_pemohon||'Mitra belum dicatat')+'<br>'+esc(p.nama_pelaksana||'Pelaksana belum dicatat')+' • '+n+' catatan titik</div><span class="pill">'+esc(statusLabel(p))+'</span>'+(kmz?'<span class="pill" style="margin-left:5px;background:#e0f2fe;color:#075985">'+kmz+' jalur KMZ</span>':'')+'<div class="project-actions"><a class="btn primary" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail Project</a><a class="btn gold" href="pm-ugc-export.html?v=20261229-drivearchive&id='+encodeURIComponent(p.id)+'">Laporan PDF</a></div></article>'}).join(''):'<div class="empty">Tidak ada project yang cocok dengan pencarian atau filter ini.</div>';drawMap(rows)}
+async function load(){ $('status').textContent='Mengambil seluruh project, titik survey, jalur KMZ, dan objek dari Supabase…';try{const [pr,ob,su,ro,up]=await Promise.all([sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(1000),sb.from('trx_pm_ugc_objects').select('*').order('created_at',{ascending:true}).limit(5000),sb.from('trx_pm_ugc_survey_items').select('*').order('urutan',{ascending:true}).limit(10000),sb.from('trx_pm_ugc_survey_routes').select('*').order('urutan',{ascending:true}).limit(3000),sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,ringkasan').order('tanggal_update',{ascending:false}).limit(3000)]);for(const x of [pr,ob,su,ro,up])if(x.error)throw x.error;allProjects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id),updates:(up.data||[]).filter(o=>o.report_id===p.id)}));const active=allProjects.filter(p=>!closed(p)).length,done=allProjects.length-active,mapped=allProjects.filter(p=>kmzFlag(p)||(p.survey||[]).some(o=>coords(o.latitude,o.longitude))||(p.objects||[]).some(o=>coords(o.latitude,o.longitude))).length;$('total').textContent=allProjects.length;$('active').textContent=active;$('closed').textContent=done;$('mapped').textContent=mapped;renderList();$('status').textContent='Data diperbarui '+new Date().toLocaleString('id-ID')+' • '+allProjects.length+' project dimuat.'}catch(e){console.error('Peta UGC Jakutim',e);$('status').textContent='Gagal memuat data: '+(e.message||e)+' • Periksa login SIPOP, koneksi, dan izin SELECT Supabase.';$('projects').innerHTML='<div class="empty">Data belum dapat dimuat. Kembali ke dashboard SIPOP dan pastikan sesi login masih aktif.</div>'}}
+$('search').addEventListener('input',renderList);document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{activeFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));renderList()}));$('refresh').onclick=load;load();
+</script>
+</body></html>
