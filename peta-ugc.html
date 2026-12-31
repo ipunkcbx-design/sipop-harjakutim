@@ -82,10 +82,10 @@ function status(p){
 }
 function objectType(o){
  const raw=String([o.jenis_item,o.jenis_objek,o.tipe,o.kode_item,o.kode_objek,o.lokasi].filter(Boolean).join(' ')).toUpperCase();
- if(/\\bJB\\b|JUNCTION/.test(raw))return 'JB';
- if(/\\bMH\\b|MANHOLE/.test(raw))return 'MH';
- if(/\\bFAT\\b/.test(raw))return 'FAT';
- if(/\\bFDT\\b/.test(raw))return 'FDT';
+ if(/\bJB\b|JUNCTION/.test(raw))return 'JB';
+ if(/\bMH\b|MANHOLE/.test(raw))return 'MH';
+ if(/\bFAT\b/.test(raw))return 'FAT';
+ if(/\bFDT\b/.test(raw))return 'FDT';
  return 'TITIK';
 }
 function issueState(o){
