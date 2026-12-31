@@ -2630,6 +2630,7 @@
 #view-pmugc .ugc-search-control input::placeholder{color:#9aa8b8}
 #view-pmugc .ugc-search-hint{position:absolute;left:14px;top:8px;color:#8493a7;font-size:23px}
 #view-pmugc .ugc-search-info{grid-column:2;color:#8a97a8;font-size:10px}
+#view-pmugc .ugc-project-filter{border:1px solid #d7e1ec;border-radius:999px;background:#fff;color:#475569;padding:7px 11px;font-size:11px;font-weight:800;cursor:pointer}#view-pmugc .ugc-project-filter.is-active{background:#0f2e47;border-color:#0f2e47;color:#fff}
 #view-pmugc #ugcDashResults.ugc-project-results{min-width:0}
 #view-pmugc #ugcDashResults>article{padding:17px 18px!important;margin:0 0 13px!important;border:1px solid #e3eaf2!important;border-left:4px solid #1764d2!important;border-radius:16px!important;background:#fff!important;box-shadow:0 5px 18px rgba(15,23,42,.05)!important}
 #view-pmugc #ugcDashResults>article>h3{font-size:16px!important;line-height:1.35!important;color:#142846!important;margin-bottom:8px!important}
@@ -3429,6 +3430,13 @@
               <div class="ugc-search-heading"><span class="ugc-search-icon" aria-hidden="true">⌕</span><div><h2>Cari Objek Jalur UGC</h2><p>Cari berdasarkan nama objek, lokasi, atau ID jalur.</p></div></div>
               <div class="ugc-search-control"><input id="ugcDashSearch" type="search" autocomplete="off" placeholder="Masukkan ID JB, MH, kode objek, atau nama lokasi…"><span class="ugc-search-hint" aria-hidden="true">⌕</span></div>
               <p id="ugcDashSearchInfo" class="ugc-search-info">Cari berdasarkan ID JB, MH, jenis objek, kode objek, atau lokasi.</p>
+              <div id="ugcProjectFilters" class="mt-3 flex flex-wrap gap-2" aria-label="Filter status project">
+               <button type="button" data-ugc-project-filter="all" class="ugc-project-filter is-active">Semua Project</button>
+               <button type="button" data-ugc-project-filter="open" class="ugc-project-filter">Berjalan</button>
+               <button type="button" data-ugc-project-filter="closed" class="ugc-project-filter">Closed</button>
+               <button type="button" data-ugc-project-filter="planning" class="ugc-project-filter">Perencanaan</button>
+               <button type="button" data-ugc-project-filter="progress" class="ugc-project-filter">Proses</button>
+              </div>
             </section>
             <div id="ugcDashResults" class="hidden ugc-project-results" aria-hidden="true"></div>
           </section>
@@ -3845,6 +3853,7 @@ async function loadUgcDashboard(){
    });
    const article=document.createElement('article');article.className='rounded-xl border border-slate-200';article.style.cssText='padding:8px 10px;margin-bottom:8px;border-radius:12px;';
    article.dataset.reportSearch=[r.tanggal_pelaksanaan,r.area,r.nama_pelaksana,r.catatan_umum,r.id].filter(Boolean).join(' ').toLocaleLowerCase('id-ID');
+   article.dataset.projectStatus=String(r.status_project||'').trim().toLowerCase()==='closed'?'closed':String(r.status_project||'').trim().toLowerCase().includes('perencanaan')?'planning':'progress';
    const updateDates=regularUpdates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
    const cutoverDates=cutoverUpdates.map(u=>new Date(u.tanggal_update+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})).join(', ');
    const latestCutover=cutoverUpdates.slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')))[0];
@@ -4008,10 +4017,12 @@ async function loadUgcDashboard(){
    searchInput.dataset.bound='1';
    const applySearch=()=>{
     const q=searchInput.value.trim().toLocaleLowerCase('id-ID');
+    const activeProjectFilter=document.querySelector('[data-ugc-project-filter].is-active')?.dataset.ugcProjectFilter||'all';
     const cards=[...results.querySelectorAll('article[data-report-search]')];
     let visibleCards=0,visibleObjects=0;
     cards.forEach(card=>{
-     const reportMatch=!q||card.dataset.reportSearch.includes(q);
+     const statusMatch=activeProjectFilter==='all'||(activeProjectFilter==='open'&&card.dataset.projectStatus!=='closed')||(activeProjectFilter==='closed'&&card.dataset.projectStatus==='closed')||card.dataset.projectStatus===activeProjectFilter;
+     const reportMatch=statusMatch&&(!q||card.dataset.reportSearch.includes(q));
      const rows=[...card.querySelectorAll('[data-object-search]')];
      let cardObjects=0;
      rows.forEach(row=>{
@@ -4035,6 +4046,13 @@ async function loadUgcDashboard(){
    };
    searchInput.addEventListener('input',applySearch);
   }
+  document.querySelectorAll('[data-ugc-project-filter]').forEach(button=>{
+   if(button.dataset.bound)return;button.dataset.bound='1';
+   button.addEventListener('click',()=>{
+    document.querySelectorAll('[data-ugc-project-filter]').forEach(x=>x.classList.toggle('is-active',x===button));
+    if(searchInput)searchInput.dispatchEvent(new Event('input'));
+   });
+  });
   if(searchInput)searchInput.dispatchEvent(new Event('input'));
   if(status)status.textContent='Data berhasil dimuat • '+new Date().toLocaleString('id-ID');
  }catch(e){console.error('Dashboard Relokasi UGC:',e);const message=e?.message||'Periksa login dan izin akses Supabase.';if(status){status.textContent='Gagal memuat data: '+message;status.classList.remove('hidden');}results.innerHTML='';const errorBox=document.createElement('div');errorBox.className='rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900';errorBox.textContent='Dashboard Relokasi UGC belum dapat memuat data: '+message;results.appendChild(errorBox);results.classList.remove('hidden');results.removeAttribute('aria-hidden');}
