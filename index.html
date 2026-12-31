@@ -3539,7 +3539,15 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:2,attribution:'&copy; OpenStreetMap'}).addTo(map);
   const bounds=[],styles={JB:'#2563eb',MH:'#7c3aed',FAT:'#ea580c',FDT:'#0891b2',TITIK:'#64748b'};
   const projectCode=id=>{const p=(window.ugcMapReports||[]).find(x=>x.id===id);return p?.kode_project||'UGC';};
-  const markerLayer=(L.markerClusterGroup?L.markerClusterGroup({chunkedLoading:true,chunkInterval:100,chunkDelay:20,animate:false,animateAddingMarkers:false,removeOutsideVisibleBounds:true,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:16,maxClusterRadius:48}):L.layerGroup()).addTo(map);
+  const markerLayer=(L.markerClusterGroup?L.markerClusterGroup({chunkedLoading:true,chunkInterval:100,chunkDelay:20,animate:false,animateAddingMarkers:false,removeOutsideVisibleBounds:true,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:16,maxClusterRadius:48,iconCreateFunction:function(cluster){
+    const children=cluster.getAllChildMarkers(),projects=new Map();
+    children.forEach(m=>{const id=m.options.projectId||'unknown';if(!projects.has(id))projects.set(id,{code:m.options.projectCode||'UGC',name:m.options.projectName||'Project UGC'});});
+    const items=[...projects.values()];
+    const body=items.slice(0,3).map(p=>'<b>'+esc(p.code)+'</b><span>'+esc(p.name)+'</span>').join('');
+    const more=items.length>3?'<small>+'+(items.length-3)+' project lainnya</small>':'';
+    const label=items.length===1?items[0].code+' • '+items[0].name:items.length+' PROJECT UGC';
+    return L.divIcon({html:'<div style="min-width:116px;max-width:190px;padding:7px 9px;border:2px solid #fff;border-radius:10px;background:#fff;color:#102a43;box-shadow:0 2px 9px #172b3a66;font-size:10px;line-height:1.25;text-align:left"><div style="font-weight:900;color:#075985;margin-bottom:3px">'+(items.length===1?esc(label):label)+'</div>'+(items.length>1?body+more:'')+'</div>',className:'ugc-project-cluster',iconSize:L.point(190,Math.max(34,items.length>1?Math.min(100,28+items.length*16):38))});
+   }}):L.layerGroup()).addTo(map);
   const pointIcon=p=>{const color=styles[p.type]||styles.TITIK;const code=esc(projectCode(p.id));const name=esc(p.name||'Project UGC');return L.divIcon({className:'ugc-project-map-marker',html:'<span style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:118px;max-width:190px;padding:5px 8px;border:2px solid #fff;border-left:5px solid '+color+';border-radius:8px;background:#fff;color:#0f2940;font-size:9px;font-weight:800;line-height:1.25;white-space:normal;box-shadow:0 2px 8px #172b3a55"><b style="color:'+color+';font-size:10px">'+code+'</b><span style="display:block;max-width:168px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+name+'</span></span>',iconSize:[190,42],iconAnchor:[95,21]});};
   let lineCount=0;
   const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -3554,7 +3562,7 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
   });
   points.forEach(p=>{
    const icon=pointIcon(p);
-   const marker=L.marker([p.lat,p.lng],{icon,title:projectCode(p.id)+' • '+(p.name||'Project UGC')+' • '+p.type+' • '+(p.label||'Titik')});
+   const marker=L.marker([p.lat,p.lng],{icon,title:projectCode(p.id)+' • '+(p.name||'Project UGC')+' • '+p.type+' • '+(p.label||'Titik'),projectId:p.id,projectCode:projectCode(p.id),projectName:p.name||'Project UGC'});
    marker.bindPopup('<b>'+esc(p.name)+'</b><div style="font-size:11px;color:#64748b;margin:3px 0">'+esc(projectCode(p.id))+' • '+esc(p.area||'')+' • '+esc(p.type)+' • '+esc(p.label||'Titik')+'</div><div style="font-size:10px;color:#64748b">'+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+'</div><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'" style="display:inline-block;margin-top:7px;color:#075985;font-weight:800">Buka Detail Project ↗</a>',{autoPan:false});
    marker.addTo(markerLayer);
    bounds.push([p.lat,p.lng]);
