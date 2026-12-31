@@ -233,6 +233,10 @@ async function connect(){
  $('connectionStatus').textContent='Terhubung sebagai '+role+' • '+user.email;
  await loadReports();
  if(editUpdateId)await loadEditUpdate();
+ if(new URLSearchParams(location.search).get('view')==='history'){
+  const history=$('historyList')?.closest('section');
+  if(history){history.classList.add('ring-2','ring-sky-300');setTimeout(()=>history.scrollIntoView({behavior:'smooth',block:'start'}),250);}
+ }
 }
 async function loadReports(){
  const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status').order('updated_at',{ascending:false}).limit(200);if(error)throw error;
@@ -501,6 +505,7 @@ $('saveUpdate').onclick=async()=>{
   $('saveStatus').innerHTML=(editUpdateId?'Perubahan laporan berhasil disimpan.':'Update harian berhasil disimpan / diperbarui.')+' '+uploaded+' dari '+selectedDailyPhotos.length+' foto yang dipilih sudah terverifikasi. <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(reportId)+'#stage-process">Lihat Detail Project ↗</a>';
   $('whatsappText').value='';parsed=null;selectedDailyPhotos=[];renderDailyPhotoQueue();$('previewCard').classList.add('hidden');$('parseStatus').textContent='';
   await loadHistory();
+  try{window.parent.postMessage({type:'sipop-ugc-daily-update-saved',reportId},location.origin)}catch(_){}
  }catch(e){$('saveStatus').textContent='Proses belum tuntas: '+(e.message||'Periksa koneksi dan akses SIPOP.')+' Update utama yang sudah tersimpan tidak akan dibuat duplikat. Pilih kembali foto yang belum selesai (boleh pilih semua foto yang sama), lalu tekan Simpan lagi untuk melanjutkan.';}
  finally{btn.disabled=false;btn.textContent=editUpdateId?'Simpan Perubahan Update':'Simpan Update Harian';}
 };
