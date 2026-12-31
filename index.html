@@ -3517,7 +3517,7 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'&copy; OpenStreetMap'}).addTo(map);
   const bounds=[],styles={JB:'#2563eb',MH:'#7c3aed',FAT:'#ea580c',FDT:'#0891b2',TITIK:'#64748b'};
   const projectCode=id=>'UGC-'+String(id||'').replace(/-/g,'').slice(0,8).toUpperCase();
-  const markerLayer=L.layerGroup();
+  const markerLayer=(L.markerClusterGroup?L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:15,maxClusterRadius:42}):L.layerGroup()).addTo(map);
   let lineCount=0;
   const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   routes.forEach(r=>{
@@ -3535,10 +3535,9 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
    L.marker([p.lat,p.lng],{icon,title:projectCode(p.id)+' • '+p.type+' • '+(p.label||'Titik')}).addTo(markerLayer).bindPopup('<b>'+esc(p.name)+'</b><div style="font-size:11px;color:#64748b;margin:3px 0">'+esc(projectCode(p.id))+' • '+esc(p.area||'')+' • '+esc(p.type)+' • '+esc(p.label||'Titik')+'</div><div style="font-size:10px;color:#64748b">'+p.lat.toFixed(6)+', '+p.lng.toFixed(6)+'</div><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'" style="display:inline-block;margin-top:7px;color:#075985;font-weight:800">Buka Detail Project ↗</a>');
    bounds.push([p.lat,p.lng]);
   });
-  const syncPointVisibility=()=>{if(map.getZoom()>=14){if(!map.hasLayer(markerLayer))markerLayer.addTo(map);}else if(map.hasLayer(markerLayer)){map.removeLayer(markerLayer);}};
-  map.on('zoomend',syncPointVisibility);
-  if(bounds.length===1)map.setView(bounds[0],15);else if(bounds.length>1)map.fitBounds(bounds,{padding:[26,26],maxZoom:13});else map.setView([-6.22,106.91],11);
-  syncPointVisibility();
+  if(bounds.length===1)map.setView(bounds[0],16);
+  else if(bounds.length>1)map.fitBounds(bounds,{padding:[30,30],maxZoom:14});
+  else map.setView([-6.22,106.91],11);
   setTimeout(()=>{if(el._ugcMap)el._ugcMap.invalidateSize();},180);
   const locatedProjectIds=new Set([...points.map(p=>p.id),...routes.map(r=>r.report_id||r._project?.id).filter(Boolean)]);const noCoord=Math.max(0,projectCount-locatedProjectIds.size);
   if(info)info.textContent=points.length+' titik • '+lineCount+' jalur • '+noCoord+' project tanpa koordinat';
