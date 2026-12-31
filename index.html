@@ -3813,7 +3813,7 @@ async function loadUgcDashboard(forceRefresh=false){
  if(!results)return;
  if(status)status.textContent='Mengambil laporan Relokasi UGC dari Supabase...';
  try{
-  const sb=appState.supabaseClient||(appState.supabaseClient=window.supabase.createClient(DEFAULT_SB_URL,DEFAULT_SB_KEY));
+  const sb=getSipopSupabaseClient();
   const {data:allReports,error:rErr}=await sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(100);
   if(rErr)throw rErr;
   // Relokasi Jl. Melati tetap tersimpan dan dapat dibuka melalui detail project,
@@ -4773,6 +4773,18 @@ WHERE tanggal_open IS NULL;</pre>
       data: JSON.parse(JSON.stringify(DEMO_DATA))
     };
 
+    // Satu client Supabase untuk seluruh menu SIPOP: sesi persisten dan refresh token otomatis.
+    function getSipopSupabaseClient(url = DEFAULT_SB_URL, key = DEFAULT_SB_KEY) {
+      if (appState.supabaseClient) return appState.supabaseClient;
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        throw new Error('Library Supabase belum termuat. Muat ulang halaman.');
+      }
+      appState.supabaseClient = window.supabase.createClient(url, key, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      return appState.supabaseClient;
+    }
+
     // Simpan konfigurasi publik Supabase pada browser dan gunakan default yang sama di semua perangkat.
     localStorage.setItem('sipop_sb_url', DEFAULT_SB_URL);
     localStorage.setItem('sipop_sb_key', DEFAULT_SB_KEY);
@@ -4841,7 +4853,7 @@ WHERE tanggal_open IS NULL;</pre>
         if (username !== 'nocjakutim' || !password) throw new Error('Username atau kata sandi NOC tidak sesuai.');
         if (!window.supabase || typeof window.supabase.createClient !== 'function') throw new Error('Library Supabase belum termuat. Muat ulang halaman.');
         if (button) { button.disabled = true; button.textContent = 'Memverifikasi akun NOC...'; }
-        const sb = appState.supabaseClient || window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+        const sb = getSipopSupabaseClient();
         appState.supabaseClient = sb;
         const { data, error } = await sb.auth.signInWithPassword({ email: nocEmail, password });
         if (error || !data?.session) throw new Error('Login NOC gagal. Periksa username/password atau hubungi Admin untuk reset akses.');
@@ -4869,7 +4881,7 @@ WHERE tanggal_open IS NULL;</pre>
           throw new Error('Library Supabase belum termuat. Muat ulang halaman dan coba kembali.');
         }
         if (button) { button.disabled = true; button.textContent = 'Menghubungkan ke Google...'; }
-        const sb = appState.supabaseClient || window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY);
+        const sb = getSipopSupabaseClient();
         appState.supabaseClient = sb;
         const { error } = await sb.auth.signInWithOAuth({
           provider: 'google',
@@ -7805,28 +7817,33 @@ function toggleMasterSiteMap(){
     // 8. KONEKSI SUPABASE JS V2 LIVE & AUTO-CONNECT
     // =========================================================================
     let supabaseConnectInFlight = null;
-    // Resume handler: tampilkan kembali aplikasi dari cache memori tanpa reload.
+    // Refresh data global setiap 10 menit; kembali dari aplikasi lain tidak memuat ulang halaman.
+    const SIPOP_DATA_REFRESH_INTERVAL_MS = 10 * 60 * 1000;
     let sipopLastSuccessfulSyncAt = Date.now();
-    let sipopHiddenAt = 0;
     let sipopResumeRefreshInFlight = false;
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        sipopHiddenAt = Date.now();
-        return;
-      }
+
+    function sipopHasActiveFormEditing() {
+      if (['formbbpreview', 'formbb'].includes(appState.currentView)) return true;
+      const active = document.activeElement;
+      return !!(active && active.matches && active.matches('input, textarea, select, [contenteditable="true"]') && active.closest('form'));
+    }
+
+    function sipopRefreshDataInBackground() {
       if (document.visibilityState !== 'visible' || !appState.authSession) return;
-      const awayFor = sipopHiddenAt ? Date.now() - sipopHiddenAt : 0;
-      sipopHiddenAt = 0;
-      // Kembali dari aplikasi lain: UI langsung memakai data yang sudah ada di memori.
-      // Sinkronisasi terbaru berjalan di belakang layar hanya bila data sudah cukup lama.
-      if (awayFor < 120000 || Date.now() - sipopLastSuccessfulSyncAt < 180000) return;
-      if (sipopResumeRefreshInFlight || supabaseConnectInFlight) return;
-      // Jangan mengganggu teknisi yang sedang mengisi atau mengedit Form BB.
-      if (['formbbpreview', 'formbb'].includes(appState.currentView)) return;
+      if (Date.now() - sipopLastSuccessfulSyncAt < SIPOP_DATA_REFRESH_INTERVAL_MS) return;
+      if (sipopResumeRefreshInFlight || supabaseConnectInFlight || sipopHasActiveFormEditing()) return;
       if (!appState.sbUrl || !appState.sbKey || !appState.supabaseClient) return;
       sipopResumeRefreshInFlight = true;
-      connectLiveSupabase().finally(() => { sipopResumeRefreshInFlight = false; });
+      connectLiveSupabase().catch(err => console.warn('[SIPOP] Refresh latar belakang gagal:', err))
+        .finally(() => { sipopResumeRefreshInFlight = false; });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') sipopRefreshDataInBackground();
     });
+
+    // Timer yang tertunda ketika aplikasi di-background akan diperiksa saat halaman aktif kembali.
+    setInterval(sipopRefreshDataInBackground, SIPOP_DATA_REFRESH_INTERVAL_MS);
 
     async function connectLiveSupabase() {
       // Cegah beberapa klik Sync Data memicu query Supabase yang sama bersamaan.
@@ -7862,7 +7879,7 @@ function toggleMasterSiteMap(){
       if (logBox) logBox.textContent = 'Menghubungkan ke Supabase JS v2 & menarik data seluruh tabel...';
       try {
         // Reuse OAuth client when Admin is signed in; do not replace it with an anonymous client.
-        const sb = appState.supabaseClient || window.supabase.createClient(url, key);
+        const sb = getSipopSupabaseClient(url, key);
 
         const [resMaster, resBb, resHarian, resFot, resFoc, resImprovement, resUji, resTemuan, resPmHistory, resPmSchedule, resPmReconciliation] = await Promise.all([
           sb.from('master_pop').select('*').order('kode_pop', { ascending: true }).limit(2500),
@@ -8391,7 +8408,7 @@ function toggleMasterSiteMap(){
       // Pulihkan sesi OAuth Google dan validasi role Admin/Teknisi aktif setiap kali aplikasi dibuka.
       try {
         if (typeof window.supabase !== 'undefined') {
-          const authClient = appState.supabaseClient || window.supabase.createClient(DEFAULT_SB_URL, DEFAULT_SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+          const authClient = getSipopSupabaseClient();
           appState.supabaseClient = authClient;
           const { data: authData } = await authClient.auth.getSession();
           if (authData?.session) {
