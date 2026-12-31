@@ -286,7 +286,7 @@ function syncProjectPicker(){
  const p=projects.find(x=>String(x.id)===String($('projectPicker')?.value));
  $('projectPickerHint').textContent=p?'Project dipilih: '+code(p)+' • '+(p.nama_project||'')+' — '+(p.area||'')+'. Pilih tombol update di atas.':'Pilih satu project. Semua tombol update di bawah akan diarahkan ke project tersebut.';
 }
-$('projectPicker').addEventListener('change',()=>{syncProjectPicker();const p=projects.find(x=>String(x.id)===String($('projectPicker').value));if(p){const item=projectLayers.get(p.id);if(item?.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:15})}});
+$('projectPicker').addEventListener('change',()=>{const selectedId=$('projectPicker').value;syncProjectPicker();if(selectedId){projectLayers.forEach((item,id)=>setProjectVisibility(item,String(id)===String(selectedId)));renderList();const p=projects.find(x=>String(x.id)===String(selectedId)),item=projectLayers.get(selectedId);if(p&&item?.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:15)}}});
 document.querySelectorAll('[data-workspace]').forEach(b=>b.onclick=()=>b.dataset.workspace==='pdf'?openProjectPdf($('projectPicker').value):openUgcWorkspace(b.dataset.workspace));
 $('closeWorkspace').onclick=()=>{$('workspaceShade').classList.remove('open');$('workspaceIframe').src='about:blank';load(true)};
 $('workspaceShade').addEventListener('click',e=>{if(e.target===$('workspaceShade'))$('closeWorkspace').click()});
