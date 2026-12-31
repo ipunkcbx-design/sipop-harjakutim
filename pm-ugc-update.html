@@ -300,6 +300,7 @@ $('updateDate').value=new Date().toISOString().slice(0,10);
 $('parentReport').addEventListener('change',()=>{const r=reports.find(x=>x.id===$('parentReport').value);if(r&&!$('updateTeam').value)$('updateTeam').value=r.nama_pelaksana||'';});
 $('parseButton').onclick=async()=>{
  const raw=$('whatsappText').value;
+ if(!$('parentReport').value){$('parseStatus').textContent='Pilih project induk terlebih dahulu agar hasil AI masuk ke project yang benar.';return;}
  if(!raw.trim()){$('parseStatus').textContent='Tempel laporan WhatsApp terlebih dahulu.';return;}
  const button=$('parseButton');button.disabled=true;button.textContent='AI sedang membaca...';$('parseStatus').textContent='Gemini sedang mengenali titik JB/MH/FAT/FDT, koordinat, aktivitas, dan progres...';
  try{
@@ -439,7 +440,7 @@ $('saveUpdate').onclick=async()=>{
    const path=reportId+'/'+updateId+'/photo_'+photoKey(item.file)+'.'+ext;
    $('dailyPhotoStatus').textContent='Memeriksa foto '+(i+1)+' dari '+selectedDailyPhotos.length+'...';
    const caption=item.caption||item.file.name;
-   const alreadyRecorded=existingPhotoRows.some(p=>p.storage_path===path||(Number(p.file_size_bytes)===item.file.size&&p.mime_type===item.file.type&&p.caption===caption));
+   const alreadyRecorded=existingPhotoRows.some(p=>p.storage_path===path);
    if(documented.has(path)||alreadyRecorded){uploaded++;continue;}
    $('dailyPhotoStatus').textContent='Mengunggah foto '+(i+1)+' dari '+selectedDailyPhotos.length+' · '+Math.round(prepared.size/1024)+' KB';
    const upload=await sb.storage.from('pm-ugc-dokumentasi').upload(path,prepared,{contentType:prepared.type,cacheControl:'86400',upsert:true});
@@ -457,6 +458,17 @@ $('saveUpdate').onclick=async()=>{
  finally{btn.disabled=false;btn.textContent=editUpdateId?'Simpan Perubahan Update':'Simpan Update Harian';}
 };
 
+function invalidateParsedPreview(reason){
+ if(!parsed)return;
+ parsed=null;
+ $('previewCard').classList.add('hidden');
+ $('parseStatus').textContent='Input berubah ('+reason+'). Proses ulang dengan AI Gemini sebelum menyimpan.';
+ $('saveStatus').textContent='Preview dibatalkan karena input berubah. Proses ulang laporan agar data tersimpan sesuai isi terbaru.';
+}
+$('whatsappText').addEventListener('input',()=>invalidateParsedPreview('teks WhatsApp'));
+$('updateDate').addEventListener('change',()=>invalidateParsedPreview('tanggal update'));
+$('updateTeam').addEventListener('input',()=>invalidateParsedPreview('tim pelaksana'));
+$('parentReport').addEventListener('change',()=>invalidateParsedPreview('project induk'));
 connect().catch(e=>{$('connectionStatus').textContent='Koneksi gagal: '+e.message;$('connectionStatus').className='text-xs text-rose-700 text-center';});
 </script>
 </body></html>
