@@ -362,10 +362,10 @@ async function createProjectReport(r,selectedDate='ALL'){
   // Peta event terpisah agar koordinat titik dan jalur tersimpan ikut masuk preview PDF.
   const eventMapPage=pdfPage('PETA LOKASI EVENT');
   pdfHeading(eventMapPage.body,'Peta Lokasi & Jalur • '+dateFmt(u.tanggal_update),'Titik pekerjaan tanggal terpilih dan geometri jalur project yang tersimpan.');
-  const eventMap=document.createElement('div');eventMap.className='map';eventMap.style.cssText='height:500px;min-height:500px;width:100%;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#e8eef3';
-  eventMapPage.body.appendChild(eventMap);host.appendChild(eventMapPage.page);
-  renderEventMap(eventMap,points,d.surveyRoutes||[]);
-  if(eventMap._leaflet_map){eventMap._leaflet_map.invalidateSize(true);setTimeout(()=>{try{eventMap._leaflet_map.invalidateSize(true);eventMap._leaflet_map.fitBounds(eventMap._ugc_map_bounds,{padding:[35,35],maxZoom:17});}catch(e){}},350);}
+  const eventMapContainer=document.createElement('div');eventMapContainer.className='map';eventMapContainer.style.cssText='height:500px;min-height:500px;width:100%;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;background:#e8eef3';
+  eventMapPage.body.appendChild(eventMapContainer);host.appendChild(eventMapPage.page);
+  renderEventMap(eventMapContainer,points,d.surveyRoutes||[]);
+  if(eventMapContainer._leaflet_map){eventMapContainer._leaflet_map.invalidateSize(true);setTimeout(()=>{try{eventMapContainer._leaflet_map.invalidateSize(true);eventMapContainer._leaflet_map.fitBounds(eventMapContainer._ugc_map_bounds,{padding:[35,35],maxZoom:17});}catch(e){}},350);}
 
   let dailyPhotos=[];let photoLoadWarning='';try{const photoQuery=sb.from('trx_pm_ugc_daily_update_photos').select('id,daily_update_id,storage_path,caption,mime_type,created_at').eq('report_id',id).eq('daily_update_id',u.id).order('created_at',{ascending:true}).limit(200);const photoResult=await Promise.race([photoQuery,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu muat dokumentasi melewati 12 detik')),12000))]);if(photoResult.error)throw photoResult.error;dailyPhotos=photoResult.data||[];}catch(photoError){console.warn('Foto event belum termuat:',photoError);photoLoadWarning='Dokumentasi foto belum dapat dimuat: '+(photoError.message||photoError);}
   const photoPerPage=6;
