@@ -44,7 +44,7 @@
   <div class="legendItem"><i class="ring" style="border-color:#dc2626"></i>Ada kendala</div>
   <div class="legendItem"><i class="ring" style="border-color:#166534"></i>Kendala selesai</div>
  </div>
- <div class="legendNote">Garis mengikuti geometri KMZ / KML tersimpan. Klik jalur atau label project untuk detail dan Google Maps.</div>
+ <div class="legendNote">Garis utuh mengikuti KMZ / KML. Garis putus-putus hanya menghubungkan titik survey berurutan bila geometri KMZ belum tersedia; bukan jalur kabel terverifikasi. Klik jalur atau label project untuk detail dan Google Maps.</div>
 </aside>
 <div id="loadStatus">Menghubungkan database SIPOP…</div>
 <div class="drawerShade" id="drawerShade">
@@ -91,7 +91,18 @@ function popup(p,label,latlng){
 function projectVisible(p){return projectLayers.get(p.id)?.group?.options?.pane!=='hidden' && projectLayers.get(p.id)?.visible!==false}
 function buildProjectLayer(p){
  const st=status(p),group=L.featureGroup(),bounds=[];let lines=0,points=0;
- (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:5,opacity:.9,lineCap:'round',lineJoin:'round'}).addTo(group).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]));bounds.push(...pts);lines++});
+ (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:6,opacity:.96,lineCap:'round',lineJoin:'round'}).addTo(group).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]));bounds.push(...pts);lines++});
+ // Fallback hanya untuk project tanpa geometri KMZ/KML: hubungkan titik survey sesuai urutan tersimpan.
+ // Garis ini ditandai indikatif, bukan jalur kabel/as-built terverifikasi.
+ if(lines===0){
+  const ordered=(p.survey||[]).filter(o=>validCoord(o.latitude,o.longitude)).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
+  const chain=ordered.map(o=>validCoord(o.latitude,o.longitude));
+  if(chain.length>=2){
+   L.polyline(chain,{color:st.color,weight:4,opacity:.9,dashArray:'7 8',lineCap:'round',lineJoin:'round'}).addTo(group)
+    .bindPopup(popup(p,'Urutan titik survey (garis indikatif, bukan geometri KMZ)',chain[0]));
+   bounds.push(...chain);
+  }
+ }
  const seen=new Set();
  [...(p.survey||[]),...(p.objects||[])].forEach(o=>{const c=validCoord(o.latitude,o.longitude);if(!c)return;const key=c.map(n=>n.toFixed(6)).join(',');if(seen.has(key))return;seen.add(key);const marker=L.circleMarker(c,{radius:5,color:'#fff',weight:2,fillColor:st.color,fillOpacity:1}).addTo(group).bindPopup(popup(p,o.kode_item||o.kode_objek||o.lokasi||o.jenis_item||o.jenis_objek||'Titik UGC',c));bounds.push(c);points++});
  if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const label=L.marker(center,{interactive:true,icon:L.divIcon({className:'mapLabel',html:'<span>'+esc(code(p))+'</span>',iconSize:[70,24],iconAnchor:[35,12]})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center));}
