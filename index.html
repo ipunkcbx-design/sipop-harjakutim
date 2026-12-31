@@ -3547,7 +3547,7 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
     const label=codes.length?codes.join(' · '):'UGC';
     return L.divIcon({html:'<div style="min-width:72px;max-width:170px;padding:8px 10px;border:2px solid #fff;border-radius:10px;background:#fff;color:#075985;box-shadow:0 2px 9px #172b3a66;font-size:12px;font-weight:900;line-height:1.25;text-align:center;white-space:normal">'+label+'</div>',className:'ugc-project-cluster',iconSize:L.point(Math.min(170,Math.max(72,label.length*7+20)),38)});
    }}):L.layerGroup()).addTo(map);
-  const pointIcon=p=>{const color=styles[p.type]||styles.TITIK;const code=esc(p.label||'Kode belum dicatat');return L.divIcon({className:'ugc-project-map-marker',html:'<span style="display:flex;align-items:center;justify-content:center;min-width:72px;max-width:170px;padding:7px 9px;border:2px solid #fff;border-left:5px solid '+color+';border-radius:8px;background:#fff;color:#0f2940;font-size:11px;font-weight:900;line-height:1.2;white-space:normal;box-shadow:0 2px 8px #172b3a55">'+code+'</span>',iconSize:[170,34],iconAnchor:[85,17]});};
+  const pointIcon=p=>{const color=styles[p.type]||styles.TITIK;return L.divIcon({className:'ugc-object-dot',html:'<span style="display:block;width:13px;height:13px;border:2px solid #fff;border-radius:50%;background:'+color+';box-shadow:0 1px 5px #172b3a99"></span>',iconSize:[17,17],iconAnchor:[8,8]});};
   let lineCount=0;
   const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   routes.forEach(r=>{
