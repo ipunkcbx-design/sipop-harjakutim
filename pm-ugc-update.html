@@ -47,6 +47,10 @@
    <label class="text-xs font-bold text-slate-600">Tanggal update <input id="updateDate" type="date" class="field mt-1"></label>
    <label class="text-xs font-bold text-slate-600">Tim pelaksana <input id="updateTeam" class="field mt-1" placeholder="Nama tim pelaksana"></label>
   </div>
+  <label class="block text-xs font-bold text-slate-600">Realisasi kabel tertarik (meter)
+   <input id="realizedCableMeters" type="number" min="0" step="0.1" inputmode="decimal" class="field mt-1" placeholder="Isi meter aktual yang sudah tertarik">
+   <span class="block mt-1 font-normal text-slate-500">Isi berdasarkan pengukuran lapangan. Jangan isi estimasi atau material yang baru dikirim.</span>
+  </label>
   <textarea id="whatsappText" class="field" rows="13" placeholder="UGC
 
 Selasa, 15 Desember 2026
@@ -255,7 +259,7 @@ async function loadEditUpdate(){
  $('updateTeam').value=u.tim_pelaksana||'';
  $('whatsappText').value=u.raw_whatsapp||'';
  if(!$('whatsappText').value&&u.ringkasan?.objects?.length){
-  const p=u.ringkasan;const lines=[p.job||p.summary?.pekerjaan||'Pekerjaan'];
+  const p=u.ringkasan;$('realizedCableMeters').value=p.summary?.realized_cable_m??'';const lines=[p.job||p.summary?.pekerjaan||'Pekerjaan'];
   (p.objects||[]).forEach((o,i)=>{lines.push((i+1)+'. '+[o.type,o.code,o.location].filter(Boolean).join(' ')+' '+o.latitude+','+o.longitude+' :');(o.activities||[]).forEach((a,j)=>lines.push(String.fromCharCode(97+j)+'. '+a));});
   $('whatsappText').value=lines.join('\\n');
  }
@@ -406,7 +410,8 @@ $('saveUpdate').onclick=async()=>{
  if(!parsed.team){$('saveStatus').textContent='Nama tim belum terbaca. Isi kolom Tim pelaksana terlebih dahulu.';return;}
  const btn=$('saveUpdate');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
-  const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary,materials:parsed.materials||[]};
+  const realizedRaw=$('realizedCableMeters')?.value;const realizedMeters=realizedRaw===''?null:Number(realizedRaw);if(realizedMeters!==null&&(!Number.isFinite(realizedMeters)||realizedMeters<0))throw new Error('Realisasi meter kabel harus angka nol atau lebih.');
+  const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:{...parsed.summary,realized_cable_m:realizedMeters},materials:parsed.materials||[]};
   const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:$('whatsappText').value};
   let saved;
   if(editUpdateId){
