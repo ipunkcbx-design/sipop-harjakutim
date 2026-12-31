@@ -399,7 +399,7 @@ $('saveUpdate').onclick=async()=>{
  if(!parsed.team){$('saveStatus').textContent='Nama tim belum terbaca. Isi kolom Tim pelaksana terlebih dahulu.';return;}
  const btn=$('saveUpdate');btn.disabled=true;btn.textContent='Menyimpan...';
  try{
-  const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary};
+  const payload={date:parsed.date,team:parsed.team,job:parsed.job,objects:parsed.objects,summary:parsed.summary,materials:parsed.materials||[]};
   const row={report_id:reportId,tanggal_update:parsed.date,tim_pelaksana:parsed.team,jam_mulai:parsed.start,jam_selesai:parsed.end,ringkasan:payload,raw_whatsapp:$('whatsappText').value};
   let saved;
   if(editUpdateId){
@@ -432,7 +432,33 @@ $('saveUpdate').onclick=async()=>{
    }
   }
   const updateId=saved.id;
-  // Path foto deterministik: file yang sama selalu menuju objek yang sama.
+  // Sinkronkan titik hasil AI ke master objek dan tabel survey agar tampil di peta/detail.
+  // Kunci pencocokan: kode + koordinat; titik tanpa kode memakai jenis + lokasi + koordinat.
+  const normalized=v=>String(v||'').trim().toLowerCase().replace(/\\s+/g,' ');
+  const validCoord=o=>Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude))&&String(o.latitude||'').trim()!==''&&String(o.longitude||'').trim()!=='';
+  const {data:oldObjects,error:oldObjectError}=await sb.from('trx_pm_ugc_objects').select('id,jenis_objek,kode_objek,lokasi,latitude,longitude').eq('report_id',reportId);
+  if(oldObjectError)throw oldObjectError;
+  const {data:oldItems,error:oldItemError}=await sb.from('trx_pm_ugc_survey_items').select('id,jenis_item,kode_item,lokasi,latitude,longitude').eq('report_id',reportId);
+  if(oldItemError)throw oldItemError;
+  const objectRows=[],surveyRows=[];
+  for(let i=0;i<parsed.objects.length;i++){
+   const o=parsed.objects[i],lat=validCoord(o)?Number(o.latitude):null,lng=validCoord(o)?Number(o.longitude):null;
+   const type=String(o.type||'Objek UGC').trim(),code=String(o.code||'').trim(),location=String(o.location||'').trim();
+   const same=(x)=>lat!==null&&lng!==null&&Number(x.latitude)===lat&&Number(x.longitude)===lng&&
+     (code?normalized(x.kode_objek)===normalized(code):normalized(x.jenis_objek)===normalized(type)&&normalized(x.lokasi)===normalized(location));
+   const existing=(oldObjects||[]).find(same);
+   const row={report_id:reportId,jenis_objek:type,kode_objek:code||null,lokasi:location||null,latitude:lat,longitude:lng,status:o.status||'BELUM ADA STATUS'};
+   if(existing){const q=await sb.from('trx_pm_ugc_objects').update(row).eq('id',existing.id);if(q.error)throw q.error;}
+   else if(lat!==null&&lng!==null)objectRows.push(row);
+   const sameItem=x=>lat!==null&&lng!==null&&Number(x.latitude)===lat&&Number(x.longitude)===lng&&normalized(x.jenis_item)===normalized(type)&&normalized(x.kode_item)===normalized(code)&&normalized(x.lokasi)===normalized(location);
+   const oldItem=(oldItems||[]).find(sameItem);
+   const itemRow={report_id:reportId,urutan:Number(o.number)||i+1,jenis_item:type,kode_item:code||null,lokasi:location||null,latitude:lat,longitude:lng,status:o.status||'BELUM ADA STATUS',keterangan:(o.activities||[]).join(' • ')||null};
+   if(oldItem){const q=await sb.from('trx_pm_ugc_survey_items').update(itemRow).eq('id',oldItem.id);if(q.error)throw q.error;}
+   else if(lat!==null&&lng!==null)surveyRows.push(itemRow);
+  }
+  if(objectRows.length){const q=await sb.from('trx_pm_ugc_objects').insert(objectRows);if(q.error)throw q.error;}
+  if(surveyRows.length){const q=await sb.from('trx_pm_ugc_survey_items').insert(surveyRows);if(q.error)throw q.error;}
+  // Path foto deterministik: file yang sama selalu menuju objek yang sama: file yang sama selalu menuju objek yang sama.
   const photoKey=file=>{
    const source=[file.name,file.size,file.lastModified,file.type].join('|');
    let hash=2166136261;
