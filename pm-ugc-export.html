@@ -164,16 +164,18 @@ function renderFlow(container,objects){
  });
  container.appendChild(wrap);
 }
-function renderEventMap(container,objects){
+function renderEventMap(container,objects,routes=[]){
  const pts=(objects||[]).map((o,i)=>({o,c:pointCoords(o),i})).filter(x=>x.c);
- if(!pts.length){container.textContent='Tidak ada koordinat valid untuk event ini.';return;}
+ const routeLines=(routes||[]).map(r=>({r,coords:(Array.isArray(r.coordinates)?r.coordinates:[]).map(p=>Array.isArray(p)?{lat:Number(p[0]),lng:Number(p[1])}:{lat:Number(p.lat??p.latitude),lng:Number(p.lng??p.longitude)}).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180)})).filter(x=>x.coords.length>=2);
+ if(!pts.length&&!routeLines.length){container.textContent='Tidak ada koordinat titik atau geometri jalur valid untuk event ini.';return;}
  // OpenStreetMap + Leaflet: no Google Maps API key required.
  if(!window.L){container.textContent='Library peta belum termuat. Silakan muat ulang preview.';return;}
  if(container._leaflet_map){try{container._leaflet_map.remove();}catch(e){}}
  container.replaceChildren();
  container.style.cssText+=';height:500px;min-height:500px;width:100%;position:relative;background:#e8eef3';
  const map=L.map(container,{zoomControl:true,scrollWheelZoom:false,preferCanvas:true,attributionControl:true});
- const bounds=L.latLngBounds(pts.map(p=>[p.c.lat,p.c.lng]));
+ const allLatLng=[...pts.map(p=>[p.c.lat,p.c.lng]),...routeLines.flatMap(x=>x.coords.map(p=>[p.lat,p.lng]))];
+ const bounds=L.latLngBounds(allLatLng);
  map.setView(bounds.getCenter(),16);
  const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
   maxZoom:19,subdomains:'abc',
@@ -181,6 +183,7 @@ function renderEventMap(container,objects){
  });
  tiles.addTo(map);
  
+ routeLines.forEach(({r,coords})=>{const line=L.polyline(coords.map(p=>[p.lat,p.lng]),{color:'#0e7490',weight:5,opacity:.88,lineCap:'round'}).addTo(map);line.bindPopup('<b>'+safe(r.nama_jalur||'Jalur KMZ/KML')+'</b><br>'+safe(r.kapasitas||'')+'<br>'+coords.length+' koordinat');});
  pts.forEach(({o,c,i})=>{
   const numberIcon=L.divIcon({className:'ugc-osm-marker',html:'<span>'+(i+1)+'</span>',iconSize:[34,34],iconAnchor:[17,17]});
   const marker=L.marker([c.lat,c.lng],{icon:numberIcon}).addTo(map);
@@ -192,6 +195,7 @@ function renderEventMap(container,objects){
  container._leaflet_map=map;
  container._ugc_map_bounds=bounds;
  container._ugc_map_points=pts;
+ container._ugc_map_routes=routeLines;
  container._ugc_tile_layer=tiles;
  return map;
 }
@@ -374,7 +378,7 @@ async function createProjectReport(r,selectedDate='ALL'){
   const eventClosingArea=document.createElement('span');eventClosingArea.textContent=dateFmt(u.tanggal_update)+' • '+(r.area||'HAR JAKARTA TIMUR');
   eventClosingBody.append(eventClosingRule,eventClosingTitle,eventClosingText,eventClosingProject,eventClosingArea);eventClosing.page.appendChild(eventClosingBody);host.appendChild(eventClosing.page);
   if(ugcPdfHost)ugcPdfHost.remove();ugcPdfHost=host;area.replaceChildren();const frame=document.createElement('div');frame.className='ugc-preview-frame';frame.appendChild(host);area.appendChild(frame);
-  const eventMap=host.querySelector('.ugc-slide-map[data-event-map="pending"]');if(eventMap){try{renderEventMap(eventMap,points);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(eventMap._leaflet_map){eventMap._leaflet_map.invalidateSize({animate:false});if(eventMap._ugc_map_bounds?.isValid())eventMap._leaflet_map.fitBounds(eventMap._ugc_map_bounds,{padding:[45,45],maxZoom:19,animate:false});}}));}catch(mapError){console.error('Peta event gagal dirender:',mapError);eventMap.textContent='Peta gagal dimuat. Gunakan tautan segmen Google Maps di bawah.';}}
+  const eventMap=host.querySelector('.ugc-slide-map[data-event-map="pending"]');if(eventMap){try{renderEventMap(eventMap,points,window.ugcPdfData?.surveyRoutes||[]);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(eventMap._leaflet_map){eventMap._leaflet_map.invalidateSize({animate:false});if(eventMap._ugc_map_bounds?.isValid())eventMap._leaflet_map.fitBounds(eventMap._ugc_map_bounds,{padding:[45,45],maxZoom:19,animate:false});}}));}catch(mapError){console.error('Peta event gagal dirender:',mapError);eventMap.textContent='Peta gagal dimuat. Gunakan tautan segmen Google Maps di bawah.';}}
   let eventScale=1,eventMode='fit';
   const applyEventScale=()=>{const available=Math.max(280,Math.min(window.innerWidth-12,1280));if(eventMode==='fit')eventScale=Math.min(1,available/1280);host.style.transform='scale('+eventScale+')';frame.style.width=(1280*eventScale)+'px';frame.style.height=(host.scrollHeight*eventScale)+'px';const label=el('zoomLevel');if(label)label.textContent=eventMode==='fit'?'Fit layar':Math.round(eventScale*100)+'%';const preview=el('previewArea');if(preview)preview.style.overflowX=eventScale*1280>window.innerWidth-12?'auto':'hidden';};
   el('zoomOutButton').onclick=()=>{eventMode='manual';eventScale=Math.max(.35,eventScale-.1);applyEventScale();};
@@ -723,11 +727,12 @@ async function load(){
   sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan'),
   sb.from('trx_pm_ugc_asbuilt_items').select('*').eq('report_id',id).order('urutan'),
   sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan'),
-  sb.from('trx_pm_ugc_incident_impacts').select('*').eq('report_id',id).order('created_at',{ascending:true})
+  sb.from('trx_pm_ugc_incident_impacts').select('*').eq('report_id',id).order('created_at',{ascending:true}),
+  sb.from('trx_pm_ugc_survey_routes').select('*').eq('report_id',id).order('urutan',{ascending:true})
  ]);
  const optionalData=optionalResults.map((x,i)=>{if(x.status==='fulfilled'&&!x.value.error)return x.value.data||[];console.warn('Relokasi UGC detail: bagian tambahan '+(i+1)+' belum tersedia',x.reason||x.value?.error);return []});
- const [surveyItems,impacts,asbuiltItems,coreMappings,incidentImpacts]=optionalData;
-  window.ugcPdfData={report:r,objects,updates,surveyItems,impacts,asbuiltItems,coreMappings,incidentImpacts};
+ const [surveyItems,impacts,asbuiltItems,coreMappings,incidentImpacts,surveyRoutes]=optionalData;
+  window.ugcPdfData={report:r,objects,updates,surveyItems,impacts,asbuiltItems,coreMappings,incidentImpacts,surveyRoutes};
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
  const actionLink=(href,label,classes)=>{const a=document.createElement('a');a.href=href;a.className=classes;a.textContent=label;return a;};
