@@ -3547,7 +3547,7 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
     const label=codes.length?codes.join(' · '):'UGC';
     return L.divIcon({html:'<div style="min-width:72px;max-width:170px;padding:8px 10px;border:2px solid #fff;border-radius:10px;background:#fff;color:#075985;box-shadow:0 2px 9px #172b3a66;font-size:12px;font-weight:900;line-height:1.25;text-align:center;white-space:normal">'+label+'</div>',className:'ugc-project-cluster',iconSize:L.point(Math.min(170,Math.max(72,label.length*7+20)),38)});
    }}):L.layerGroup()).addTo(map);
-  const pointIcon=p=>{const color=styles[p.type]||styles.TITIK;const code=esc(projectCode(p.id));const name=esc(p.name||'Project UGC');return L.divIcon({className:'ugc-project-map-marker',html:'<span style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:118px;max-width:190px;padding:5px 8px;border:2px solid #fff;border-left:5px solid '+color+';border-radius:8px;background:#fff;color:#0f2940;font-size:9px;font-weight:800;line-height:1.25;white-space:normal;box-shadow:0 2px 8px #172b3a55"><b style="color:'+color+';font-size:10px">'+code+'</b><span style="display:block;max-width:168px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+name+'</span></span>',iconSize:[190,42],iconAnchor:[95,21]});};
+  const pointIcon=p=>{const color=styles[p.type]||styles.TITIK;const type=esc(p.type||'TITIK');const label=esc(p.label||'Objek');return L.divIcon({className:'ugc-project-map-marker',html:'<span style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:74px;max-width:170px;padding:5px 8px;border:2px solid #fff;border-left:5px solid '+color+';border-radius:8px;background:#fff;color:#0f2940;font-size:10px;font-weight:800;line-height:1.25;white-space:normal;box-shadow:0 2px 8px #172b3a55"><b style="color:'+color+';font-size:10px">'+type+'</b><span style="display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+label+'</span></span>',iconSize:[170,38],iconAnchor:[85,19]});};
   let lineCount=0;
   const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   routes.forEach(r=>{
@@ -3821,6 +3821,7 @@ async function loadUgcDashboard(){
   // Hindari query kedua yang dapat tertahan dan membuat status peta terus "Menyiapkan koordinat".
   const mapSurveyRows=(surveyItems||[]).filter(x=>x.latitude!==null&&x.latitude!==undefined&&x.longitude!==null&&x.longitude!==undefined);
   console.info('[UGC MAP DIAGNOSTIC]',{projectCount:reports.length,surveyQueryRows:mapSurveyRows.length,previousSurveyRows:(surveyItems||[]).length});
+  window.ugcMapReports=reports;
   const projectMapPoints=[],watchItems=[],projectMapRoutes=[];
   const mapProjectById=new Map(reports.map(r=>[r.id,r]));
   const mapType=o=>{const raw=[o.jenis_item,o.jenis_objek,o.type,o.kode_item,o.kode_objek,o.lokasi,o.keterangan].filter(Boolean).join(' ').toUpperCase();if(/\bFDT\b/.test(raw))return 'FDT';if(/\bFAT\b/.test(raw))return 'FAT';if(/\bMH\b|MANHOLE/.test(raw))return 'MH';if(/\bJB\b|JUNCTION/.test(raw))return 'JB';return 'TITIK';};
