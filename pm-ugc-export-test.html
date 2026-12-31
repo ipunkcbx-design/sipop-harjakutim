@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Detail Pekerjaan Relokasi UGC • SIPOP</title>
+<script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>body{background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:14px}.map{height:260px;border-radius:12px;border:1px solid #e2e8f0;overflow:hidden}.node{min-width:125px;max-width:180px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;padding:10px;text-align:center;font-size:12px}.arrow{font-size:20px;color:#0284c7;font-weight:bold;align-self:center}@media print{body{background:#fff!important}#actions,#stagePanel,#status{display:none!important}main{max-width:none!important;padding:0!important}.card,header{break-inside:avoid;box-shadow:none!important}.map{height:230px!important}} </style><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style id="ugc-project-pdf-style">
+.ugc-pdf-cover{width:1040px;height:736px;position:relative;overflow:hidden;background:#06315f;color:#fff;page-break-after:always;break-after:page}
+.ugc-pdf-cover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ugc-pdf-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,38,73,.78),rgba(4,38,73,.28) 72%,rgba(4,38,73,.08))}
+.ugc-pdf-cover .ugc-cover-copy{position:absolute;z-index:2;left:72px;top:190px;width:650px}
+.ugc-pdf-cover .ugc-brand{display:inline-block;background:#ffffffdf;color:#0879b9;padding:12px 18px;border-radius:5px;font-size:20px;font-weight:900;letter-spacing:1px;margin-bottom:58px}
+.ugc-pdf-cover .ugc-kicker{display:inline-block;background:#ffd629;color:#082b52;padding:9px 18px;font-weight:900;font-size:18px;letter-spacing:1px;margin-bottom:16px}
+.ugc-pdf-cover h1{font-size:64px;line-height:1.02;margin:0 0 18px;color:#fff;font-weight:900;text-transform:uppercase;text-shadow:0 2px 5px #062b50}
+.ugc-pdf-cover .ugc-sub{font-size:22px;line-height:1.35;color:#fff;font-weight:700;border-left:7px solid #ffd629;padding:7px 14px;background:#06315f88}
+.ugc-pdf-cover .ugc-meta{position:absolute;z-index:2;left:0;right:0;bottom:0;min-height:130px;background:linear-gradient(105deg,#063765ee,#075c91e8 68%,#07345de8);padding:25px 70px;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:24px;align-items:center}
+.ugc-pdf-cover .ugc-meta b{display:block;color:#ffdf36;font-size:13px;letter-spacing:1px;margin-bottom:8px}
+.ugc-pdf-cover .ugc-meta span{font-size:17px;font-weight:700;color:#fff;overflow-wrap:anywhere}
+.ugc-pdf-cover .ugc-foot{position:absolute;z-index:3;bottom:10px;left:70px;font-size:10px;letter-spacing:1px;color:#d9efff}
+.ugc-pdf-export{width:1040px;background:#fff;color:#172b45;font-family:Arial,Helvetica,sans-serif;padding:28px 34px}
+.ugc-pdf-export #content{display:block}
+.ugc-pdf-export #content>.card,.ugc-pdf-export #content>section{margin:0 0 16px!important;break-inside:avoid;page-break-inside:avoid;box-shadow:none!important}
+.ugc-pdf-export .map{height:330px!important;min-height:330px!important}
+.ugc-pdf-export .node{min-width:125px!important}
+.ugc-pdf-export .ugc-page-head{height:8px;background:linear-gradient(90deg,#0877b8,#12a4ba);margin:-28px -34px 24px}
+.ugc-pdf-export .ugc-page-foot{border-top:4px solid #0877b8;margin:24px -34px -28px;padding:10px 34px;color:#64748b;font-size:11px}
+
+#actions,#stagePanel{display:none!important}
+
+/* PDF readability adjustments only — keep the existing preview and report composition unchanged */
+.ugc-pdf-export{width:1040px!important;max-width:none!important;background:#fff!important;color:#172b45!important;font-size:14px!important;line-height:1.45!important;padding:34px 42px!important}
+.ugc-pdf-export #content{display:block!important;width:100%!important}
+.ugc-pdf-export #content>.card,.ugc-pdf-export #content>section{margin:0 0 20px!important;padding:18px 20px!important;border:1px solid #d7e1eb!important;border-radius:10px!important;box-shadow:none!important;break-inside:auto!important;page-break-inside:auto!important}
+.ugc-pdf-export #content h2,.ugc-pdf-export #content h3,.ugc-pdf-export #content h4{line-height:1.25!important;break-after:avoid-page!important;page-break-after:avoid!important}
+.ugc-pdf-export #content p,.ugc-pdf-export #content li,.ugc-pdf-export #content td,.ugc-pdf-export #content th{font-size:13px!important;line-height:1.45!important}
+.ugc-pdf-export #content .map{height:290px!important;min-height:290px!important;width:100%!important;break-inside:avoid!important;page-break-inside:avoid!important}
+.ugc-pdf-export #content .node{min-width:125px!important;max-width:180px!important;padding:10px!important;font-size:12px!important;break-inside:avoid!important;page-break-inside:avoid!important}
+.ugc-pdf-export #content a{overflow-wrap:anywhere!important}
+.ugc-pdf-export #content img{max-width:100%!important;height:auto}
+@page{size:A4 landscape;margin:8mm}
+
+.ugc-pdf-export{width:1280px!important;max-width:none!important;padding:0!important;background:#fff!important;font-family:Arial,Helvetica,sans-serif!important}
+.ugc-pdf-cover,.ugc-slide{width:1280px!important;height:720px!important;min-height:720px!important;box-sizing:border-box!important;position:relative!important;overflow:hidden!important;break-after:page!important;page-break-after:always!important}
+.ugc-slide{background:#fff;color:#123454;padding:34px 48px 42px;display:flex;flex-direction:column}
+.ugc-slide-top{height:44px;display:flex;justify-content:space-between;align-items:center;border-bottom:5px solid #0795c5;color:#0875a9;font-size:16px;font-weight:800;letter-spacing:.5px}
+.ugc-slide-top b{color:#0c3154;font-size:18px}
+.ugc-slide-body{flex:1;min-height:0;padding-top:18px;overflow:hidden}
+.ugc-slide-title{font-size:32px;line-height:1.12;font-weight:900;color:#0b3157;margin:0 0 8px}
+.ugc-slide-sub{font-size:16px;color:#52677d;margin:0 0 14px}
+.ugc-slide-foot{position:absolute;bottom:0;left:48px;right:48px;height:26px;border-top:2px solid #0b8fbd;color:#6b7e90;font-size:10px;letter-spacing:1px;padding-top:7px}
+.ugc-slide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.ugc-slide-field{background:#f0f6fb;border-left:5px solid #0a8fbd;border-radius:7px;padding:12px 15px;min-height:65px;overflow:hidden}
+.ugc-slide-field small{display:block;color:#60778c;font-size:12px;font-weight:800;text-transform:uppercase;margin-bottom:6px}
+.ugc-slide-field b{display:block;color:#143a5e;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.ugc-slide-note{font-size:14px;color:#52677d;margin-top:16px;padding:12px;background:#f2f7fb;border-radius:8px}
+.ugc-wa-columns{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;column-count:4;column-gap:18px;column-rule:1px solid #cbd8e5;column-fill:balance;font-family:Arial,Helvetica,sans-serif;font-size:10px;line-height:1.25;color:#18344f;margin:0;padding:10px 12px;background:#f2f7fb;border-radius:8px;max-height:560px;overflow:hidden;}
+.ugc-route-panel{display:grid;grid-template-columns:1fr 1.2fr;grid-template-rows:1fr auto;gap:14px;height:520px}
+.ugc-route-panel h3{grid-column:1/-1;font-size:16px;color:#0875a9;font-weight:900;margin:0}
+.ugc-slide-flow{overflow:auto;background:#f4f8fc;border:1px solid #d7e4ef;border-radius:10px;padding:12px;display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px}
+.ugc-slide-flow .node{min-width:100px;max-width:145px;font-size:11px;padding:8px}
+.ugc-slide-map{height:100%;min-height:0;border:1px solid #d4e0eb;border-radius:10px;overflow:hidden}
+.ugc-slide-links{grid-column:1/-1;max-height:60px;overflow:hidden}
+.ugc-slide-links a{font-size:11px!important;padding:7px 9px!important;margin:2px}
+.ugc-photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-height:535px;overflow:hidden}
+.ugc-photo-card{margin:0;border:1px solid #d9e4ee;border-radius:9px;overflow:hidden;background:#f7fafc;break-inside:avoid}
+.ugc-photo-card img{width:100%;height:165px;object-fit:cover;display:block}
+.ugc-photo-card figcaption{padding:8px 10px;font-size:12px;color:#23445f}
+.ugc-photo-card figcaption b,.ugc-photo-card figcaption span{display:block}
+.ugc-photo-card figcaption span{margin-top:3px;color:#64788b}
+@page{size:342mm 192.375mm;margin:0}
+
+.ugc-flow-track{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;padding:12px;background:#f5f9fc;border:1px solid #d9e5ef;border-radius:10px}
+.ugc-flow-node{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-decoration:none!important;background:#fff!important;border:2px solid #0a70bf!important;border-radius:9px!important;box-shadow:0 2px 5px #173c5a20;min-width:135px!important;max-width:190px!important;padding:11px!important;text-align:center;color:#173b5d!important}
+.ugc-flow-node:hover{background:#eaf5ff!important;transform:translateY(-2px)}
+.ugc-flow-node .ugc-node-kind{font-size:11px;font-weight:800;color:#0874b7;text-transform:uppercase}
+.ugc-flow-node b{font-size:16px;color:#0c3154;line-height:1.2}
+.ugc-flow-node .ugc-node-location{font-size:11px;color:#536a7e}
+.ugc-flow-node small{font-size:10px;color:#63778a}
+.ugc-flow-node em{font-size:10px;color:#0874b7;font-style:normal;font-weight:900}
+.ugc-flow-arrow{font-size:22px;color:#0874cf;font-weight:900}
+.ugc-slide-flow .ugc-flow-track{height:100%;align-content:center;overflow:auto}
+.ugc-slide-flow .ugc-flow-node{min-width:120px!important;max-width:155px!important}
+.ugc-slide-map{background:#e6edf2}.ugc-closing-page{position:relative!important;overflow:hidden!important;background:linear-gradient(135deg,#062b50 0%,#075987 65%,#0a789c 100%)!important;color:#fff!important}.ugc-closing-page .ugc-slide-top,.ugc-closing-page .ugc-slide-foot{color:#d8edf8!important;border-color:#5ab5d0!important}.ugc-closing-page .ugc-slide-top b,.ugc-closing-page .ugc-slide-top span,.ugc-closing-page .ugc-slide-foot{color:#e5f4fb!important}.ugc-closing-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:35px 12%;box-sizing:border-box}.ugc-closing-rule{width:86px;height:6px;background:#ffdc35;border-radius:8px;margin-bottom:26px}.ugc-closing-content h1{font-size:42px;line-height:1.1;letter-spacing:3px;font-weight:900;color:#fff;margin:0 0 18px}.ugc-closing-content p{max-width:760px;font-size:17px;line-height:1.6;color:#e5f4fb;margin:0 0 30px}.ugc-closing-content b{font-size:16px;letter-spacing:1.2px;color:#ffdf45;margin-bottom:8px}.ugc-closing-content span{font-size:12px;letter-spacing:2px;color:#d5eaf5}
+
+.ugc-pdf-loading-overlay{position:fixed;inset:0;z-index:999999;display:none;align-items:center;justify-content:center;background:rgba(4,20,39,.96);padding:24px;box-sizing:border-box}.ugc-pdf-loading-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;max-width:360px;text-align:center;color:#fff}.ugc-pdf-spinner{width:58px;height:58px;border:5px solid rgba(255,255,255,.22);border-top-color:#ffdc35;border-radius:50%;animation:ugcPdfSpin .85s linear infinite}.ugc-pdf-loading-title{font-size:22px;font-weight:900;letter-spacing:2px;color:#fff}.ugc-pdf-loading-detail{font-size:13px;line-height:1.5;color:#c8d9e8}@keyframes ugcPdfSpin{to{transform:rotate(360deg)}}
+/* Preview mode: show only the actual report, not the raw record/detail page */
+body.ugc-preview-only>main{max-width:none!important;width:100%!important;padding:10px!important;margin:0!important;display:block!important}
+body.ugc-preview-only>main>div:first-child,body.ugc-preview-only>main>header,body.ugc-preview-only #actions,body.ugc-preview-only #stagePanel,body.ugc-preview-only #content,body.ugc-preview-only #status{display:none!important}
+body.ugc-preview-only #exportToolbar{position:sticky;top:0;margin:0 auto 10px;max-width:1280px}
+body.ugc-preview-only #previewArea{overflow:visible!important;display:flex;justify-content:center}
+#previewArea .ugc-preview-frame{position:relative;flex:0 0 auto;margin:0 auto;overflow:visible}#previewArea .ugc-preview-frame>.ugc-pdf-export{position:absolute;top:0;left:0;transform-origin:top left;will-change:transform}@media(max-width:767px){body.ugc-preview-only>main{padding:6px 0!important}body.ugc-preview-only #exportToolbar{margin:0 6px 8px!important}body.ugc-preview-only #previewArea{width:100%;overflow-x:auto!important;overflow-y:visible!important;display:block!important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom}}
+.ugc-numbered-map-marker{background:transparent!important;border:0!important}.ugc-numbered-map-marker span{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px solid #fff;border-radius:50%;background:#0877e0;color:#fff;font-size:12px;font-weight:900;box-shadow:0 1px 5px #1238}
+.ugc-technical-flow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:92px;gap:0;width:100%;padding:0;box-sizing:border-box}.ugc-flow-connectors{position:absolute!important;inset:0;width:100%;height:100%;z-index:2!important;overflow:visible;pointer-events:none}.ugc-flow-html-connectors{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.ugc-flow-html-line{position:absolute;box-sizing:border-box;border-color:#172b3b!important;border-style:solid!important;border-width:0}.ugc-flow-html-line.horizontal{height:0;border-top-width:4px!important}.ugc-flow-html-line.vertical{width:0;border-left-width:4px!important}.ugc-technical-flow .ugc-technical-node{z-index:1;justify-self:center;align-self:start;width:94%;min-width:0;max-width:245px;min-height:0;height:88px;padding:0 3px;gap:1px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden}
+.ugc-technical-flow .ugc-technical-node{flex:0 1 145px;min-width:118px;max-width:165px;min-height:88px}
+.ugc-technical-flow .ugc-technical-arrow{flex:0 0 auto;min-width:18px}
+.ugc-cable-segment{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;max-width:105px;padding:4px 6px;border:1px dashed #91a9bc;border-radius:7px;background:#fff;color:#3e5870;text-align:center;font-size:9px;line-height:1.2}
+.ugc-cable-segment b{font-size:9px;color:#0b6399}
+.ugc-technical-node{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:1px;min-height:0;padding:0;background:transparent;border:0;border-radius:0;text-decoration:none!important;color:#12395e!important;box-shadow:none;overflow-wrap:anywhere}.ugc-flow-marker{position:relative;display:block!important;width:24px;height:24px;min-height:24px!important;margin:6px auto 3px;background:#ffdc00;border:2px solid #d52b22;border-radius:1px;box-sizing:border-box}.ugc-flow-marker i{position:absolute;left:6px;top:5px;width:9px;height:11px;background:#e52521;display:block}
+.ugc-technical-node small{font-size:6px;color:#0877b7;font-weight:900;text-transform:uppercase}
+.ugc-technical-node b{font-size:8px;line-height:1.1}
+.ugc-technical-node span{font-size:6px;line-height:1.1;color:#526a80}
+.ugc-technical-node em{font-size:5px;color:#0877b7;font-style:normal;font-weight:800}.ugc-technical-node i{font-size:5px;color:#64788b;font-style:normal}
+.ugc-technical-arrow{font-size:17px;color:#0877c5;font-weight:900;text-align:center}
+.ugc-slide-flow{overflow:auto!important;display:block!important;padding:8px!important}
+.ugc-slide-flow .ugc-technical-flow{align-content:center}
+/* Foto dokumentasi: pertahankan rasio asli, tanpa crop dan tanpa tinggi paksa. */
+.ugc-photo-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:auto!important;align-items:start!important;gap:12px!important;max-height:none!important;height:auto!important;overflow:visible!important}
+.ugc-photo-card{height:auto!important;min-height:0!important;display:flex;flex-direction:column;align-self:start!important;overflow:visible!important;break-inside:avoid!important;page-break-inside:avoid!important}
+.ugc-photo-card{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important}.ugc-photo-card img{display:block!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:190px!important;min-width:0!important;min-height:0!important;object-fit:contain!important;object-position:center center!important;flex:0 0 auto!important;background:transparent!important;margin:0 auto!important}
+.ugc-photo-card figcaption{flex:0 0 auto!important;overflow-wrap:anywhere!important;white-space:normal!important}
+.ugc-photo-missing{height:120px;display:grid;place-items:center;background:#f1f5f9;color:#9f1239;font-size:12px}
+.ugc-photo-missing{height:160px;display:grid;place-items:center;background:#f1f5f9;color:#9f1239;font-size:12px}
+.ugc-slide{break-after:page!important;page-break-after:always!important}
+.ugc-slide:last-child{break-after:auto!important;page-break-after:auto!important}
+.ugc-osm-marker{background:transparent;border:0}.ugc-osm-marker span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#075985;border:3px solid #fff;color:#fff;font:800 14px Arial,sans-serif;box-shadow:0 2px 7px #0f294866}.ugc-slide-map .leaflet-container{font-family:Arial,Helvetica,sans-serif}.ugc-slide-map .leaflet-control-attribution{font-size:10px}</style></head>
+<body><main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
+<div class="flex items-center justify-between"><a href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke Relokasi UGC</a><span class="text-[10px] font-bold text-slate-400">SIPOP • Relokasi UGC</span></div>
+<header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Preview PDF Project</div><h1 id="title" class="text-xl font-extrabold mt-1">Memuat...</h1><p id="subtitle" class="text-sm text-sky-100 mt-2"></p></header>
+<div id="actions" class="hidden"></div><section id="stagePanel" class="hidden"></section><div id="content" class="space-y-4"></div><div id="exportToolbar" class="hidden sticky top-2 z-20 rounded-xl border bg-white p-3 shadow flex flex-wrap items-center gap-2"><button id="zoomOutButton" type="button" class="rounded-lg border border-slate-300 px-3 py-3 text-sm font-bold text-slate-700" aria-label="Perkecil preview">−</button><span id="zoomLevel" class="min-w-12 text-center text-xs font-bold text-slate-600">Fit layar</span><button id="zoomInButton" type="button" class="rounded-lg border border-slate-300 px-3 py-3 text-sm font-bold text-slate-700" aria-label="Perbesar preview">+</button><button id="fitPreviewButton" type="button" class="rounded-lg border border-sky-200 bg-sky-50 px-3 py-3 text-xs font-bold text-sky-800">Pas layar</button><label class="flex flex-col gap-1 text-xs font-bold text-slate-600 min-w-[190px]"><span>Pilih event / tanggal • PDF EVENT v20261223-2</span><select id="ugcExportEvent" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold"><option value="ALL">Seluruh project</option></select></label><button id="showSelectedEventButton" type="button" class="rounded-lg border border-sky-200 bg-sky-50 px-3 py-3 text-xs font-bold text-sky-800">Tampilkan Event</button><button id="downloadPdfButton" type="button" onclick="downloadProjectPdf()" class="ml-auto rounded-lg bg-sky-800 px-4 py-3 text-sm font-bold text-white">Unduh PDF</button></div><div id="previewArea" class="overflow-x-auto"></div><p id="status" class="text-xs text-slate-500 text-center">Memuat data pekerjaan...</p>
+</main>
+<script>
+const SUPABASE_URL='https://engyuzaleykweuymexso.supabase.co',KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
+let sb=null;
+function ensureSupabase(){
+ if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat. Periksa koneksi internet/CDN, lalu tekan Coba Muat Ulang.');
+ if(!sb)sb=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ return sb;
+}
+const id=new URLSearchParams(location.search).get('id');
+const stageNames=['Perencanaan','Proses Pekerjaan','Cut Over','Penyelesaian'];
+const stageFields=['status_perencanaan','status_proses','status_cutover','status_penyelesaian'];
+const stageUrls=['pm-ugc-survey.html?v=19&id=','pm-ugc-update.html?id=','pm-ugc-cutover.html?id=','pm-ugc-completion.html?id='];
+const stageLabels=['Edit identitas project, jalur existing, survey, objek JB/MH/FAT/FDT, dan rencana kabel.','Edit update harian, tim, aktivitas lapangan, penarikan kabel, dan progres pekerjaan.','Edit dampak pelanggan, waktu gangguan, koordinasi, dan pemulihan layanan.','Edit jalur as-built, inventaris akhir, mapping core before–after, dan verifikasi.'];
+function renderStageChooser(record=null){
+ const panel=el('stagePanel');if(!panel)return;panel.replaceChildren();
+ const heading=document.createElement('div');
+ heading.innerHTML='<h2 class="font-extrabold">Pilih Tahap yang Ingin Diedit • 4 Tahap</h2><p class="text-xs text-slate-500 mt-1">Pilih salah satu tahap. Semua perubahan tetap tersimpan pada project induk dan ID yang sama.</p>';
+ const cards=document.createElement('div');cards.className='grid grid-cols-1 sm:grid-cols-2 gap-2';
+ stageNames.forEach((name,i)=>{
+  const c=document.createElement('a');c.href=stageUrls[i]+encodeURIComponent(id||'');
+  c.className='rounded-xl border p-3 transition hover:shadow-sm '+(record?.tahap_aktif===name?'border-sky-400 bg-sky-50':'border-slate-200 bg-white');
+  const status=record?(record[stageFields[i]]||'Belum Dimulai'):'Status akan dimuat';
+  const top=document.createElement('div');top.className='flex justify-between gap-2 items-center';
+  const title=document.createElement('b');title.className='text-sm';title.textContent=(i+1)+'. '+name;
+  const badge=document.createElement('span');badge.className='text-[10px] font-bold text-sky-800';badge.textContent=status;
+  const desc=document.createElement('p');desc.className='text-xs text-slate-500 mt-1';desc.textContent=stageLabels[i];
+  const action=document.createElement('div');action.className='mt-2 text-xs font-extrabold text-sky-800';action.textContent='Buka / Edit Tahap '+(i+1)+' →';
+  top.append(title,badge);c.append(top,desc,action);cards.appendChild(c);
+ });
+ panel.append(heading,cards);
+}
+const el=x=>document.getElementById(x);
+const dateFmt=v=>v?new Date(v+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):'-';
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function pointCoords(o){const lat=o?.latitude??o?.lat??o?.latitud;const lng=o?.longitude??o?.lng??o?.long??o?.longitud;if(lat==null||lng==null||String(lat).trim()===''||String(lng).trim()==='')return null;const nlat=Number(lat),nlng=Number(lng);return Number.isFinite(nlat)&&Number.isFinite(nlng)&&Math.abs(nlat)<=90&&Math.abs(nlng)<=180?{lat:nlat,lng:nlng}:null;}
+function pointMapsUrl(o){const c=pointCoords(o);if(c)return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.lat+','+c.lng);const code=o?.kode_objek||o?.kode_item||o?.code||o?.lokasi||o?.location||'';return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(code+' Jakarta Timur');}
+function renderFlow(container,objects){
+ const wrap=document.createElement('div');wrap.className='ugc-flow-track mt-3';
+ (objects||[]).forEach((o,i)=>{
+  if(i){const a=document.createElement('span');a.className='ugc-flow-arrow';a.textContent='➜';wrap.appendChild(a)}
+  const c=pointCoords(o),name=o.jenis_objek||o.jenis_item||o.type||'Objek',code=o.kode_objek||o.kode_item||o.code||('Titik '+(i+1));
+  const n=document.createElement('a');n.className='node ugc-flow-node';n.href=pointMapsUrl(o);n.target='_blank';n.rel='noopener noreferrer';n.title='Klik untuk membuka '+code+' di Google Maps';
+  n.innerHTML='<span class="ugc-node-kind">'+safe(name)+'</span><b>'+safe(code)+'</b><span class="ugc-node-location">'+safe(o.lokasi||o.location||'')+'</span><small>'+(o.status||o.status_verifikasi||'Lihat di Google Maps')+'</small><em>↗ Maps</em>';
+  wrap.appendChild(n);
+ });
+ container.appendChild(wrap);
+}
+function renderEventMap(container,objects,routes=[]){
+ const pts=(objects||[]).map((o,i)=>({o,c:pointCoords(o),i})).filter(x=>x.c);
+ const routeLines=(routes||[]).map(r=>({r,coords:(Array.isArray(r.coordinates)?r.coordinates:[]).map(p=>Array.isArray(p)?{lat:Number(p[0]),lng:Number(p[1])}:{lat:Number(p.lat??p.latitude),lng:Number(p.lng??p.longitude)}).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180)})).filter(x=>x.coords.length>=2);
+ if(!pts.length&&!routeLines.length){container.textContent='Tidak ada koordinat titik atau geometri jalur valid untuk event ini.';return;}
+ // OpenStreetMap + Leaflet: no Google Maps API key required.
+ if(!window.L){container.textContent='Library peta belum termuat. Silakan muat ulang preview.';return;}
+ if(container._leaflet_map){try{container._leaflet_map.remove();}catch(e){}}
+ container.replaceChildren();
+ container.style.cssText+=';height:500px;min-height:500px;width:100%;position:relative;background:#e8eef3';
+ const map=L.map(container,{zoomControl:true,scrollWheelZoom:false,preferCanvas:true,attributionControl:true});
+ const allLatLng=[...pts.map(p=>[p.c.lat,p.c.lng]),...routeLines.flatMap(x=>x.coords.map(p=>[p.lat,p.lng]))];
+ const bounds=L.latLngBounds(allLatLng);
+ map.setView(bounds.getCenter(),16);
+ const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  maxZoom:19,subdomains:'abc',
+  attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+ });
+ tiles.addTo(map);
+ 
+ routeLines.forEach(({r,coords})=>{const line=L.polyline(coords.map(p=>[p.lat,p.lng]),{color:'#0e7490',weight:5,opacity:.88,lineCap:'round'}).addTo(map);line.bindPopup('<b>'+safe(r.nama_jalur||'Jalur KMZ/KML')+'</b><br>'+safe(r.kapasitas||'')+'<br>'+coords.length+' koordinat');});
+ pts.forEach(({o,c,i})=>{
+  const numberIcon=L.divIcon({className:'ugc-osm-marker',html:'<span>'+(i+1)+'</span>',iconSize:[34,34],iconAnchor:[17,17]});
+  const marker=L.marker([c.lat,c.lng],{icon:numberIcon}).addTo(map);
+  const name=o.kode_objek||o.code||o.jenis_objek||o.type||o.lokasi||('Titik '+(i+1));
+  marker.bindPopup('<b>'+safe(name)+'</b><br>'+safe(o.lokasi||o.location||'')+'<br>'+c.lat.toFixed(6)+', '+c.lng.toFixed(6));
+  marker.bindTooltip(String(i+1),{permanent:false,direction:'top'});
+ });
+ map.fitBounds(bounds,{padding:[35,35],maxZoom:18});
+ container._leaflet_map=map;
+ container._ugc_map_bounds=bounds;
+ container._ugc_map_points=pts;
+ container._ugc_map_routes=routeLines;
+ container._ugc_tile_layer=tiles;
+ return map;
+}
+
+function renderMap(container,objects){
+ // Adapter for the shared Relokasi UGC detail renderer: use the export-safe coordinate map.
+ try{
+  renderEventMap(container,objects||[]);
+ }catch(error){
+  console.error('Relokasi UGC map render:',error);
+  container.textContent='Peta belum dapat dirender. Data flow dan koordinat tetap tersedia.';
+ }
+}
+
+function section(title){const x=document.createElement('section');x.className='card space-y-3';const h=document.createElement('h2');h.className='font-extrabold text-slate-900';h.textContent=title;x.appendChild(h);return x;}
+function renderGoogleMapsRoute(container,points){
+ const valid=(points||[]).filter(p=>p.latitude!=null&&p.longitude!=null&&Number.isFinite(Number(p.latitude))&&Number.isFinite(Number(p.longitude)));
+ const box=document.createElement('div');box.className='mt-2 flex flex-wrap gap-2';
+ if(!valid.length){const note=document.createElement('p');note.className='text-xs text-slate-500';note.textContent='Link Google Maps belum tersedia karena koordinat titik belum diisi.';container.appendChild(note);return;}
+ valid.forEach((p,i)=>{
+  const lat=Number(p.latitude),lng=Number(p.longitude),name=p.kode_objek||p.kode_item||p.lokasi||p.jenis_objek||p.jenis_item||('Titik '+(i+1));
+  const a=document.createElement('a');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lng);a.target='_blank';a.rel='noopener noreferrer';a.className='inline-flex items-center rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-800';a.textContent='Buka '+name+' di Google Maps ↗';box.appendChild(a);
+ });
+ const route=document.createElement('a');
+ const coords=valid.map(p=>Number(p.latitude)+','+Number(p.longitude));
+ const params=new URLSearchParams({api:'1',origin:coords[0],destination:coords[coords.length-1],travelmode:'driving'});
+ if(coords.length>2)params.set('waypoints',coords.slice(1,-1).join('|'));
+ route.href='https://www.google.com/maps/dir/?'+params.toString();route.target='_blank';route.rel='noopener noreferrer';route.className='inline-flex items-center rounded-lg bg-sky-800 px-3 py-2 text-xs font-bold text-white';route.textContent='Buka Jalur '+valid.length+' Titik di Google Maps ↗';box.appendChild(route);
+ container.appendChild(box);
+}
+
+let ugcPdfHost=null;
+window.ugcPdfData=null;
+let ugcPdfLoadingOverlay=null;
+function showPdfLoading(message='MENYIAPKAN PREVIEW PDF',detail='Mohon tunggu, laporan sedang disiapkan...'){
+ if(!ugcPdfLoadingOverlay){
+  ugcPdfLoadingOverlay=document.createElement('div');ugcPdfLoadingOverlay.id='ugcPdfLoadingOverlay';ugcPdfLoadingOverlay.className='ugc-pdf-loading-overlay';
+  ugcPdfLoadingOverlay.innerHTML='<div class="ugc-pdf-loading-card"><div class="ugc-pdf-spinner"></div><div class="ugc-pdf-loading-title"></div><div class="ugc-pdf-loading-detail"></div></div>';
+  document.body.appendChild(ugcPdfLoadingOverlay);
+ }
+ ugcPdfLoadingOverlay.querySelector('.ugc-pdf-loading-title').textContent=message;
+ ugcPdfLoadingOverlay.querySelector('.ugc-pdf-loading-detail').textContent=detail;
+ ugcPdfLoadingOverlay.style.display='flex';document.body.style.overflow='hidden';
+}
+function hidePdfLoading(){
+ if(ugcPdfLoadingOverlay)ugcPdfLoadingOverlay.style.display='none';
+ document.body.style.overflow='';
+}
+
+function pdfPage(title,kicker='SIPOP • PROJECT UGC'){
+ const page=document.createElement('section');page.className='ugc-slide';
+ const top=document.createElement('div');top.className='ugc-slide-top';top.innerHTML='<span>'+safe(kicker)+'</span><b>'+safe(title)+'</b>';page.appendChild(top);
+ const body=document.createElement('div');body.className='ugc-slide-body';page.appendChild(body);
+ const foot=document.createElement('div');foot.className='ugc-slide-foot';foot.textContent='DOKUMEN OPERASIONAL INTERNAL • SIPOP HAR JAKARTA TIMUR';page.appendChild(foot);
+ return {page,body};
+}
+function pdfHeading(parent,title,sub=''){const h=document.createElement('h2');h.className='ugc-slide-title';h.textContent=title;parent.appendChild(h);if(sub){const p=document.createElement('p');p.className='ugc-slide-sub';p.textContent=sub;parent.appendChild(p)}}
+function pdfGrid(parent,items){const grid=document.createElement('div');grid.className='ugc-slide-grid';items.forEach(([k,v])=>{if(v==null||String(v).trim()==='')return;const d=document.createElement('div');d.className='ugc-slide-field';d.innerHTML='<small>'+safe(k)+'</small><b>'+safe(v)+'</b>';grid.appendChild(d)});parent.appendChild(grid)}
+function pdfRoutePanel(parent,title,points){
+ const host=parent.closest('.ugc-pdf-export')||parent;
+ const valid=(points||[]).filter(p=>p&&((p.kode_objek||p.kode_item||p.code||p.jenis_objek||p.type||p.lokasi||p.location)));
+ if(!valid.length){const page=pdfPage(title);pdfHeading(page.body,title,'Data flow titik belum tersedia.');const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Belum ada objek atau koordinat yang dapat ditampilkan.';page.body.appendChild(note);host.appendChild(page.page);return null;}
+ const perFlowPage=6;
+ for(let offset=0;offset<valid.length;offset+=perFlowPage){
+  const batch=valid.slice(offset,offset+perFlowPage),page=pdfPage('FLOW TEKNIS • '+title);
+  pdfHeading(page.body,title+' • Titik '+(offset+1)+'–'+(offset+batch.length),'Titik pemeriksaan lapangan ditampilkan terpisah (tidak berurutan secara jalur). Garis kecil pada setiap titik mewakili kabel yang terdata di JB/MH/FAT/FDT tersebut.');
+  const flow=document.createElement('div');flow.className='ugc-slide-flow';flow.style.cssText='height:500px;overflow:visible;display:block;padding:12px';
+  const cols=3,rows=Math.ceil(batch.length/cols),cellW=1000/cols,rowH=220;
+  const grid=document.createElement('div');grid.className='ugc-technical-flow';grid.style.height=(rows*rowH)+'px';grid.style.gridTemplateRows='repeat('+rows+','+rowH+'px)';grid.style.gridAutoRows='unset';grid.style.alignItems='start';
+  // Titik pemeriksaan tidak diasumsikan segaris atau berurutan.
+  // Tidak ada connector antar titik; jumlah dan jenis kabel digambar lokal pada masing-masing node.
+  const pts=batch.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:cellW*(col+.5),y:row*rowH+18,row,col};});
+  batch.forEach((o,i)=>{
+   const pos=pts[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(offset+i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',coord=pointCoords(o);
+   const node=document.createElement('a');node.className='ugc-technical-node';node.href=pointMapsUrl(o);node.target='_blank';node.rel='noopener noreferrer';node.title='Buka '+code+' di Google Maps';
+   node.style.gridColumn=String(pos.col+1);node.style.gridRow=String(pos.row+1);node.style.position='relative';node.style.width='96%';node.style.maxWidth='300px';node.style.height='auto';node.style.minHeight='190px';node.style.overflow='visible';node.style.padding='9px 8px';node.style.gap='4px';node.style.background='#fff';node.style.border='1px solid #c7d8e5';node.style.borderRadius='10px';node.style.boxShadow='0 1px 4px #173b5518';node.style.zIndex='2';
+   const marker=document.createElement('span');marker.className='ugc-flow-marker';marker.innerHTML='<i></i>';
+   const name=document.createElement('b');name.textContent=code;
+   const loc=document.createElement('span');loc.textContent=o.lokasi||o.location||'Lokasi belum diisi';
+   const c=document.createElement('em');c.textContent=coord?coord.lat.toFixed(6)+', '+coord.lng.toFixed(6):'Koordinat belum diisi';
+   const kindLabel=document.createElement('small');kindLabel.textContent=kind;
+   node.append(marker,name,kindLabel,loc,c);
+   const cableList=Array.isArray(o.activities)?o.activities.filter(Boolean):[];
+   if(cableList.length){
+    const cableTitle=document.createElement('strong');
+    cableTitle.textContent=cableList.length+' JENIS KABEL';
+    cableTitle.style.cssText='display:block;margin:4px 0 2px;font:800 10px Arial;color:#075985;text-align:left;width:100%;border-bottom:1px solid #d7e5ee;padding-bottom:3px';
+    node.appendChild(cableTitle);
+    const cableBox=document.createElement('div');
+    cableBox.style.cssText='display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;text-align:left';
+    cableList.forEach((label,index)=>{
+     const row=document.createElement('div');
+     row.style.cssText='display:flex;align-items:flex-start;gap:6px;font:600 9px/1.3 Arial;color:#23445d;white-space:normal;overflow-wrap:anywhere';
+     const strand=document.createElement('i');
+     strand.style.cssText='display:block;flex:0 0 20px;height:3px;margin-top:4px;background:#0877a8;border-radius:3px';
+     const name=document.createElement('span');
+     name.textContent=(index+1)+'. '+label;
+     name.style.cssText='display:block;flex:1;min-width:0';
+     row.append(strand,name);cableBox.appendChild(row);
+    });
+    node.appendChild(cableBox);
+   }else{
+    const noCable=document.createElement('span');
+    noCable.textContent='Belum ada rincian kabel pada titik ini.';
+    noCable.style.cssText='font:italic 9px Arial;color:#718096;margin-top:5px';
+    node.appendChild(noCable);
+   }
+   grid.appendChild(node);
+  });
+  flow.style.height=(rows*rowH+28)+'px';flow.style.overflow='visible';grid.style.position='relative';grid.style.zIndex='1';flow.appendChild(grid);page.body.appendChild(flow);host.appendChild(page.page);
+ }
+ const mapPage=pdfPage('PETA JALUR • '+title);const savedRoutes=window.ugcPdfData?.surveyRoutes||[];pdfHeading(mapPage.body,'Peta Lokasi dan Jalur','Peta '+valid.length+' titik dan '+savedRoutes.length+' geometri jalur KMZ/KML tersimpan pada project ini');
+ const coords=valid.map(pointCoords).filter(Boolean);
+ const mapWrap=document.createElement('div');mapWrap.className='ugc-slide-map';mapWrap.style.cssText='height:500px;min-height:500px;width:100%;border:1px solid #d4e0eb;border-radius:10px;overflow:hidden;background:#eef4f8';
+ if(coords.length){
+  mapPage.body.appendChild(mapWrap);
+  const routeInfo=document.createElement('p');routeInfo.className='ugc-slide-sub';routeInfo.textContent=coords.length+' titik berkoordinat ditampilkan sebagai marker.'+(savedRoutes.length?' '+savedRoutes.length+' geometri jalur KMZ/KML ditampilkan sebagai garis tersimpan.':' Belum ada geometri jalur KMZ/KML tersimpan; titik tidak dihubungkan secara otomatis.');mapPage.body.appendChild(routeInfo);
+  const pointLinks=document.createElement('div');pointLinks.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:8px';
+  valid.forEach((point,index)=>{const coord=pointCoords(point);if(!coord)return;const a=document.createElement('a');a.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coord.lat+','+coord.lng);a.target='_blank';a.rel='noopener noreferrer';a.textContent='Google Maps • Titik '+(index+1);a.style.cssText='display:inline-block;padding:9px 12px;background:#e7f4fb;border-radius:8px;color:#075985;font-weight:800;font-size:12px';pointLinks.appendChild(a);});
+  mapPage.body.appendChild(pointLinks);
+ }else{mapWrap.textContent='Koordinat event belum tersedia untuk ditampilkan pada peta.';mapWrap.style.padding='24px';mapPage.body.appendChild(mapWrap);}
+ host.appendChild(mapPage.page);mapWrap.dataset.eventMap='pending';return mapWrap;
+}
+function cableLabels(o){const raw=o?.activities??o?.kabel??o?.daftar_kabel??o?.jenis_kabel??o?.cables??o?.cable_types??[];if(Array.isArray(raw))return raw.map(x=>typeof x==='string'?x:(x?.jenis||x?.nama||x?.type||x?.name||'')).filter(Boolean);if(typeof raw==='string')return raw.split(/[\\n;|]+/).map(x=>x.trim()).filter(Boolean);return [];}
+function normalizeUpdateObjects(u){const p=updatePayload(u);return (Array.isArray(p.objects)?p.objects:[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m,activities:cableLabels(o)})).filter(o=>!!pointCoords(o)||!!String(o.kode_objek||'').trim());}
+function updatePayload(u){let p=u?.ringkasan||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p={}}}return p&&typeof p==='object'?p:{};}
+function isCutoverUpdate(u){
+ const p=updatePayload(u),s=p.summary||{};
+ const stage=String(p.tahap||p.stage||'').toLowerCase().replace(/[\s_-]/g,'');
+ const job=String(p.job||s.pekerjaan||'').toLowerCase();
+ const activityLines=[...(Array.isArray(s.aktivitas_harian)?s.aktivitas_harian:[]),String(s.cut_over||''),String(u?.raw_whatsapp||'')].join(' ');
+ const hasPositiveProgress=[...activityLines.matchAll(/cut\s*over[^|\n]*?(\d+(?:[.,]\d+)?)\s*%/ig)].some(m=>Number(m[1].replace(',','.'))>0);
+ return stage==='cutover'||/cut\s*over|cutover/i.test(job)||hasPositiveProgress;
+}
+function isProcessUpdate(u){return !isCutoverUpdate(u);}
+async function createProjectReport(r,selectedDate='ALL'){
+ window.ugcSelectedExportDate=selectedDate;
+ showPdfLoading('CREATING PDF','Menyusun halaman laporan, peta, dan dokumentasi foto...');
+ try{
+ const area=el('previewArea'),toolbar=el('exportToolbar');
+ if(!area||!toolbar)throw new Error('Area preview PDF tidak ditemukan.');
+ toolbar.classList.remove('hidden');
+ const downloadButton=el('downloadPdfButton');if(downloadButton){downloadButton.disabled=true;downloadButton.textContent='Menyiapkan Preview...';}
+ const eventSelect=el('ugcExportEvent');if(eventSelect){const prior=eventSelect.value;eventSelect.replaceChildren();const allOption=document.createElement('option');allOption.value='ALL';allOption.textContent='Seluruh project';eventSelect.appendChild(allOption);(window.ugcPdfData?.updates||[]).forEach(u=>{const option=document.createElement('option');option.value=u.id;const p=updatePayload(u);option.textContent=dateFmt(u.tanggal_update)+' • '+(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(p.job||p.summary?.pekerjaan||'Pekerjaan harian');eventSelect.appendChild(option)});if([...eventSelect.options].some(o=>o.value===prior))eventSelect.value=prior;}
+ const d=window.ugcPdfData||{};
+ const objects=d.objects||[],survey=d.surveyItems||[],allUpdates=d.updates||[],updates=selectedDate==='ALL'?allUpdates:allUpdates.filter(u=>String(u.id)===String(selectedDate)),asbuilt=d.asbuiltItems||[];
+ if(selectedDate!=='ALL'){
+  if(!updates.length)throw new Error('Event pekerjaan yang dipilih tidak ditemukan.');
+  const u=updates[0],payload=updatePayload(u),sum=payload.summary||{},host=document.createElement('div');window.ugcSelectedExportDateLabel=u.tanggal_update||'';host.className='ugc-pdf-export';host.id='ugcPdfPreview';
+  // Cover asli project dipertahankan untuk export event.
+  const cover=document.createElement('section');cover.className='ugc-pdf-cover';
+  const art=document.createElement('img');art.src='assets/cover_gangguan_fot_repo_asset.jpg';art.alt='Cover laporan operasional SIPOP';cover.appendChild(art);
+  const copy=document.createElement('div');copy.className='ugc-cover-copy';copy.innerHTML='<div class="ugc-kicker">LAPORAN OPERASIONAL PROJECT</div><h1>PROJECT UGC</h1><div class="ugc-sub">Laporan pelaksanaan relokasi dan penataan jalur jaringan fiber optik</div>';cover.appendChild(copy);
+  const meta=document.createElement('div');meta.className='ugc-meta';[['KODE PROJECT',r.kode_project||'-'],['NAMA PROJECT',r.nama_project||'-'],['AREA / LOKASI',r.area||'-'],['TANGGAL PELAKSANAAN',r.tanggal_pelaksanaan||'-']].forEach(([k,v])=>{const x=document.createElement('div');x.innerHTML='<b>'+safe(k)+'</b><span>'+safe(v)+'</span>';meta.appendChild(x)});cover.appendChild(meta);
+  const foot=document.createElement('div');foot.className='ugc-foot';foot.textContent='SIPOP • OPERASIONAL ISP | HAR JAKARTA TIMUR';cover.appendChild(foot);host.appendChild(cover);
+  // Identitas project tetap ditampilkan setelah cover.
+  const identity=pdfPage('IDENTITAS PEKERJAAN');pdfHeading(identity.body,'Identitas Project Relokasi UGC','Informasi project induk');pdfGrid(identity.body,[['Kode Project',r.kode_project],['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],['Area / Lokasi',r.area],['Tanggal Permintaan',r.tanggal_permintaan?dateFmt(r.tanggal_permintaan):''],['Tanggal Pelaksanaan',r.tanggal_pelaksanaan?dateFmt(r.tanggal_pelaksanaan):''],['Target Selesai',r.target_selesai?dateFmt(r.target_selesai):''],['Pelaksana',r.nama_pelaksana],['Status Project',r.status_project],['Jalur Lama',r.jalur_lama],['Alasan Relokasi',r.alasan_relocasi]]);if(r.catatan_umum){const note=document.createElement('p');note.className='ugc-slide-note';note.textContent=r.catatan_umum;identity.body.appendChild(note)}host.appendChild(identity.page);
+  // Baru setelah identitas project, tampilkan event terpilih.
+  const eventPage=pdfPage('EVENT PEKERJAAN TERPILIH');pdfHeading(eventPage.body,'Detail Pekerjaan Harian • '+dateFmt(u.tanggal_update),(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(payload.job||sum.pekerjaan||'Pekerjaan lapangan'));
+  pdfGrid(eventPage.body,[['Tanggal Event',dateFmt(u.tanggal_update)],['Tim Pelaksana',u.tim_pelaksana],['Jam Mulai',u.jam_mulai],['Jam Selesai',u.jam_selesai],['Nama Pekerjaan',payload.job||sum.pekerjaan],['Jumlah Titik',normalizeUpdateObjects(u).length+' titik']]);host.appendChild(eventPage.page);
+  const rawText=String(u.raw_whatsapp||'Teks WhatsApp asli tidak tersedia pada event ini.');
+  const rawPage=pdfPage('LAPORAN WHATSAPP ASLI');pdfHeading(rawPage.body,'Seluruh Isi Laporan WhatsApp','Teks asli dipadatkan dalam 4 kolom pada satu halaman.');const raw=document.createElement('pre');raw.className='ugc-wa-columns';raw.textContent=rawText;rawPage.body.appendChild(raw);host.appendChild(rawPage.page);
+  const points=normalizeUpdateObjects(u);if(points.length){pdfRoutePanel(host,'FLOW TITIK EVENT',points);}
+  // EXPERIMENTAL ONLY: peta event ditambahkan pada salinan uji, bukan exporter utama.
+  const eventMapPreviewPage=pdfPage('PETA LOKASI EVENT');
+  pdfHeading(eventMapPreviewPage.body,'Peta Lokasi & Jalur Event • '+dateFmt(u.tanggal_update),'Marker titik pekerjaan dan geometri jalur KMZ/KML yang tersimpan.');
+  const eventMapPreviewBox=document.createElement('div');
+  eventMapPreviewBox.className='ugc-slide-map';
+  eventMapPreviewBox.style.cssText='height:500px;min-height:500px;width:100%;border:1px solid #d4e0eb;border-radius:10px;overflow:hidden;background:#eef4f8';
+  eventMapPreviewPage.body.appendChild(eventMapPreviewBox);
+  host.appendChild(eventMapPreviewPage.page);
+  renderEventMap(eventMapPreviewBox,points,d.surveyRoutes||[]);
+  if(eventMapPreviewBox._leaflet_map){
+   eventMapPreviewBox._leaflet_map.invalidateSize(true);
+   setTimeout(()=>{try{eventMapPreviewBox._leaflet_map.invalidateSize(true);eventMapPreviewBox._leaflet_map.fitBounds(eventMapPreviewBox._ugc_map_bounds,{padding:[35,35],maxZoom:17});}catch(e){}},350);
+  }
+
+  let dailyPhotos=[];let photoLoadWarning='';try{const photoQuery=sb.from('trx_pm_ugc_daily_update_photos').select('id,daily_update_id,storage_path,caption,mime_type,created_at').eq('report_id',id).eq('daily_update_id',u.id).order('created_at',{ascending:true}).limit(200);const photoResult=await Promise.race([photoQuery,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu muat dokumentasi melewati 12 detik')),12000))]);if(photoResult.error)throw photoResult.error;dailyPhotos=photoResult.data||[];}catch(photoError){console.warn('Foto event belum termuat:',photoError);photoLoadWarning='Dokumentasi foto belum dapat dimuat: '+(photoError.message||photoError);}
+  const photoPerPage=6;
+  if(!dailyPhotos.length){const photoPage=pdfPage('DOKUMENTASI EVENT');pdfHeading(photoPage.body,'Dokumentasi Foto Event','0 foto');const note=document.createElement('p');note.className='ugc-slide-note';note.textContent=photoLoadWarning||'Belum ada foto yang terhubung ke event ini.';photoPage.body.appendChild(note);host.appendChild(photoPage.page);}
+  for(let offset=0;offset<dailyPhotos.length;offset+=photoPerPage){
+   const batch=dailyPhotos.slice(offset,offset+photoPerPage),photoPage=pdfPage('DOKUMENTASI EVENT');
+   pdfHeading(photoPage.body,'Dokumentasi Foto Event','Foto '+(offset+1)+'–'+(offset+batch.length)+' dari '+dailyPhotos.length+' foto');
+   const gallery=document.createElement('div');gallery.className='ugc-photo-grid';photoPage.body.appendChild(gallery);
+   for(const photo of batch){const card=document.createElement('figure');card.className='ugc-photo-card';const img=document.createElement('img');img.alt=photo.caption||'Dokumentasi event';const cap=document.createElement('figcaption');cap.textContent=photo.caption||'Dokumentasi pekerjaan';card.append(img,cap);gallery.appendChild(card);try{const signedResult=await Promise.race([sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(photo.storage_path,3600),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Waktu membuat URL foto habis')),10000))]);if(signedResult.error)throw signedResult.error;img.crossOrigin='anonymous';img.src=signedResult.data.signedUrl;}catch(imageError){console.warn('URL foto event gagal:',imageError);img.alt='Foto tidak dapat dimuat';}}
+   host.appendChild(photoPage.page);
+  }
+  const eventClosing=pdfPage('PENUTUP','SIPOP • PROJECT UGC');eventClosing.page.classList.add('ugc-closing-page');
+  const eventClosingBody=document.createElement('div');eventClosingBody.className='ugc-closing-content';
+  const eventClosingRule=document.createElement('div');eventClosingRule.className='ugc-closing-rule';
+  const eventClosingTitle=document.createElement('h1');eventClosingTitle.textContent='TERIMA KASIH';
+  const eventClosingText=document.createElement('p');eventClosingText.textContent='Atas dukungan dan kerja sama seluruh pihak dalam pelaksanaan pekerjaan harian relokasi dan penataan jalur jaringan fiber optik.';
+  const eventClosingProject=document.createElement('b');eventClosingProject.textContent=r.nama_project||'PROJECT UGC';
+  const eventClosingArea=document.createElement('span');eventClosingArea.textContent=dateFmt(u.tanggal_update)+' • '+(r.area||'HAR JAKARTA TIMUR');
+  eventClosingBody.append(eventClosingRule,eventClosingTitle,eventClosingText,eventClosingProject,eventClosingArea);eventClosing.page.appendChild(eventClosingBody);host.appendChild(eventClosing.page);
+  if(ugcPdfHost)ugcPdfHost.remove();ugcPdfHost=host;area.replaceChildren();const frame=document.createElement('div');frame.className='ugc-preview-frame';frame.appendChild(host);area.appendChild(frame);
+  const eventMap=host.querySelector('.ugc-slide-map[data-event-map="pending"]');if(eventMap){try{renderEventMap(eventMap,points,window.ugcPdfData?.surveyRoutes||[]);requestAnimationFrame(()=>requestAnimationFrame(()=>{if(eventMap._leaflet_map){eventMap._leaflet_map.invalidateSize({animate:false});if(eventMap._ugc_map_bounds?.isValid())eventMap._leaflet_map.fitBounds(eventMap._ugc_map_bounds,{padding:[45,45],maxZoom:19,animate:false});}}));}catch(mapError){console.error('Peta event gagal dirender:',mapError);eventMap.textContent='Peta gagal dimuat. Gunakan tautan segmen Google Maps di bawah.';}}
+  let eventScale=1,eventMode='fit';
+  const applyEventScale=()=>{const available=Math.max(280,Math.min(window.innerWidth-12,1280));if(eventMode==='fit')eventScale=Math.min(1,available/1280);host.style.transform='scale('+eventScale+')';frame.style.width=(1280*eventScale)+'px';frame.style.height=(host.scrollHeight*eventScale)+'px';const label=el('zoomLevel');if(label)label.textContent=eventMode==='fit'?'Fit layar':Math.round(eventScale*100)+'%';const preview=el('previewArea');if(preview)preview.style.overflowX=eventScale*1280>window.innerWidth-12?'auto':'hidden';};
+  el('zoomOutButton').onclick=()=>{eventMode='manual';eventScale=Math.max(.35,eventScale-.1);applyEventScale();};
+  el('zoomInButton').onclick=()=>{eventMode='manual';eventScale=Math.min(1.5,eventScale+.1);applyEventScale();};
+  el('fitPreviewButton').onclick=()=>{eventMode='fit';applyEventScale();el('previewArea').scrollLeft=0;};
+  applyEventScale();if(window.ugcPreviewResizeHandler)window.removeEventListener('resize',window.ugcPreviewResizeHandler);window.ugcPreviewResizeHandler=applyEventScale;window.addEventListener('resize',applyEventScale,{passive:true});
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));applyEventScale();
+  if(downloadButton){downloadButton.disabled=false;downloadButton.textContent='Unduh PDF';}
+  el('status').textContent='Preview PDF event siap. Cover dan identitas project dipertahankan; konten berikutnya hanya event terpilih.';hidePdfLoading();return;
+ }
+ const cutovers=updates.filter(isCutoverUpdate);
+ const processUpdates=updates.filter(isProcessUpdate);
+ const finalPoints=asbuilt.length?asbuilt:objects;
+ if(ugcPdfHost)ugcPdfHost.remove();
+ const host=document.createElement('div');host.className='ugc-pdf-export';host.id='ugcPdfPreview';
+ // 1. Keep the existing cover artwork and visual treatment.
+ const cover=document.createElement('section');cover.className='ugc-pdf-cover';
+ const art=document.createElement('img');art.src='assets/cover_gangguan_fot_repo_asset.jpg';art.alt='Cover laporan operasional SIPOP';cover.appendChild(art);
+ const copy=document.createElement('div');copy.className='ugc-cover-copy';
+ copy.innerHTML='<div class="ugc-kicker">LAPORAN OPERASIONAL PROJECT</div><h1>PROJECT UGC</h1><div class="ugc-sub">Laporan pelaksanaan relokasi dan penataan jalur jaringan fiber optik</div>';cover.appendChild(copy);
+ const meta=document.createElement('div');meta.className='ugc-meta';
+ [['KODE PROJECT',r.kode_project||'-'],['NAMA PROJECT',r.nama_project||'-'],['AREA / LOKASI',r.area||'-'],['TANGGAL PELAKSANAAN',r.tanggal_pelaksanaan||'-']].forEach(([k,v])=>{const x=document.createElement('div');x.innerHTML='<b>'+safe(k)+'</b><span>'+safe(v)+'</span>';meta.appendChild(x)});cover.appendChild(meta);
+ const foot=document.createElement('div');foot.className='ugc-foot';foot.textContent='SIPOP • OPERASIONAL ISP | HAR JAKARTA TIMUR';cover.appendChild(foot);host.appendChild(cover);
+ // 2. Project identity and concise work information.
+ const p2=pdfPage('IDENTITAS PEKERJAAN');pdfHeading(p2.body,'Identitas Project Relokasi UGC','Ringkasan informasi pekerjaan');
+ pdfGrid(p2.body,[['Kode Project',r.kode_project],['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],['Area / Lokasi',r.area],['Tanggal Permintaan',r.tanggal_permintaan?dateFmt(r.tanggal_permintaan):''],['Tanggal Pelaksanaan',r.tanggal_pelaksanaan?dateFmt(r.tanggal_pelaksanaan):''],['Target Selesai',r.target_selesai?dateFmt(r.target_selesai):''],['Pelaksana',r.nama_pelaksana],['Status Project',r.status_project],['Jalur Lama',r.jalur_lama],['Alasan Relokasi',r.alasan_relocasi]]);
+ if(r.catatan_umum){const n=document.createElement('p');n.className='ugc-slide-note';n.textContent=r.catatan_umum;p2.body.appendChild(n)}host.appendChild(p2.page);
+ // 3. Stage 2 survey: only route flow and map.
+ const p3=pdfPage('TAHAP 1 • SURVEY JALUR EXISTING');pdfHeading(p3.body,'Flow Jalur Hasil Survey','Jalur existing / hasil survey lapangan • '+survey.length+' titik');
+ pdfRoutePanel(p3.body,'FLOW JALUR & PETA SURVEY',survey);host.appendChild(p3.page);
+ // 4. Stage 2 process: include each non-cutover daily work update and its object flow.
+ if(processUpdates.length){processUpdates.forEach((u,i)=>{const payload=updatePayload(u),sum=payload.summary||{},list=normalizeUpdateObjects(u);const page=pdfPage('TAHAP 2 • PROSES PEKERJAAN');pdfHeading(page.body,'Update Proses • '+dateFmt(u.tanggal_update),(u.tim_pelaksana||'Tim pelaksana tidak dicatat')+' • '+(payload.job||sum.pekerjaan||'Pekerjaan lapangan'));pdfGrid(page.body,[['Jam Mulai',u.jam_mulai],['Jam Selesai',u.jam_selesai],['Jumlah Objek',list.length+' titik'],['Cut Over',sum.cut_over||'Belum dilakukan']]);if(Array.isArray(sum.aktivitas_harian)&&sum.aktivitas_harian.length){const activity=document.createElement('div');activity.className='ugc-slide-note';activity.innerHTML='<b>Ringkasan Pelaksanaan</b>'+sum.aktivitas_harian.map(x=>'<div>• '+safe(x)+'</div>').join('');page.body.appendChild(activity);}const materials=Array.isArray(payload.materials)?payload.materials:[];if(materials.length){const materialBox=document.createElement('div');materialBox.className='ugc-slide-note';materialBox.innerHTML='<b>Rincian Material / Volume Pekerjaan</b>'+materials.map((m,i)=>'<div>'+(i+1)+'. '+safe(m.description||'Item')+' — <b>'+safe([m.quantity,m.unit].filter(Boolean).join(' '))+'</b>'+(m.notes?' • '+safe(m.notes):'')+'</div>').join('');page.body.appendChild(materialBox);}if(list.length)pdfRoutePanel(page.body,'FLOW OBJEK PROSES HARIAN',list);else{const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Objek/titik untuk update ini belum dicatat.';page.body.appendChild(note);}host.appendChild(page.page);});}else{const page=pdfPage('TAHAP 2 • PROSES PEKERJAAN');pdfHeading(page.body,'Update Proses','Belum ada update pekerjaan harian non-cutover.');host.appendChild(page.page);}
+ // Laporan WhatsApp asli lengkap untuk setiap update yang dipilih.
+ updates.forEach(u=>{const page=pdfPage('LAPORAN WHATSAPP • '+dateFmt(u.tanggal_update));pdfHeading(page.body,'Laporan WhatsApp Asli',(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--'));const text=document.createElement('pre');text.className='ugc-wa-columns';text.textContent=String(u.raw_whatsapp||'Teks WhatsApp tidak tersedia.');page.body.appendChild(text);host.appendChild(page.page)});
+ // 5. Stage 3 cutover: show only cutover flow and map.
+ const p4=pdfPage('TAHAP 3 • HASIL CUTOVER');pdfHeading(p4.body,'Flow Jalur Hasil Cut Over','Tahap akhir pemindahan layanan • '+cutovers.length+' update cutover');
+ const cutPoints=cutovers.flatMap(normalizeUpdateObjects);
+ pdfRoutePanel(p4.body,'FLOW JALUR & PETA CUT OVER',cutPoints.length?cutPoints:objects);host.appendChild(p4.page);
+ // 5. Stage 4 final as-built: final route and map.
+ const p5=pdfPage('TAHAP 4 • JALUR FINAL');pdfHeading(p5.body,'Flow Jalur Final / As-Built','Jalur akhir setelah relokasi dan verifikasi • '+finalPoints.length+' titik');
+ pdfRoutePanel(p5.body,'FLOW JALUR FINAL & PETA AS-BUILT',finalPoints);
+ if(asbuilt.length){const detail=document.createElement('div');detail.className='ugc-slide-note';detail.innerHTML='<b>Rincian Objek As-Built</b>'+asbuilt.map((o,i)=>'<div style="margin-top:5px"><b>'+(i+1)+'. '+safe(o.jenis_item||'Objek')+' • '+safe(o.kode_item||'Tanpa kode')+'</b><br>'+safe(o.lokasi||'-')+'<br>Kabel: '+safe(o.konstruksi_kabel||'-')+' • Kapasitas: '+safe(o.kapasitas_core||'-')+' • Panjang: '+safe(o.panjang_kabel_m??'-')+' m<br>Kondisi: '+safe(o.kondisi_akhir||'-')+' • Verifikasi: '+safe(o.status_verifikasi||'Belum diverifikasi')+(o.keterangan?'<br>Catatan: '+safe(o.keterangan):'')+'</div>').join('');p5.body.appendChild(detail);}
+ host.appendChild(p5.page);
+
+ // 6. Daftar SID/layanan terdampak cutover dan status pemulihan.
+ const impactPage=pdfPage('TAHAP 3 • SID PELANGGAN TERDAMPAK');
+ pdfHeading(impactPage.body,'SID / Layanan Terdampak Cut Over','Daftar insiden yang tercatat selama relokasi UGC dan status normalisasi layanan');
+ const incidentRows=d.incidentImpacts||[];
+ const serviceRows=d.impacts||[];
+ if(incidentRows.length){
+  const table=document.createElement('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:9px;table-layout:fixed';
+  const headers=['No','SID / ID Layanan','ID Incident','Layanan / Perangkat Terdampak','Status','Waktu Normal (WIB)'];
+  const thead=document.createElement('thead'),trh=document.createElement('tr');
+  headers.forEach(v=>{const th=document.createElement('th');th.textContent=v;th.style.cssText='border:1px solid #cbd5e1;padding:6px;background:#eaf2f8;text-align:left';trh.appendChild(th)});
+  thead.appendChild(trh);table.appendChild(thead);
+  const tbody=document.createElement('tbody');
+  incidentRows.forEach((x,i)=>{
+   const desc=String(x.deskripsi||'');
+   const sid=(desc.match(/\\b(?:A\\d{7}|[A-Z0-9]{8})\\b/)||[])[0]||'Tidak tercantum';
+   const service=desc.replace(/^[^:]+:\\s*/,'').slice(0,230);
+   const normal=x.waktu_normal?new Date(x.waktu_normal).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'short'}):'-';
+   const values=[i+1,sid,x.incident_id||'-',service,x.status_tiket||'Belum ada status',normal];
+   const tr=document.createElement('tr');
+   values.forEach((v,j)=>{const td=document.createElement('td');td.textContent=String(v);td.style.cssText='border:1px solid #cbd5e1;padding:6px;vertical-align:top;overflow-wrap:anywhere';if(j===4&&/normal/i.test(String(v)))td.style.cssText+=';color:#047857;font-weight:700';tr.appendChild(td)});
+   tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);impactPage.body.appendChild(table);
+  const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Sumber: data insiden ICRM yang dilampirkan pada project. Status dan waktu normal mengikuti data tiket. “Tidak tercantum” berarti SID tidak tersedia pada deskripsi insiden.';impactPage.body.appendChild(note);
+ }else if(serviceRows.length){
+  const table=document.createElement('table');table.style.cssText='width:100%;border-collapse:collapse;font-size:9px';
+  const headers=['No','SID / Link ID','Nama Pelanggan','Lokasi Layanan','Jenis Dampak','Status Layanan','Waktu Normal'];
+  const thead=document.createElement('thead'),trh=document.createElement('tr');headers.forEach(v=>{const th=document.createElement('th');th.textContent=v;th.style.cssText='border:1px solid #cbd5e1;padding:5px;background:#eaf2f8;text-align:left';trh.appendChild(th)});thead.appendChild(trh);table.appendChild(thead);
+  const tbody=document.createElement('tbody');serviceRows.forEach((x,i)=>{const tr=document.createElement('tr');[i+1,x.link_id||'-',x.nama_pelanggan||'-',x.lokasi_layanan||'-',x.jenis_dampak||'-',x.status_layanan||'-',x.waktu_normal?new Date(x.waktu_normal).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'}):'-'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);td.style.cssText='border:1px solid #cbd5e1;padding:5px;vertical-align:top';tr.appendChild(td)});tbody.appendChild(tr)});table.appendChild(tbody);impactPage.body.appendChild(table);
+ }else{
+  const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Belum ada daftar SID pelanggan pada tabel dampak layanan project ini. Tambahkan data SID di Tahap 3 agar dapat ditampilkan di PDF.';impactPage.body.appendChild(note);
+ }
+ host.appendChild(impactPage.page);
+ // 7. Include every documentation photo; paginate without cropping.
+ try{
+  const updateIds=updates.map(u=>u.id).filter(Boolean);let dailyPhotoRows=[];if(updateIds.length){const dailyPhotoResult=await sb.from('trx_pm_ugc_daily_update_photos').select('id,daily_update_id,storage_path,caption,mime_type,created_at').eq('report_id',id).in('daily_update_id',updateIds).order('created_at',{ascending:true}).limit(500);if(dailyPhotoResult.error)throw dailyPhotoResult.error;dailyPhotoRows=(dailyPhotoResult.data||[]).map(p=>({...p,kategori:'Dokumentasi Update '+dateFmt(updates.find(u=>u.id===p.daily_update_id)?.tanggal_update)}));}let legacyPhotos=[];if(selectedDate==='ALL'){const legacyResult=await sb.from('trx_pm_ugc_completion_evidence').select('id,kategori,storage_path,caption,created_at').eq('report_id',id).order('created_at',{ascending:true}).limit(500);if(legacyResult.error)throw legacyResult.error;legacyPhotos=legacyResult.data||[];}const photos=dailyPhotoRows.concat(legacyPhotos);
+  if(error)throw error;
+  const photoRows=photos||[],perPage=6;window.ugcPptxPhotos=[];
+  if(!photoRows.length){
+   const p=pdfPage('DOKUMENTASI PEKERJAAN');pdfHeading(p.body,'Dokumentasi Lapangan','Belum ada foto pada project ini');
+   const note=document.createElement('p');note.className='ugc-slide-note';note.textContent='Dokumentasi foto belum tersedia.';p.body.appendChild(note);host.appendChild(p.page);
+  }else{
+   for(let offset=0;offset<photoRows.length;offset+=perPage){
+    const batch=photoRows.slice(offset,offset+perPage);
+    const p=pdfPage(offset===0?'DOKUMENTASI PEKERJAAN':'DOKUMENTASI PEKERJAAN • LANJUTAN');
+    pdfHeading(p.body,'Dokumentasi Lapangan', 'Foto '+(offset+1)+'–'+(offset+batch.length)+' dari '+photoRows.length+' foto pekerjaan');
+    const gallery=document.createElement('div');gallery.className='ugc-photo-grid';p.body.appendChild(gallery);
+    for(const photo of batch){
+     const card=document.createElement('figure');card.className='ugc-photo-card';
+     const img=document.createElement('img');img.alt=photo.caption||photo.kategori||'Dokumentasi pekerjaan';
+     const cap=document.createElement('figcaption');const b=document.createElement('b');b.textContent=photo.kategori||'Dokumentasi';const span=document.createElement('span');span.textContent=photo.caption||'';cap.append(b,span);card.append(img,cap);gallery.appendChild(card);
+     try{
+      const {data:signed,error:se}=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(photo.storage_path,3600);
+      if(se||!signed?.signedUrl)throw se||new Error('URL foto tidak tersedia');
+      img.crossOrigin='anonymous';img.style.width='auto';img.style.height='auto';img.style.maxWidth='100%';img.style.maxHeight='190px';img.style.objectFit='contain';img.style.objectPosition='center';
+      img.onload=()=>{if(img.naturalWidth&&img.naturalHeight){img.dataset.originalRatio=(img.naturalWidth/img.naturalHeight).toFixed(5);img.setAttribute('width',String(img.naturalWidth));img.setAttribute('height',String(img.naturalHeight));}};
+      img.onerror=()=>{img.removeAttribute('src');img.alt='Foto gagal dimuat: '+(photo.caption||photo.storage_path);if(!card.querySelector('.ugc-photo-missing')){const msg=document.createElement('span');msg.className='ugc-photo-missing';msg.textContent='Foto tidak dapat dimuat';card.insertBefore(msg,cap);}};
+      img.src=signed.signedUrl;
+      // PDF preview must not wait for a PPTX data-URL conversion or a long image timeout.
+      // Original signed URLs are retained; PPTX embedding is deferred until the user requests PPTX.
+      window.ugcPptxPhotos.push({kategori:photo.kategori,caption:photo.caption,url:signed.signedUrl,data:null,width:0,height:0,imageElement:img});
+     }catch(photoError){console.warn('Foto dokumentasi tidak termuat:',photo.storage_path,photoError);const msg=document.createElement('span');msg.className='ugc-photo-missing';msg.textContent='Foto tidak dapat dimuat';card.insertBefore(msg,cap);}
+    }
+    host.appendChild(p.page);
+   }
+  }
+ }catch(e){console.warn('UGC documentation:',e);const p=pdfPage('DOKUMENTASI PEKERJAAN');pdfHeading(p.body,'Dokumentasi Lapangan','Gagal membaca daftar dokumentasi');const note=document.createElement('p');note.className='ugc-slide-note';note.textContent=e.message||'Dokumentasi tidak dapat dimuat.';p.body.appendChild(note);host.appendChild(p.page)}
+ // Halaman penutup laporan.
+ const closing=pdfPage('PENUTUP','SIPOP • PROJECT UGC');
+ closing.page.classList.add('ugc-closing-page');
+ const closingBody=document.createElement('div');closingBody.className='ugc-closing-content';
+ const closingRule=document.createElement('div');closingRule.className='ugc-closing-rule';
+ const closingTitle=document.createElement('h1');closingTitle.textContent='TERIMA KASIH';
+ const closingText=document.createElement('p');closingText.textContent='Atas dukungan dan kerja sama seluruh pihak dalam pelaksanaan pekerjaan relokasi dan penataan jalur jaringan fiber optik.';
+ const closingProject=document.createElement('b');closingProject.textContent=r.nama_project||'PROJECT UGC';
+ const closingArea=document.createElement('span');closingArea.textContent=r.area||'HAR JAKARTA TIMUR';
+ closingBody.append(closingRule,closingTitle,closingText,closingProject,closingArea);closing.page.appendChild(closingBody);host.appendChild(closing.page);
+ document.body.classList.add('ugc-preview-only');
+ const frame=document.createElement('div');frame.className='ugc-preview-frame';frame.appendChild(host);
+ area.replaceChildren(frame);ugcPdfHost=host;
+ let previewScale=1,previewMode='fit';
+ function applyPreviewScale(){
+  const available=Math.max(280,Math.min(window.innerWidth-12,1280));
+  if(previewMode==='fit')previewScale=Math.min(1,available/1280);
+  host.style.transform='scale('+previewScale+')';
+  frame.style.width=(1280*previewScale)+'px';
+  frame.style.height=(host.scrollHeight*previewScale)+'px';
+  const label=el('zoomLevel');if(label)label.textContent=previewMode==='fit'?'Fit layar':Math.round(previewScale*100)+'%';
+  const preview=el('previewArea');if(preview)preview.style.overflowX=previewScale*1280>window.innerWidth-12?'auto':'hidden';
+ }
+ function changePreviewZoom(delta){previewMode='manual';previewScale=Math.max(.35,Math.min(1.5,previewScale+delta));applyPreviewScale();}
+ el('zoomOutButton').onclick=()=>changePreviewZoom(-.1);
+ el('zoomInButton').onclick=()=>changePreviewZoom(.1);
+ el('fitPreviewButton').onclick=()=>{previewMode='fit';applyPreviewScale();el('previewArea').scrollLeft=0;};
+ applyPreviewScale();
+ if(window.ugcPreviewResizeHandler)window.removeEventListener('resize',window.ugcPreviewResizeHandler);
+ window.ugcPreviewResizeHandler=applyPreviewScale;
+ window.addEventListener('resize',applyPreviewScale,{passive:true});
+ // Ensure all Leaflet maps are measured after the preview is visible.
+ await new Promise(resolve=>setTimeout(resolve,500));
+ applyPreviewScale();
+ [...host.querySelectorAll('.ugc-slide-map')].forEach(m=>{if(m._leaflet_map){try{const map=m._leaflet_map;map.invalidateSize({animate:false});if(m._ugc_map_bounds&&m._ugc_map_bounds.isValid())map.fitBounds(m._ugc_map_bounds,{paddingTopLeft:[64,64],paddingBottomRight:[64,64],maxZoom:16,animate:false});}catch(e){console.warn('Peta gagal menyesuaikan seluruh titik:',e)}}});
+ toolbar.classList.remove('hidden');
+ if(downloadButton){downloadButton.disabled=false;downloadButton.textContent='Unduh PDF';}
+ el('status').textContent='Preview laporan siap • flow, peta, dan seluruh dokumentasi dimuat.';
+ }catch(error){
+  console.error('Relokasi UGC preview:',error);
+  if(downloadButton){downloadButton.disabled=true;downloadButton.textContent='Preview belum siap';}
+  el('status').textContent='Preview belum lengkap: '+(error?.message||error)+'. Muat ulang project untuk mencoba kembali.';
+  throw error;
+ }finally{hidePdfLoading();}
+}
+
+async function ensurePptxGen(){
+ if(window.PptxGenJS)return;
+ await new Promise((resolve,reject)=>{
+  const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js';
+  sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PowerPoint tidak dapat dimuat. Periksa koneksi internet.'));document.head.appendChild(sc);
+ });
+ if(!window.PptxGenJS)throw new Error('Library PowerPoint belum siap.');
+}
+function pptxText(slide,text,x,y,w,h,opts={}){
+ slide.addText(String(text??'-'),{x,y,w,h,fontFace:'Aptos',fontSize:opts.fontSize||12,color:opts.color||'173B5D',margin:0.05,breakLine:false,fit:'shrink',valign:opts.valign||'mid',bold:!!opts.bold,hyperlink:opts.hyperlink,bullet:opts.bullet,paraSpaceAfterPt:4});
+}
+function pptxBase(pptx,title,subtitle='SIPOP • PROJECT UGC'){
+ const slide=pptx.addSlide();slide.background={color:'F5F8FC'};
+ slide.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.333,h:.16,fill:{color:'0795C5'},line:{color:'0795C5'}});
+ pptxText(slide,subtitle,.48,.28,8,.22,{fontSize:9,bold:true,color:'0875A9'});
+ pptxText(slide,title,.48,.62,12.3,.48,{fontSize:23,bold:true,color:'0B3157'});
+ slide.addShape(pptx.ShapeType.line,{x:.48,y:7.08,w:12.35,h:0,line:{color:'0B8FBD',width:1}});
+ pptxText(slide,'DOKUMEN OPERASIONAL INTERNAL • SIPOP HAR JAKARTA TIMUR',.5,7.12,9,.16,{fontSize:7,color:'718096'});
+ pptxText(slide,'SIPOP',11.7,7.1,1,.18,{fontSize:8,bold:true,color:'0875A9'});
+ return slide;
+}
+function pptxRouteSlide(pptx,title,points){
+ const slide=pptxBase(pptx,title,'FLOW TEKNIS • URUTAN TITIK DAN KOORDINAT');
+ const valid=(points||[]).filter(p=>p&&((p.kode_objek||p.kode_item||p.code||p.jenis_objek||p.type||p.lokasi||p.location)));
+ if(!valid.length){pptxText(slide,'Data titik belum tersedia.',.7,1.4,10,.5,{fontSize:15});return;}
+ const cols=3,cellW=3.95,rowH=1.18,startX=.48,startY=1.32;
+ const positions=valid.map((o,i)=>{const row=Math.floor(i/cols),step=i%cols,col=row%2===0?step:cols-1-step;return{x:startX+col*cellW,y:startY+row*rowH,row,col};});
+ for(let i=1;i<positions.length;i++){
+  const a=positions[i-1],b=positions[i],cx=a.x+1.9,cy=a.y+.22,dx=b.x+1.9,dy=b.y+.22;
+  if(a.row===b.row)slide.addShape(pptx.ShapeType.line,{x:Math.min(cx,dx),y:cy,w:Math.abs(dx-cx),h:0,line:{color:'263746',width:1.4,beginArrowType:'none',endArrowType:'none'}});
+  else{const edge=a.col===cols-1?12.9:.35,fromX=a.col===cols-1?a.x+3.8:a.x,toX=b.col===cols-1?b.x+3.8:b.x;slide.addShape(pptx.ShapeType.line,{x:fromX,y:cy,w:edge-fromX,h:0,line:{color:'263746',width:1.4}});slide.addShape(pptx.ShapeType.line,{x:edge,y:cy,w:0,h:dy-cy,line:{color:'263746',width:1.4}});slide.addShape(pptx.ShapeType.line,{x:edge,y:dy,w:toX-edge,h:0,line:{color:'263746',width:1.4}});}
+ }
+ valid.forEach((o,i)=>{
+  const {x,y}=positions[i],code=o.kode_objek||o.kode_item||o.code||('Titik '+(i+1)),kind=o.jenis_objek||o.jenis_item||o.type||'OBJEK',loc=o.lokasi||o.location||'-',c=pointCoords(o);
+  slide.addShape(pptx.ShapeType.rect,{x:x+1.72,y:y+.04,w:.36,h:.36,fill:{color:'FFD900'},line:{color:'D72D20',width:2}});
+  slide.addShape(pptx.ShapeType.rect,{x:x+1.82,y:y+.14,w:.16,h:.16,fill:{color:'E52521'},line:{color:'E52521',transparency:100}});
+  pptxText(slide,code,x+.12,y+.45,3.7,.19,{fontSize:9,bold:true,color:'0C3154',valign:'mid'});
+  pptxText(slide,kind.toUpperCase()+' • '+loc,x+.12,y+.65,3.7,.16,{fontSize:6,color:'536A80'});
+  pptxText(slide,c?'KOORDINAT: '+c.lat.toFixed(6)+', '+c.lng.toFixed(6):'KOORDINAT BELUM DIISI',x+.12,y+.82,3.7,.14,{fontSize:6,bold:true,color:'0875A9'});
+ });
+}
+async function imageUrlAsData(url){
+ const response=await fetch(url,{mode:'cors',credentials:'omit'});if(!response.ok)throw new Error('Foto tidak dapat diunduh untuk PPTX');
+ const blob=await response.blob();
+ return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)});
+}
+async function downloadProjectPptx(){
+ const button=el('downloadPptxButton');button.disabled=true;button.textContent='Menyiapkan PPTX...';
+ try{
+  await ensurePptxGen();
+  const d=window.ugcPdfData||{},r=d.report||window.ugcCurrentReport||{};
+  const pptx=new window.PptxGenJS();pptx.layout='LAYOUT_WIDE';pptx.author='SIPOP HAR JAKARTA TIMUR';pptx.subject='Laporan Project UGC';pptx.title='Report Project UGC - '+(r.nama_project||'SIPOP');pptx.company='PLN Icon Plus';pptx.lang='id-ID';pptx.theme={headFontFace:'Aptos Display',bodyFontFace:'Aptos',lang:'id-ID'};
+  const cover=pptx.addSlide();cover.background={color:'06315F'};
+  cover.addShape(pptx.ShapeType.rect,{x:0,y:5.8,w:13.333,h:1.7,fill:{color:'075C91',transparency:8},line:{color:'075C91',transparency:100}});
+  pptxText(cover,'LAPORAN OPERASIONAL PROJECT',.8,.85,7,.35,{fontSize:13,bold:true,color:'FFDF36'});
+  pptxText(cover,'PROJECT UGC',.8,1.3,9,1.0,{fontSize:38,bold:true,color:'FFFFFF'});
+  pptxText(cover,'Relokasi dan penataan jalur jaringan fiber optik',.8,2.4,8,.5,{fontSize:18,bold:true,color:'FFFFFF'});
+  [['NAMA PROJECT',r.nama_project],['AREA / LOKASI',r.area],['TANGGAL',r.tanggal_pelaksanaan]].forEach((v,i)=>{const x=.8+i*4.15;pptxText(cover,v[0],x,6.05,3.8,.2,{fontSize:8,bold:true,color:'FFDF36'});pptxText(cover,v[1]||'-',x,6.35,3.8,.55,{fontSize:13,bold:true,color:'FFFFFF'});});
+  const summary=pptxBase(pptx,'IDENTITAS PROJECT','RINGKASAN PEKERJAAN');
+  const fields=[['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],['Area / Lokasi',r.area],['Tanggal Permintaan',r.tanggal_permintaan],['Tanggal Pelaksanaan',r.tanggal_pelaksanaan],['Target Selesai',r.target_selesai],['Pelaksana',r.nama_pelaksana],['Status Project',r.status_project],['Jalur Lama',r.jalur_lama],['Alasan Relokasi',r.alasan_relocasi]].filter(x=>x[1]);
+  fields.forEach((f,i)=>{const col=i%3,row=Math.floor(i/3),x=.65+col*4.15,y=1.45+row*.92;summary.addShape(pptx.ShapeType.roundRect,{x,y,w:3.85,h:.72,rectRadius:.05,fill:{color:'EFF6FB'},line:{color:'D9E5EF',width:.5}});pptxText(summary,f[0].toUpperCase(),x+.12,y+.08,3.6,.16,{fontSize:7,bold:true,color:'60778C'});pptxText(summary,f[1],x+.12,y+.29,3.6,.32,{fontSize:11,bold:true,color:'143A5E'});});
+  if(r.catatan_umum)pptxText(summary,'Catatan: '+r.catatan_umum,.7,5.85,11.8,.55,{fontSize:10,color:'52677D'});
+  pptxRouteSlide(pptx,'TAHAP 1 • FLOW SURVEY EXISTING',d.surveyItems||[]);
+  const nonCut=(d.updates||[]).filter(isProcessUpdate);
+  nonCut.forEach((u,i)=>{const p=u.ringkasan||{},list=p.objects||[];pptxRouteSlide(pptx,'TAHAP 2 • UPDATE '+(u.tanggal_update||('HARI '+(i+1))),list.map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status,kapasitas_core:o.kapasitas_core,panjang_kabel_m:o.panjang_kabel_m})));});
+  const cuts=(d.updates||[]).filter(isCutoverUpdate);
+  const cutPoints=cuts.flatMap(u=>(u.ringkasan?.objects||[]).map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code||o.kode_objek,lokasi:o.location||o.lokasi,jenis_objek:o.type||o.jenis_objek,status:o.status})));
+  pptxRouteSlide(pptx,'TAHAP 3 • FLOW CUT OVER',cutPoints.length?cutPoints:(d.objects||[]));
+  pptxRouteSlide(pptx,'TAHAP 4 • FLOW AS-BUILT',d.asbuiltItems?.length?d.asbuiltItems:(d.objects||[]));
+  const photos=window.ugcPptxPhotos||[];
+  if(photos.length){
+   for(let i=0;i<photos.length;i+=2){
+    const slide=pptxBase(pptx,'DOKUMENTASI LAPANGAN','FOTO ASLI • '+(i+1)+'–'+Math.min(i+2,photos.length)+' DARI '+photos.length);
+    for(let j=0;j<2&&photos[i+j];j++){
+     const ph=photos[i+j],x=.7+j*6.25;
+     let photoData=ph.data||null;
+     if(!photoData&&ph.url){try{photoData=await imageUrlAsData(ph.url);ph.data=photoData;}catch(photoFetchError){console.warn('Foto tidak dapat disematkan ke PPTX:',ph.url,photoFetchError);}}
+     const photoWidth=ph.width||ph.imageElement?.naturalWidth||0,photoHeight=ph.height||ph.imageElement?.naturalHeight||0;
+     if(photoData){const maxW=5.8,maxH=4.65,ratio=(photoWidth>0&&photoHeight>0)?photoWidth/photoHeight:(4/3);let iw=maxW,ih=iw/ratio;if(ih>maxH){ih=maxH;iw=ih*ratio;}slide.addImage({data:photoData,x:x+(maxW-iw)/2,y:1.45+(maxH-ih)/2,w:iw,h:ih});}
+     pptxText(slide,ph.kategori||'Dokumentasi',x,6.2,5.8,.2,{fontSize:10,bold:true});
+     pptxText(slide,ph.caption||'',x,6.43,5.8,.35,{fontSize:8,color:'52677D'});
+     if(ph.url)pptxText(slide,'BUKA FOTO ASLI ↗',x,6.79,3,.18,{fontSize:8,bold:true,color:'0875A9',hyperlink:{url:ph.url}});
+    }
+   }
+  }else{
+   const p=pptxBase(pptx,'DOKUMENTASI LAPANGAN','FOTO ASLI');pptxText(p,'Foto dokumentasi belum berhasil dimuat untuk file PPTX. Buka Web Preview untuk melihat dokumentasi lengkap.',.8,1.5,11,.8,{fontSize:13});
+  }
+  const closing=pptx.addSlide();closing.background={color:'06315F'};
+  closing.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.333,h:.16,fill:{color:'FFDF36'},line:{color:'FFDF36'}});
+  closing.addShape(pptx.ShapeType.rect,{x:0,y:6.82,w:13.333,h:.68,fill:{color:'075C91',transparency:5},line:{color:'075C91',transparency:100}});
+  closing.addShape(pptx.ShapeType.line,{x:5.95,y:2.05,w:1.4,h:0,line:{color:'FFDF36',width:4}});
+  pptxText(closing,'TERIMA KASIH',1.1,2.45,11.1,.95,{fontSize:38,bold:true,color:'FFFFFF',valign:'mid'});
+  pptxText(closing,'Atas dukungan dan kerja sama seluruh pihak dalam pelaksanaan pekerjaan relokasi dan penataan jalur jaringan fiber optik.',2.1,3.55,9.1,.8,{fontSize:15,color:'E5F4FB',valign:'mid'});
+  pptxText(closing,r.nama_project||'PROJECT UGC',2.1,4.65,9.1,.35,{fontSize:14,bold:true,color:'FFDF36'});
+  pptxText(closing,r.area||'HAR JAKARTA TIMUR',2.1,5.05,9.1,.25,{fontSize:10,bold:true,color:'D5EAF5'});
+  pptxText(closing,'SIPOP • OPERASIONAL ISP | HAR JAKARTA TIMUR',.7,7.08,8,.16,{fontSize:7,color:'D5EAF5'});
+  const file=('Report_Project_UGC_'+(r.nama_project||'SIPOP')).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pptx';
+  await pptx.writeFile({fileName:file});
+  el('status').textContent='PPTX berhasil dibuat. Hyperlink node dan rute Google Maps sudah disertakan.';
+ }catch(e){console.error('Create UGC PPTX:',e);el('status').textContent='PPTX gagal dibuat: '+(e?.message||e);alert('PPTX belum berhasil dibuat: '+(e?.message||e));}
+ finally{button.disabled=false;button.textContent='Unduh PPTX Interaktif';}
+}
+
+async function downloadProjectPdf(){
+ if(!ugcPdfHost)throw new Error('Preview PDF belum siap.');
+ const button=el('downloadPdfButton');button.disabled=true;button.textContent='Menyiapkan PDF...';
+ showPdfLoading('CREATING PDF','Merender halaman dan menyimpan dokumen PDF...');
+ try{
+  if(!window.html2pdf)await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Library PDF tidak dapat dimuat.'));document.head.appendChild(sc);});
+  const currentReport=window.ugcCurrentReport||{},selectedId=window.ugcSelectedExportDate||'ALL';
+  const selectedUpdate=(window.ugcPdfData?.updates||[]).find(u=>String(u.id)===String(selectedId));
+  const datePart=window.ugcSelectedExportDateLabel||selectedUpdate?.tanggal_update||currentReport.tanggal_pelaksanaan||'Seluruh Tanggal';
+  const cleanPart=value=>String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9 -]+/g,' ').trim().replace(/\s+/g,' ');
+  const filename=cleanPart(datePart)+' - Report Harian Relokasi UGC - '+cleanPart(currentReport.nama_project||'SIPOP')+'.pdf';
+  // Wait for OpenStreetMap tiles before html2canvas captures the PDF page.
+  const eventMapEl=ugcPdfHost.querySelector('.ugc-slide-map');
+  if(eventMapEl?._leaflet_map){
+   const map=eventMapEl._leaflet_map,layer=eventMapEl._ugc_tile_layer;
+   map.invalidateSize({animate:false});
+   if(eventMapEl._ugc_map_bounds?.isValid())map.fitBounds(eventMapEl._ugc_map_bounds,{padding:[35,35],maxZoom:18,animate:false});
+   if(layer)await Promise.race([new Promise(resolve=>{if(layer._tiles&&Object.values(layer._tiles).some(t=>t.loaded))resolve();else layer.once('load',resolve);}),new Promise(resolve=>setTimeout(resolve,12000))]);
+   await new Promise(resolve=>setTimeout(resolve,500));
+  }
+  // Render at the original 1280px report width; mobile preview scaling must not shrink the exported PDF.
+  await Promise.all([...ugcPdfHost.querySelectorAll('.ugc-photo-card img')].map(img=>img.decode?img.decode().catch(()=>{}):Promise.resolve()));
+  const previewFrame=ugcPdfHost.parentElement,oldTransform=ugcPdfHost.style.transform,oldFrameHeight=previewFrame?.style.height,oldFrameWidth=previewFrame?.style.width;
+  ugcPdfHost.style.transform='none';if(previewFrame){previewFrame.style.width='1280px';previewFrame.style.height=ugcPdfHost.scrollHeight+'px';}
+  let pdfBlob;
+  try{
+   pdfBlob=await html2pdf().set({margin:0,filename,image:{type:'jpeg',quality:1},html2canvas:{scale:1.5,useCORS:true,allowTaint:false,backgroundColor:'#fff',logging:false,windowWidth:1280,windowHeight:720,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[342,192.375],orientation:'landscape',compress:true},pagebreak:{mode:['css'],avoid:['.ugc-slide-map','.ugc-photo-card']}}).from(ugcPdfHost).outputPdf('blob');
+  }finally{ugcPdfHost.style.transform=oldTransform;if(previewFrame){previewFrame.style.width=oldFrameWidth;previewFrame.style.height=oldFrameHeight;}}
+  if(!(pdfBlob instanceof Blob)||pdfBlob.size<1000)throw new Error('Hasil PDF kosong atau tidak valid.');
+  // Fingerprint konten PDF menjadi kunci idempotensi: unduh ulang PDF yang sama tidak membuat arsip ganda.
+  const pdfBytes=await pdfBlob.arrayBuffer();
+  const digest=await crypto.subtle.digest('SHA-256',pdfBytes);
+  const fingerprint=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  const bytes=new Uint8Array(pdfBytes);let binary='';const chunkSize=0x8000;
+  for(let offset=0;offset<bytes.length;offset+=chunkSize)binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+chunkSize,bytes.length)));
+  const pdfBase64=btoa(binary);
+  let archiveResult=null,archiveError=null;
+  try{
+   const {data:sessionData,error:sessionError}=await sb.auth.getSession();
+   if(sessionError||!sessionData?.session?.access_token)throw new Error('Sesi SIPOP tidak tersedia untuk upload.');
+   const {data,error}=await sb.functions.invoke('relokasi-ugc-drive-archive',{body:{
+    report_id:id,daily_update_id:selectedUpdate?.id||null,date:datePart,
+    content_fingerprint:fingerprint,pdf_base64:pdfBase64
+   }});
+   if(error)throw new Error(error.message||'Upload arsip gagal.');
+   if(!data?.ok)throw new Error(data?.error||'Upload arsip ke Drive gagal.');
+   archiveResult=data;
+  }catch(uploadError){archiveError=uploadError;console.error('Relokasi UGC Drive archive:',uploadError);}
+  // Selalu berikan file ke perangkat, meskipun koneksi arsip Drive sedang bermasalah.
+  const objectUrl=URL.createObjectURL(pdfBlob),downloadLink=document.createElement('a');
+  downloadLink.href=objectUrl;downloadLink.download=filename;document.body.appendChild(downloadLink);downloadLink.click();downloadLink.remove();
+  setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
+  if(archiveResult){
+   const driveUrl=archiveResult.drive_file_url||archiveResult.file_url||'';
+   const revisionLabel='Rev '+(archiveResult.revision_number||'-');
+   const successMessage=archiveResult.duplicate
+    ? 'PDF berhasil diunduh. Arsip dengan isi yang sama sudah tersedia di Google Drive ('+revisionLabel+').'
+    : 'PDF berhasil diunduh dan berhasil diupload ke Google Drive ('+revisionLabel+').';
+   el('status').textContent=successMessage+(driveUrl?' Link Drive: '+driveUrl:'');
+   alert(successMessage+(driveUrl?'\\n\\nBuka arsip: '+driveUrl:''));
+  }else{
+   const errorMessage=archiveError?.message||'Penyebab belum diketahui. Periksa koneksi dan log Edge Function.';
+   el('status').textContent='PDF berhasil diunduh ke perangkat, tetapi GAGAL diupload ke Google Drive. Error: '+errorMessage;
+   alert('UPLOAD GOOGLE DRIVE GAGAL\\n\\nPDF sudah diunduh ke perangkat, tetapi belum masuk Drive.\\n\\nPenyebab: '+errorMessage+'\\n\\nJangan upload berulang sebelum status arsip diperiksa.');
+  }
+ }catch(e){console.error('Create UGC PDF:',e);el('status').textContent='PDF gagal dibuat: '+(e?.message||e);alert('PDF belum berhasil dibuat: '+(e?.message||e));}
+ finally{hidePdfLoading();button.disabled=false;button.textContent='Unduh PDF';}
+}
+async function load(){
+ if(!id)throw new Error('ID pekerjaan tidak ditemukan pada tautan.');
+ ensureSupabase();
+ const {data:session,error:sessionError}=await sb.auth.getSession();
+ if(sessionError)throw new Error('Gagal membaca sesi SIPOP: '+sessionError.message);if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
+ const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw new Error('Gagal membaca project: '+error.message);
+ el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
+ el('subtitle').textContent='Project ditemukan. Memuat objek dan riwayat pekerjaan...';
+ const [objectsResult,updatesResult]=await Promise.all([
+  sb.from('trx_pm_ugc_objects').select('*').eq('report_id',id).order('created_at',{ascending:true}),
+  sb.from('trx_pm_ugc_daily_updates').select('*').eq('report_id',id).order('tanggal_update',{ascending:false})
+ ]);
+ if(objectsResult.error)throw new Error('Gagal membaca objek pekerjaan: '+objectsResult.error.message);
+ if(updatesResult.error)throw new Error('Gagal membaca update harian: '+updatesResult.error.message);
+ const objects=objectsResult.data||[],updates=updatesResult.data||[];
+ const optionalResults=await Promise.allSettled([
+  sb.from('trx_pm_ugc_survey_items').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_asbuilt_items').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',id).order('urutan'),
+  sb.from('trx_pm_ugc_incident_impacts').select('*').eq('report_id',id).order('created_at',{ascending:true}),
+  sb.from('trx_pm_ugc_survey_routes').select('*').eq('report_id',id).order('urutan',{ascending:true})
+ ]);
+ const optionalData=optionalResults.map((x,i)=>{if(x.status==='fulfilled'&&!x.value.error)return x.value.data||[];console.warn('Relokasi UGC detail: bagian tambahan '+(i+1)+' belum tersedia',x.reason||x.value?.error);return []});
+ const [surveyItems,impacts,asbuiltItems,coreMappings,incidentImpacts,surveyRoutes]=optionalData;
+  window.ugcPdfData={report:r,objects,updates,surveyItems,impacts,asbuiltItems,coreMappings,incidentImpacts,surveyRoutes};
+ el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
+ el('subtitle').textContent=(r.kode_project||'UGC')+' • '+(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
+ const actionLink=(href,label,classes)=>{const a=document.createElement('a');a.href=href;a.className=classes;a.textContent=label;return a;};
+ const actionClass='rounded-lg border px-3 py-2 text-xs font-bold';
+ const edit=actionLink('pm-ugc-survey.html?v=19&id='+encodeURIComponent(id),'Edit Tahap 1 • Identitas & Survey',actionClass+' border-sky-200 bg-sky-50 text-sky-800');
+ const daily=actionLink('pm-ugc-update.html?id='+encodeURIComponent(id),'Edit Tahap 2 • Proses Pekerjaan',actionClass+' border-emerald-200 bg-emerald-50 text-emerald-800');
+ const cutover=actionLink('pm-ugc-cutover.html?id='+encodeURIComponent(id),'Edit Tahap 3 • Cut Over',actionClass+' border-violet-200 bg-violet-50 text-violet-800');
+ const completion=actionLink('pm-ugc-completion.html?id='+encodeURIComponent(id),'Edit Tahap 4 • Penyelesaian',actionClass+' border-amber-200 bg-amber-50 text-amber-800');
+ const evidence=actionLink('pm-ugc-completion-evidence.html?id='+encodeURIComponent(id),'Dokumentasi Foto Akhir',actionClass+' border-emerald-200 bg-emerald-50 text-emerald-800');
+ const dateWrap=document.createElement('label');dateWrap.className='flex flex-col gap-1 text-xs font-bold text-slate-600 min-w-[220px]';const dateLabel=document.createElement('span');dateLabel.textContent='Pilih tanggal pekerjaan untuk PDF';const dateSelect=document.createElement('select');dateSelect.id='ugcExportDate';dateSelect.className='rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold';const allOpt=document.createElement('option');allOpt.value='ALL';allOpt.textContent='Seluruh project / semua tanggal';dateSelect.appendChild(allOpt);(updates||[]).forEach(u=>{const op=document.createElement('option');op.value=u.id;op.textContent=dateFmt(u.tanggal_update)+' • '+(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(updatePayload(u).job||updatePayload(u).summary?.pekerjaan||'Pekerjaan harian');dateSelect.appendChild(op)});dateWrap.append(dateLabel,dateSelect);
+ const pdf=document.createElement('button');pdf.type='button';pdf.className=actionClass+' border-slate-200 bg-slate-900 text-white';pdf.textContent='Buka Preview PDF';pdf.onclick=()=>createProjectReport(r,el('ugcExportDate')?.value||'ALL');
+ const close=document.createElement('button');close.type='button';close.className=actionClass+' border-rose-200 bg-rose-50 text-rose-800';close.textContent='Closed Project';
+ const stagesComplete=stageFields.every(k=>String(r[k]||'').toLowerCase()==='selesai');close.disabled=!stagesComplete||String(r.status_project||'').toLowerCase()==='closed';close.title=stagesComplete?'Tutup project setelah konfirmasi.':'Selesaikan keempat tahap terlebih dahulu.';
+ close.onclick=async()=>{if(!confirm('Tutup project ini? Project akan ditandai Closed dan tidak lagi dianggap aktif.'))return;close.disabled=true;try{const patch={status_project:'Closed',status:'Submitted',submitted_at:new Date().toISOString(),updated_at:new Date().toISOString()};const result=await sb.from('trx_pm_ugc_reports').update(patch).eq('id',id).select('id').maybeSingle();if(result.error)throw result.error;if(!result.data?.id)throw new Error('Tidak ada data yang diperbarui. Periksa izin akses.');el('status').textContent='Project berhasil ditutup.';alert('Project berhasil ditandai Closed.');location.reload();}catch(e){el('status').textContent='Gagal menutup project: '+e.message;alert('Gagal menutup project: '+e.message);close.disabled=false;}};
+ if(!stagesComplete)close.className+=' opacity-50 cursor-not-allowed';el('actions').append(edit,daily,cutover,completion,evidence,dateWrap,pdf,close);
+ renderStageChooser(r);
+ const controls=document.createElement('div');controls.className='grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-slate-100 pt-3';
+ const activeWrap=document.createElement('label');activeWrap.innerHTML='<span class="label text-xs font-bold">Tahap Aktif Project</span>';const active=document.createElement('select');active.className='field';stageNames.forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;active.appendChild(o)});active.value=r.tahap_aktif||'Perencanaan';activeWrap.appendChild(active);controls.appendChild(activeWrap);
+ stageNames.forEach((n,i)=>{const w=document.createElement('label');w.innerHTML='<span class="label text-xs font-bold">Status '+n+'</span>';const sel=document.createElement('select');sel.className='field';['Belum Dimulai','Berjalan','Selesai','Pending'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;sel.appendChild(o)});sel.value=r[stageFields[i]]||'Belum Dimulai';sel.dataset.field=stageFields[i];w.appendChild(sel);controls.appendChild(w)});
+ const saveStage=document.createElement('button');saveStage.className='btn bg-sky-800 text-white';saveStage.textContent='Simpan Tahapan Project';saveStage.onclick=async()=>{saveStage.disabled=true;try{const patch={tahap_aktif:active.value,updated_at:new Date().toISOString()};controls.querySelectorAll('select[data-field]').forEach(x=>patch[x.dataset.field]=x.value);const {error}=await sb.from('trx_pm_ugc_reports').update(patch).eq('id',id);if(error)throw error;el('status').textContent='Tahapan project berhasil diperbarui.';location.reload()}catch(e){el('status').textContent='Gagal menyimpan tahapan: '+e.message;saveStage.disabled=false}};el('stagePanel').append(controls,saveStage);
+ const stage1=document.createElement('div');stage1.id='stage-planning';stage1.className='scroll-mt-4';const h1=document.createElement('h2');h1.className='text-base font-extrabold text-sky-950';h1.textContent='TAHAP 1 • PERENCANAAN';stage1.appendChild(h1);el('content').appendChild(stage1);
+ const project=section('Identitas Project Relokasi');
+ const meta=[
+ ['Nama Project',r.nama_project],['Instansi Pemohon',r.instansi_pemohon],['Nomor Surat',r.nomor_surat_permintaan],
+ ['Tanggal Permintaan',r.tanggal_permintaan?dateFmt(r.tanggal_permintaan):''],['Target Selesai',r.target_selesai?dateFmt(r.target_selesai):''],
+ ['Status Project',r.status_project],['Alasan Relokasi',r.alasan_relocasi],['Jalur Lama',r.jalur_lama]
+ ].filter(x=>x[1]);
+ if(meta.length){const grid=document.createElement('div');grid.className='grid grid-cols-1 sm:grid-cols-2 gap-3';meta.forEach(([k,v])=>{const cell=document.createElement('div');cell.className='rounded-xl bg-slate-50 p-3';const label=document.createElement('div');label.className='text-[11px] font-bold text-slate-500';label.textContent=k;const value=document.createElement('div');value.className='mt-1 text-sm font-semibold text-slate-800 whitespace-pre-wrap';value.textContent=v;cell.append(label,value);grid.appendChild(cell)});project.appendChild(grid)}else{const empty=document.createElement('p');empty.className='text-sm text-slate-500';empty.textContent='Identitas project belum dilengkapi.';project.appendChild(empty)}
+ el('content').appendChild(project); 
+ const surveyBox=section('Hasil Survey Jalur Existing (OLD)');
+ const surveyMeta=[['Tanggal Survei',r.tanggal_survey?dateFmt(r.tanggal_survey):''],['Status Survei',r.status_survey],['Tim Survey',r.nama_pelaksana],['Jalur Existing (OLD)',r.jalur_lama],['Estimasi Panjang Kabel',r.estimasi_panjang_kabel_m!=null?Number(r.estimasi_panjang_kabel_m).toLocaleString('id-ID')+' m':''],['Catatan Survei',r.catatan_survey]].filter(x=>x[1]);
+ if(surveyMeta.length){const grid=document.createElement('div');grid.className='grid grid-cols-1 sm:grid-cols-2 gap-2';surveyMeta.forEach(([k,v])=>{const d=document.createElement('div');d.className='rounded-lg bg-slate-50 p-3';d.innerHTML='<div class="text-[11px] font-bold text-slate-500">'+safe(k)+'</div><div class="text-sm font-semibold whitespace-pre-wrap mt-1">'+safe(v)+'</div>';grid.appendChild(d)});surveyBox.appendChild(grid)}
+ const surveyFlow=section('Flow Jalur Existing');if((surveyItems||[]).length)renderFlow(surveyFlow,surveyItems);else surveyFlow.textContent='Belum ada urutan titik survei.';surveyBox.appendChild(surveyFlow);
+ const surveyRows=document.createElement('div');surveyRows.className='space-y-2';
+ (surveyItems||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.jenis_item)+' • '+safe(x.kode_item||'-')+'</b><div class="text-slate-500">'+safe(x.lokasi||'')+'</div><div class="text-xs text-slate-500 mt-1">Koordinat: '+safe(x.latitude??'-')+', '+safe(x.longitude??'-')+' • Kabel: '+safe(x.panjang_kabel_m??'-')+' m • Core: '+safe(x.kapasitas_core||'-')+' • '+safe(x.status)+'</div>';const mapLink=document.createElement('a');if(x.latitude!=null&&x.longitude!=null){mapLink.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.latitude+','+x.longitude);mapLink.target='_blank';mapLink.rel='noopener noreferrer';mapLink.className='inline-block text-xs font-bold text-sky-700 mt-1';mapLink.textContent='Buka titik di Google Maps ↗';d.appendChild(mapLink)}surveyRows.appendChild(d)});
+ if(surveyRows.childElementCount)surveyBox.appendChild(surveyRows);else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Belum ada data titik survei.';surveyBox.appendChild(p)}
+ const surveyMapLinks=section('Jalur Existing • Google Maps');renderGoogleMapsRoute(surveyMapLinks,surveyItems||[]);surveyBox.appendChild(surveyMapLinks);const surveyMap=document.createElement('div');surveyMap.className='map';surveyBox.appendChild(surveyMap);renderMap(surveyMap,surveyItems||[]);el('content').appendChild(surveyBox);
+ const stage2=document.createElement('div');stage2.id='stage-process';stage2.className='scroll-mt-4';const h2=document.createElement('h2');h2.className='text-base font-extrabold text-sky-950';h2.textContent='TAHAP 2 • PROSES PEKERJAAN';stage2.appendChild(h2);el('content').appendChild(stage2);
+ const base=section('Objek pada laporan utama');if(r.catatan_umum){const p=document.createElement('p');p.className='text-sm text-slate-600';p.textContent=r.catatan_umum;base.appendChild(p)}
+ const rows=document.createElement('div');rows.className='space-y-2';objects.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-sm';x.innerHTML='<b>'+(i+1)+'. '+safe(o.jenis_objek)+' • '+safe(o.kode_objek)+'</b><div class="text-slate-500">'+safe(o.lokasi)+'</div><div class="text-xs text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+' • '+safe(o.status)+'</div>';rows.appendChild(x)});base.appendChild(rows);
+ const f=document.createElement('div');f.className='mt-2';const fh=document.createElement('div');fh.className='text-xs font-extrabold text-sky-900';fh.textContent='Flow Jalur UGC • Laporan Utama';f.appendChild(fh);renderFlow(f,objects);base.appendChild(f);
+ const map=document.createElement('div');map.className='map mt-3';base.appendChild(map);const googleRoute=section('Jalur Google Maps • Objek Utama');renderGoogleMapsRoute(googleRoute,objects);base.appendChild(googleRoute);el('content').appendChild(base);renderMap(map,objects);
+ updates.filter(isProcessUpdate).forEach(u=>{
+  const payload=u.ringkasan||{},sum=payload.summary||{},list=payload.objects||[];
+  const box=section('Update '+dateFmt(u.tanggal_update));box.id='update-'+u.id;const team=document.createElement('p');team.className='text-xs text-slate-600';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');box.appendChild(team);
+  const stats=document.createElement('p');stats.className='text-xs text-emerald-800';stats.textContent='Pendataan: '+(sum.pendataan||'—')+' • Penarikan: '+(sum.penarikan_kabel||'—')+' • JB: '+(sum.setting_jb||'—')+' • FAT: '+(sum.setting_fat||'—')+' • '+list.length+' titik objek';box.appendChild(stats);
+  if(sum.aktivitas_harian?.length){const progress=document.createElement('div');progress.className='rounded-xl bg-slate-50 p-3 space-y-1';const label=document.createElement('div');label.className='text-xs font-extrabold text-slate-700';label.textContent='Ringkasan Pelaksanaan';progress.appendChild(label);sum.aktivitas_harian.forEach(v=>{const line=document.createElement('p');line.className='text-xs text-slate-600';line.textContent='• '+v;progress.appendChild(line)});box.appendChild(progress);}
+  if(sum.kendala){const note=document.createElement('p');note.className='text-xs text-amber-800 bg-amber-50 rounded-lg p-2';note.textContent='Kendala / Koordinasi: '+sum.kendala;box.appendChild(note);}
+  if(sum.pekerjaan){const job=document.createElement('p');job.className='text-sm text-slate-600';job.textContent=sum.pekerjaan;box.appendChild(job)}
+  const ft=document.createElement('div');ft.className='text-xs font-extrabold text-sky-900 mt-2';ft.textContent='Flow Jalur UGC • Update Proses '+dateFmt(u.tanggal_update);box.appendChild(ft);renderFlow(box,list);
+  const mh=document.createElement('div');mh.className='text-xs font-extrabold text-slate-700 mt-3';mh.textContent='Peta lokasi update • '+list.filter(o=>o.latitude!=null&&o.longitude!=null).length+' titik';box.appendChild(mh);
+  const mp=document.createElement('div');mp.className='map';box.appendChild(mp);renderMap(mp,list);const updateRoute=section('Jalur Google Maps • Update Harian');renderGoogleMapsRoute(updateRoute,list.map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code,lokasi:o.location,jenis_objek:o.type})));box.appendChild(updateRoute);
+  const detail=document.createElement('div');detail.className='space-y-2';list.forEach((o,i)=>{const x=document.createElement('div');x.className='border-t border-slate-100 pt-2 text-xs';x.innerHTML='<b>'+(i+1)+'. '+safe(o.type)+' • '+safe(o.code)+'</b><div class="text-slate-500">'+safe(o.location)+'</div><div class="text-slate-400">'+safe(o.latitude)+', '+safe(o.longitude)+'</div>'+(o.activities||[]).map(a=>'<div class="ml-3 text-slate-600">• '+safe(a)+'</div>').join('');detail.appendChild(x)});box.appendChild(detail);
+  const edit=document.createElement('a');edit.href='pm-ugc-update.html?id='+encodeURIComponent(id)+'&edit_update='+encodeURIComponent(u.id);edit.className='inline-block mt-3 rounded-lg bg-sky-50 border border-sky-200 px-3 py-2 text-xs font-bold text-sky-800';edit.textContent='Edit update / titik koordinat';box.appendChild(edit);
+  el('content').appendChild(box);
+ });
+ const stage3=section('TAHAP 3 • CUT OVER');
+ stage3.id='stage-cutover';stage3.className+=' scroll-mt-4';
+ const c3=document.createElement('p');c3.className='text-sm text-slate-600';c3.textContent='Catatan dampak layanan dan pemulihan saat cut over. Data ini terhubung ke project induk.';stage3.appendChild(c3);
+ const cutList=document.createElement('div');cutList.className='space-y-2';
+ (impacts||[]).filter(x=>[x.link_id,x.nama_pelanggan,x.lokasi_layanan,x.waktu_mulai,x.waktu_selesai,x.waktu_normal,x.catatan].some(v=>String(v??'').trim()!=='')).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.link_id||'Link tanpa ID')+' • '+safe(x.nama_pelanggan||x.lokasi_layanan||'')+'</b><div class="text-xs text-slate-500 mt-1">Dampak: '+safe(x.jenis_dampak)+' • Status: '+safe(x.status_layanan)+'</div><div class="text-xs text-slate-500">Mulai: '+safe(x.waktu_mulai?new Date(x.waktu_mulai).toLocaleString('id-ID'):'-')+' • Selesai: '+safe(x.waktu_selesai?new Date(x.waktu_selesai).toLocaleString('id-ID'):'-')+'</div><div class="text-xs text-slate-500">Normal: '+safe(x.waktu_normal?new Date(x.waktu_normal).toLocaleString('id-ID'):'-')+'</div><div class="text-xs text-slate-600 mt-1">'+safe(x.catatan||'')+'</div>';cutList.appendChild(d)});
+ if(cutList.childElementCount)stage3.appendChild(cutList);else{const empty=document.createElement('p');empty.className='text-sm text-slate-500';empty.textContent='Belum ada catatan link/layanan terdampak.';stage3.appendChild(empty)}
+ const incidentBox=document.createElement('div');incidentBox.className='mt-4 space-y-2';
+ const incidentTitle=document.createElement('h3');incidentTitle.className='font-extrabold text-sm';incidentTitle.textContent='Incident Impact • WhatsApp / ICRM ('+(incidentImpacts||[]).length+' tiket)';incidentBox.appendChild(incidentTitle);
+ if((incidentImpacts||[]).length){(incidentImpacts||[]).forEach((x,i)=>{const card=document.createElement('div');card.className='rounded-lg border border-rose-100 bg-rose-50/40 p-3';const title=document.createElement('b');title.className='text-sm';title.textContent=(i+1)+'. '+x.incident_id+' • '+(x.status_tiket||'Open');const desc=document.createElement('p');desc.className='text-xs text-slate-600 whitespace-pre-wrap mt-1';desc.textContent=x.deskripsi||'';card.append(title,desc);incidentBox.appendChild(card)});}else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Belum ada tiket ICRM yang diimpor.';incidentBox.appendChild(p);}
+ stage3.appendChild(incidentBox);
+ const cutoverUpdates=(updates||[]).filter(isCutoverUpdate);
+ const workTitle=document.createElement('h3');workTitle.className='font-extrabold text-sm mt-4';workTitle.textContent='Pelaksanaan Cut Over dari WhatsApp ('+cutoverUpdates.length+' update)';stage3.appendChild(workTitle);
+ if(cutoverUpdates.length){cutoverUpdates.forEach(u=>{
+  const payload=u.ringkasan||{},sum=payload.summary||{},list=payload.objects||[];
+  const box=section('Cut Over • '+dateFmt(u.tanggal_update));box.className+=' mt-2';
+  const team=document.createElement('p');team.className='text-xs text-slate-600';team.textContent=(u.tim_pelaksana||'Tim tidak dicatat')+' • '+(u.jam_mulai||'--:--')+'–'+(u.jam_selesai||'--:--');box.appendChild(team);
+  if(sum.pekerjaan){const job=document.createElement('p');job.className='text-sm font-semibold text-slate-700 mt-1';job.textContent=sum.pekerjaan;box.appendChild(job);}
+  const stats=document.createElement('p');stats.className='text-xs text-emerald-800 mt-2';stats.textContent='Cut Over: '+(sum.cut_over||'—')+' • Pendataan: '+(sum.pendataan||'—')+' • Penarikan: '+(sum.penarikan_kabel||'—')+' • JB: '+(sum.setting_jb||'—')+' • FAT: '+(sum.setting_fat||'—')+' • '+list.length+' titik lokasi';box.appendChild(stats);
+  if(sum.kendala){const note=document.createElement('p');note.className='text-xs text-amber-800 bg-amber-50 rounded-lg p-2 mt-2';note.textContent='Kendala / Koordinasi: '+sum.kendala;box.appendChild(note);}
+  const flowTitle=document.createElement('div');flowTitle.className='text-xs font-extrabold text-sky-900 mt-3';flowTitle.textContent='Flow Diagram Pelaksanaan Cut Over';box.appendChild(flowTitle);
+  if(list.length){renderFlow(box,list);const mapTitle=document.createElement('div');mapTitle.className='text-xs font-extrabold text-slate-700 mt-3';mapTitle.textContent='Peta Titik & Jalur Google Maps';box.appendChild(mapTitle);const mp=document.createElement('div');mp.className='map';box.appendChild(mp);renderMap(mp,list);const route=section('Jalur Google Maps • Cut Over');renderGoogleMapsRoute(route,list.map(o=>({latitude:o.latitude,longitude:o.longitude,kode_objek:o.code,lokasi:o.location,jenis_objek:o.type})));box.appendChild(route);
+   const activities=document.createElement('div');activities.className='space-y-2 mt-3';list.forEach((o,i)=>{const item=document.createElement('div');item.className='rounded-lg border border-slate-100 p-3 text-xs';const name=document.createElement('b');name.textContent=(i+1)+'. '+o.type+' '+(o.code||'')+' • '+(o.location||'');item.appendChild(name);(o.activities||[]).forEach(a=>{const line=document.createElement('p');line.className='text-slate-600 mt-1';line.textContent='• '+a;item.appendChild(line)});activities.appendChild(item)});box.appendChild(activities);
+  }else{const p=document.createElement('p');p.className='text-xs text-slate-500';p.textContent='Laporan tersimpan tanpa titik koordinat baru. Data objek induk tetap ditampilkan pada Tahap 2.';box.appendChild(p);}
+  const edit=document.createElement('a');edit.href='pm-ugc-cutover.html?id='+encodeURIComponent(id)+'&edit_update='+encodeURIComponent(u.id);edit.className='inline-block mt-3 rounded-lg bg-violet-50 border border-violet-200 px-3 py-2 text-xs font-bold text-violet-800';edit.textContent='Edit laporan / titik koordinat';box.appendChild(edit);
+  stage3.appendChild(box);
+ });}else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Belum ada laporan pelaksanaan Cut Over dari WhatsApp.';stage3.appendChild(p);}
+
+ const editCut=document.createElement('a');editCut.href='pm-ugc-cutover.html?id='+encodeURIComponent(id);editCut.className='inline-block rounded-lg bg-violet-700 px-3 py-2 text-xs font-bold text-white';editCut.textContent='Input / Edit Data Cut Over';stage3.appendChild(editCut);el('content').appendChild(stage3);
+ const stage4=section('TAHAP 4 • PENYELESAIAN');
+ stage4.id='stage-completion';stage4.className+=' scroll-mt-4';
+ const completionMeta=[['Tanggal Penyelesaian',r.tanggal_penyelesaian?dateFmt(r.tanggal_penyelesaian):'-'],['Status Verifikasi',r.status_verifikasi_asbuilt||'Belum Diverifikasi'],['Jalur As-Built',r.jalur_asbuilt||'-'],['Catatan Verifikasi',r.catatan_verifikasi_asbuilt||'-']];
+ const cm=document.createElement('div');cm.className='grid grid-cols-1 sm:grid-cols-2 gap-2';
+ completionMeta.forEach(([k,v])=>{const d=document.createElement('div');d.className='rounded-lg bg-slate-50 p-3';d.innerHTML='<div class="text-[11px] font-bold text-slate-500">'+safe(k)+'</div><div class="text-sm font-semibold whitespace-pre-wrap mt-1">'+safe(v)+'</div>';cm.appendChild(d)});stage4.appendChild(cm);
+ const ah=document.createElement('h3');ah.className='font-bold text-sm mt-2';ah.textContent='Inventaris Infrastruktur As-Built';stage4.appendChild(ah);
+ const al=document.createElement('div');al.className='space-y-2';
+ (asbuiltItems||[]).forEach((x,i)=>{const d=document.createElement('div');d.className='rounded-lg border border-slate-100 p-3 text-sm';d.innerHTML='<b>'+(i+1)+'. '+safe(x.jenis_item)+' • '+safe(x.kode_item||'-')+'</b><div class="text-slate-500">'+safe(x.lokasi||'-')+'</div><div class="text-xs text-slate-500">Koordinat: '+safe(x.latitude??'-')+', '+safe(x.longitude??'-')+' • Kabel: '+safe(x.panjang_kabel_m??'-')+' m • Core: '+safe(x.kapasitas_core||'-')+'</div><div class="text-xs text-slate-600">Kondisi: '+safe(x.kondisi_akhir)+' • Verifikasi: '+safe(x.status_verifikasi)+'</div><div class="text-xs text-slate-500">'+safe(x.keterangan||'')+'</div>';al.appendChild(d)});
+ if(al.childElementCount)stage4.appendChild(al);else{const p=document.createElement('p');p.className='text-sm text-slate-500';p.textContent='Inventaris as-built belum diinput.';stage4.appendChild(p)}
+ const coreNote=document.createElement('p');coreNote.className='text-xs text-slate-500 mt-2';coreNote.textContent='Foto Data Core ditampilkan pada setiap objek JB/MH/FAT/FDT di Tahap 3.';stage4.appendChild(coreNote);
+ const editCompletion=document.createElement('a');editCompletion.href='pm-ugc-completion.html?id='+encodeURIComponent(id);editCompletion.className='inline-block rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white mt-2';editCompletion.textContent='Input / Edit As-Built & Mapping Core';stage4.appendChild(editCompletion);el('content').appendChild(stage4);
+ el('status').textContent='Data pekerjaan berhasil dimuat.';
+ window.ugcCurrentReport=r;
+}
+async function runDetailLoad(){
+ el('title').textContent='Memuat...';
+ el('status').textContent='Memuat data pekerjaan dari Supabase...';
+ let timeoutId;
+ const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error('Pemuatan detail melewati 30 detik. Data tidak dihapus. Periksa koneksi lalu tekan Coba Lagi.')),30000)});
+ try{
+  await Promise.race([load(),timeout]);
+  clearTimeout(timeoutId);
+  const status=el('status');status.textContent='Data project siap. Menyiapkan preview PDF...';
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  await createProjectReport(window.ugcCurrentReport);
+ }catch(e){
+  clearTimeout(timeoutId);
+  console.error('Relokasi UGC detail load:',e);
+  el('title').textContent='Detail pekerjaan belum dapat dibuka';
+  el('subtitle').textContent='Data belum berhasil dimuat.';
+  el('status').textContent=e.message||'Terjadi kesalahan saat memuat data.';
+  let retry=document.getElementById('retryDetailLoad');
+  if(!retry){
+   retry=document.createElement('button');retry.id='retryDetailLoad';retry.type='button';
+   retry.className='rounded-lg bg-sky-800 px-4 py-3 text-sm font-bold text-white';
+   retry.textContent='Coba Muat Ulang';
+   retry.onclick=()=>{retry.remove();runDetailLoad()};
+   el('actions').appendChild(retry);
+  }
+ }
+}
+const eventPreviewButton=el('showSelectedEventButton');if(eventPreviewButton)eventPreviewButton.onclick=()=>createProjectReport(window.ugcCurrentReport,el('ugcExportEvent')?.value||'ALL');
+renderStageChooser(null);
+ runDetailLoad();
+</script></body></html>
