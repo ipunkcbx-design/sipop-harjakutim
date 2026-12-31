@@ -3489,8 +3489,21 @@ function ensureUgcLeaflet(){
  if(window.L)return Promise.resolve();
  if(ugcLeafletLoading)return ugcLeafletLoading;
  ugcLeafletLoading=new Promise((resolve,reject)=>{
-  if(!document.getElementById('ugcLeafletCss')){const css=document.createElement('link');css.id='ugcLeafletCss';css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);}
-  const js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.onload=resolve;js.onerror=()=>reject(new Error('Peta gagal dimuat.'));document.head.appendChild(js);
+  const cssUrls=['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'];
+  if(!document.getElementById('ugcLeafletCss')){
+   const css=document.createElement('link');css.id='ugcLeafletCss';css.rel='stylesheet';css.href=cssUrls[0];
+   css.onerror=()=>{css.href=cssUrls[1];};document.head.appendChild(css);
+  }
+  const urls=['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
+  let attempt=0;
+  const loadNext=()=>{
+   if(window.L){resolve();return;}
+   if(attempt>=urls.length){ugcLeafletLoading=null;reject(new Error('Library peta gagal dimuat dari dua CDN.'));return;}
+   const js=document.createElement('script');js.src=urls[attempt++];js.async=true;
+   js.onload=()=>window.L?resolve():loadNext();
+   js.onerror=loadNext;document.head.appendChild(js);
+  };
+  loadNext();
  });
  return ugcLeafletLoading;
 }
