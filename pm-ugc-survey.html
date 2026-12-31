@@ -108,31 +108,46 @@ async function parseKmlFile(file){
  let xmlText='';
  if(file.name.toLowerCase().endsWith('.kmz')){
   if(!window.JSZip)throw Error('Library pembaca KMZ belum termuat. Muat ulang halaman.');
-  const zip=await JSZip.loadAsync(file),entry=Object.keys(zip.files).find(n=>n.toLowerCase().endsWith('.kml'));
-  if(!entry)throw Error('File KMZ tidak berisi dokumen KML.');
+  const zip=await JSZip.loadAsync(file);
+  const entries=Object.keys(zip.files).filter(n=>n.toLowerCase().endsWith('.kml')&&!zip.files[n].dir);
+  if(!entries.length)throw Error('File KMZ tidak berisi dokumen KML.');
+  const entry=entries.find(n=>n.toLowerCase()==='doc.kml')||entries.find(n=>!n.includes('/'))||entries[0];
   xmlText=await zip.files[entry].async('text');
  }else xmlText=await file.text();
  const doc=new DOMParser().parseFromString(xmlText,'application/xml');
  if(doc.querySelector('parsererror'))throw Error('Struktur KML tidak valid.');
- const placemarks=[...doc.getElementsByTagNameNS('http://www.opengis.net/kml/2.2','Placemark')],points=[],lines=[];
+ const byLocal=(node,name)=>[...node.getElementsByTagName('*')].filter(x=>String(x.localName||x.nodeName.split(':').pop()).toLowerCase()===name.toLowerCase());
+ const first=(node,name)=>byLocal(node,name)[0]||null;
+ const parseCoords=node=>{
+  const raw=first(node,'coordinates')?.textContent||'';
+  return raw.trim().split(/\\s+/).map(v=>v.split(',').map(Number)).filter(v=>v.length>=2&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[1])<=90&&Math.abs(v[0])<=180).map(v=>[v[1],v[0]]);
+ };
+ const placemarks=byLocal(doc,'Placemark'),points=[],lines=[];
  for(const pm of placemarks){
-  const name=(pm.getElementsByTagNameNS('http://www.opengis.net/kml/2.2','name')[0]?.textContent||'Objek KMZ').trim();
-  const desc=(pm.getElementsByTagNameNS('http://www.opengis.net/kml/2.2','description')[0]?.textContent||'').trim();
-  const pointNode=pm.getElementsByTagNameNS('http://www.opengis.net/kml/2.2','Point')[0];
-  const lineNodes=[...pm.getElementsByTagNameNS('http://www.opengis.net/kml/2.2','LineString')];
-  if(pointNode){
-   const raw=pointNode.getElementsByTagNameNS('http://www.opengis.net/kml/2.2','coordinates')[0]?.textContent||'';
-   const c=raw.trim().split(/[\s]+/)[0]?.split(',').map(Number);
-   if(c?.length>=2&&Number.isFinite(c[0])&&Number.isFinite(c[1]))points.push({jenis_item:/^HB\b/i.test(name)?'HB':/^Pole\b/i.test(name)?'Pole PLN':'Titik Jalur',kode_item:name,lokasi:name,latitude:c[1],longitude:c[0],status:'Rencana',panjang_kabel_m:null,kapasitas_core:'',konstruksi_kabel:'',keterangan:desc});
-  }
-  for(const ln of lineNodes){
-   const raw=ln.getElementsByTagNameNS('http://www.opengis.net/kml/2.2','coordinates')[0]?.textContent||'';
-   const coords=raw.trim().split(/[\s]+/).map(v=>v.split(',').map(Number)).filter(c=>c.length>=2&&Number.isFinite(c[0])&&Number.isFinite(c[1])).map(c=>[c[1],c[0]]);
-   if(coords.length>=2)lines.push({nama_jalur:name,kapasitas:/144\s*C/i.test(name)?'144 Core':/48\s*C/i.test(name)?'48 Core':'',coordinates:coords,sumber:'KMZ'});
-  }
+  const name=(first(pm,'name')?.textContent||'Objek KMZ').trim();
+  const desc=(first(pm,'description')?.textContent||'').trim();
+  const pointNodes=byLocal(pm,'Point');
+  const lineNodes=byLocal(pm,'LineString');
+  const addPoint=(coords,label=name)=>{
+   if(!coords.length)return;
+   const [lat,lng]=coords[0];
+   points.push({jenis_item:/^HB\\b/i.test(label)?'HB':/^Pole\\b/i.test(label)?'Pole PLN':'Titik Jalur',kode_item:label,lokasi:label,latitude:lat,longitude:lng,status:'Rencana',panjang_kabel_m:null,kapasitas_core:'',konstruksi_kabel:'',keterangan:desc});
+  };
+  pointNodes.forEach(node=>addPoint(parseCoords(node)));
+  lineNodes.forEach((node,index)=>{
+   const coordinates=parseCoords(node);
+   if(coordinates.length>=2)lines.push({nama_jalur:lineNodes.length>1?name+' • Jalur '+(index+1):name,kapasitas:/144\\s*C/i.test(name)?'144 Core':/48\\s*C/i.test(name)?'48 Core':'',coordinates,sumber:'KMZ'});
+  });
+  // Google Earth gx:Track menyimpan koordinat pada elemen gx:coord, bukan KML coordinates.
+  byLocal(pm,'Track').forEach((track,index)=>{
+   const coordinates=byLocal(track,'coord').map(n=>n.textContent.trim().split(/\\s+/).map(Number)).filter(v=>v.length>=2&&Number.isFinite(v[0])&&Number.isFinite(v[1])&&Math.abs(v[1])<=90&&Math.abs(v[0])<=180).map(v=>[v[1],v[0]]);
+   if(coordinates.length>=2)lines.push({nama_jalur:lineNodes.length?' '+name+' • Track '+(index+1):name,kapasitas:/144\\s*C/i.test(name)?'144 Core':/48\\s*C/i.test(name)?'48 Core':'',coordinates,sumber:'KMZ'});
+  });
  }
- if(!points.length&&!lines.length)throw Error('Tidak ditemukan titik atau jalur pada file KML/KMZ.');
- return {points,lines};
+ // Deduplicate identical named geometries and preserve distinct route features.
+ const seen=new Set(),uniqueLines=lines.filter(r=>{const key=r.nama_jalur+'|'+JSON.stringify(r.coordinates);if(seen.has(key))return false;seen.add(key);return true;});
+ if(!points.length&&!uniqueLines.length)throw Error('Tidak ditemukan titik atau geometri jalur pada file KML/KMZ. Pastikan file berisi Placemark Point atau LineString.');
+ return {points,lines:uniqueLines};
 }
 function renderKmzRoutes(){
  $('kmzRoutes').innerHTML=routes.length?'<b>Geometri jalur relokasi terbaca:</b>'+routes.map((r,i)=>'<div>'+(i+1)+'. '+esc(r.nama_jalur)+' — '+r.coordinates.length+' koordinat</div>').join(''):'Belum ada geometri jalur relokasi yang diimport.';
@@ -223,7 +238,7 @@ $('importKmz').onclick=async()=>{
   const parsed=await parseKmlFile(file);parsed.lines=parsed.lines.map(r=>({...r,sumber:'NEW'}));
   if((items.length||routes.length)&&!confirm('Ganti draft titik dan geometri jalur relokasi dengan '+parsed.points.length+' titik dan '+parsed.lines.length+' jalur dari file ini? Data server belum berubah sampai Simpan Tahap 1.'))return;
   items=parsed.points;routes=parsed.lines;render();renderKmzRoutes();renderMap();
-  $('kmzMessage').textContent='Berhasil: '+items.length+' titik dan '+routes.length+' geometri jalur relokasi terbaca. Periksa peta lalu Simpan Tahap 1.';
+  $('kmzMessage').textContent='Berhasil dibaca: '+items.length+' titik dan '+routes.length+' geometri jalur. Ini masih draft perangkat; tekan “Simpan Tahap 1” agar jalur masuk Supabase dan tampil di dashboard serta PDF.';
   persistLocalDraft();if(routeLayer==='NEW')document.getElementById('items').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(e){$('kmzMessage').textContent='Import gagal: '+(e.message||String(e));}
  finally{btn.disabled=false;btn.textContent='Import KMZ / KML';}
@@ -277,7 +292,7 @@ $('save').addEventListener('click',async(ev)=>{
   const keepRouteIds=routeRows.map(r=>r.id),obsoleteRoutes=(existingRoutes||[]).filter(r=>!keepRouteIds.includes(r.id)).map(r=>r.id);
   if(obsoleteRoutes.length){const {error:dre}=await sb.from('trx_pm_ugc_survey_routes').delete().in('id',obsoleteRoutes);if(dre)throw dre;}
   $('project').textContent=patch.nama_project+' • '+patch.area;
-  msg.textContent='Tahap 1 berhasil disimpan: '+rows.length+' titik objek dan '+routeRows.length+' jalur rencana. Status survey: '+surveyStatus+'.';
+  msg.textContent='Tahap 1 berhasil disimpan ke Supabase: '+rows.length+' titik objek dan '+routeRows.length+' geometri jalur KMZ/KML. Jalur kini siap dibaca dashboard dan PDF. Status survey: '+surveyStatus+'.';
   status.textContent='Tersimpan di Supabase';renderMap();localStorage.removeItem(draftKey());$('draftNotice').classList.add('hidden');
  }catch(e){
   const detail=[e?.message,e?.details,e?.hint,e?.code].filter(Boolean).join(' • ')||String(e);
