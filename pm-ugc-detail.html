@@ -126,7 +126,7 @@ async function load(){
  const {data:session,error:sessionError}=await sb.auth.getSession();
  if(sessionError)throw new Error('Gagal membaca sesi SIPOP: '+sessionError.message);if(!session.session)throw new Error('Sesi SIPOP tidak aktif. Login melalui halaman utama.');
  const {data:r,error}=await sb.from('trx_pm_ugc_reports').select('*').eq('id',id).single();if(error)throw new Error('Gagal membaca project: '+error.message);
- const projectCode='UGC-'+String(r.id||id).replace(/-/g,'').slice(0,8).toUpperCase();
+ const projectCode=r.kode_project||'UGC';
  el('title').textContent=r.nama_project||r.judul||'Project Relokasi UGC';
  el('subtitle').textContent=[projectCode,r.area||'Area belum dicatat',r.status_project||'Status belum dicatat',r.tahap_aktif||'Tahap belum dipilih'].join(' • ');
  const idChip=document.createElement('div');idChip.className='mt-3 flex flex-wrap items-center gap-2';
