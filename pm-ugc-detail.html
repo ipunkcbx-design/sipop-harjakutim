@@ -150,6 +150,54 @@ async function load(){
  ]);
  const optionalData=optionalResults.map((x,i)=>{if(x.status==='fulfilled'&&!x.value.error)return x.value.data||[];console.warn('Relokasi UGC detail: bagian tambahan '+(i+1)+' belum tersedia',x.reason||x.value?.error);return []});
  const [surveyItems,impacts,asbuiltItems,coreMappings,incidentImpacts,surveyRoutes]=optionalData;
+ const nokSection=section('Verifikasi Temuan NOK • Admin');
+ nokSection.id='ugcNokVerification';
+ const nokIntro=document.createElement('p');nokIntro.className='text-xs text-slate-500';nokIntro.textContent='Temuan NOK dari update harian dapat ditutup setelah perbaikan diperiksa. Verifikasi dicatat atas nama Admin dan tidak mengubah laporan WhatsApp asli.';nokSection.appendChild(nokIntro);
+ const nokFindings=new Map();
+ updates.slice().sort((a,b)=>String(a.tanggal_update||'').localeCompare(String(b.tanggal_update||''))).forEach(u=>{
+  const payload=normalizeUpdatePayload(u.ringkasan);
+  updateObjects(payload).forEach(o=>{
+   const type=String(o.type||o.jenis_objek||'Objek').trim();
+   const location=String(o.location||o.lokasi||o.code||o.kode_objek||((type)+' '+(o.number||''))).trim();
+   const objectKey=[type,location].join('|').toLowerCase();
+   (Array.isArray(o.activities)?o.activities:[]).forEach((a,index)=>{
+    if(!a||typeof a!=='object')return;
+    if(String(a.status||a.status_aktivitas||'').trim().toUpperCase()!=='NOK')return;
+    const activityText=String(a.text||a.aktivitas||a.deskripsi||('Aktivitas '+(index+1))).trim();
+    const findingKey=objectKey+'|activity|'+activityText.toLowerCase();
+    if(!nokFindings.has(findingKey))nokFindings.set(findingKey,{finding_key:findingKey,object_label:type+' • '+location,activity_text:activityText,date:u.tanggal_update||''});
+   });
+  });
+ });
+ const nokResult=await sb.from('trx_pm_ugc_nok_verifications').select('*').eq('report_id',id);
+ const nokRows=nokResult.error?[]:(nokResult.data||[]);
+ if(nokResult.error)console.warn('Verifikasi NOK belum dapat dibaca:',nokResult.error.message);
+ const isAdmin=await sb.from('sipop_user_access').select('role').eq('email',session.session.user.email).eq('is_active',true).maybeSingle();
+ const adminMode=!isAdmin.error&&String(isAdmin.data?.role||'').toLowerCase()==='admin';
+ const verifiedByKey=new Map(nokRows.filter(x=>x.status==='VERIFIED').map(x=>[x.finding_key,x]));
+ const nokList=document.createElement('div');nokList.className='space-y-2 mt-3';
+ [...nokFindings.values()].forEach(f=>{
+  const verified=verifiedByKey.get(f.finding_key);
+  const card=document.createElement('div');card.className='rounded-xl border p-3 '+(verified?'border-emerald-200 bg-emerald-50/50':'border-rose-200 bg-rose-50/40');
+  const heading=document.createElement('div');heading.className='flex flex-wrap justify-between gap-2 items-center';
+  const name=document.createElement('b');name.className='text-xs';name.textContent=f.object_label;
+  const badge=document.createElement('span');badge.className='text-[10px] font-extrabold '+(verified?'text-emerald-700':'text-rose-700');badge.textContent=verified?'TERVERIFIKASI':'NOK • TERBUKA';
+  heading.append(name,badge);card.appendChild(heading);
+  const desc=document.createElement('p');desc.className='text-xs text-slate-700 mt-1';desc.textContent=f.activity_text;card.appendChild(desc);
+  const date=document.createElement('p');date.className='text-[10px] text-slate-500 mt-1';date.textContent='Dilaporkan: '+dateFmt(f.date);card.appendChild(date);
+  if(verified){const note=document.createElement('p');note.className='text-xs text-emerald-800 mt-2';note.textContent='Verifikasi: '+(verified.evidence_note||'Perbaikan telah diperiksa')+' • '+(verified.verified_by_email||'Admin')+' • '+(verified.verified_at?new Date(verified.verified_at).toLocaleString('id-ID'):'');card.appendChild(note);}
+  else if(adminMode){
+   const note=document.createElement('textarea');note.rows=2;note.placeholder='Catatan hasil pemeriksaan / bukti perbaikan';note.className='w-full mt-2 rounded-lg border border-slate-200 p-2 text-xs';
+   const btn=document.createElement('button');btn.type='button';btn.className='mt-2 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white';btn.textContent='Verifikasi selesai';
+   btn.onclick=async()=>{if(!note.value.trim()){alert('Isi catatan pemeriksaan terlebih dahulu.');return;}btn.disabled=true;try{const payload={report_id:id,finding_key:f.finding_key,object_label:f.object_label,activity_text:f.activity_text,status:'VERIFIED',evidence_note:note.value.trim(),verified_by_email:session.session.user.email,verified_at:new Date().toISOString(),updated_at:new Date().toISOString()};const save=await sb.from('trx_pm_ugc_nok_verifications').upsert(payload,{onConflict:'report_id,finding_key'});if(save.error)throw save.error;badge.textContent='TERVERIFIKASI';badge.className='text-[10px] font-extrabold text-emerald-700';card.className='rounded-xl border border-emerald-200 bg-emerald-50/50 p-3';const saved=document.createElement('p');saved.className='text-xs text-emerald-800 mt-2';saved.textContent='Verifikasi tersimpan. Muat ulang dashboard untuk memperbarui jumlah NOK.';card.appendChild(saved);btn.remove();note.remove();}catch(e){alert('Gagal menyimpan verifikasi: '+e.message);btn.disabled=false;}};
+   card.append(note,btn);
+  }
+  nokList.appendChild(card);
+ });
+ if(!nokFindings.size){const empty=document.createElement('p');empty.className='text-xs text-slate-500 mt-2';empty.textContent='Belum ada temuan NOK beraktivitas yang perlu diverifikasi.';nokList.appendChild(empty);}
+ if(!adminMode){const hint=document.createElement('p');hint.className='text-xs text-slate-500 mt-2';hint.textContent='Verifikasi penutupan temuan hanya dapat dilakukan Admin.';nokSection.appendChild(hint);}
+ nokSection.appendChild(nokList);el('content').appendChild(nokSection);
+
  el('title').textContent=(r.tanggal_pelaksanaan||'Tanggal tidak tersedia')+' • '+(r.area||'Area tidak tersedia');
  el('subtitle').textContent=(r.nama_pelaksana||'Tim tidak dicatat')+' • '+objects.length+' objek • '+updates.length+' update harian';
  const actionLink=(href,label,classes)=>{const a=document.createElement('a');a.href=href;a.className=classes;a.textContent=label;return a;};
