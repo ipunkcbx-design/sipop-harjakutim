@@ -2598,7 +2598,12 @@
 #view-pmugc .ugc-kpi-open .ugc-kpi-value{color:#c77b0b}
 #view-pmugc .ugc-kpi-closed .ugc-kpi-icon{background:#e4f8ee;color:#15945c}
 #view-pmugc .ugc-kpi-closed .ugc-kpi-value{color:#15945c}
-#view-pmugc .ugc-monitor-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);gap:14px;align-items:stretch}
+#view-pmugc .ugc-monitor-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.95fr);gap:14px;align-items:start}
+#view-pmugc .ugc-project-directory-card{max-height:720px;overflow:auto}
+#view-pmugc .ugc-project-directory-card .ugc-search-card{display:block;margin:10px 0;padding:12px;border-radius:13px;box-shadow:none}
+#view-pmugc .ugc-project-directory-card #ugcDashResults{display:grid;gap:8px}
+#view-pmugc .ugc-project-directory-card .ugc-watch-list{max-height:220px;overflow:auto}
+#view-pmugc .ugc-project-directory-card .ugc-project-results article{margin-bottom:8px}
 #view-pmugc .ugc-monitor-card{min-width:0;padding:15px;border:1px solid #e2eaf3;border-radius:17px;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.045)}
 #view-pmugc .ugc-monitor-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 #view-pmugc .ugc-monitor-head h2{font-size:14px;font-weight:850;color:#172b49}
@@ -2611,7 +2616,7 @@
 #view-pmugc .ugc-watch-item small{display:block;margin-top:4px;color:#718096;font-size:10px;line-height:1.45}
 #view-pmugc .ugc-watch-item b{flex-shrink:0;color:#b45309;font-size:11px}
 #view-pmugc .ugc-watch-empty{padding:20px 12px;text-align:center;color:#64748b;font-size:11px;background:#f8fafc;border-radius:10px}
-@media(max-width:700px){#view-pmugc .ugc-monitor-grid{grid-template-columns:1fr}#view-pmugc #ugcGlobalMap{height:270px}#view-pmugc .ugc-watch-list{max-height:none}}
+@media(max-width:700px){#view-pmugc .ugc-monitor-grid{grid-template-columns:1fr}#view-pmugc #ugcGlobalMap{height:270px}#view-pmugc .ugc-watch-list{max-height:none}#view-pmugc .ugc-project-directory-card{max-height:none;overflow:visible}#view-pmugc .ugc-project-directory-card #ugcDashResults{max-height:none}}
 #view-pmugc .ugc-activity-card{padding:0;overflow:hidden}
 #view-pmugc .ugc-collapsible{padding:0}
 #view-pmugc .ugc-collapsible+ .ugc-collapsible{border-top:1px solid #e8eef5}
@@ -3441,9 +3446,26 @@
                 <div class="mt-3 flex flex-wrap gap-x-3 gap-y-2 text-[10px] font-semibold text-slate-600"><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#2563eb;margin-right:4px"></i>JB</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#7c3aed;margin-right:4px"></i>MH</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#ea580c;margin-right:4px"></i>FAT</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#0891b2;margin-right:4px"></i>FDT</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#64748b;margin-right:4px"></i>Titik lain</span><span>Garis = jalur KMZ/KML</span></div>
                 <p class="mt-2 text-[10px] text-slate-500">Klik titik atau jalur untuk membuka detail project. Semua project tetap terdaftar meskipun belum memiliki koordinat.</p>
               </article>
+              <article class="ugc-monitor-card ugc-project-directory-card">
+                <div class="ugc-monitor-head"><h2>📋 Daftar Project UGC</h2><span id="ugcDirectoryCount">Memuat…</span></div>
+            <section class="ugc-search-card">
+              <div class="ugc-search-heading"><span class="ugc-search-icon" aria-hidden="true">⌕</span><div><h2>Cari Objek Jalur UGC</h2><p>Cari berdasarkan nama objek, lokasi, atau ID jalur.</p></div></div>
+              <div class="ugc-search-control"><input id="ugcDashSearch" type="search" autocomplete="off" placeholder="Masukkan ID JB, MH, kode objek, atau nama lokasi…"><span class="ugc-search-hint" aria-hidden="true">⌕</span></div>
+              <p id="ugcDashSearchInfo" class="ugc-search-info">Cari berdasarkan ID JB, MH, jenis objek, kode objek, atau lokasi.</p>
+              <div id="ugcProjectFilters" class="mt-3 flex flex-wrap gap-2" aria-label="Filter status project">
+               <button type="button" data-ugc-project-filter="all" class="ugc-project-filter is-active">Semua Project</button>
+               <button type="button" data-ugc-project-filter="open" class="ugc-project-filter">Berjalan</button>
+               <button type="button" data-ugc-project-filter="closed" class="ugc-project-filter">Closed</button>
+               <button type="button" data-ugc-project-filter="planning" class="ugc-project-filter">Perencanaan</button>
+               <button type="button" data-ugc-project-filter="progress" class="ugc-project-filter">Proses</button>
+              </div>
+            </section>
+            <div id="ugcDashResults" class="hidden ugc-project-results" aria-hidden="true"></div>
+
               <article class="ugc-monitor-card">
                 <div class="ugc-monitor-head"><h2>⚠️ Project Perlu Dimonitor</h2><span id="ugcWatchCount">0 project</span></div>
                 <div id="ugcWatchList" class="ugc-watch-list"><div class="ugc-watch-empty">Memuat status project…</div></div>
+              </article>
               </article>
             </section>
             <section class="ugc-monitor-grid ugc-summary-grid" aria-label="Ringkasan tahapan dan pekerjaan">
@@ -3459,19 +3481,6 @@
                 <div id="ugcActionSummary" class="ugc-action-list ugc-collapse-body"><div class="ugc-watch-empty">Memuat tindak lanjut…</div></div>
               </details>
             </section>
-            <section class="ugc-search-card">
-              <div class="ugc-search-heading"><span class="ugc-search-icon" aria-hidden="true">⌕</span><div><h2>Cari Objek Jalur UGC</h2><p>Cari berdasarkan nama objek, lokasi, atau ID jalur.</p></div></div>
-              <div class="ugc-search-control"><input id="ugcDashSearch" type="search" autocomplete="off" placeholder="Masukkan ID JB, MH, kode objek, atau nama lokasi…"><span class="ugc-search-hint" aria-hidden="true">⌕</span></div>
-              <p id="ugcDashSearchInfo" class="ugc-search-info">Cari berdasarkan ID JB, MH, jenis objek, kode objek, atau lokasi.</p>
-              <div id="ugcProjectFilters" class="mt-3 flex flex-wrap gap-2" aria-label="Filter status project">
-               <button type="button" data-ugc-project-filter="all" class="ugc-project-filter is-active">Semua Project</button>
-               <button type="button" data-ugc-project-filter="open" class="ugc-project-filter">Berjalan</button>
-               <button type="button" data-ugc-project-filter="closed" class="ugc-project-filter">Closed</button>
-               <button type="button" data-ugc-project-filter="planning" class="ugc-project-filter">Perencanaan</button>
-               <button type="button" data-ugc-project-filter="progress" class="ugc-project-filter">Proses</button>
-              </div>
-            </section>
-            <div id="ugcDashResults" class="hidden ugc-project-results" aria-hidden="true"></div>
           </section>
 
           <script id="ugcDashboardLogic">
@@ -3875,6 +3884,7 @@ async function loadUgcDashboard(){
    quickSelect._ugcQuickChange=updateQuickLinks;quickSelect.addEventListener('change',updateQuickLinks);updateQuickLinks();
   }
   const projectBadge=document.getElementById('ugcDashProjectBadge');if(projectBadge)projectBadge.textContent=reports.length+' Project Terdaftar';
+  const directoryCount=document.getElementById('ugcDirectoryCount');if(directoryCount)directoryCount.textContent=reports.length+' project';
   const updatedLabel=document.getElementById('ugcDashStatus');if(updatedLabel)updatedLabel.textContent='Terakhir diperbarui • '+new Date().toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
   results.innerHTML='';
   results.classList.remove('hidden');
