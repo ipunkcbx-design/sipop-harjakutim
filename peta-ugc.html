@@ -24,13 +24,20 @@
 .projectList{overflow:auto;padding:8px 10px;flex:1}.projectRow{display:flex;gap:9px;align-items:flex-start;padding:10px 7px;border-bottom:1px solid #eef2f6}.projectRow input{margin-top:4px;accent-color:#087f89}.projectText{min-width:0;flex:1}.projectText b{display:block;font-size:12px;color:#1f2937}.projectText span{display:block;font-size:10px;color:#667085;margin-top:3px}.focusBtn{border:0;background:#e6f5f5;color:#08747c;border-radius:8px;padding:7px;font-size:10px;font-weight:850}
 .mapLabel{background:transparent!important;border:0!important}.mapLabel span{display:block;white-space:nowrap;background:#102b36f2;color:white;border:1px solid #fff;border-left:4px solid #087f89;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:950;line-height:1;box-shadow:0 3px 10px #0f172a66;text-shadow:0 1px 1px #0003}
 .popup{min-width:180px}.popup b{font-size:12px}.popup .sub{font-size:10px;color:#667085;margin:4px 0}.popup a{display:inline-block;margin:7px 7px 0 0;color:#087f89;font-size:11px;font-weight:850;text-decoration:none}
+.workspaceActions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.workspaceActions button{border:1px solid #ffffff88;border-radius:10px;padding:10px 8px;background:#ffffff;color:#08747c;font-size:11px;font-weight:900;cursor:pointer}.workspaceActions button.primary{grid-column:1/-1;background:#fff}.workspaceActions button.gold{background:#ffe7a3;color:#5b4300;border-color:#f6d36b}
+.statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.statTile{background:#ffffff20;border:1px solid #ffffff20;border-radius:10px;padding:9px}.statTile b{display:block;font-size:21px;line-height:1.2}.statTile span{font-size:10px;color:#e1f5f5}
+.filterChips{display:flex;gap:7px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #e5e7eb}.filterChip{border:1px solid #cbd5e1;background:#fff;border-radius:22px;padding:7px 10px;font-size:10px;font-weight:850;color:#344054}.filterChip.active{background:#102b36;color:#fff;border-color:#102b36}
+.progressTrack{height:6px;background:#e5e7eb;border-radius:8px;overflow:hidden;margin-top:7px}.progressFill{height:100%;background:#087f89;border-radius:8px}
+.workspaceShade{display:none;position:fixed;inset:0;background:#0f172a99;z-index:1200}.workspaceShade.open{display:flex;align-items:stretch;justify-content:center}.workspaceFrame{background:#fff;width:min(100%,1100px);height:100%;display:flex;flex-direction:column;box-shadow:0 10px 50px #0005}.workspaceFrame header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#075d70;color:#fff}.workspaceFrame header b{font-size:13px}.workspaceFrame header button{border:0;border-radius:9px;background:#ffffff22;color:#fff;padding:8px 12px;font-weight:900}.workspaceFrame iframe{border:0;flex:1;width:100%;background:#f3f6fb}
+@media(max-width:520px){.workspaceShade.open{align-items:flex-end}.workspaceFrame{height:94dvh;border-radius:18px 18px 0 0;overflow:hidden}.statTile b{font-size:19px}.workspaceActions button{padding:9px 6px;font-size:10px}}
+
 #loadStatus{position:fixed;z-index:750;left:10px;bottom:max(10px,env(safe-area-inset-bottom));background:#ffffffed;border-radius:8px;padding:6px 9px;font-size:10px;color:#475467;box-shadow:0 2px 8px #0f172a22;max-width:calc(100vw - 300px)}
 @media(max-width:520px){.counter{display:none}.legend{width:245px;padding:11px 12px}.legendGrid{grid-template-columns:1fr 1fr}.legendItem{font-size:10px}.mapLabel span{font-size:9px;padding:4px 6px}#loadStatus{max-width:calc(100vw - 270px);font-size:9px}}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div class="topbar"><button class="menuBtn" id="openList">☰ Daftar relokasi</button><span class="counter" id="counter">Memuat project…</span></div>
+<div class="topbar"><button class="menuBtn" id="openList">☰ Operasional UGC</button><span class="counter" id="counter">Memuat project…</span></div>
 <aside class="legend" id="legendPanel">
  <div class="legendHead"><h3>Status relokasi</h3><button id="toggleLegend" type="button" aria-expanded="true">Sembunyikan</button></div>
  <div class="legendGrid">
@@ -54,16 +61,29 @@
 <div id="editShade" class="drawerShade"><section class="drawer" style="left:auto;right:0;width:min(430px,94vw);overflow:auto"><header class="drawerHead"><h2 id="editTitle">Update Relokasi</h2><p id="editSubtitle">Perubahan langsung tersimpan ke project SIPOP.</p></header><form id="mapEditForm" style="padding:14px;overflow:auto;display:grid;gap:10px"><input type="hidden" id="editId"><input type="hidden" id="editKind"><label style="font-size:12px;font-weight:800">Tahap aktif<select id="editStage" class="search"><option>Perencanaan</option><option>Proses Pekerjaan</option><option>Cut Over</option><option>Penyelesaian</option></select></label><label style="font-size:12px;font-weight:800">Status tahap<select id="editStageStatus" class="search"><option>Belum Dimulai</option><option>Berjalan</option><option>Selesai</option><option>Pending</option></select></label><div id="objectFields" style="display:none;gap:9px"><label style="font-size:12px;font-weight:800">Jenis titik<input id="editType" class="search"></label><label style="font-size:12px;font-weight:800">Kode titik<input id="editCode" class="search"></label><label style="font-size:12px;font-weight:800">Lokasi<input id="editLocation" class="search"></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:12px;font-weight:800">Latitude<input id="editLat" class="search" inputmode="decimal"></label><label style="font-size:12px;font-weight:800">Longitude<input id="editLng" class="search" inputmode="decimal"></label></div><label style="font-size:12px;font-weight:800">Status / kondisi<input id="editObjectStatus" class="search"></label></div><label style="font-size:12px;font-weight:800">Catatan update<textarea id="editNote" class="search" style="height:85px;padding:9px"></textarea></label><div style="display:flex;gap:8px"><button type="button" class="smallBtn" id="cancelEdit">Batal</button><button type="submit" class="menuBtn" id="saveMapEdit" style="flex:1">Simpan perubahan</button></div><p id="editMessage" style="font-size:11px;color:#475467"></p></form></section></div>
 <div class="drawerShade" id="drawerShade">
  <section class="drawer">
-  <header class="drawerHead"><h2>Daftar Relokasi UGC</h2><p>Pilih project untuk menampilkan atau fokus ke jalurnya.</p></header>
-  <div class="drawerTools"><input id="search" class="search" type="search" placeholder="Cari ID UGC / nama project / area…"><div class="drawerActions"><button class="smallBtn" id="showAll">Tampilkan semua</button><button class="smallBtn" id="hideAll">Sembunyikan semua</button><button class="smallBtn" id="closeList">Tutup</button></div></div>
+  <header class="drawerHead">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h2>Peta UGC Jakutim</h2><p>Workspace operasional Relokasi UGC • semua update dari satu peta</p></div><button class="smallBtn" id="closeList">✕</button></div>
+   <div class="statGrid"><div class="statTile"><b id="statDone">0</b><span>Selesai</span></div><div class="statTile"><b id="statRun">0</b><span>Berjalan</span></div><div class="statTile"><b id="statTodo">0</b><span>Belum mulai</span></div></div>
+   <div class="workspaceActions">
+    <button class="primary" data-workspace="progress">Kirim laporan lapangan / Update Progress</button><button data-workspace="resume">Resume WA laporan terbaru</button>
+    <button data-workspace="survey" class="gold">Update / Tambah KMZ</button>
+    <button data-workspace="progress">Update Tarikan Kabel</button>
+    <button data-workspace="cutover">Update Cut Over</button>
+    <button data-workspace="completion">Penyelesaian / As-Built</button>
+    <button data-workspace="evidence">Tambah Foto / Evidence</button>
+   </div>
+  </header>
+  <div class="drawerTools"><input id="search" class="search" type="search" placeholder="Cari ID UGC / nama project / area / kode titik…"><div class="drawerActions"><button class="smallBtn" id="showAll">Tampilkan semua</button><button class="smallBtn" id="hideAll">Sembunyikan semua</button></div></div>
+  <div class="filterChips" id="filterChips"></div>
   <div class="projectList" id="projectList"><div style="padding:15px;font-size:12px;color:#667085">Memuat data project…</div></div>
  </section>
 </div>
+<div class="workspaceShade" id="workspaceShade"><section class="workspaceFrame"><header><b id="workspaceTitle">Update Relokasi UGC</b><button type="button" id="closeWorkspace">Tutup ✕</button></header><iframe id="workspaceIframe" title="Form operasional Relokasi UGC" src="about:blank"></iframe></section></div>
 <script>
 const SB_URL='https://engyuzaleykweuymexso.supabase.co',SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let map,baseLayers,projectLayers=new Map(),projects=[];
+let map,baseLayers,projectLayers=new Map(),projects=[],ugcMapLoading=false,ugcMapLoaded=false;
 const COLORS={start:'#9ca3af',pull:'#dc2626',cable:'#ea580c',survey:'#f2b51b',jb:'#168bd2',cut:'#9333a8',done:'#26964b'};
 function code(p){return p.kode_project||((String(p.nama_project||'').match(/UGC[- ]?\d+/i)||[])[0])||('UGC-'+String(p.id||'').slice(0,5).toUpperCase())}
 function status(p){
@@ -106,7 +126,7 @@ function initMap(){
 function popup(p,label,latlng){
  const st=status(p),loc=latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML';
  const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
- return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><div>'+esc(label||'Jalur relokasi')+'</div><div class="sub">'+esc(loc)+'</div><a href="#" onclick="openProjectEdit(\''+esc(p.id)+'\');return false">Update di peta ✎</a><a href="pm-ugc-survey.html?v=19&id='+encodeURIComponent(p.id)+'">Edit jalur / survey ↗</a><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'<a href="pm-ugc-completion-evidence.html?id='+encodeURIComponent(p.id)+'">Foto / evidence ↗</a></div>';
+ return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><div>'+esc(label||'Jalur relokasi')+'</div><div class="sub">'+esc(loc)+'</div><div class="workspaceActions"><button class="primary" onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Update Progress</button><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Update Tarikan Kabel</button><button class="gold" onclick="openUgcWorkspace(\'survey\',\''+esc(p.id)+'\')">Update Survey</button><button onclick="openUgcWorkspace(\'cutover\',\''+esc(p.id)+'\')">Cut Over</button><button onclick="openUgcWorkspace(\'completion\',\''+esc(p.id)+'\')">Penyelesaian</button><button onclick="openUgcWorkspace(\'evidence\',\''+esc(p.id)+'\')">Tambah Foto</button></div><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'</div>';
 }
 function projectVisible(p){return projectLayers.get(p.id)?.group?.options?.pane!=='hidden' && projectLayers.get(p.id)?.visible!==false}
 function buildProjectLayer(p){
@@ -127,21 +147,44 @@ function buildProjectLayer(p){
   const border=issue==='open'?'#dc2626':issue==='resolved'?'#166534':'#fff';
   const icon=L.divIcon({className:'mapObjectIcon',html:'<span style="display:flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 4px;border:3px solid '+border+';border-radius:8px;background:'+typeColor+';color:#fff;font-size:9px;font-weight:950;line-height:1;box-shadow:0 2px 7px #0f172a66">'+type+'</span>',iconSize:[31,31],iconAnchor:[15,15]});
   const label=o.kode_item||o.kode_objek||o.lokasi||o.jenis_item||o.jenis_objek||type;
-  L.marker(coord,{icon,title:code(p)+' • '+type+' • '+label}).addTo(group)
-   .bindPopup(popup(p,(type==='TITIK'?'Titik UGC':type)+' • '+label+(issue?' • '+(issue==='open'?'ADA KENDALA':'KENDALA SELESAI'):''),coord)+(o.id&&(p.objects||[]).some(x=>String(x.id)===String(o.id))?'<a href="#" onclick="openObjectEdit(\''+esc(o.id)+'\',\''+esc(p.id)+'\');return false">Edit titik ✎</a>':'<a href="pm-ugc-survey.html?v=19&id='+encodeURIComponent(p.id)+'">Edit titik / survey ↗</a>'));
+  L.marker(coord,{icon,title:code(p)+' • '+type+' • '+label}).addTo(group).bindPopup(popup(p,(type==='TITIK'?'Titik UGC':type)+' • '+label+(issue?' • '+(issue==='open'?'ADA KENDALA':'KENDALA SELESAI'):''),coord));
   bounds.push(coord);points++;if(issue)issues++;
  });
  if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];L.marker(center,{interactive:true,icon:L.divIcon({className:'mapLabel',html:'<span>'+esc(code(p))+'</span>',iconSize:[80,24],iconAnchor:[40,12]})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center))}
  return {group,bounds,lines,points,issues,visible:true};
 }
+function progressValue(p){
+ const vals=[p.status_perencanaan,p.status_proses,p.status_cutover,p.status_penyelesaian];
+ const nums=vals.map(v=>{const m=String(v??'').match(/(\d{1,3})\s*%/);if(m)return Math.max(0,Math.min(100,Number(m[1])));return /selesai|complete/i.test(String(v||''))?100:/berjalan|proses|pending/i.test(String(v||''))?45:0});
+ return Math.round(nums.reduce((a,b)=>a+b,0)/4);
+}
+function openUgcWorkspace(kind,id){
+ const p=projects.find(x=>String(x.id)===String(id))||projects[0];if(!p){alert('Data project belum tersedia.');return}
+ const routes={progress:['Update Progress / Tarikan Kabel','pm-ugc-update.html?id='],resume:['Resume WA Laporan Terbaru','pm-ugc-update.html?id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id=']};
+ const item=routes[kind]||routes.progress;$('workspaceTitle').textContent=item[0]+' • '+code(p);$('workspaceIframe').src=item[1]+encodeURIComponent(p.id);$('workspaceShade').classList.add('open');
+}
+function updateWorkspaceStats(){
+ const done=projects.filter(p=>status(p).name==='Selesai').length,run=projects.filter(p=>status(p).name!=='Selesai'&&progressValue(p)>0).length,todo=Math.max(0,projects.length-done-run);
+ $('statDone').textContent=done;$('statRun').textContent=run;$('statTodo').textContent=todo;
+ const counts={};projects.forEach(p=>{const n=status(p).name;counts[n]=(counts[n]||0)+1});
+ const names=['Semua status','Belum Mulai','Cek Tarikan','Kirim Kabel','Pendataan','Setting JB','Cutover','Selesai'];
+ $('filterChips').innerHTML=names.map(n=>'<button class="filterChip '+((activeFilter===n)?'active':'')+'" data-filter="'+esc(n)+'">'+esc(n)+(n==='Semua status'?'':' '+(counts[n]||0))+'</button>').join('');
+ $('filterChips').querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;renderList()});
+}
+let activeFilter='Semua status';
 function renderList(){
- const q=$('search').value.trim().toLowerCase();const rows=projects.filter(p=>{const objects=[...(p.objects||[]),...(p.survey||[])].map(o=>[o.kode_item,o.kode_objek,o.jenis_item,o.jenis_objek,o.lokasi,o.nama_objek].filter(Boolean).join(' ')).join(' ');return (code(p)+' '+(p.nama_project||'')+' '+(p.area||'')+' '+objects).toLowerCase().includes(q)});
- $('projectList').innerHTML=rows.length?rows.map(p=>{const st=status(p),state=projectVisible(p);return '<div class="projectRow"><input type="checkbox" data-toggle="'+esc(p.id)+'" '+(state?'checked':'')+'><div class="projectText"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project UGC')+'</b><span>'+esc(p.area||'Area belum dicatat')+' · '+esc(st.name)+'</span></div><button class="focusBtn" data-focus="'+esc(p.id)+'">Fokus</button></div>'}).join(''):'<div style="padding:15px;font-size:12px;color:#667085">Project tidak ditemukan.</div>';
+ const q=$('search').value.trim().toLowerCase();const rows=projects.filter(p=>{const objects=[...(p.objects||[]),...(p.survey||[])].map(o=>[o.kode_item,o.kode_objek,o.jenis_item,o.jenis_objek,o.lokasi,o.nama_objek].filter(Boolean).join(' ')).join(' ');return (activeFilter==='Semua status'||status(p).name===activeFilter)&&(code(p)+' '+(p.nama_project||'')+' '+(p.area||'')+' '+objects).toLowerCase().includes(q)});
+ $('projectList').innerHTML=rows.length?rows.map(p=>{const st=status(p),state=projectVisible(p);const pct=progressValue(p);return '<div class="projectRow"><input type="checkbox" data-toggle="'+esc(p.id)+'" '+(state?'checked':'')+'><div class="projectText"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project UGC')+'</b><span>'+esc(p.area||'Area belum dicatat')+' · '+esc(st.name)+' · '+pct+'%</span><div class="progressTrack"><div class="progressFill" style="width:'+pct+'%"></div></div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px"><button class="focusBtn" data-focus="'+esc(p.id)+'">Fokus peta</button><button class="focusBtn" data-action="progress" data-id="'+esc(p.id)+'">Update</button><button class="focusBtn" data-action="survey" data-id="'+esc(p.id)+'">Survey</button></div></div></div>'}).join(''):'<div style="padding:15px;font-size:12px;color:#667085">Project tidak ditemukan.</div>';
  $('projectList').querySelectorAll('[data-toggle]').forEach(x=>x.onchange=()=>{const item=projectLayers.get(x.dataset.toggle);if(!item)return;item.visible=x.checked;if(x.checked)item.group.addTo(map);else map.removeLayer(item.group)});
- $('projectList').querySelectorAll('[data-focus]').forEach(x=>x.onclick=()=>{const item=projectLayers.get(x.dataset.focus);if(!item)return;if(!item.visible){item.visible=true;item.group.addTo(map);renderList()}if(item.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:16});$('drawerShade').classList.remove('open')});
+ $('projectList').querySelectorAll('[data-focus]').forEach(x=>x.onclick=()=>{const item=projectLayers.get(x.dataset.focus);if(!item)return;if(!item.visible){item.visible=true;item.group.addTo(map)}if(item.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:16});$('drawerShade').classList.remove('open')});
+ $('projectList').querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>openUgcWorkspace(x.dataset.action,x.dataset.id));
+ updateWorkspaceStats();
  $('counter').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik';
 }
-async function load(){
+async function load(force=false){
+ if(ugcMapLoading)return;
+ if(ugcMapLoaded&&!force)return;
+ ugcMapLoading=true;
  $('loadStatus').textContent='Memuat data relokasi…';
  try{
   const [pr,ob,su,ro]=await Promise.all([
@@ -152,10 +195,16 @@ async function load(){
   ]);
   for(const x of [pr,ob,su,ro])if(x.error)throw x.error;
   projects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id)}));
-  projectLayers.clear();projects.forEach(p=>{const item=buildProjectLayer(p);projectLayers.set(p.id,item);item.group.addTo(map)});
-  const allBounds=[...projectLayers.values()].flatMap(x=>x.bounds);if(allBounds.length)map.fitBounds(allBounds,{padding:[25,25],maxZoom:13});
-  renderList();$('loadStatus').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik • '+[...projectLayers.values()].reduce((n,x)=>n+x.issues,0)+' indikator kendala';
- }catch(e){console.error('Peta Relokasi UGC',e);$('loadStatus').textContent='Gagal memuat data: '+(e.message||e)+' • Pastikan login SIPOP dan izin SELECT aktif.'}
+  projectLayers.clear();
+  projects.forEach(p=>{const item=buildProjectLayer(p);projectLayers.set(p.id,item);item.group.addTo(map)});
+  const allBounds=[...projectLayers.values()].flatMap(x=>x.bounds);
+  if(allBounds.length)map.fitBounds(allBounds,{padding:[25,25],maxZoom:13});
+  renderList();ugcMapLoaded=true;
+  $('loadStatus').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik • '+[...projectLayers.values()].reduce((n,x)=>n+x.issues,0)+' indikator kendala';
+ }catch(e){
+  console.error('Peta Relokasi UGC',e);
+  $('loadStatus').innerHTML='Gagal memuat data: '+esc(e.message||e)+' <button type="button" onclick="load(true)" style="display:block;margin-top:7px;padding:7px 10px;border:0;border-radius:8px;background:#087f89;color:#fff;font-weight:800">Coba muat ulang</button>';
+ }finally{ugcMapLoading=false}
 }
 function closeMapEdit(){$('editShade').classList.remove('open');$('editMessage').textContent=''}
 function openProjectEdit(id){const p=projects.find(x=>String(x.id)===String(id));if(!p)return;$('editTitle').textContent='Update '+code(p);$('editSubtitle').textContent=p.nama_project||'Project Relokasi UGC';$('editId').value=id;$('editKind').value='project';$('editStage').value=p.tahap_aktif||'Perencanaan';const field=({Perencanaan:'status_perencanaan','Proses Pekerjaan':'status_proses','Cut Over':'status_cutover',Penyelesaian:'status_penyelesaian'})[$('editStage').value];$('editStageStatus').value=p[field]||'Belum Dimulai';$('objectFields').style.display='none';$('editNote').value='';$('editShade').classList.add('open')}
@@ -164,6 +213,9 @@ $('mapEditForm').onsubmit=async e=>{e.preventDefault();const btn=$('saveMapEdit'
 $('editStage').onchange=()=>{const p=projects.find(x=>String(x.id)===String($('editId').value));const field=({Perencanaan:'status_perencanaan','Proses Pekerjaan':'status_proses','Cut Over':'status_cutover',Penyelesaian:'status_penyelesaian'})[$('editStage').value];$('editStageStatus').value=p?.[field]||'Belum Dimulai'};
 $('cancelEdit').onclick=closeMapEdit;
 $('openList').onclick=()=>$('drawerShade').classList.add('open');$('closeList').onclick=()=>$('drawerShade').classList.remove('open');
+document.querySelectorAll('[data-workspace]').forEach(b=>b.onclick=()=>openUgcWorkspace(b.dataset.workspace));
+$('closeWorkspace').onclick=()=>{$('workspaceShade').classList.remove('open');$('workspaceIframe').src='about:blank';load()};
+$('workspaceShade').addEventListener('click',e=>{if(e.target===$('workspaceShade'))$('closeWorkspace').click()});
 $('drawerShade').addEventListener('click',e=>{if(e.target===$('drawerShade'))$('drawerShade').classList.remove('open')});
 $('search').addEventListener('input',renderList);
 $('toggleLegend').onclick=()=>{const panel=$('legendPanel'),collapsed=panel.classList.toggle('collapsed');$('toggleLegend').textContent=collapsed?'Tampilkan':'Sembunyikan';$('toggleLegend').setAttribute('aria-expanded',String(!collapsed));};
