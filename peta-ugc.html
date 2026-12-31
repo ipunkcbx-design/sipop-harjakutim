@@ -43,6 +43,10 @@
   <div class="legendItem"><i class="swatch" style="background:#26964b"></i>Selesai</div>
   <div class="legendItem"><i class="ring" style="border-color:#dc2626"></i>Ada kendala</div>
   <div class="legendItem"><i class="ring" style="border-color:#166534"></i>Kendala selesai</div>
+  <div class="legendItem"><b style="color:#2563eb">JB</b> Junction Box</div>
+  <div class="legendItem"><b style="color:#7c3aed">MH</b> Manhole</div>
+  <div class="legendItem"><b style="color:#ea580c">FAT</b> FAT</div>
+  <div class="legendItem"><b style="color:#0891b2">FDT</b> FDT</div>
  </div>
  <div class="legendNote">Garis utuh mengikuti KMZ / KML. Garis putus-putus hanya menghubungkan titik survey berurutan bila geometri KMZ belum tersedia; bukan jalur kabel terverifikasi. Klik jalur atau label project untuk detail dan Google Maps.</div>
 </aside>
@@ -63,9 +67,11 @@ const COLORS={start:'#9ca3af',pull:'#dc2626',cable:'#ea580c',survey:'#f2b51b',jb
 function code(p){return p.kode_project||((String(p.nama_project||'').match(/UGC[- ]?\d+/i)||[])[0])||('UGC-'+String(p.id||'').slice(0,5).toUpperCase())}
 function status(p){
  const norm=v=>String(v??'').trim().toLowerCase();
- const fields=[p.status_penyelesaian,p.status_cutover,p.status_proses,p.status_perencanaan,p.tahap_aktif,p.status_project].map(norm).filter(v=>v&&!['-','null','belum','belum mulai','belum dikerjakan',''].includes(v));
+ const completed=[p.status_penyelesaian,p.status_project].some(v=>/^(closed|selesai|complete|completed|closed project)$/i.test(norm(v)));
+ if(completed)return {name:'Selesai',color:COLORS.done};
+ const fields=[p.tahap_aktif,p.status_cutover,p.status_proses,p.status_perencanaan,p.status_project,p.status_penyelesaian]
+  .map(norm).filter(v=>v&&!['-','null','belum','belum mulai','belum dikerjakan',''].includes(v));
  const s=fields[0]||'belum mulai';
- if(/^(closed|selesai|complete|completed)$/.test(s))return {name:'Selesai',color:COLORS.done};
  if(/cut.?over|cutover/.test(s))return {name:'Cutover',color:COLORS.cut};
  if(/setting.?jb|setting jb/.test(s))return {name:'Setting JB',color:COLORS.jb};
  if(/kirim kabel|penarikan kabel|tarik kabel/.test(s))return {name:'Kirim Kabel',color:COLORS.cable};
@@ -73,6 +79,19 @@ function status(p){
  if(/pendataan|survey|survei/.test(s))return {name:'Pendataan',color:COLORS.survey};
  if(/belum mulai|perencanaan|plan/.test(s))return {name:'Belum Mulai',color:COLORS.start};
  return {name:String(fields[0]||'Belum Mulai'),color:COLORS.start};
+}
+function objectType(o){
+ const raw=String([o.jenis_item,o.jenis_objek,o.tipe,o.kode_item,o.kode_objek,o.lokasi].filter(Boolean).join(' ')).toUpperCase();
+ if(/\bJB\b|JUNCTION/.test(raw))return 'JB';
+ if(/\bMH\b|MANHOLE/.test(raw))return 'MH';
+ if(/\bFAT\b/.test(raw))return 'FAT';
+ if(/\bFDT\b/.test(raw))return 'FDT';
+ return 'TITIK';
+}
+function issueState(o){
+ const raw=String([o.status,o.kondisi,o.status_temuan,o.catatan,o.keterangan,o.hasil_pemeriksaan,o.remark].filter(Boolean).join(' ')).toLowerCase();
+ if(!/nok|kendala|masalah|rusak|putus|gangguan|temuan/.test(raw))return '';
+ return /selesai|resolved|closed|teratasi|verified|normal/.test(raw)?'resolved':'open';
 }
 function validCoord(a,b){if(a==null||b==null||String(a).trim()===''||String(b).trim()==='')return null;let x=Number(a),y=Number(b);if(!Number.isFinite(x)||!Number.isFinite(y))return null;if(Math.abs(x)>90&&Math.abs(y)<=90){const t=x;x=y;y=t}return Math.abs(x)<=90&&Math.abs(y)<=180?[x,y]:null}
 function routeCoords(v){if(typeof v==='string'){try{v=JSON.parse(v)}catch(_){return []}}if(!Array.isArray(v))return [];return v.map(c=>Array.isArray(c)?validCoord(c[0],c[1]):validCoord(c.lat??c.latitude,c.lng??c.longitude)).filter(Boolean)}
@@ -86,34 +105,40 @@ function initMap(){
 function popup(p,label,latlng){
  const st=status(p),loc=latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML';
  const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
- return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><div>'+esc(label||'Jalur relokasi')+'</div><div class="sub">'+esc(loc)+'</div><a href="pm-ugc-detail.html?id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'<a href="pm-ugc-completion-evidence.html?id='+encodeURIComponent(p.id)+'">Foto ↗</a></div>';
+ return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><div>'+esc(label||'Jalur relokasi')+'</div><div class="sub">'+esc(loc)+'</div><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'<a href="pm-ugc-completion-evidence.html?id='+encodeURIComponent(p.id)+'">Foto / evidence ↗</a></div>';
 }
 function projectVisible(p){return projectLayers.get(p.id)?.group?.options?.pane!=='hidden' && projectLayers.get(p.id)?.visible!==false}
 function buildProjectLayer(p){
- const st=status(p),group=L.featureGroup(),bounds=[];let lines=0,points=0;
+ const st=status(p),group=L.featureGroup(),bounds=[];let lines=0,points=0,issues=0;
  (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:6,opacity:.96,lineCap:'round',lineJoin:'round'}).addTo(group).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]));bounds.push(...pts);lines++});
- // Fallback hanya untuk project tanpa geometri KMZ/KML: hubungkan titik survey sesuai urutan tersimpan.
- // Garis ini ditandai indikatif, bukan jalur kabel/as-built terverifikasi.
  if(lines===0){
   const ordered=(p.survey||[]).filter(o=>validCoord(o.latitude,o.longitude)).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
   const chain=ordered.map(o=>validCoord(o.latitude,o.longitude));
-  if(chain.length>=2){
-   L.polyline(chain,{color:st.color,weight:4,opacity:.9,dashArray:'7 8',lineCap:'round',lineJoin:'round'}).addTo(group)
-    .bindPopup(popup(p,'Urutan titik survey (garis indikatif, bukan geometri KMZ)',chain[0]));
-   bounds.push(...chain);
-  }
+  if(chain.length>=2){L.polyline(chain,{color:st.color,weight:4,opacity:.9,dashArray:'7 8',lineCap:'round',lineJoin:'round'}).addTo(group).bindPopup(popup(p,'Urutan titik survey (garis indikatif, bukan geometri KMZ)',chain[0]));bounds.push(...chain)}
  }
  const seen=new Set();
- [...(p.survey||[]),...(p.objects||[])].forEach(o=>{const c=validCoord(o.latitude,o.longitude);if(!c)return;const key=c.map(n=>n.toFixed(6)).join(',');if(seen.has(key))return;seen.add(key);const marker=L.circleMarker(c,{radius:5,color:'#fff',weight:2,fillColor:st.color,fillOpacity:1}).addTo(group).bindPopup(popup(p,o.kode_item||o.kode_objek||o.lokasi||o.jenis_item||o.jenis_objek||'Titik UGC',c));bounds.push(c);points++});
- if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const label=L.marker(center,{interactive:true,icon:L.divIcon({className:'mapLabel',html:'<span>'+esc(code(p))+'</span>',iconSize:[70,24],iconAnchor:[35,12]})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center));}
- return {group,bounds,lines,points,visible:true};
+ [...(p.survey||[]),...(p.objects||[])].forEach(o=>{
+  const coord=validCoord(o.latitude,o.longitude);if(!coord)return;
+  const key=coord.map(n=>n.toFixed(6)).join(','),type=objectType(o),issue=issueState(o);
+  const dedupeKey=key+'|'+type+'|'+String(o.kode_item||o.kode_objek||o.lokasi||'');
+  if(seen.has(dedupeKey))return;seen.add(dedupeKey);
+  const typeColor=({JB:'#2563eb',MH:'#7c3aed',FAT:'#ea580c',FDT:'#0891b2',TITIK:'#64748b'})[type];
+  const border=issue==='open'?'#dc2626':issue==='resolved'?'#166534':'#fff';
+  const icon=L.divIcon({className:'mapObjectIcon',html:'<span style="display:flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 4px;border:3px solid '+border+';border-radius:8px;background:'+typeColor+';color:#fff;font-size:9px;font-weight:950;line-height:1;box-shadow:0 2px 7px #0f172a66">'+type+'</span>',iconSize:[31,31],iconAnchor:[15,15]});
+  const label=o.kode_item||o.kode_objek||o.lokasi||o.jenis_item||o.jenis_objek||type;
+  L.marker(coord,{icon,title:code(p)+' • '+type+' • '+label}).addTo(group)
+   .bindPopup(popup(p,(type==='TITIK'?'Titik UGC':type)+' • '+label+(issue?' • '+(issue==='open'?'ADA KENDALA':'KENDALA SELESAI'):''),coord));
+  bounds.push(coord);points++;if(issue)issues++;
+ });
+ if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];L.marker(center,{interactive:true,icon:L.divIcon({className:'mapLabel',html:'<span>'+esc(code(p))+'</span>',iconSize:[80,24],iconAnchor:[40,12]})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center))}
+ return {group,bounds,lines,points,issues,visible:true};
 }
 function renderList(){
- const q=$('search').value.trim().toLowerCase();const rows=projects.filter(p=>(code(p)+' '+(p.nama_project||'')+' '+(p.area||'')).toLowerCase().includes(q));
+ const q=$('search').value.trim().toLowerCase();const rows=projects.filter(p=>{const objects=[...(p.objects||[]),...(p.survey||[])].map(o=>[o.kode_item,o.kode_objek,o.jenis_item,o.jenis_objek,o.lokasi,o.nama_objek].filter(Boolean).join(' ')).join(' ');return (code(p)+' '+(p.nama_project||'')+' '+(p.area||'')+' '+objects).toLowerCase().includes(q)});
  $('projectList').innerHTML=rows.length?rows.map(p=>{const st=status(p),state=projectVisible(p);return '<div class="projectRow"><input type="checkbox" data-toggle="'+esc(p.id)+'" '+(state?'checked':'')+'><div class="projectText"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project UGC')+'</b><span>'+esc(p.area||'Area belum dicatat')+' · '+esc(st.name)+'</span></div><button class="focusBtn" data-focus="'+esc(p.id)+'">Fokus</button></div>'}).join(''):'<div style="padding:15px;font-size:12px;color:#667085">Project tidak ditemukan.</div>';
  $('projectList').querySelectorAll('[data-toggle]').forEach(x=>x.onchange=()=>{const item=projectLayers.get(x.dataset.toggle);if(!item)return;item.visible=x.checked;if(x.checked)item.group.addTo(map);else map.removeLayer(item.group)});
  $('projectList').querySelectorAll('[data-focus]').forEach(x=>x.onclick=()=>{const item=projectLayers.get(x.dataset.focus);if(!item)return;if(!item.visible){item.visible=true;item.group.addTo(map);renderList()}if(item.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:16});$('drawerShade').classList.remove('open')});
- $('counter').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur KMZ';
+ $('counter').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik';
 }
 async function load(){
  $('loadStatus').textContent='Memuat data relokasi…';
@@ -128,7 +153,7 @@ async function load(){
   projects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id)}));
   projectLayers.clear();projects.forEach(p=>{const item=buildProjectLayer(p);projectLayers.set(p.id,item);item.group.addTo(map)});
   const allBounds=[...projectLayers.values()].flatMap(x=>x.bounds);if(allBounds.length)map.fitBounds(allBounds,{padding:[25,25],maxZoom:13});
-  renderList();$('loadStatus').textContent=projects.length+' project dimuat • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur';
+  renderList();$('loadStatus').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik • '+[...projectLayers.values()].reduce((n,x)=>n+x.issues,0)+' indikator kendala';
  }catch(e){console.error('Peta Relokasi UGC',e);$('loadStatus').textContent='Gagal memuat data: '+(e.message||e)+' • Pastikan login SIPOP dan izin SELECT aktif.'}
 }
 $('openList').onclick=()=>$('drawerShade').classList.add('open');$('closeList').onclick=()=>$('drawerShade').classList.remove('open');
