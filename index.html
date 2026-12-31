@@ -3539,7 +3539,7 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:2,attribution:'&copy; OpenStreetMap'}).addTo(map);
   const bounds=[],styles={JB:'#2563eb',MH:'#7c3aed',FAT:'#ea580c',FDT:'#0891b2',TITIK:'#64748b'};
   const projectCode=id=>{const p=(window.ugcMapReports||[]).find(x=>x.id===id);return p?.kode_project||'UGC';};
-  const markerLayer=(L.markerClusterGroup?L.markerClusterGroup({chunkedLoading:true,chunkInterval:100,chunkDelay:20,animate:false,animateAddingMarkers:false,removeOutsideVisibleBounds:true,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:16,maxClusterRadius:48,iconCreateFunction:function(cluster){
+  const markerLayer=(L.markerClusterGroup?L.markerClusterGroup({chunkedLoading:true,chunkInterval:100,chunkDelay:20,animate:false,animateAddingMarkers:false,removeOutsideVisibleBounds:true,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:18,maxClusterRadius:62,iconCreateFunction:function(cluster){
     const children=cluster.getAllChildMarkers(),projects=new Map();
     children.forEach(m=>{const id=m.options.projectId||'unknown';if(!projects.has(id))projects.set(id,{code:m.options.projectCode||'UGC',name:m.options.projectName||'Project UGC'});});
     const items=[...projects.values()];
@@ -3567,7 +3567,7 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
    bounds.push([p.lat,p.lng]);
   });
   if(bounds.length===1)map.setView(bounds[0],16);
-  else if(bounds.length>1)map.fitBounds(bounds,{padding:[30,30],maxZoom:14});
+  else if(bounds.length>1)map.fitBounds(bounds,{padding:[30,30],maxZoom:13});
   else map.setView([-6.22,106.91],11);
   setTimeout(()=>{if(el._ugcMap)el._ugcMap.invalidateSize();},180);
   const locatedProjectIds=new Set([...points.map(p=>p.id),...routes.map(r=>r.report_id||r._project?.id).filter(Boolean)]);const noCoord=Math.max(0,projectCount-locatedProjectIds.size);
