@@ -83,7 +83,7 @@
 const SB_URL='https://engyuzaleykweuymexso.supabase.co',SB_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let map,baseLayers,projectLayers=new Map(),projects=[];
+let map,baseLayers,projectLayers=new Map(),projects=[],ugcMapLoading=false,ugcMapLoaded=false;
 const COLORS={start:'#9ca3af',pull:'#dc2626',cable:'#ea580c',survey:'#f2b51b',jb:'#168bd2',cut:'#9333a8',done:'#26964b'};
 function code(p){return p.kode_project||((String(p.nama_project||'').match(/UGC[- ]?\d+/i)||[])[0])||('UGC-'+String(p.id||'').slice(0,5).toUpperCase())}
 function status(p){
@@ -181,7 +181,10 @@ function renderList(){
  updateWorkspaceStats();
  $('counter').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik';
 }
-async function load(){
+async function load(force=false){
+ if(ugcMapLoading)return;
+ if(ugcMapLoaded&&!force)return;
+ ugcMapLoading=true;
  $('loadStatus').textContent='Memeriksa sesi SIPOP…';
  try{
   const {data:authData,error:authError}=await sb.auth.getSession();
@@ -201,8 +204,9 @@ async function load(){
   projects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id)}));
   projectLayers.clear();projects.forEach(p=>{const item=buildProjectLayer(p);projectLayers.set(p.id,item);item.group.addTo(map)});
   const allBounds=[...projectLayers.values()].flatMap(x=>x.bounds);if(allBounds.length)map.fitBounds(allBounds,{padding:[25,25],maxZoom:13});
-  renderList();$('loadStatus').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik • '+[...projectLayers.values()].reduce((n,x)=>n+x.issues,0)+' indikator kendala';
- }catch(e){console.error('Peta Relokasi UGC',e);$('loadStatus').textContent='Gagal memuat data: '+(e.message||e)+' • Pastikan login SIPOP dan izin SELECT aktif.'}
+  renderList();ugcMapLoaded=true;$('loadStatus').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik • '+[...projectLayers.values()].reduce((n,x)=>n+x.issues,0)+' indikator kendala';
+ }catch(e){console.error('Peta Relokasi UGC',e);$('loadStatus').innerHTML='Gagal memuat data: '+esc(e.message||e)+' <button type="button" onclick="load(true)" style="display:block;margin-top:7px;padding:7px 10px;border:0;border-radius:8px;background:#087f89;color:#fff;font-weight:800">Coba muat ulang</button>'}
+ finally{ugcMapLoading=false}
 }
 function closeMapEdit(){$('editShade').classList.remove('open');$('editMessage').textContent=''}
 function openProjectEdit(id){const p=projects.find(x=>String(x.id)===String(id));if(!p)return;$('editTitle').textContent='Update '+code(p);$('editSubtitle').textContent=p.nama_project||'Project Relokasi UGC';$('editId').value=id;$('editKind').value='project';$('editStage').value=p.tahap_aktif||'Perencanaan';const field=({Perencanaan:'status_perencanaan','Proses Pekerjaan':'status_proses','Cut Over':'status_cutover',Penyelesaian:'status_penyelesaian'})[$('editStage').value];$('editStageStatus').value=p[field]||'Belum Dimulai';$('objectFields').style.display='none';$('editNote').value='';$('editShade').classList.add('open')}
@@ -220,5 +224,10 @@ $('toggleLegend').onclick=()=>{const panel=$('legendPanel'),collapsed=panel.clas
 $('showAll').onclick=()=>{projectLayers.forEach(x=>{x.visible=true;x.group.addTo(map)});renderList()};
 $('hideAll').onclick=()=>{projectLayers.forEach(x=>{x.visible=false;map.removeLayer(x.group)});renderList()};
 initMap();load();
+// Sinkronkan ulang setelah login dilakukan di tab/halaman SIPOP lain pada origin yang sama.
+sb.auth.onAuthStateChange((event,session)=>{if(session&&(event==='SIGNED_IN'||event==='TOKEN_REFRESHED'))load(true)});
+window.addEventListener('pageshow',()=>{if(!ugcMapLoaded)load(true)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!ugcMapLoaded)load(true)});
+window.addEventListener('focus',()=>{if(!ugcMapLoaded)load(true)});
 </script>
 </body></html>
