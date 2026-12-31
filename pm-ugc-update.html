@@ -325,7 +325,16 @@ $('parseButton').onclick=async()=>{
   $('parseStatus').textContent='Dibaca oleh '+parsed.aiSource+': '+parsed.objects.length+' titik terdeteksi. Periksa hasil sebelum disimpan.';
  }catch(e){
   parsed=null;$('previewCard').classList.add('hidden');
-  $('parseStatus').textContent='AI gagal: '+(e?.message||String(e))+'. Data belum disimpan. Coba ulangi.';
+  let detail=e?.message||String(e);
+  try{
+   const response=e?.context;
+   if(response&&typeof response.clone==='function'){
+    const body=await response.clone().json().catch(()=>null);
+    if(body?.error)detail=body.error;
+    else if(body?.message)detail=body.message;
+   }
+  }catch(_){}
+  $('parseStatus').textContent='AI gagal: '+detail+'. Data belum disimpan.';
  }finally{button.disabled=false;button.textContent='Proses dengan AI Gemini';}
 };
 $('reparseButton').onclick=()=>$('parseButton').click();
