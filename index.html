@@ -3538,7 +3538,7 @@ async function renderUgcGlobalProjectMap(points,routes=[],projectCount=0){
   const map=L.map(el,{scrollWheelZoom:false,zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,preferCanvas:true,zoomSnap:0.5,zoomDelta:1});el._ugcMap=map;
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:2,attribution:'&copy; OpenStreetMap'}).addTo(map);
   const bounds=[],styles={JB:'#2563eb',MH:'#7c3aed',FAT:'#ea580c',FDT:'#0891b2',TITIK:'#64748b'};
-  const projectCode=id=>{const p=(reports||[]).find(x=>x.id===id);return p?.kode_project||'UGC';};
+  const projectCode=id=>{const p=(window.ugcMapReports||[]).find(x=>x.id===id);return p?.kode_project||'UGC';};
   const markerLayer=(L.markerClusterGroup?L.markerClusterGroup({chunkedLoading:true,chunkInterval:100,chunkDelay:20,animate:false,animateAddingMarkers:false,removeOutsideVisibleBounds:true,showCoverageOnHover:false,spiderfyOnMaxZoom:true,disableClusteringAtZoom:16,maxClusterRadius:48}):L.layerGroup()).addTo(map);
   const pointIcon=p=>{const color=styles[p.type]||styles.TITIK;const code=esc(projectCode(p.id));const name=esc(p.name||'Project UGC');return L.divIcon({className:'ugc-project-map-marker',html:'<span style="display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:118px;max-width:190px;padding:5px 8px;border:2px solid #fff;border-left:5px solid '+color+';border-radius:8px;background:#fff;color:#0f2940;font-size:9px;font-weight:800;line-height:1.25;white-space:normal;box-shadow:0 2px 8px #172b3a55"><b style="color:'+color+';font-size:10px">'+code+'</b><span style="display:block;max-width:168px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+name+'</span></span>',iconSize:[190,42],iconAnchor:[95,21]});};
   let lineCount=0;
@@ -3808,7 +3808,25 @@ async function loadUgcDashboard(){
   // Relokasi Jl. Melati tetap tersimpan dan dapat dibuka melalui detail project,
   // tetapi disembunyikan dari ringkasan/dashboard agar tidak memenuhi tampilan.
   const reports=allReports||[];
-  const ids=(reports||[]).map(r=>r.id);let objects=[],progressRows=[],actions=[],cables=[],dailyUpdates=[],surveyItems=[],incidentImpacts=[];
+  const ids=(reports||[]).map(r=>r.id);let objects=
+  // Render titik survey lebih awal, tidak menunggu query dashboard lain.
+  const mapInfoEl=document.getElementById('ugcMapInfo');
+  if(mapInfoEl)mapInfoEl.textContent='Mengambil titik survey…';
+  const earlyMapResult=ids.length?await sb.from('trx_pm_ugc_survey_items').select('id,report_id,jenis_item,kode_item,lokasi,latitude,longitude').in('report_id',ids):{data:[],error:null};
+  if(earlyMapResult.error)throw earlyMapResult.error;
+  const earlyMapRows=earlyMapResult.data||[],earlyPoints=[],earlySeen=new Map();
+  for(const row of earlyMapRows){
+   const coord=normalizeUgcCoordinates(row.latitude,row.longitude);if(!coord)continue;
+   const project=reports.find(x=>x.id===row.report_id);if(!project)continue;
+   const seen=earlySeen.get(row.report_id)||new Set(),key=coord.lat.toFixed(6)+','+coord.lng.toFixed(6);if(seen.has(key))continue;seen.add(key);earlySeen.set(row.report_id,seen);
+   const raw=String(row.jenis_item||row.kode_item||'').toUpperCase();
+   const type=/FDT/.test(raw)?'FDT':/FAT/.test(raw)?'FAT':/MH|MANHOLE/.test(raw)?'MH':/JB/.test(raw)?'JB':'TITIK';
+   earlyPoints.push({id:project.id,name:project.nama_project||project.judul||'Project UGC',area:project.area||'',lat:coord.lat,lng:coord.lng,type,label:row.kode_item||row.lokasi||row.jenis_item||'Survey'});
+  }
+  window.ugcMapPoints=earlyPoints;window.ugcMapRoutes=[];window.ugcMapProjectCount=reports.length;window.ugcMapReports=reports;
+  console.info('[UGC MAP EARLY]',{projects:reports.length,rows:earlyMapRows.length,points:earlyPoints.length});
+  renderUgcGlobalProjectMap(earlyPoints,[],reports.length);
+[],progressRows=[],actions=[],cables=[],dailyUpdates=[],surveyItems=[],incidentImpacts=[];
   if(ids.length){const q=await sb.from('trx_pm_ugc_objects').select('*').in('report_id',ids).order('created_at',{ascending:true});if(q.error)throw q.error;objects=q.data||[];const objIds=objects.map(o=>o.id);const [p,a,c,u,v,ii,routeResult]=await Promise.all([sb.from('trx_pm_ugc_progress').select('*').in('report_id',ids),objIds.length?sb.from('trx_pm_ugc_actions').select('*').in('object_id',objIds):Promise.resolve({data:[],error:null}),objIds.length?sb.from('trx_pm_ugc_cables').select('*').in('object_id',objIds).eq('is_active',true):Promise.resolve({data:[],error:null}),sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,jam_mulai,jam_selesai,ringkasan,created_at').in('report_id',ids).order('tanggal_update',{ascending:false}),sb.from('trx_pm_ugc_survey_items').select('*').in('report_id',ids).order('urutan',{ascending:true}),sb.from('trx_pm_ugc_incident_impacts').select('id,report_id,incident_id,status_tiket,sumber').in('report_id',ids).order('created_at',{ascending:false}),sb.from('trx_pm_ugc_survey_routes').select('*').in('report_id',ids).order('urutan',{ascending:true})]);if(p.error)throw p.error;if(a.error)throw a.error;if(c.error)throw c.error;if(u.error)throw u.error;if(v.error)throw v.error;if(ii.error)throw ii.error;if(routeResult.error)throw routeResult.error;progressRows=p.data||[];actions=a.data||[];cables=c.data||[];dailyUpdates=u.data||[];surveyItems=v.data||[];incidentImpacts=ii.data||[];var surveyRoutes=routeResult.data||[];}
   // Gunakan hasil query surveyItems yang sudah berhasil dimuat bersama dashboard.
   // Hindari query kedua yang dapat tertahan dan membuat status peta terus "Menyiapkan koordinat".
