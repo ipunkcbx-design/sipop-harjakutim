@@ -3850,7 +3850,7 @@ async function loadUgcDashboard(){
        const activityText=String(a.text||a.aktivitas||a.deskripsi||('Aktivitas '+(index+1))).trim();
        const key=objectKey+'|activity|'+activityText.toLowerCase();
        if(status==='NOK')unresolved.set(key,{location,type,date:u.tanggal_update||'',activity:activityText});
-       else unresolved.delete(key);
+       else if(status==='OK'&&(a.resolved===true||a.perbaikan_selesai===true)&&(a.verified===true||a.terverifikasi===true))unresolved.delete(key);
       });
       return;
      }
@@ -3858,7 +3858,7 @@ async function loadUgcDashboard(){
      if(status!=='NOK'&&status!=='OK')return;
      const key=objectKey+'|object';
      if(status==='NOK')unresolved.set(key,{location,type,date:u.tanggal_update||''});
-     else unresolved.delete(key);
+     else if(status==='OK'&&(o.resolved===true||o.perbaikan_selesai===true)&&(o.verified===true||o.terverifikasi===true))unresolved.delete(key);
     });
    });
    const nok=unresolved.size;
