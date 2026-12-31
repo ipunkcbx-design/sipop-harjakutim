@@ -22,7 +22,7 @@
  </div>
  <section class="rounded-2xl bg-sky-950 text-white p-5">
   <div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Input cepat dari WhatsApp</div>
-  <h1 class="text-2xl font-extrabold mt-1">Update Progres Harian UGC</h1>
+  <h1 id="updatePageTitle" class="text-2xl font-extrabold mt-1">Update Progres Harian UGC</h1>
   <p class="text-sm text-sky-100 mt-2">Pilih pekerjaan induk, tempel laporan WhatsApp, periksa hasil pembacaan, lalu simpan sebagai histori tanggal baru. Jika upload foto terputus, pilih kembali foto yang sama dan tekan simpan untuk melanjutkan tanpa menggandakan data.</p>
  </section>
  <section class="card space-y-3">
@@ -233,6 +233,10 @@ async function connect(){
  $('connectionStatus').textContent='Terhubung sebagai '+role+' • '+user.email;
  await loadReports();
  if(editUpdateId)await loadEditUpdate();
+ if(new URLSearchParams(location.search).get('view')==='history'){
+  const history=$('historyList')?.closest('section');
+  if(history){history.classList.add('ring-2','ring-sky-300');setTimeout(()=>history.scrollIntoView({behavior:'smooth',block:'start'}),250);}
+ }
 }
 async function loadReports(){
  const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status').order('updated_at',{ascending:false}).limit(200);if(error)throw error;
@@ -501,6 +505,7 @@ $('saveUpdate').onclick=async()=>{
   $('saveStatus').innerHTML=(editUpdateId?'Perubahan laporan berhasil disimpan.':'Update harian berhasil disimpan / diperbarui.')+' '+uploaded+' dari '+selectedDailyPhotos.length+' foto yang dipilih sudah terverifikasi. <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(reportId)+'#stage-process">Lihat Detail Project ↗</a>';
   $('whatsappText').value='';parsed=null;selectedDailyPhotos=[];renderDailyPhotoQueue();$('previewCard').classList.add('hidden');$('parseStatus').textContent='';
   await loadHistory();
+  try{window.parent.postMessage({type:'sipop-ugc-daily-update-saved',reportId},location.origin)}catch(_){}
  }catch(e){$('saveStatus').textContent='Proses belum tuntas: '+(e.message||'Periksa koneksi dan akses SIPOP.')+' Update utama yang sudah tersimpan tidak akan dibuat duplikat. Pilih kembali foto yang belum selesai (boleh pilih semua foto yang sama), lalu tekan Simpan lagi untuk melanjutkan.';}
  finally{btn.disabled=false;btn.textContent=editUpdateId?'Simpan Perubahan Update':'Simpan Update Harian';}
 };
@@ -516,6 +521,7 @@ $('whatsappText').addEventListener('input',()=>invalidateParsedPreview('teks Wha
 $('updateDate').addEventListener('change',()=>invalidateParsedPreview('tanggal update'));
 $('updateTeam').addEventListener('input',()=>invalidateParsedPreview('tim pelaksana'));
 $('parentReport').addEventListener('change',()=>invalidateParsedPreview('project induk'));
+const updateMode=new URLSearchParams(location.search).get('mode');if(updateMode==='cable'){document.getElementById('updatePageTitle').textContent='Update Tarikan Kabel UGC';const intro=document.querySelector('main section h1')?.parentElement?.querySelector('p');if(intro)intro.textContent='Catat realisasi tarikan kabel aktual, tim pelaksana, tanggal, dan lampirkan laporan WhatsApp lapangan pada project yang dipilih.';const meter=document.getElementById('realizedCableMeters');if(meter){meter.closest('label').style.border='2px solid #0e7490';meter.closest('label').style.borderRadius='12px';meter.closest('label').style.padding='12px';meter.closest('label').scrollIntoView({block:'center',behavior:'smooth'});meter.focus({preventScroll:true});}}
 connect().catch(e=>{$('connectionStatus').textContent='Koneksi gagal: '+e.message;$('connectionStatus').className='text-xs text-rose-700 text-center';});
 </script>
 </body></html>
