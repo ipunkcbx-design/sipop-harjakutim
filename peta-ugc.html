@@ -30,6 +30,7 @@
 .workspaceActions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.workspaceActions button{border:1px solid #ffffff88;border-radius:10px;padding:10px 8px;background:#ffffff;color:#08747c;font-size:11px;font-weight:900;cursor:pointer}.workspaceActions button.primary{grid-column:1/-1;background:#fff}.workspaceActions button.gold{background:#ffe7a3;color:#5b4300;border-color:#f6d36b}
 .statGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}.statTile{background:#ffffff20;border:1px solid #ffffff20;border-radius:10px;padding:9px}.statTile b{display:block;font-size:21px;line-height:1.2}.statTile span{font-size:10px;color:#e1f5f5}
 .filterChips{display:flex;gap:7px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #e5e7eb}.filterChip{border:1px solid #cbd5e1;background:#fff;border-radius:22px;padding:7px 10px;font-size:10px;font-weight:850;color:#344054}.filterChip.active{background:#102b36;color:#fff;border-color:#102b36}
+.dailyProgressMeta{display:block!important;margin-top:5px;color:#087f89!important;font-size:11px!important;font-weight:800}.dailyProgressJob{display:block!important;margin-top:2px;color:#667085!important;font-size:10px!important;white-space:normal}
 .progressTrack{height:6px;background:#e5e7eb;border-radius:8px;overflow:hidden;margin-top:7px}.progressFill{height:100%;background:#087f89;border-radius:8px}
 .workspaceShade{display:none;position:fixed;inset:0;background:#0f172a99;z-index:1200}.workspaceShade.open{display:flex;align-items:stretch;justify-content:center}.workspaceFrame{background:#fff;width:min(100%,1100px);height:100%;display:flex;flex-direction:column;box-shadow:0 10px 50px #0005}.workspaceFrame header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#075d70;color:#fff}.workspaceFrame header b{font-size:13px}.workspaceFrame header button{border:0;border-radius:9px;background:#ffffff22;color:#fff;padding:8px 12px;font-weight:900}.workspaceFrame iframe{border:0;flex:1;width:100%;background:#f3f6fb}
 @media(max-width:520px){.workspaceShade.open{align-items:flex-end}.workspaceFrame{height:94dvh;border-radius:18px 18px 0 0;overflow:hidden}.statTile b{font-size:19px}.workspaceActions button{padding:9px 6px;font-size:10px}}
@@ -196,7 +197,7 @@ function openUgcWorkspace(kind,id){
  const chosenId=id||$('projectPicker')?.value;
  if(!chosenId){$('projectPicker')?.focus();$('projectPickerHint').textContent='⚠ Pilih project terlebih dahulu sebelum membuka form update.';return}
  const p=projects.find(x=>String(x.id)===String(chosenId));if(!p){alert('Project tidak ditemukan.');return}
- const routes={progress:['Update Progress Harian','pm-ugc-update.html?id='],cable:['Update Tarikan Kabel','pm-ugc-update.html?mode=cable&id='],resume:['Resume WA Laporan Terbaru','pm-ugc-update.html?id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id=']};
+ const routes={progress:['Update Progress Harian','pm-ugc-update.html?id='],cable:['Update Tarikan Kabel','pm-ugc-update.html?mode=cable&id='],resume:['Riwayat Progress Harian','pm-ugc-update.html?view=history&id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id=']};
  const item=routes[kind]||routes.progress;$('workspaceTitle').textContent=item[0]+' • '+code(p);$('workspaceIframe').src=item[1]+encodeURIComponent(p.id);$('workspaceShade').classList.add('open');
 }
 function updateWorkspaceStats(){
@@ -210,13 +211,13 @@ function updateWorkspaceStats(){
 let activeFilter='Semua status';
 function renderList(){
  const q=$('search').value.trim().toLowerCase();const rows=projects.filter(p=>{const objects=[...(p.objects||[]),...(p.survey||[])].map(o=>[o.kode_item,o.kode_objek,o.jenis_item,o.jenis_objek,o.lokasi,o.nama_objek].filter(Boolean).join(' ')).join(' ');return (activeFilter==='Semua status'||status(p).name===activeFilter)&&(code(p)+' '+(p.nama_project||'')+' '+(p.area||'')+' '+objects).toLowerCase().includes(q)});
- $('projectList').innerHTML=rows.length?rows.map(p=>{const st=status(p),state=projectVisible(p);const pct=progressValue(p);return '<div class="projectRow"><input type="checkbox" data-toggle="'+esc(p.id)+'" '+(state?'checked':'')+'><div class="projectText"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project UGC')+'</b><span>'+esc(p.area||'Area belum dicatat')+' · '+esc(st.name)+' · '+pct+'%</span><div class="progressTrack"><div class="progressFill" style="width:'+pct+'%"></div></div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px"><button class="focusBtn" data-focus="'+esc(p.id)+'">Fokus peta</button><button class="focusBtn" data-action="progress" data-id="'+esc(p.id)+'">Progress</button><button class="focusBtn" data-action="cable" data-id="'+esc(p.id)+'">Kabel</button><button class="focusBtn" data-action="survey" data-id="'+esc(p.id)+'">Survey</button><button class="focusBtn" data-action="cutover" data-id="'+esc(p.id)+'">Cut Over</button><button class="focusBtn" data-action="completion" data-id="'+esc(p.id)+'">As-Built</button><button class="focusBtn" data-action="evidence" data-id="'+esc(p.id)+'">Foto</button><button class="focusBtn" data-action="newpoint" data-id="'+esc(p.id)+'">Tambah titik</button></div></div></div>'}).join(''):'<div style="padding:15px;font-size:12px;color:#667085">Project tidak ditemukan.</div>';
+ $('projectList').innerHTML=rows.length?rows.map(p=>{const st=status(p),state=projectVisible(p);const pct=progressValue(p);return '<div class="projectRow"><input type="checkbox" data-toggle="'+esc(p.id)+'" '+(state?'checked':'')+'><div class="projectText"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project UGC')+'</b><span>'+esc(p.area||'Area belum dicatat')+' · '+esc(st.name)+' · '+pct+'%</span><span class="dailyProgressMeta">'+(p.dailyUpdates?.length||0)+' update harian'+(p.dailyUpdates?.[0]?' · terakhir '+esc(formatDate(p.dailyUpdates[0].tanggal_update)):' · belum ada laporan')+'</span>'+(p.dailyUpdates?.[0]?'<span class="dailyProgressJob">'+esc(p.dailyUpdates[0].ringkasan?.job||p.dailyUpdates[0].ringkasan?.summary?.pekerjaan||p.dailyUpdates[0].ringkasan?.tahap||'Update lapangan')+' · '+esc(p.dailyUpdates[0].tim_pelaksana||'Tim belum dicatat')+'</span>':'')+'<div class="progressTrack"><div class="progressFill" style="width:'+pct+'%"></div></div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px"><button class="focusBtn" data-focus="'+esc(p.id)+'">Fokus peta</button><button class="focusBtn" data-action="progress" data-id="'+esc(p.id)+'">Progress</button><button class="focusBtn" data-action="cable" data-id="'+esc(p.id)+'">Kabel</button><button class="focusBtn" data-action="survey" data-id="'+esc(p.id)+'">Survey</button><button class="focusBtn" data-action="cutover" data-id="'+esc(p.id)+'">Cut Over</button><button class="focusBtn" data-action="completion" data-id="'+esc(p.id)+'">As-Built</button><button class="focusBtn" data-action="evidence" data-id="'+esc(p.id)+'">Foto</button><button class="focusBtn" data-action="newpoint" data-id="'+esc(p.id)+'">Tambah titik</button></div></div></div>'}).join(''):'<div style="padding:15px;font-size:12px;color:#667085">Project tidak ditemukan.</div>';
  $('projectList').querySelectorAll('[data-toggle]').forEach(x=>x.onchange=()=>{const item=projectLayers.get(x.dataset.toggle);setProjectVisibility(item,x.checked)});
  $('projectList').querySelectorAll('[data-focus]').forEach(x=>x.onclick=()=>{const item=projectLayers.get(x.dataset.focus);if(!item)return;if(!item.visible)setProjectVisibility(item,true);if(item.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:16});$('drawerShade').classList.remove('open')});
  $('projectList').querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>{if(x.dataset.action==='newpoint')openNewObject(x.dataset.id);else openUgcWorkspace(x.dataset.action,x.dataset.id)});
  updateWorkspaceStats();
  refreshProjectPicker();
- $('counter').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik';
+ $('counter').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik • '+projects.reduce((n,p)=>n+(p.dailyUpdates?.length||0),0)+' update harian';
 }
 async function load(force=false){
  if(ugcMapLoading)return;
@@ -231,14 +232,15 @@ async function load(force=false){
    return;
   }
   $('loadStatus').textContent='Memuat data relokasi…';
-  const [pr,ob,su,ro]=await Promise.all([
+  const [pr,ob,su,ro,du]=await Promise.all([
    sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(1000),
    sb.from('trx_pm_ugc_objects').select('*').order('created_at',{ascending:true}).limit(5000),
    sb.from('trx_pm_ugc_survey_items').select('*').order('urutan',{ascending:true}).limit(10000),
-   sb.from('trx_pm_ugc_survey_routes').select('*').order('urutan',{ascending:true}).limit(3000)
+   sb.from('trx_pm_ugc_survey_routes').select('*').order('urutan',{ascending:true}).limit(3000),
+   sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,ringkasan,created_at').order('tanggal_update',{ascending:false}).limit(3000)
   ]);
-  for(const x of [pr,ob,su,ro])if(x.error)throw x.error;
-  projects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id)}));
+  for(const x of [pr,ob,su,ro,du])if(x.error)throw x.error;
+  projects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id),dailyUpdates:(du.data||[]).filter(u=>u.report_id===p.id)}));
   projectLayers.clear();
   projects.forEach(p=>{const item=buildProjectLayer(p);item.visible=false;projectLayers.set(p.id,item)});
   const allBounds=[...projectLayers.values()].flatMap(x=>x.bounds);
@@ -285,8 +287,9 @@ function syncProjectPicker(){
 }
 $('projectPicker').addEventListener('change',()=>{syncProjectPicker();const p=projects.find(x=>String(x.id)===String($('projectPicker').value));if(p){const item=projectLayers.get(p.id);if(item?.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:15})}});
 document.querySelectorAll('[data-workspace]').forEach(b=>b.onclick=()=>b.dataset.workspace==='pdf'?openProjectPdf($('projectPicker').value):openUgcWorkspace(b.dataset.workspace));
-$('closeWorkspace').onclick=()=>{$('workspaceShade').classList.remove('open');$('workspaceIframe').src='about:blank';load()};
+$('closeWorkspace').onclick=()=>{$('workspaceShade').classList.remove('open');$('workspaceIframe').src='about:blank';load(true)};
 $('workspaceShade').addEventListener('click',e=>{if(e.target===$('workspaceShade'))$('closeWorkspace').click()});
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='sipop-ugc-daily-update-saved')return;load(true)});
 $('drawerShade').addEventListener('click',e=>{if(e.target===$('drawerShade'))$('drawerShade').classList.remove('open')});
 $('search').addEventListener('input',renderList);
 $('toggleLegend').onclick=()=>{const panel=$('legendPanel'),collapsed=panel.classList.toggle('collapsed');$('toggleLegend').textContent=collapsed?'Tampilkan':'Sembunyikan';$('toggleLegend').setAttribute('aria-expanded',String(!collapsed));};
