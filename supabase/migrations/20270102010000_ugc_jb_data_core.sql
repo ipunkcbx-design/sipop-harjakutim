@@ -244,8 +244,10 @@ begin
     execute format('grant select, insert, update, delete on public.%I to authenticated',t);
     execute format('drop policy if exists %I on public.%I',t||'_read_active',t);
     execute format('create policy %I on public.%I for select to authenticated using (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true))',t||'_read_active',t);
-    execute format('drop policy if exists %I on public.%I',t||'_write_team',t);
-    execute format('create policy %I on public.%I for all to authenticated using (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician''))) with check (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician'')))',t||'_write_team',t);
+    execute format('drop policy if exists %I on public.%I',t||'_insert_team',t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician'')))',t||'_insert_team',t);
+    execute format('drop policy if exists %I on public.%I',t||'_update_team',t);
+    execute format('create policy %I on public.%I for update to authenticated using (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician''))) with check (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician'')))',t||'_update_team',t);
     execute format('drop policy if exists %I on public.%I',t||'_delete_admin',t);
     execute format('create policy %I on public.%I for delete to authenticated using (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role)=''admin''))',t||'_delete_admin',t);
   end loop;
