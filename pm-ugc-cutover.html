@@ -81,7 +81,7 @@ End : 16.00 WIB"></textarea><button id="btnPasteCutover" type="button" class="fs
 const SUPABASE_PROJECT_URL='https://engyuzaleykweuymexso.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_z6VGWWPXHaxPgToYMyKdKQ_5kxSFL7e';
 let sb=null;
-let id=null;const params=new URLSearchParams(location.search),requestedId=params.get('id'),editUpdateId=params.get('edit_update'),el=x=>document.getElementById(x);let rows=[],deletedIds=[],reports=[],user=null,role=null;
+let id=null;const params=new URLSearchParams(location.search),requestedId=params.get('id');let editUpdateId=params.get('edit_update');const el=x=>document.getElementById(x);let rows=[],deletedIds=[],reports=[],user=null,role=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let parsedIncidents=[],savedIncidents=[];
 let cutoverCameraStream=null,cutoverPhotos=[];
@@ -231,7 +231,7 @@ el('saveWork').onclick=async()=>{
   await uploadCutoverPhotos(reportId,session);
   const payload={tahap:'cutover',stage:'cutover',date:parsedWork.date,team:parsedWork.team,job:parsedWork.job,objects:parsedWork.objects,summary:parsedWork.summary};
   const row={report_id:reportId,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:{...payload,objects:parsedWork.objects},raw_whatsapp:el('workRaw').value,created_by_email:(session.user.email||'').toLowerCase()};
-  const result=editUpdateId?await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId):await sb.from('trx_pm_ugc_daily_updates').insert(row);
+  const result=editUpdateId?await sb.from('trx_pm_ugc_daily_updates').update({...row,updated_at:new Date().toISOString()}).eq('id',editUpdateId).eq('report_id',reportId):await sb.from('trx_pm_ugc_daily_updates').insert(row);
   if(result.error)throw result.error;
   el('workSaveStatus').innerHTML=(editUpdateId?'Perubahan Cut Over berhasil diperbarui.':'Pelaksanaan Cut Over berhasil disimpan ke project induk.')+' <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(reportId)+'#stage-cutover">Lihat Flow Diagram & Jalur Google Maps ↗</a>';
   if(!editUpdateId){el('workRaw').value='';parsedWork=null;el('workPreview').classList.add('hidden');el('workParseStatus').textContent='';}
@@ -403,7 +403,23 @@ async function loadProject(reportId){
  el('workRaw').value='';el('workPreview').classList.add('hidden');el('workParseStatus').textContent='';el('workSaveStatus').textContent='';
  el('incidentRaw').value='';renderIncidentPreview();el('saveIncidents').disabled=true;
  const p=reports.find(x=>x.id===id);if(!p)throw Error('Project yang dipilih tidak ditemukan dalam daftar.');
- workParent=p;el('workTeam').value=p.nama_pelaksana||'';el('workDate').value=new Date().toISOString().slice(0,10);
+ workParent=p;
+ const isClosed=String(p.status_cutover||'').toLowerCase()==='selesai';
+ if(isClosed&&!editUpdateId){
+  const history=await sb.from('trx_pm_ugc_daily_updates').select('id,tanggal_update,ringkasan').eq('report_id',id).order('tanggal_update',{ascending:false}).limit(100);
+  if(history.error)throw history.error;
+  const latest=(history.data||[]).find(u=>{let x=u.ringkasan||{};if(typeof x==='string'){try{x=JSON.parse(x)}catch(e){x={}}}const stage=String(x.tahap||x.stage||'').toLowerCase().replace(/[\\s_-]/g,'');return stage==='cutover'||String(x.job||'').toLowerCase().includes('cut over')||String(x.job||'').toLowerCase().includes('cutover');});
+  if(latest)editUpdateId=latest.id;
+  el('saveWork').textContent=latest?'Simpan Revisi Cut Over':'Buat Catatan Revisi Cut Over';
+  el('save').textContent='Simpan Revisi SID Terdampak';
+  el('closeCutover').disabled=true;el('closeCutover').textContent='Cut Over sudah ditutup • Mode Revisi';
+  el('closeCutoverStatus').textContent='Project sudah selesai Cut Over. Perubahan akan disimpan sebagai revisi, bukan membuat laporan Cut Over baru.';
+ }else if(!isClosed){
+  el('saveWork').textContent='Simpan Update Harian';
+  el('save').textContent='Simpan Data Layanan';
+  el('closeCutover').disabled=false;el('closeCutover').textContent='Tandai Cut Over Selesai & Lanjut Tahap 4';
+ }
+ el('workTeam').value=p.nama_pelaksana||'';el('workDate').value=new Date().toISOString().slice(0,10);
  el('project').textContent=(p.nama_project||p.catatan_umum||p.area||'Project UGC')+' • '+(p.area||'Area belum diatur')+' • '+(p.tanggal_pelaksanaan||'');
  el('parentDetail').textContent=(p.nama_project||p.catatan_umum||'Project UGC')+' • '+(p.area||'Area belum diatur')+' • Pelaksana: '+(p.nama_pelaksana||'Belum dicatat')+' • Status: '+(p.status_project||p.status||'Belum diatur');
  el('back').href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(id);
@@ -447,7 +463,7 @@ async function connect(){
 }
 async function loadReports(){
  el('status').textContent='Memuat daftar project UGC...';
- const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status').order('updated_at',{ascending:false}).limit(200);if(error)throw error;
+ const {data,error}=await sb.from('trx_pm_ugc_reports').select('id,tanggal_pelaksanaan,area,nama_pelaksana,catatan_umum,nama_project,status_project,status,status_cutover,tahap_aktif').order('updated_at',{ascending:false}).limit(200);if(error)throw error;
  reports=data||[];
  const ids=reports.map(r=>r.id);
  const objectsByReport={};
