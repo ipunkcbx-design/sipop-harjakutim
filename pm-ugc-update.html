@@ -271,7 +271,8 @@ async function loadEditUpdate(){
  $('saveStatus').textContent='Mode edit aktif. Perubahan akan memperbarui laporan ini, bukan membuat histori baru.';
 }
 function renderStageNavigation(){
- const id=$('parentReport').value;
+ const id=$('parentReport')?.value||'';
+ const hint=$('stageNavHint');
  const stages=[
   ['stageLink1','pm-ugc-survey.html?v=19&id='],
   ['stageLink2','pm-ugc-update.html?id='],
@@ -286,7 +287,7 @@ function renderStageNavigation(){
   a.setAttribute('aria-disabled',id?'false':'true');
   if(i===1){a.classList.add('ring-2','ring-emerald-200');}
  });
- $('stageNavHint').textContent=id?'Project terpilih. Semua tahap membuka project induk yang sama; data tahap lain tidak dihapus.':'Pilih project induk terlebih dahulu untuk membuka tahapan.';
+ if(hint)hint.textContent=id?'Project terpilih. Semua tahap membuka project induk yang sama; data tahap lain tidak dihapus.':'Pilih pekerjaan induk untuk membuka tahapan.';
 }
 function renderParent(){
  renderStageNavigation();
