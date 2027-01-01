@@ -293,15 +293,19 @@ function popup(p,label,latlng){
  return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><div>'+esc(label||'Jalur relokasi')+'</div><div class="sub">'+esc(loc)+'</div>'+projectProgressDashboard(p)+'<div class="workspaceActions"><button class="primary" onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Pelaksanaan / Progress</button><button onclick="openUgcWorkspace(\'cutover\',\''+esc(p.id)+'\')">Cutover</button><button onclick="openUgcWorkspace(\'completion\',\''+esc(p.id)+'\')">Penyelesaian / As-Built</button><button onclick="openUgcWorkspace(\'evidence\',\''+esc(p.id)+'\')">Foto / Evidence</button><button onclick="openProjectPdf(\''+esc(p.id)+'\')">Export PDF</button></div><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'</div>';
 }
 const OBJECT_MARKER_MIN_ZOOM=13;
+const ROUTE_MIN_ZOOM=15;
 function projectVisible(p){return projectLayers.get(p.id)?.visible===true}
 function setProjectVisibility(item,visible){
  if(!item)return;item.visible=visible;
- if(visible){item.group.addTo(map);if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM){item.routeGroup.addTo(map);item.objectGroup.addTo(map)}else{map.removeLayer(item.routeGroup);map.removeLayer(item.objectGroup)}}
- else{map.removeLayer(item.group);map.removeLayer(item.routeGroup);map.removeLayer(item.objectGroup)}
+ if(visible){
+  item.group.addTo(map);
+  if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM)item.objectGroup.addTo(map);else map.removeLayer(item.objectGroup);
+  if(map.getZoom()>=ROUTE_MIN_ZOOM)item.routeGroup.addTo(map);else map.removeLayer(item.routeGroup);
+ }else{map.removeLayer(item.group);map.removeLayer(item.routeGroup);map.removeLayer(item.objectGroup)}
 }
 function syncZoomLayers(){
- if(!map)return;const showDetails=map.getZoom()>=OBJECT_MARKER_MIN_ZOOM;
- projectLayers.forEach(item=>{if(!item.visible)return;if(showDetails){item.routeGroup.addTo(map);item.objectGroup.addTo(map)}else{map.removeLayer(item.routeGroup);map.removeLayer(item.objectGroup)}});
+ if(!map)return;const showObjects=map.getZoom()>=OBJECT_MARKER_MIN_ZOOM,showRoutes=map.getZoom()>=ROUTE_MIN_ZOOM;
+ projectLayers.forEach(item=>{if(!item.visible)return;if(showObjects)item.objectGroup.addTo(map);else map.removeLayer(item.objectGroup);if(showRoutes)item.routeGroup.addTo(map);else map.removeLayer(item.routeGroup)});
 }
 function buildProjectLayer(p){
  const st=status(p),group=L.featureGroup(),routeGroup=L.featureGroup(),objectGroup=L.featureGroup(),bounds=[];let lines=0,points=0,issues=0;
