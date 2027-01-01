@@ -20,12 +20,14 @@
  .fs-photo input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2}
  .fs-photo-label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px;border:1px dashed #94a3b8;border-radius:12px;background:#fff;color:#185b91;font-size:14px;font-weight:750}
  .fs-photo input[type=file]:focus-visible+.fs-photo-label{outline:3px solid #bae6fd;outline-offset:2px}
- .foto-card{position:relative;display:grid;gap:8px;min-width:0}
+ .foto-card{position:relative;display:grid;gap:8px;min-width:0;overflow:hidden}
  .foto-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+ .foto-card input{width:100%;box-sizing:border-box;min-width:0;padding:10px;border:1px solid #e2e8f0;border-radius:12px;font-size:12px}
  .foto-del{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(15,23,42,.72);color:#fff;font-size:17px;font-weight:800;display:grid;place-items:center}
- .foto-cat{display:flex;gap:6px}
- .foto-cat button{flex:1;min-width:0;padding:8px 2px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid #e2e8f0;background:#fff;color:#475569}
+ .foto-cat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .foto-cat button{min-width:0;padding:8px 2px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #e2e8f0;background:#fff;color:#475569}
  .foto-cat button.active{background:#0b6cb4;border-color:#0b6cb4;color:#fff}
+ .foto-name{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .ugc-camera-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;padding:13px 16px;border:0;border-radius:14px;background:#0b6cb4;color:#fff;font-size:14px;font-weight:800;box-shadow:0 5px 14px rgba(11,108,180,.2)}
  .ugc-camera-btn:active{transform:scale(.99)}.ugc-camera-btn:disabled{opacity:.55}
  @media(max-width:640px){#whatsappText{height:150px}.form-simple,.update-harian-wrap{width:calc(100vw - 24px);margin:12px auto}}
@@ -464,14 +466,14 @@ function applyAiCaptionsToPhotos(data){
 function renderDailyPhotoQueue(){
  $('dailyPhotoList').innerHTML='';
  selectedDailyPhotos.forEach((item,index)=>{
-  if(!item.category)item.category='Pelaksanaan';
+  if(!item.category)item.category='Kerja';
   const row=document.createElement('div');row.className='foto-card rounded-xl bg-white border border-slate-200 p-2 overflow-hidden';
   const thumb=document.createElement('img');thumb.alt='Pratinjau '+item.file.name;
   if(item.previewUrl)URL.revokeObjectURL(item.previewUrl);item.previewUrl=URL.createObjectURL(item.file);thumb.src=item.previewUrl;
   const remove=document.createElement('button');remove.type='button';remove.className='foto-del';remove.setAttribute('aria-label','Hapus foto');remove.textContent='×';remove.onclick=()=>{if(item.previewUrl)URL.revokeObjectURL(item.previewUrl);selectedDailyPhotos.splice(index,1);renderDailyPhotoQueue();};
-  const name=document.createElement('div');name.className='text-[11px] font-bold truncate';name.textContent=item.file.name;
+  const name=document.createElement('div');name.className='foto-name';name.textContent=item.file.name;
   const categories=document.createElement('div');categories.className='foto-cat';
-  ['Survey','Pelaksanaan','Cutover'].forEach(category=>{
+  ['Survey','Kerja','Cutover'].forEach(category=>{
    const choice=document.createElement('button');choice.type='button';choice.textContent=category;choice.classList.toggle('active',item.category===category);
    choice.setAttribute('aria-pressed',item.category===category?'true':'false');
    choice.onclick=()=>{item.category=category;renderDailyPhotoQueue();};
