@@ -49,6 +49,7 @@
  display:grid;
  gap:12px;
 }
+.point-issue-banner{display:block;width:100%;text-align:left;padding:11px 12px;border:1px solid #fecaca;border-radius:13px;background:#fff1f2;color:#b91c1c;font-weight:850;font-size:13px;cursor:pointer}.point-status-action{display:block;width:100%;text-align:left;padding:10px 12px;border:1px solid #bae6fd;border-radius:12px;background:#eff6ff;color:#075985;font-weight:800;font-size:12px;cursor:pointer}.point-status-readonly{font-size:12px;color:#64748b;font-weight:700}.admin-drag-hint{padding:7px 9px;background:#eff6ff;border-radius:9px;color:#1d4ed8!important}
 .object-pop{width:100%;min-width:min(300px,calc(100vw - 64px));max-width:340px;display:grid;gap:8px}
 .leaflet-popup-close-button{width:28px!important;height:28px!important;border-radius:50%;background:#f1f5f9!important;color:#475569!important;top:10px!important;right:10px!important}
 .pop{width:100%;min-width:300px;max-width:340px;display:grid;gap:12px;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
@@ -215,7 +216,7 @@ const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,
 function withTimeout(promise,ms,label){return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' (timeout '+Math.round(ms/1000)+' detik)')),ms))])}
 function loadScript(src,timeout=12000){return new Promise((resolve,reject)=>{const s=document.createElement('script');let settled=false;const done=(err)=>{if(settled)return;settled=true;clearTimeout(timer);err?reject(err):resolve()};const timer=setTimeout(()=>done(new Error('Waktu habis memuat '+src)),timeout);s.src=src;s.onload=()=>done();s.onerror=()=>done(new Error('Gagal memuat '+src));document.head.appendChild(s)})}
 async function ensureSupabase(){if(window.supabase?.createClient)return;const urls=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2','https://unpkg.com/@supabase/supabase-js@2'];let last;for(const url of urls){try{await loadScript(url);if(window.supabase?.createClient)return;last=new Error('Library Supabase tidak menyediakan createClient')}catch(e){last=e}}throw last||new Error('Library Supabase tidak tersedia')}
-let map,baseLayers,projectLayers=new Map(),projects=[],ugcMapLoading=false,ugcMapLoaded=false;
+let map,baseLayers,projectLayers=new Map(),projects=[],ugcMapLoading=false,ugcMapLoaded=false,mapAdminMode=false;
 const COLORS={start:'#9ca3af',pull:'#dc2626',cable:'#ea580c',survey:'#f2b51b',jb:'#168bd2',cut:'#9333a8',done:'#26964b'};
 function code(p){return p.kode_project||((String(p.nama_project||'').match(/UGC[- ]?\d+/i)||[])[0])||('UGC-'+String(p.id||'').slice(0,5).toUpperCase())}
 function formatDate(v){if(!v)return 'Tanggal belum dicatat';const d=new Date(String(v).slice(0,10)+'T00:00:00');return Number.isNaN(d.getTime())?String(v):d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}
@@ -395,14 +396,25 @@ function openPointHistory(projectId,objectId){
  activeHistoryObjectId=String(objectId);activeHistoryProjectId=String(projectId);activeHistoryScope='point';
  renderPointHistory(p,o);$('pointHistoryShade').classList.add('open');
 }
+async function advancePointStatus(projectId,objectId){
+ const p=projects.find(x=>String(x.id)===String(projectId)),o=(p?.objects||[]).find(x=>String(x.id)===String(objectId));
+ if(!p||!o)return;
+ if(status(p).name==='Selesai'){alert('Project sudah selesai. Status titik hanya bisa dilihat.');return}
+ const steps=['Disurvey','Dikerjakan','Selesai'],current=String(o.status||'Disurvey'),index=steps.findIndex(x=>x.toLowerCase()===current.toLowerCase()),next=steps[Math.min(index<0?0:index+1,steps.length-1)];
+ if(next===current)return;
+ if(!confirm('Ubah status titik '+(o.kode_objek||o.lokasi||'ini')+' dari '+current+' menjadi '+next+'?'))return;
+ try{const {data,error}=await sb.from('trx_pm_ugc_objects').update({status:next,updated_at:new Date().toISOString()}).eq('id',objectId).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('Tidak ada data diperbarui. Periksa hak akses.');await load(true)}catch(err){alert('Gagal mengubah status titik: '+(err.message||err))}
+}
 function objectPopup(p,o,label,latlng,isEditable){
  const st=status(p),type=objectType(o),name=o.kode_objek||o.kode_item||o.lokasi||label||type;
  const coords=latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Koordinat belum tersedia';
  const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
- const condition=o.status||o.kondisi||o.status_temuan||'Belum dicatat';
+ const condition=o.status||o.kondisi||o.status_temuan||'Disurvey';
  const issue=issueState(o),issueLabel=issue==='open'?'Ada kendala':issue==='resolved'?'Kendala selesai':'Belum ada kendala';
- const editAction=isEditable?'openObjectEdit(\''+esc(o.id)+'\',\''+esc(p.id)+'\')':'openUgcWorkspace(\'progress\',\''+esc(p.id)+'\',\''+esc(o.id||'')+'\')';
- return '<div class="pop object-pop"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+' · Status: '+esc(condition)+'</div><div class="coord">Koordinat: '+esc(coords)+'</div><div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="popup-actions"><a class="btn-primary" target="_blank" rel="noopener" href="'+maps+'">Google Maps</a><button onclick="openPointHistory(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Event & Temuan</button><button onclick="openPointEvidence(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Tambah Foto</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+'</div>';
+ const openFindings=pointNokFindings(p,o).length,completed=status(p).name==='Selesai';
+ const statusAction=isEditable&&!completed?'<button class="point-status-action" onclick="advancePointStatus(\\''+esc(p.id)+'\\',\\''+esc(o.id)+'\\')">Ubah status titik · '+esc(condition)+' →</button>':'<div class="point-status-readonly">Status titik: '+esc(condition)+(completed?' · Arsip':'')+'</div>';
+ const issueBanner=openFindings?'<button class="point-issue-banner" onclick="openPointHistory(\\''+esc(p.id)+'\\',\\''+esc(o.id)+'\\')">⚠ '+openFindings+' kendala belum beres · Lihat riwayat</button>':'';
+ return '<div class="pop object-pop"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+'</div>'+statusAction+'<div class="coord">Koordinat: '+esc(coords)+'</div>'+issueBanner+'<div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="popup-actions"><a class="btn-primary" target="_blank" rel="noopener" href="'+maps+'">Google Maps</a><button onclick="openPointHistory(\\''+esc(p.id)+'\\',\\''+esc(o.id)+'\\')">Event & Temuan</button><button onclick="openPointEvidence(\\''+esc(p.id)+'\\',\\''+esc(o.id)+'\\')">Tambah Foto</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+(mapAdminMode&&isEditable?'<div class="sub admin-drag-hint">↕ Admin: geser marker untuk koreksi koordinat</div>':'')+'</div>';
 }
 function popup(p,label,latlng){
  const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
@@ -445,7 +457,13 @@ function buildProjectLayer(p){
   const border=issue==='open'?'#dc2626':issue==='resolved'?'#166534':'#fff';
   const icon=L.divIcon({className:'mapObjectIcon',html:'<span class="marker" style="display:flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 4px;background:'+typeColor+';color:#fff;font-size:9px;font-weight:950;line-height:1">'+type+'</span>',iconSize:[31,31],iconAnchor:[15,15]});
   const label=o.kode_item||o.kode_objek||o.lokasi||o.jenis_item||o.jenis_objek||type;
-  const isEditable=Boolean(o.id&&(p.objects||[]).some(x=>String(x.id)===String(o.id)));L.marker(coord,{icon,pane:'ugcObjectPane',title:code(p)+' • '+type+' • '+label}).addTo(objectGroup).bindPopup(objectPopup(p,o,type+' • '+label,coord,isEditable),UGC_POPUP_OPTS);
+  const isEditable=Boolean(o.id&&(p.objects||[]).some(x=>String(x.id)===String(o.id)));
+  const pointMarker=L.marker(coord,{icon,pane:'ugcObjectPane',title:code(p)+' • '+type+' • '+label,draggable:mapAdminMode&&isEditable});
+  pointMarker.addTo(objectGroup).bindPopup(objectPopup(p,o,type+' • '+label,coord,isEditable),UGC_POPUP_OPTS);
+  if(mapAdminMode&&isEditable){
+   pointMarker.on('dragstart',()=>{if(map.hasLayer(pointMarker))map.closePopup()});
+   pointMarker.on('dragend',async ev=>{const pos=ev.target.getLatLng(),old=coord.slice();if(!confirm('Simpan koordinat titik '+label+' ke '+pos.lat.toFixed(6)+', '+pos.lng.toFixed(6)+'?')){ev.target.setLatLng(old);return}try{const {data,error}=await sb.from('trx_pm_ugc_objects').update({latitude:Number(pos.lat.toFixed(7)),longitude:Number(pos.lng.toFixed(7)),updated_at:new Date().toISOString()}).eq('id',o.id).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('Tidak ada data diperbarui. Periksa hak akses Admin.');await load(true)}catch(err){ev.target.setLatLng(old);alert('Gagal menyimpan koordinat: '+(err.message||err))}});
+  }
   bounds.push(coord);points++;if(issue)issues++;
  });
  if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const projectCode=code(p);const labelAnchor=projectCode==='UGC-7'?[132,-30]:projectCode==='UGC-8'?[-40,-30]:[46,-30];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span class="project-label" style="--status-color:'+status(p).color+'"><i class="project-status-dot"></i>'+esc(projectCode)+'</span>',iconSize:null,iconAnchor:labelAnchor})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center),{maxWidth:340,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]})}
@@ -516,6 +534,9 @@ async function load(force=false){
  try{
   const {data:sessionData,error:sessionError}=await withTimeout(sb.auth.getSession(),15000,'Koneksi sesi login SIPOP tidak merespons');
   if(sessionError)throw sessionError;
+  const authUser=sessionData?.session?.user;
+  const roleValues=[authUser?.app_metadata?.role,authUser?.user_metadata?.role,authUser?.app_metadata?.user_role,authUser?.user_metadata?.user_role,...(Array.isArray(authUser?.app_metadata?.roles)?authUser.app_metadata.roles:[]),...(Array.isArray(authUser?.user_metadata?.roles)?authUser.user_metadata.roles:[])].map(v=>String(v||'').toLowerCase());
+  mapAdminMode=Boolean(authUser&&(authUser.app_metadata?.is_admin===true||authUser.user_metadata?.is_admin===true||roleValues.some(v=>['admin','administrator','super_admin'].includes(v))));
   if(!sessionData?.session){
    $('loadStatus').innerHTML='Sesi login belum tersedia pada alamat preview ini. <a href="index.html" style="display:block;margin-top:8px;padding:9px 12px;background:#1d70ad;color:#fff;border-radius:9px;text-align:center;font-weight:800;text-decoration:none">Login SIPOP di domain preview ↗</a><small style="display:block;margin-top:6px">Setelah login berhasil, kembali ke tab peta dan tekan Coba muat ulang.</small>';
    return;
