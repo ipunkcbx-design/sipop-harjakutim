@@ -143,7 +143,7 @@
 #pointHistoryShade details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 inherit;background:#f8fafc;padding:9px;border-radius:9px;color:#334155}
 #pointHistoryShade .history-empty{padding:20px;text-align:center;color:#64748b;font-size:13px;border:1px dashed #cbd5e1;border-radius:12px}
 .history-add{width:100%;padding:11px;border:1px dashed #0b6cb4;background:#eff6ff;color:#075985;border-radius:12px;font-weight:800}.badge-toggle{flex:0 0 auto;border:0;cursor:pointer;font-size:11px;font-weight:800;padding:7px 10px;border-radius:999px}.badge-toggle.nok{background:#fee2e2;color:#b91c1c}.badge-toggle.ok{background:#ccfbf1;color:#0f766e}.badge-toggle:active{transform:scale(.96)}.badge-toggle:disabled{opacity:.6;cursor:wait}
-</style>
+.history-chip.nok{white-space:nowrap}.history-chip.ok{background:#ccfbf1;color:#0f766e}.finding-resolved{display:block;font-size:10px;color:#0f766e;text-align:right;margin-top:3px}</style>
 </head>
 <body>
 <div id="map"></div>
@@ -386,7 +386,7 @@ function renderPointHistory(p,o){
  const cards=renderHistoryTimeline(entries,o,activeHistoryScope);
  $('pointHistoryTitle').textContent='Riwayat Titik';
  $('pointHistorySubtitle').textContent=name+' · '+code(p);
- $('pointHistoryBody').innerHTML='<div class="history-status"><span class="history-chip survey">'+esc(o.status||'Disurvey')+'</span>'+(open?'<span class="history-chip nok">Kendala perlu ditindaklanjuti</span>':issue==='resolved'?'<span class="history-chip ok">Kendala selesai</span>':'')+'</div><div class="history-tabs"><button type="button" class="'+(!all?'active':'')+'" onclick="setPointHistoryScope(\'point\')">Titik ini</button><button type="button" class="'+(all?'active':'')+'" onclick="setPointHistoryScope(\'all\')">Semua project</button></div><button type="button" class="history-add" onclick="addPointFinding()">+ Tambah Update Temuan</button><div class="history-timeline">'+(cards||'<div class="history-empty">'+(all?'Belum ada aktivitas project.':'Belum ada riwayat khusus untuk titik ini.')+'</div>')+'</div>';
+ $('pointHistoryBody').innerHTML='<div class="history-status"><span class="history-chip survey">'+esc(o.status||'Disurvey')+'</span>'+(pointNokFindings(p,o).length?'<span class="history-chip nok">'+pointNokFindings(p,o).length+' kendala belum beres</span>':(issue==='resolved'||entries.some(d=>(d.ringkasan?.objects||[]).filter(x=>historyPointMatch(x,o)).some(x=>historyActivityItems(x).some(v=>v.status==='OK')))?'<span class="history-chip ok">Semua kendala beres</span>':''))+'</div><div class="history-tabs"><button type="button" class="'+(!all?'active':'')+'" onclick="setPointHistoryScope(\'point\')">Titik ini</button><button type="button" class="'+(all?'active':'')+'" onclick="setPointHistoryScope(\'all\')">Semua project</button></div><button type="button" class="history-add" onclick="addPointFinding()">+ Tambah Update Temuan</button><div class="history-timeline">'+(cards||'<div class="history-empty">'+(all?'Belum ada aktivitas project.':'Belum ada riwayat khusus untuk titik ini.')+'</div>')+'</div>';
 }
 function openPointHistory(projectId,objectId){
  const p=projects.find(x=>String(x.id)===String(projectId));
