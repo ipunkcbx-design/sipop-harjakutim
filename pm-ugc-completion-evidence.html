@@ -62,16 +62,27 @@ async function load(){
   if(accessResult.error)throw accessResult.error;
   const access=accessResult.data;userRole=String(access?.role||'').toLowerCase();
   if(!['admin','technician'].includes(userRole))throw Error('Akun tidak memiliki akses SIPOP aktif.');
-  $('status').textContent='Memuat daftar project UGC…';
-  const projectsResult=await withTimeout(sb.from('trx_pm_ugc_reports').select('id,nama_project,area').order('tanggal_pelaksanaan',{ascending:false}).limit(1000),20000,'Daftar project UGC tidak merespons');
-  if(projectsResult.error)throw projectsResult.error;
-  const picker=$('projectPicker'),rows=projectsResult.data||[];
-  picker.innerHTML=rows.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.nama_project||p.area||'Project UGC')+'</option>').join('');
-  if(!rows.some(p=>String(p.id)===String(id)))throw Error('Project yang dipilih tidak ditemukan atau tidak dapat diakses.');
-  picker.value=String(id);if(objectId){picker.disabled=true;picker.closest('label').querySelector('span')?.remove();picker.closest('label').style.display='none';}
-  const p=rows.find(x=>String(x.id)===String(id));
+  $('status').textContent='Memuat project terpilih…';
+  // Muat project dari ID yang dikirim popup terlebih dahulu, tanpa menunggu seluruh daftar project.
+  const selectedResult=await withTimeout(sb.from('trx_pm_ugc_reports').select('id,nama_project,area').eq('id',id).maybeSingle(),15000,'Project terpilih tidak merespons');
+  if(selectedResult.error)throw selectedResult.error;
+  const p=selectedResult.data;
+  if(!p)throw Error('Project dengan ID '+id+' tidak ditemukan atau tidak dapat diakses.');
+  const picker=$('projectPicker');
+  picker.innerHTML='<option value="'+esc(p.id)+'">'+esc(p.nama_project||p.area||'Project UGC')+'</option>';
+  picker.value=String(p.id);
   $('project').textContent=p.nama_project||p.area||'Project UGC';
   $('back').href='pm-ugc-detail.html?id='+encodeURIComponent(id);
+  if(objectId){picker.disabled=true;picker.closest('label').querySelector('span')?.remove();picker.closest('label').style.display='none';}
+  else{
+   // Daftar project lain dimuat belakangan; kegagalannya tidak menghalangi project terpilih.
+   sb.from('trx_pm_ugc_reports').select('id,nama_project,area').order('tanggal_pelaksanaan',{ascending:false}).limit(1000).then(result=>{
+    if(result.error){console.warn('Daftar project tambahan tidak termuat:',result.error);return;}
+    const rows=result.data||[];
+    picker.innerHTML=rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.nama_project||x.area||'Project UGC')+'</option>').join('');
+    picker.value=String(id);
+   }).catch(error=>console.warn('Daftar project tambahan tidak termuat:',error));
+  }
   $('status').textContent='Memuat dokumentasi foto…';
   const result=await withTimeout(sb.from('trx_pm_ugc_completion_evidence').select('*').eq('report_id',id).order('created_at',{ascending:false}),20000,'Daftar dokumentasi foto tidak merespons');
   if(result.error)throw result.error;
