@@ -296,20 +296,20 @@ const OBJECT_MARKER_MIN_ZOOM=13;
 function projectVisible(p){return projectLayers.get(p.id)?.visible===true}
 function setProjectVisibility(item,visible){
  if(!item)return;item.visible=visible;
- if(visible){item.group.addTo(map);if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM)item.objectGroup.addTo(map);else map.removeLayer(item.objectGroup)}
- else{map.removeLayer(item.group);map.removeLayer(item.objectGroup)}
+ if(visible){item.group.addTo(map);if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM){item.routeGroup.addTo(map);item.objectGroup.addTo(map)}else{map.removeLayer(item.routeGroup);map.removeLayer(item.objectGroup)}}
+ else{map.removeLayer(item.group);map.removeLayer(item.routeGroup);map.removeLayer(item.objectGroup)}
 }
 function syncZoomLayers(){
- if(!map)return;const showObjects=map.getZoom()>=OBJECT_MARKER_MIN_ZOOM;
- projectLayers.forEach(item=>{if(!item.visible)return;if(showObjects){item.objectGroup.addTo(map)}else{map.removeLayer(item.objectGroup)}});
+ if(!map)return;const showDetails=map.getZoom()>=OBJECT_MARKER_MIN_ZOOM;
+ projectLayers.forEach(item=>{if(!item.visible)return;if(showDetails){item.routeGroup.addTo(map);item.objectGroup.addTo(map)}else{map.removeLayer(item.routeGroup);map.removeLayer(item.objectGroup)}});
 }
 function buildProjectLayer(p){
- const st=status(p),group=L.featureGroup(),objectGroup=L.featureGroup(),bounds=[];let lines=0,points=0,issues=0;
- (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:6,opacity:.96,lineCap:'round',lineJoin:'round'}).addTo(group).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]));bounds.push(...pts);lines++});
+ const st=status(p),group=L.featureGroup(),routeGroup=L.featureGroup(),objectGroup=L.featureGroup(),bounds=[];let lines=0,points=0,issues=0;
+ (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:6,opacity:.96,lineCap:'round',lineJoin:'round'}).addTo(routeGroup).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]));bounds.push(...pts);lines++});
  if(lines===0){
   const ordered=(p.survey||[]).filter(o=>validCoord(o.latitude,o.longitude)).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
   const chain=ordered.map(o=>validCoord(o.latitude,o.longitude));
-  if(chain.length>=2){L.polyline(chain,{color:st.color,weight:4,opacity:.9,dashArray:'7 8',lineCap:'round',lineJoin:'round'}).addTo(group).bindPopup(popup(p,'Urutan titik survey (garis indikatif, bukan geometri KMZ)',chain[0]));bounds.push(...chain)}
+  if(chain.length>=2){L.polyline(chain,{color:st.color,weight:4,opacity:.9,dashArray:'7 8',lineCap:'round',lineJoin:'round'}).addTo(routeGroup).bindPopup(popup(p,'Urutan titik survey (garis indikatif, bukan geometri KMZ)',chain[0]));bounds.push(...chain)}
  }
  const seen=new Set();
  [...(p.survey||[]),...(p.objects||[])].forEach(o=>{
@@ -325,7 +325,7 @@ function buildProjectLayer(p){
   bounds.push(coord);points++;if(issue)issues++;
  });
  if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const projectCode=code(p);const labelAnchor=projectCode==='UGC-7'?[132,-30]:projectCode==='UGC-8'?[-40,-30]:[46,-30];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span class="project-label" style="--status-color:'+status(p).color+'"><i class="project-status-dot"></i>'+esc(projectCode)+'</span>',iconSize:null,iconAnchor:labelAnchor})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center))}
- return {group,objectGroup,bounds,lines,points,issues,visible:false};
+ return {group,routeGroup,objectGroup,bounds,lines,points,issues,visible:false};
 }
 function progressValue(p){
  const keys=['progress_cek_tarikan','progress_kirim_kabel','progress_pendataan','progress_setting_jb','progress_cutover'];
@@ -406,7 +406,7 @@ async function load(force=false){
   for(const x of [pr,ob,su,ro,du])if(x.error)throw x.error;
   projects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id),dailyUpdates:(du.data||[]).filter(u=>u.report_id===p.id)}));
   projectLayers.clear();
-  projects.forEach(p=>{const item=buildProjectLayer(p);item.visible=true;item.group.addTo(map);if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM)item.objectGroup.addTo(map);projectLayers.set(p.id,item)});
+  projects.forEach(p=>{const item=buildProjectLayer(p);item.visible=true;item.group.addTo(map);if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM){item.routeGroup.addTo(map);item.objectGroup.addTo(map)}projectLayers.set(p.id,item)});
   const allBounds=[...projectLayers.values()].flatMap(x=>x.bounds);
   if(allBounds.length)map.fitBounds(allBounds,{padding:[25,25],maxZoom:13});
   renderList();ugcMapLoaded=true;
