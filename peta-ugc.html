@@ -73,14 +73,9 @@
   <header class="drawerHead">
    <div class="drawerBrandRow"><img src="assets/sipop-logo.svg?v=2" alt="Logo SIPOP" class="drawerBrandLogo"><div class="drawerBrandText"><h2>Peta UGC Jakutim</h2><p>Workspace operasional Relokasi UGC</p></div><div class="drawerBrandActions"><a class="returnMainBtn" href="index.html" title="Tutup peta dan kembali ke SIPOP utama">↩ SIPOP Utama</a><button class="smallBtn" id="closeList" aria-label="Tutup menu operasional">✕</button></div></div>
    <div class="statGrid"><div class="statTile"><b id="statDone">0</b><span>Selesai</span></div><div class="statTile"><b id="statRun">0</b><span>Berjalan</span></div><div class="statTile"><b id="statTodo">0</b><span>Belum mulai</span></div></div>
-   <div class="projectActionPicker">
-    <label for="projectPickerSearch">CARI PROJECT, LALU PILIH DARI DAFTAR</label>
-    <input id="projectPickerSearch" type="search" placeholder="Ketik ID UGC / nama project / area…" autocomplete="off">
-    <select id="projectPicker"><option value="">Pilih project UGC…</option></select>
-    <small id="projectPickerHint">Pilih satu project. Semua tombol update di bawah akan diarahkan ke project tersebut.</small>
-   </div>
+
    <div class="workspaceActions workspacePrimaryAction">
-    <button class="primary" data-workspace="progress" disabled>✎ Update Progress Project</button>
+    <button class="primary" data-workspace="progress">✎ Update Progress Project</button>
    </div>
    <details class="projectMoreActions">
     <summary>Aksi project lainnya <span>KMZ · Tarikan · Cutover · Foto · PDF</span></summary>
@@ -304,8 +299,13 @@ function openProjectPdf(id){
  $('workspaceShade').classList.add('open');
 }
 function openUgcWorkspace(kind,id,objectId){
+ if(kind==='progress'&&!id){
+  $('workspaceTitle').textContent='Input Laporan WhatsApp • AI UGC';
+  $('workspaceIframe').src='pm-ugc-update.html?mode=inbox';
+  $('workspaceShade').classList.add('open');return;
+ }
  const chosenId=id||$('projectPicker')?.value;
- if(!chosenId){$('projectPicker')?.focus();$('projectPickerHint').textContent='⚠ Pilih project terlebih dahulu sebelum membuka form update.';return}
+ if(!chosenId){return}
  const p=projects.find(x=>String(x.id)===String(chosenId));if(!p){alert('Project tidak ditemukan.');return}
  const routes={progress:['Update Progress Harian','pm-ugc-update.html?id='],cable:['Update Tarikan Kabel','pm-ugc-update.html?mode=cable&id='],resume:['Riwayat Progress Harian','pm-ugc-update.html?view=history&id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id=']};
  const item=routes[kind]||routes.progress;const context='&object_id='+encodeURIComponent(objectId||'');$('workspaceTitle').textContent=item[0]+' • '+code(p);$('workspaceIframe').src=item[1]+encodeURIComponent(p.id)+context;$('workspaceShade').classList.add('open');
@@ -401,10 +401,7 @@ function refreshProjectPicker(){
 }
 $('projectPickerSearch').addEventListener('input',refreshProjectPicker);
 function syncProjectPicker(){
- const selected=Boolean($('projectPicker')?.value);
- document.querySelectorAll('[data-workspace]').forEach(b=>b.disabled=!selected);
- const p=projects.find(x=>String(x.id)===String($('projectPicker')?.value));
- $('projectPickerHint').textContent=p?'Project dipilih: '+code(p)+' • '+(p.nama_project||'')+' — '+(p.area||'')+'. Pilih tombol update di atas.':'Pilih satu project. Semua tombol update di bawah akan diarahkan ke project tersebut.';
+ document.querySelectorAll('[data-workspace]').forEach(b=>b.disabled=b.dataset.workspace!=='progress');
 }
 $('projectPicker').addEventListener('change',()=>{const selectedId=$('projectPicker').value;syncProjectPicker();if(selectedId){projectLayers.forEach((item,id)=>setProjectVisibility(item,String(id)===String(selectedId)));renderList();const p=projects.find(x=>String(x.id)===String(selectedId)),item=projectLayers.get(selectedId);if(p&&item?.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:15})}});
 document.querySelectorAll('[data-workspace]').forEach(b=>b.onclick=()=>b.dataset.workspace==='pdf'?openProjectPdf($('projectPicker').value):openUgcWorkspace(b.dataset.workspace));

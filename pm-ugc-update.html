@@ -316,8 +316,22 @@ $('updateDate').value=new Date().toISOString().slice(0,10);
 $('parentReport').addEventListener('change',()=>{const r=reports.find(x=>x.id===$('parentReport').value);if(r&&!$('updateTeam').value)$('updateTeam').value=r.nama_pelaksana||'';});
 $('parseButton').onclick=async()=>{
  const raw=$('whatsappText').value;
- if(!$('parentReport').value){$('parseStatus').textContent='Pilih project induk terlebih dahulu agar hasil AI masuk ke project yang benar.';return;}
  if(!raw.trim()){$('parseStatus').textContent='Tempel laporan WhatsApp terlebih dahulu.';return;}
+ if(! $('parentReport').value && inboxMode){
+  const normalized=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const hay=normalized(raw),ranked=reports.map(r=>{
+   const title=normalized(r.nama_project||r.catatan_umum||''),area=normalized(r.area||'');
+   const terms=[...new Set((title+' '+area).split(' ').filter(x=>x.length>=4&&!['relokasi','jakarta','timur','utara','selatan','barat','project'].includes(x)))];
+   let score=0;terms.forEach(t=>{if(hay.includes(t))score+=t.length>=6?3:2;});
+   const objs=objectsByReport[r.id]||[];objs.forEach(o=>{const loc=normalized(o.lokasi);loc.split(' ').filter(x=>x.length>=5).forEach(t=>{if(hay.includes(t))score+=1;});});
+   return {r,score};
+  }).sort((a,b)=>b.score-a.score);
+  if(!ranked.length||ranked[0].score<3||(ranked[1]&&ranked[0].score===ranked[1].score)){
+   $('parseStatus').textContent='Project belum dapat dicocokkan secara yakin. Tambahkan nama jalan/area atau minta Admin memilih kandidat project.';return;
+  }
+  $('parentReport').value=ranked[0].r.id;renderParent();
+  $('parentDetail').textContent='AI mencocokkan laporan ke: '+(ranked[0].r.nama_project||ranked[0].r.catatan_umum)+' • '+(ranked[0].r.area||'Area belum dicatat')+'. Periksa sebelum menyimpan.';
+ }
  const button=$('parseButton');button.disabled=true;button.textContent='AI sedang membaca...';$('parseStatus').textContent='Gemini sedang mengenali titik JB/MH/FAT/FDT, koordinat, aktivitas, dan progres...';
  try{
   const parent=reports.find(r=>r.id===$('parentReport').value);
@@ -523,6 +537,8 @@ $('updateDate').addEventListener('change',()=>invalidateParsedPreview('tanggal u
 $('updateTeam').addEventListener('input',()=>invalidateParsedPreview('tim pelaksana'));
 $('parentReport').addEventListener('change',()=>invalidateParsedPreview('project induk'));
 const updateMode=new URLSearchParams(location.search).get('mode');if(updateMode==='cable'){document.getElementById('updatePageTitle').textContent='Update Tarikan Kabel UGC';const intro=document.querySelector('main section h1')?.parentElement?.querySelector('p');if(intro)intro.textContent='Catat realisasi tarikan kabel aktual, tim pelaksana, tanggal, dan lampirkan laporan WhatsApp lapangan pada project yang dipilih.';const meter=document.getElementById('realizedCableMeters');if(meter){meter.closest('label').style.border='2px solid #0e7490';meter.closest('label').style.borderRadius='12px';meter.closest('label').style.padding='12px';meter.closest('label').scrollIntoView({block:'center',behavior:'smooth'});meter.focus({preventScroll:true});}}
+const inboxMode=new URLSearchParams(location.search).get('mode')==='inbox';
+if(inboxMode){const parentSection=$('parentReport').closest('section');if(parentSection)parentSection.classList.add('hidden');document.getElementById('updatePageTitle').textContent='Input Laporan WhatsApp UGC';}
 connect().catch(e=>{$('connectionStatus').textContent='Koneksi gagal: '+e.message;$('connectionStatus').className='text-xs text-rose-700 text-center';});
 </script>
 </body></html>
