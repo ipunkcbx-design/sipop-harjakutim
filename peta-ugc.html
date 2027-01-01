@@ -29,9 +29,11 @@
 .projectList{overflow:auto;padding:8px 10px;flex:1}.projectRow{display:flex;gap:9px;align-items:flex-start;padding:10px 7px;border-bottom:1px solid #eef2f6}.project-card{border:1px solid #e2e8f0;border-radius:18px;padding:14px;margin:0 16px 12px;background:#fff;box-shadow:0 2px 8px rgba(15,23,42,.04)}.projectRow input{margin-top:4px;accent-color:#1d70ad}.projectText{min-width:0;flex:1}.projectText b{display:block;font-size:12px;color:#1f2937}.projectText span{display:block;font-size:10px;color:#667085;margin-top:3px}.focusBtn{border:1px solid rgba(255,255,255,.25);background:#185b91;color:#fff;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:850;box-shadow:0 2px 5px rgba(15,23,42,.16)}.ugcStageLabel{margin-top:10px;margin-bottom:5px;font-size:9px;letter-spacing:.06em;font-weight:900;color:#64748b}.ugcStageAccordion{display:grid;gap:5px;margin-top:0;padding:7px;border:1px solid #dbe4ee;border-radius:12px;background:#fff}.ugcStageAccordion details{border:1px solid #dbe4ee;border-radius:9px;background:#f8fafc;overflow:hidden}.ugcStageAccordion summary{list-style:none;cursor:pointer;padding:8px 10px;font-size:10px;font-weight:850;color:#24415f}.ugcStageAccordion summary::-webkit-details-marker{display:none}.ugcStageAccordion summary:after{content:'＋';float:right;color:#64748b}.ugcStageAccordion details[open] summary:after{content:'−'}.ugcStageActions{display:flex;gap:5px;flex-wrap:wrap;padding:0 8px 8px}.focusBtn:active{background:#0b4775;transform:translateY(1px)}.focusBtn:focus-visible{outline:2px solid #f59e0b;outline-offset:2px}
 .mapLabel{background:transparent!important;border:0!important;pointer-events:auto}.mapLabel .project-label{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:none;white-space:nowrap;background:#12365af2;color:white;border:1px solid #fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;line-height:1.15;box-shadow:0 3px 10px rgba(15,23,42,.3);text-shadow:0 1px 1px #0003;transform:translateY(-6px)}.mapLabel .project-status-dot{display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--status-color);box-shadow:0 0 0 1px #ffffffaa}
 *{box-sizing:border-box}
+*{box-sizing:border-box}
 .leaflet-popup-content{
  margin:14px;
  width:auto!important;
+ min-width:min(280px,calc(100vw - 64px));
  max-width:none;
  line-height:1.5;
  font-family:system-ui;
@@ -40,6 +42,14 @@
  border-radius:20px;
  overflow:hidden;
 }
+.pop{
+ width:100%;
+ min-width:min(300px,calc(100vw - 64px));
+ max-width:340px;
+ display:grid;
+ gap:12px;
+}
+.object-pop{width:100%;min-width:min(300px,calc(100vw - 64px));max-width:340px;display:grid;gap:8px}
 .leaflet-popup-close-button{width:28px!important;height:28px!important;border-radius:50%;background:#f1f5f9!important;color:#475569!important;top:10px!important;right:10px!important}
 .pop{width:100%;min-width:300px;max-width:340px;display:grid;gap:12px;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
 .pop-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
@@ -317,7 +327,7 @@ function objectPopup(p,o,label,latlng,isEditable){
  const condition=o.status||o.kondisi||o.status_temuan||'Belum dicatat';
  const issue=issueState(o),issueLabel=issue==='open'?'Ada kendala':issue==='resolved'?'Kendala selesai':'Belum ada kendala';
  const editAction=isEditable?'openObjectEdit(\''+esc(o.id)+'\',\''+esc(p.id)+'\')':'openUgcWorkspace(\'progress\',\''+esc(p.id)+'\',\''+esc(o.id||'')+'\')';
- return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+' · Status: '+esc(condition)+'</div><div class="coord">Koordinat: '+esc(coords)+'</div><div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="popup-actions"><a class="btn-primary" target="_blank" rel="noopener" href="'+maps+'">Google Maps</a><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Lapor (Form)</button><button onclick="openUgcWorkspace(\'survey\',\''+esc(p.id)+'\',\''+esc(o.id||'')+'\')">Tambah KMZ</button><button onclick="openPointHistory(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Event & Temuan</button><button onclick="openPointEvidence(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Tambah Foto</button><button class="btn-danger" onclick="'+editAction+'">Lapor kendala</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+'</div>';
+ return '<div class="pop object-pop"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+' · Status: '+esc(condition)+'</div><div class="coord">Koordinat: '+esc(coords)+'</div><div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="popup-actions"><a class="btn-primary" target="_blank" rel="noopener" href="'+maps+'">Google Maps</a><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Lapor (Form)</button><button onclick="openUgcWorkspace(\'survey\',\''+esc(p.id)+'\',\''+esc(o.id||'')+'\')">Tambah KMZ</button><button onclick="openPointHistory(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Event & Temuan</button><button onclick="openPointEvidence(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Tambah Foto</button><button class="btn-danger" onclick="'+editAction+'">Lapor kendala</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+'</div>';
 }
 function popup(p,label,latlng){
  const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
@@ -326,6 +336,7 @@ function popup(p,label,latlng){
  const location=isProjectLabel?'':'<div class="sub">'+(latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML')+'</div>';
  return '<div class="pop">'+projectProgressDashboard(p)+extra+location+'<div class="pop-grid"><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Pelaksanaan</button><button onclick="openUgcWorkspace(\'cutover\',\''+esc(p.id)+'\')">Cutover</button><button onclick="openUgcWorkspace(\'evidence\',\''+esc(p.id)+'\')">Foto / Evidence</button><button onclick="openProjectPdf(\''+esc(p.id)+'\')">Export PDF</button></div><div class="pop-links"><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'</div></div>';
 }
+const UGC_POPUP_OPTS={maxWidth:368,minWidth:300,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]};
 const OBJECT_MARKER_MIN_ZOOM=13;
 const ROUTE_MIN_ZOOM=15;
 function projectVisible(p){return projectLayers.get(p.id)?.visible===true}
@@ -343,7 +354,7 @@ function syncZoomLayers(){
 }
 function buildProjectLayer(p){
  const st=status(p),group=L.featureGroup(),routeGroup=L.featureGroup(),objectGroup=L.featureGroup(),bounds=[];let lines=0,points=0,issues=0;
- (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:6,opacity:.96,lineCap:'round',lineJoin:'round'}).addTo(routeGroup).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]),{maxWidth:368,minWidth:300,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80]});bounds.push(...pts);lines++});
+ (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:6,opacity:.96,lineCap:'round',lineJoin:'round'}).addTo(routeGroup).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]),UGC_POPUP_OPTS);bounds.push(...pts);lines++});
  if(lines===0){
   const ordered=(p.survey||[]).filter(o=>validCoord(o.latitude,o.longitude)).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
   const chain=ordered.map(o=>validCoord(o.latitude,o.longitude));
@@ -359,7 +370,7 @@ function buildProjectLayer(p){
   const border=issue==='open'?'#dc2626':issue==='resolved'?'#166534':'#fff';
   const icon=L.divIcon({className:'mapObjectIcon',html:'<span class="marker" style="display:flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 4px;background:'+typeColor+';color:#fff;font-size:9px;font-weight:950;line-height:1">'+type+'</span>',iconSize:[31,31],iconAnchor:[15,15]});
   const label=o.kode_item||o.kode_objek||o.lokasi||o.jenis_item||o.jenis_objek||type;
-  const isEditable=Boolean(o.id&&(p.objects||[]).some(x=>String(x.id)===String(o.id)));L.marker(coord,{icon,pane:'ugcObjectPane',title:code(p)+' • '+type+' • '+label}).addTo(objectGroup).bindPopup(objectPopup(p,o,type+' • '+label,coord,isEditable));
+  const isEditable=Boolean(o.id&&(p.objects||[]).some(x=>String(x.id)===String(o.id)));L.marker(coord,{icon,pane:'ugcObjectPane',title:code(p)+' • '+type+' • '+label}).addTo(objectGroup).bindPopup(objectPopup(p,o,type+' • '+label,coord,isEditable),UGC_POPUP_OPTS);
   bounds.push(coord);points++;if(issue)issues++;
  });
  if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const projectCode=code(p);const labelAnchor=projectCode==='UGC-7'?[132,-30]:projectCode==='UGC-8'?[-40,-30]:[46,-30];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span class="project-label" style="--status-color:'+status(p).color+'"><i class="project-status-dot"></i>'+esc(projectCode)+'</span>',iconSize:null,iconAnchor:labelAnchor})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center),{maxWidth:340,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]})}
