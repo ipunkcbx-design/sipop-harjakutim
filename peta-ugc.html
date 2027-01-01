@@ -343,7 +343,7 @@ async function editPointFinding(updateId,objectIndex,listName,itemIndex){
  }catch(e){alert('Gagal menyimpan perubahan: '+(e.message||e))}
 }
 let activeHistoryObjectId=null,activeHistoryProjectId=null,activeHistoryScope='point';
-function historyNorm(v){return String(v??'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function historyNorm(v){return String(v??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
 function historyPointMatch(row,o){
  const rowCode=historyNorm(row.code||row.kode_objek||row.kode||'');
  const pointCode=historyNorm(o.kode_objek||o.kode_item||'');
@@ -357,8 +357,8 @@ function historyActivityItems(row){
  const vals=Array.isArray(row.activity_items)&&row.activity_items.length?row.activity_items:(Array.isArray(row.activities)?row.activities:[]);
  return vals.map(v=>{
   const raw=typeof v==='string'?v:String(v?.text||v?.description||v?.status||'');
-  const status=typeof v==='object'&&v?.status?String(v.status):(/\\bNOK\\b/i.test(raw)?'NOK':/\\bOK\\b/i.test(raw)?'OK':'');
-  const text=raw.replace(/\\s*[·•-]?\\s*\\(?NOK\\)?\\s*$/i,'').replace(/\\s*[·•-]?\\s*\\(?OK\\)?\\s*$/i,'').trim();
+  const status=typeof v==='object'&&v?.status?String(v.status):(/\bNOK\b/i.test(raw)?'NOK':/\bOK\b/i.test(raw)?'OK':'');
+  const text=raw.replace(/\s*[·•-]?\s*\(?NOK\)?\s*$/i,'').replace(/\s*[·•-]?\s*\(?OK\)?\s*$/i,'').trim();
   return {text:text||raw,status};
  }).filter(x=>x.text||x.status);
 }
@@ -393,7 +393,7 @@ function renderPointHistory(p,o){
  const cards=renderHistoryTimeline(entries,o,activeHistoryScope);
  $('pointHistoryTitle').textContent='Riwayat Titik';
  $('pointHistorySubtitle').textContent=name+' · '+code(p);
- $('pointHistoryBody').innerHTML='<div class="history-status"><span class="history-chip survey">'+esc(o.status||'Disurvey')+'</span>'+(open?'<span class="history-chip nok">Kendala perlu ditindaklanjuti</span>':issue==='resolved'?'<span class="history-chip ok">Kendala selesai</span>':'')+'</div><div class="history-tabs"><button type="button" class="'+(!all?'active':'')+'" onclick="setPointHistoryScope(\\'point\\')">Titik ini</button><button type="button" class="'+(all?'active':'')+'" onclick="setPointHistoryScope(\\'all\\')">Semua project</button></div><div class="history-timeline">'+(cards||'<div class="history-empty">'+(all?'Belum ada aktivitas project.':'Belum ada riwayat khusus untuk titik ini.')+'</div>')+'</div>';
+ $('pointHistoryBody').innerHTML='<div class="history-status"><span class="history-chip survey">'+esc(o.status||'Disurvey')+'</span>'+(open?'<span class="history-chip nok">Kendala perlu ditindaklanjuti</span>':issue==='resolved'?'<span class="history-chip ok">Kendala selesai</span>':'')+'</div><div class="history-tabs"><button type="button" class="'+(!all?'active':'')+'" onclick="setPointHistoryScope(\'point\')">Titik ini</button><button type="button" class="'+(all?'active':'')+'" onclick="setPointHistoryScope(\'all\')">Semua project</button></div><div class="history-timeline">'+(cards||'<div class="history-empty">'+(all?'Belum ada aktivitas project.':'Belum ada riwayat khusus untuk titik ini.')+'</div>')+'</div>';
 }
 function openPointHistory(projectId,objectId){
  const p=projects.find(x=>String(x.id)===String(projectId));
