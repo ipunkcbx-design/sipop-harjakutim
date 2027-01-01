@@ -394,6 +394,7 @@ $('parseButton').onclick=async()=>{
   if(!parsed.team)parsed.team=$('updateTeam').value.trim();
   if(!parsed.team)throw new Error('Nama tim belum terbaca. Isi kolom Tim pelaksana.');
   $('updateDate').value=parsed.date;$('updateTeam').value=parsed.team;
+  applyAiCaptionsToPhotos(parsed);
   renderPreview(parsed);
   $('parseStatus').textContent='Dibaca oleh '+parsed.aiSource+': '+parsed.objects.length+' titik terdeteksi. Periksa hasil sebelum disimpan.';
  }catch(e){
@@ -414,6 +415,44 @@ $('reparseButton').onclick=()=>$('parseButton').click();
 $('pasteWhatsApp').onclick=async()=>{try{if(!navigator.clipboard?.readText)throw new Error('Clipboard tidak didukung browser ini. Tekan lama pada kolom lalu pilih Tempel.');const value=await navigator.clipboard.readText();if(!value.trim())throw new Error('Clipboard masih kosong.');$('whatsappText').value=value;$('whatsappText').dispatchEvent(new Event('input',{bubbles:true}));$('pasteStatus').textContent='Laporan berhasil ditempel.';}catch(e){$('pasteStatus').textContent=e.message||'Tidak dapat membaca clipboard.';}};
 $('parentReport').onchange=renderParent;
 $('refreshHistory').onclick=()=>loadHistory().catch(e=>$('historyList').textContent='Gagal memuat histori: '+e.message);
+function buildAiPhotoCaption(item,data){
+ const project=reports.find(r=>r.id===$('parentReport').value);
+ const projectCode=project?.kode_project||project?.no_project||project?.kode||'';
+ const projectName=project?.nama_project||project?.catatan_umum||'Relokasi UGC';
+ const projectLabel=[projectCode,projectName].filter(Boolean).join(' • ');
+ const capturedAt=new Date(item.capturedAt||item.file.lastModified||Date.now());
+ const dateText=capturedAt.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',year:'numeric'});
+ const timeText=capturedAt.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',hour12:false}).replace('.',':');
+ const team=data?.team||'Teknisi SIPOP';
+ const gps=item.gps||'Tidak tersedia';
+ const activities=[];
+ if(data?.job)activities.push(data.job);
+ for(const key of ['aktivitas_harian','pendataan','penarikan_kabel','setting_jb','setting_fat','cut_over','kendala']){
+  const value=data?.summary?.[key];
+  if(Array.isArray(value))activities.push(...value.filter(Boolean));
+  else if(value)activities.push(String(value));
+ }
+ if(!activities.length&&Array.isArray(data?.objects)){
+  data.objects.forEach(o=>{
+   const detail=[o.type,o.code,o.location,...(o.activities||[])].filter(Boolean).join(' ');
+   if(detail)activities.push(detail);
+  });
+ }
+ const unique=[...new Set(activities.map(x=>String(x).trim()).filter(Boolean))];
+ const activityText=unique.slice(0,3).join('; ')||'Dokumentasi pelaksanaan pekerjaan UGC';
+ return projectLabel+'\\n'+dateText+', '+timeText+' WIB • '+team+' • '+gps+'\\nKeterangan AI: '+activityText;
+}
+function applyAiCaptionsToPhotos(data){
+ let updated=0;
+ selectedDailyPhotos.forEach(item=>{
+  if(item.autoCaption||!String(item.caption||'').trim()){
+   item.caption=buildAiPhotoCaption(item,data);
+   item.autoCaption=true;
+   updated++;
+  }
+ });
+ if(updated)renderDailyPhotoQueue();
+}
 function renderDailyPhotoQueue(){
  $('dailyPhotoList').innerHTML='';
  selectedDailyPhotos.forEach((item,index)=>{
@@ -485,7 +524,7 @@ $('captureUgcPhoto').addEventListener('click',async()=>{
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));
   if(!blob)throw new Error('Gagal membuat foto bertimestamp.');
   const file=new File([blob],'SIPOP_UGC_'+capturedAt.getTime()+'.jpg',{type:'image/jpeg',lastModified:capturedAt.getTime()});
-  selectedDailyPhotos.push({file,caption:'Dokumentasi SIPOP • '+dateText+' '+timeText+' WIB • '+projectName+' • '+technician+' • GPS: '+gps});
+  selectedDailyPhotos.push({file,caption:'',autoCaption:true,capturedAt:capturedAt.getTime(),gps});
   renderDailyPhotoQueue();
   status.textContent='Foto bertimestamp berhasil ditambahkan. Silakan ambil foto berikutnya atau tutup kamera.';
   $('timestampAppStatus').textContent='Foto berhasil diberi timestamp otomatis dan masuk antrean dokumentasi.';
