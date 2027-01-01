@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aksi Titik UGC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;background:#dbeafe;color:#1e293b}
+.demo{width:min(720px,calc(100vw - 24px));margin:12px auto;display:grid;gap:12px}
+.demo-label{font-size:12px;font-weight:800;color:#334155}
+.demo-btns{display:flex;gap:8px;flex-wrap:wrap}
+.demo-btns button{padding:10px 14px;border:0;border-radius:999px;background:#fff;font-weight:800;color:#084e86;cursor:pointer}
+.demo-btns button.active{background:#0b6cb4;color:#fff}
+.popup{background:#fff;border-radius:20px;padding:16px;display:grid;gap:12px;box-shadow:0 10px 28px rgba(15,23,42,.18)}
+.pop-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pop-head h2{margin:0;font-size:17px;line-height:1.35}
+.pop-head p{margin:4px 0 0;font-size:12px;color:#64748b}
+.jenis{flex:0 0 auto;padding:6px 10px;border-radius:999px;background:#0b6cb4;color:#fff;font-size:12px;font-weight:800}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}
+.info div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 10px}
+.info span{display:block;color:#64748b;font-weight:700;margin-bottom:2px}
+.info b{font-size:13px}
+.kendala{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:14px;background:#fef2f2;color:#b91c1c;font-weight:800;font-size:13px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid button,.grid a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 6px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#084e86;font-weight:800;font-size:13px;text-decoration:none;text-align:center;cursor:pointer;font-family:inherit}
+.grid .primary{background:#0b6cb4;color:#fff;border-color:#0b6cb4}
+.grid .secondary{background:#f8fafc;color:#475569}
+.grid button:disabled{opacity:.45}
+.panel{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 28px rgba(15,23,42,.18)}
+.panel-head{background:#0b6cb4;color:#fff;padding:16px}
+.panel-head h3{margin:0;font-size:16px}
+.panel-head p{margin:4px 0 0;font-size:12px;opacity:.9}
+.panel-body{padding:16px;display:grid;gap:12px}
+.progress{background:#ecfeff;border-radius:14px;padding:12px;font-size:13px}
+.bar{height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:#0f766e;border-radius:999px;transition:width .25s}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;border:1px solid #e2e8f0;border-radius:14px;padding:12px}
+.row b{display:block;font-size:13px}
+.row span{display:block;font-size:12px;color:#64748b;margin-top:2px}
+.toggle{flex:0 0 auto;border:0;cursor:pointer;font-size:11px;font-weight:800;padding:9px 11px;border-radius:999px;background:#fee2e2;color:#b91c1c}
+.toggle.ok{background:#ccfbf1;color:#0f766e}
+.toggle:active{transform:scale(.96)}
+.btn-ghost{width:100%;padding:12px;border:1px dashed #94a3b8;border-radius:12px;background:#f8fafc;color:#084e86;font-weight:800;cursor:pointer}
+.hint{margin:0;font-size:12px;color:#64748b;line-height:1.5}
+.arsip{background:#ecfdf5;color:#047857;padding:12px;border-radius:14px;font-size:13px;font-weight:800}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="demo">
+  <div>
+    <div class="demo-label">PURA-PURA KLIK TITIK DI PETA:</div>
+    <div class="demo-btns" id="demoBtns"></div>
+  </div>
+  <div class="popup" id="popup"></div>
+  <div class="panel hidden" id="panel"></div>
+</div>
+<script>
+const project = { kode:'UGC-7', nama:'Relokasi Jl. Melati', status:'Proses' };
+// ganti status jadi 'Selesai' buat lihat mode arsip terkunci
+const titikList = [
+  { id:'JB1', jenis:'JB', nama:'JB TJPJ20541', lokasi:'Jl. Melati', status:'Dikerjakan', kendala:0, lat:-6.115832, lng:106.894510,
+    isi:[
+      {judul:'Core 1-4 lama → 5-8 baru', ket:'Tujuan: FAT Jl. Melati', ok:true, labelOk:'✓ Tersambung', labelBelum:'Belum'},
+      {judul:'Core 5-8 lama → 9-12 baru', ket:'Tujuan: FAT Jl. Kavling', ok:false, labelOk:'✓ Tersambung', labelBelum:'Belum'},
+      {judul:'Core 9-12 lama → 13-16 baru', ket:'Tujuan: FDT Jl. Lagoa', ok:false, labelOk:'✓ Tersambung', labelBelum:'Belum'}
+    ]},
+  { id:'FDT1', jenis:'FDT', nama:'FDT Jl. Lagoa', lokasi:'Jl. Lagoa', status:'Disurvey', kendala:1, lat:-6.116100, lng:106.895200,
+    isi:[
+      {judul:'Core masuk 1-12', ket:'Dari JB TJPJ20541', ok:true, labelOk:'✓ Tersambung', labelBelum:'Belum'},
+      {judul:'Splitter 1:4', ket:'Ke FAT Melati, Kavling, Sindang, Lagoa', ok:false, labelOk:'✓ Terpasang', labelBelum:'Belum'}
+    ]},
+  { id:'FAT1', jenis:'FAT', nama:'FAT Depan Bakmi Jogja', lokasi:'CKGA 119921', status:'Disurvey', kendala:0, lat:-6.284540, lng:106.907922,
+    isi:[
+      {judul:'Port 1', ket:'Pelanggan A', ok:true, labelOk:'✓ Nyala', labelBelum:'Belum nyala'},
+      {judul:'Port 2', ket:'Pelanggan B', ok:false, labelOk:'✓ Nyala', labelBelum:'Belum nyala'},
+      {judul:'Port 3', ket:'Kosong', ok:false, labelOk:'✓ Nyala', labelBelum:'Kosong'}
+    ]},
+  { id:'MH1', jenis:'MH', nama:'MH depan Kantor Imigrasi', lokasi:'Jl. Melati', status:'Disurvey', kendala:3, lat:-6.115832, lng:106.894510,
+    isi:[
+      {judul:'Koilan kabel', ket:'Kabel cadangan di dalam MH', ok:false, labelOk:'✓ OK', labelBelum:'NOK'},
+      {judul:'Akses Kantor Imigrasi', ket:'Izin masuk area', ok:false, labelOk:'✓ OK', labelBelum:'NOK'},
+      {judul:'Akses Kejaksaan', ket:'Izin masuk area', ok:false, labelOk:'✓ OK', labelBelum:'NOK'}
+    ]}
+];
+const AKSI = {JB:'Data Core',FDT:'Data Core & Splitter',FAT:'Port & Pelanggan',MH:'Kondisi & Akses',HB:'Kondisi & Akses'};
+let titikAktif = titikList[0];
+const terkunci = () => ['selesai','closed','ditutup'].includes(project.status.toLowerCase());
+function renderDemo(){
+  document.getElementById('demoBtns').innerHTML = titikList.map(t =>
+    `<button class="${t.id===titikAktif.id?'active':''}" onclick="pilihTitik('${t.id}')">${t.jenis}</button>`
+  ).join('');
+}
+function pilihTitik(id){
+  titikAktif = titikList.find(t => t.id === id);
+  document.getElementById('panel').classList.add('hidden');
+  renderDemo(); renderPopup();
+}
+function renderPopup(){
+  const t = titikAktif;
+  document.getElementById('popup').innerHTML = `
+    <div class="pop-head"><div><h2>${t.nama}</h2><p>${project.kode} • ${project.nama} • ${t.lokasi}</p></div><span class="jenis">${t.jenis}</span></div>
+    ${terkunci() ? `<div class="arsip">✓ Project sudah ditutup, data hanya untuk dilihat</div>` : ''}
+    <div class="info"><div><span>Status titik</span><b>${t.status}</b></div><div><span>Status project</span><b>${project.status}</b></div></div>
+    ${t.kendala ? `<button class="kendala" onclick="bukaPanel('Riwayat')">⚠️ ${t.kendala} kendala belum beres, ketuk buat lihat</button>` : ''}
+    <div class="grid">
+      <button class="primary" ${terkunci()?'disabled':''} onclick="bukaPanel('${AKSI[t.jenis]}')">${AKSI[t.jenis]}</button>
+      <button ${terkunci()?'disabled':''} onclick="bukaPanel('Tambah Foto')">Tambah Foto</button>
+      <button onclick="bukaPanel('Riwayat')">Riwayat</button>
+      <a class="secondary" target="_blank" href="https://www.google.com/maps?q=${t.lat},${t.lng}">Google Maps ↗</a>
+    </div>`;
+}
+function bukaPanel(aksi){
+  const t = titikAktif, panel = document.getElementById('panel');
+  panel.classList.remove('hidden');
+  if (aksi === 'Tambah Foto' || aksi === 'Riwayat'){
+    panel.innerHTML = `<div class="panel-head"><h3>${aksi}</h3><p>${t.nama} • ${project.kode}</p></div><div class="panel-body"><p class="hint">Di aplikasi asli, di sini muncul panel ${aksi} yang kemarin sudah kita buat.</p></div>`;
+    panel.scrollIntoView({behavior:'smooth'}); return;
+  }
+  const selesai = t.isi.filter(x => x.ok).length, persen = Math.round(selesai / t.isi.length * 100);
+  panel.innerHTML = `
+    <div class="panel-head"><h3>${aksi}</h3><p>${t.nama} • ${project.kode} ${project.nama}</p></div>
+    <div class="panel-body">
+      <div class="progress"><b>${selesai} dari ${t.isi.length} selesai</b><div class="bar"><i style="width:${persen}%"></i></div></div>
+      ${t.isi.map((x,i) => `<div class="row"><div><b>${x.judul}</b><span>${x.ket}</span></div><button class="toggle ${x.ok?'ok':''}" onclick="toggleIsi(${i})">${x.ok ? x.labelOk : x.labelBelum}</button></div>`).join('')}
+      <button class="btn-ghost" onclick="tambahBaris()">+ Tambah baris</button>
+      <p class="hint">Ketuk tombol merah kalau sudah dikerjakan. Data ini otomatis jadi bahan as-built, tidak perlu diisi ulang di akhir.</p>
+    </div>`;
+  panel.scrollIntoView({behavior:'smooth'});
+}
+function toggleIsi(i){
+  const x = titikAktif.isi[i]; x.ok = !x.ok;
+  if (titikAktif.jenis === 'MH'){titikAktif.kendala = titikAktif.isi.filter(y => !y.ok).length;renderPopup();}
+  bukaPanel(AKSI[titikAktif.jenis]);
+}
+function tambahBaris(){
+  const judul = prompt('Tulis baris baru, contoh: Core 13-16 lama ke 17-20 baru');
+  if (!judul) return;
+  titikAktif.isi.push({judul, ket:'Baru ditambah', ok:false, labelOk:'✓ Selesai', labelBelum:'Belum'});
+  bukaPanel(AKSI[titikAktif.jenis]);
+}
+renderDemo(); renderPopup();
+</script>
+</body>
+</html>
