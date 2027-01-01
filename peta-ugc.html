@@ -16,7 +16,6 @@
 .menuBtn{border:0;border-radius:28px;background:#1d70ad;color:white;box-shadow:0 4px 14px #0f172a33;padding:12px 17px;font-size:14px;font-weight:850;cursor:pointer}
 .counter{border-radius:20px;background:#12365aeF;color:#fff;padding:9px 12px;font-size:11px;font-weight:800;box-shadow:0 3px 12px #0f172a22}
 .leaflet-top.leaflet-right .leaflet-control-layers{border:0;border-radius:12px;box-shadow:0 4px 16px rgba(15,23,42,.18);overflow:hidden}.leaflet-top.leaflet-right .leaflet-control-layers-toggle{width:44px;height:44px;background-size:22px 22px;background-position:center;border-radius:12px}.leaflet-top.leaflet-right .leaflet-control-layers-expanded{padding:8px 10px}
-#map .leaflet-ugc-project-label-pane{display:none}
 .legend{position:fixed;z-index:700;right:10px;bottom:max(38px,env(safe-area-inset-bottom));width:min(300px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:#fffffff2;border:1px solid #dbe3e8;border-radius:18px;padding:14px 16px;box-shadow:0 5px 22px #0f172a2b;backdrop-filter:blur(8px);font-size:13px}
 .legendHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.legend h3{font-size:13px;margin:0 0 8px;font-weight:900;color:#1f2937}.legendHead button{border:0;border-radius:8px;padding:5px 8px;background:#eef2f6;color:#344054;font-size:10px;font-weight:800}.legend.collapsed{width:auto;padding:9px 11px}.legend.collapsed .legendGrid,.legend.collapsed .legendNote{display:none}.legend.collapsed h3{margin:0}.legendGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.legendItem{display:flex;align-items:center;gap:8px;font-size:11px;color:#344054;white-space:nowrap;min-width:0}.legendDot,.legendCode{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;font-size:10px;font-weight:800}.legendDot{border-radius:50%}.legendDot.ring{background:transparent!important;border:3px solid}.legendCode{border-radius:6px;background:#f1f5f9;line-height:1}
 .legendNote{font-size:10px;color:#667085;line-height:1.45;margin-top:9px}
@@ -317,7 +316,6 @@ function setProjectVisibility(item,visible){
 }
 function syncZoomLayers(){
  if(!map)return;const showObjects=map.getZoom()>=OBJECT_MARKER_MIN_ZOOM;
- const labelPane=map.getPane('ugcProjectLabelPane');if(labelPane)labelPane.style.display=showObjects?'':'none';
  projectLayers.forEach(item=>{if(!item.visible)return;if(showObjects){item.objectGroup.addTo(map)}else{map.removeLayer(item.objectGroup)}});
 }
 function buildProjectLayer(p){
@@ -341,7 +339,7 @@ function buildProjectLayer(p){
   const isEditable=Boolean(o.id&&(p.objects||[]).some(x=>String(x.id)===String(o.id)));L.marker(coord,{icon,pane:'ugcObjectPane',title:code(p)+' • '+type+' • '+label}).addTo(objectGroup).bindPopup(objectPopup(p,o,type+' • '+label,coord,isEditable));
   bounds.push(coord);points++;if(issue)issues++;
  });
- if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span>'+esc(code(p))+'</span>',iconSize:[92,28],iconAnchor:[46,38]})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center))}
+ if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const projectCode=code(p);const labelAnchor=projectCode==='UGC-7'?[132,-30]:projectCode==='UGC-8'?[-40,-30]:[46,-30];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span>'+esc(projectCode)+'</span>',iconSize:[92,28],iconAnchor:labelAnchor})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center))}
  return {group,objectGroup,bounds,lines,points,issues,visible:false};
 }
 function progressValue(p){
