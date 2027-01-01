@@ -502,7 +502,7 @@ function updateWorkspaceStats(){
  $('statDone').textContent=lifecycle.done;$('statRun').textContent=lifecycle.run;$('statTodo').textContent=lifecycle.todo;$('statNok').textContent=totalOpenNok();
  const counts={'Belum Mulai':lifecycle.todo,'Selesai':lifecycle.done};
  projects.forEach(p=>PROJECT_PROGRESS_STAGES.forEach(([key,label])=>{if((Number(p[key])||0)>0&&(Number(p[key])||0)<100)counts[label]=(counts[label]||0)+1}));
- const names=['Semua status','Belum Mulai','Cek Tarikan','Kirim Kabel','Pendataan','Setting JB','Cutover','Selesai'].filter(n=>n==='Semua status'||(counts[n]||0)>0);
+ counts['Kendala NOK']=totalOpenNok();const names=['Semua status','Belum Mulai','Cek Tarikan','Kirim Kabel','Pendataan','Setting JB','Cutover','Selesai','Kendala NOK'].filter(n=>n==='Semua status'||(counts[n]||0)>0);
  if(!names.includes(activeFilter))activeFilter='Semua status';
  $('filterChips').innerHTML=names.map(n=>'<button class="filterChip '+((activeFilter===n)?'active':'')+'" data-filter="'+esc(n)+'">'+esc(n)+(n==='Semua status'?'':' '+(counts[n]||0))+'</button>').join('');
  $('filterChips').querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{activeFilter=b.dataset.filter;renderList()});
