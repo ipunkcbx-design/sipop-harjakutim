@@ -116,7 +116,7 @@ el('cutoverCapturePhoto').addEventListener('click',async()=>{
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));if(!blob)throw new Error('Gagal membuat foto timestamp.');const file=new File([blob],'SIPOP_CUTOVER_'+at.getTime()+'.jpg',{type:'image/jpeg',lastModified:at.getTime()});cutoverPhotos.push({file,category:'Cutover',caption:'',gps,capturedAt:at.getTime()});renderCutoverPhotos();status.textContent='Foto bertimestamp masuk antrean lokal.';el('cutoverPhotoInfo').textContent=cutoverPhotos.length+' foto siap diperiksa (antrean lokal). Belum disimpan ke Supabase.';
  }catch(err){status.textContent='Gagal memproses foto: '+(err.message||err);}finally{btn.disabled=false;btn.textContent='● Ambil Foto + Timestamp';}
 });
-el('cutoverPhotoInput').addEventListener('change',e=>{for(const file of [...e.target.files||[]]){if(!/^image\\/(jpeg|png|webp)$/i.test(file.type))continue;if(file.size>10*1024*1024)continue;cutoverPhotos.push({file,category:'Cutover',caption:''});}e.target.value='';renderCutoverPhotos();});
+el('cutoverPhotoInput').addEventListener('change',e=>{for(const file of [...e.target.files||[]]){if(!['image/jpeg','image/png','image/webp'].includes((file.type||'').toLowerCase()))continue;if(file.size>10*1024*1024)continue;cutoverPhotos.push({file,category:'Cutover',caption:''});}e.target.value='';renderCutoverPhotos();});
 window.addEventListener('pagehide',closeCutoverCamera);
 
 
