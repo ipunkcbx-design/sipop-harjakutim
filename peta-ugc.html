@@ -356,10 +356,17 @@ function openUgcWorkspace(kind,id,objectId){
  const routes={progress:['Update Progress Harian','pm-ugc-update.html?id='],cable:['Update Tarikan Kabel','pm-ugc-update.html?mode=cable&id='],resume:['Riwayat Progress Harian','pm-ugc-update.html?view=history&id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id=']};
  const item=routes[kind]||routes.progress;const context='&object_id='+encodeURIComponent(objectId||'');$('workspaceTitle').textContent=item[0]+' • '+code(p);$('workspaceIframe').src=item[1]+encodeURIComponent(p.id)+context;$('workspaceShade').classList.add('open');
 }
+function projectLifecycleCounts(){
+ const done=projects.filter(p=>status(p).name==='Selesai').length;
+ const run=projects.filter(p=>status(p).name!=='Selesai'&&progressValue(p)>0).length;
+ const todo=projects.length-done-run;
+ return {done,run,todo};
+}
 function updateWorkspaceStats(){
- const done=projects.filter(p=>status(p).name==='Selesai').length,run=projects.filter(p=>status(p).name!=='Selesai'&&progressValue(p)>0).length,todo=Math.max(0,projects.length-done-run);
- $('statDone').textContent=done;$('statRun').textContent=run;$('statTodo').textContent=todo;
- const counts={};projects.forEach(p=>{const n=status(p).name;counts[n]=(counts[n]||0)+1;PROJECT_PROGRESS_STAGES.forEach(([key,label])=>{if((Number(p[key])||0)>0&&(Number(p[key])||0)<100)counts[label]=(counts[label]||0)+1})});
+ const lifecycle=projectLifecycleCounts();
+ $('statDone').textContent=lifecycle.done;$('statRun').textContent=lifecycle.run;$('statTodo').textContent=lifecycle.todo;
+ const counts={'Belum Mulai':lifecycle.todo,'Selesai':lifecycle.done};
+ projects.forEach(p=>PROJECT_PROGRESS_STAGES.forEach(([key,label])=>{if((Number(p[key])||0)>0&&(Number(p[key])||0)<100)counts[label]=(counts[label]||0)+1}));
  const names=['Semua status','Belum Mulai','Cek Tarikan','Kirim Kabel','Pendataan','Setting JB','Cutover','Selesai'].filter(n=>n==='Semua status'||(counts[n]||0)>0);
  if(!names.includes(activeFilter))activeFilter='Semua status';
  $('filterChips').innerHTML=names.map(n=>'<button class="filterChip '+((activeFilter===n)?'active':'')+'" data-filter="'+esc(n)+'">'+esc(n)+(n==='Semua status'?'':' '+(counts[n]||0))+'</button>').join('');
