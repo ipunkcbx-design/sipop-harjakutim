@@ -12,10 +12,19 @@
  .field:focus{border-color:#0284c7;box-shadow:0 0 0 3px #e0f2fe}
  .btn{border-radius:12px;padding:12px 16px;font-size:14px;font-weight:750}
  .muted{color:#64748b}
+ /* Form Update Harian: ringkas dan nyaman di tablet maupun HP */
+ .form-simple,.update-harian-wrap{width:min(720px,calc(100vw - 32px));margin:16px auto}
+ #whatsappText{height:180px;min-height:140px;max-height:260px;resize:vertical}
+ .btn-ghost{width:100%;padding:12px}
+ .fs-photo{position:relative;display:block;min-height:48px}
+ .fs-photo input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2}
+ .fs-photo-label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px;border:1px dashed #94a3b8;border-radius:12px;background:#fff;color:#185b91;font-size:14px;font-weight:750}
+ .fs-photo input[type=file]:focus-visible+.fs-photo-label{outline:3px solid #bae6fd;outline-offset:2px}
+ @media(max-width:640px){#whatsappText{height:150px}.form-simple,.update-harian-wrap{width:calc(100vw - 24px);margin:12px auto}}
 </style>
 \n<link rel="stylesheet" href="assets/sipop-ui.css?v=1">\n</head>
 <body class="sipop-ops-page">
-<main class="max-w-3xl mx-auto p-3 sm:p-6 space-y-4">
+<main class="form-simple update-harian-wrap p-3 sm:p-6 space-y-4">
  <div class="flex items-center justify-between gap-3">
   <a href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke PM UGC</a>
   <span class="text-[10px] font-bold tracking-wider text-slate-400">SIPOP • UGC</span>
@@ -34,15 +43,18 @@
  </div>
  <section class="card space-y-4">
   <div><h2 class="font-extrabold text-lg">1. Tempel laporan WhatsApp</h2><p class="text-xs muted mt-1">Tidak perlu mengisi tanggal, tim, atau titik satu per satu. AI membaca dari teks laporan.</p></div>
-  <textarea id="whatsappText" class="field" rows="12" placeholder="Tempel laporan WhatsApp pekerjaan UGC di sini..."></textarea>
+  <textarea id="whatsappText" class="field" rows="8" placeholder="Tempel laporan WhatsApp pekerjaan UGC di sini..."></textarea>
   <div class="flex flex-wrap items-center gap-2">
-   <button id="pasteWhatsApp" type="button" class="btn border border-slate-300 bg-slate-50 text-slate-700">⌁ Tempel dari clipboard</button>
+   <button id="pasteWhatsApp" type="button" class="btn btn-ghost border border-slate-300 bg-slate-50 text-slate-700">⌁ Tempel dari clipboard</button>
    <span id="pasteStatus" class="text-xs muted"></span>
   </div>
   <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
    <div class="font-bold text-sm">Dokumentasi foto <span class="font-normal text-slate-500">(opsional)</span></div>
    <p class="text-xs text-slate-500">Pilih foto lapangan sekarang. Foto akan ikut disimpan bersama update setelah Anda menekan Simpan.</p>
-   <input id="dailyPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple class="field w-full">
+   <label class="fs-photo">
+    <input id="dailyPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Pilih foto dokumentasi">
+    <span class="fs-photo-label">＋ Pilih foto dokumentasi</span>
+   </label>
    <div id="dailyPhotoList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
    <p id="dailyPhotoStatus" class="text-xs text-slate-600">Belum ada foto dipilih.</p>
   </div>
