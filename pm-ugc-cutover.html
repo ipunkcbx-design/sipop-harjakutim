@@ -16,11 +16,21 @@
 #workRaw,#incidentRaw{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #cbd5e1;border-radius:14px;font:inherit;font-size:14px;line-height:1.5;resize:vertical;background:#fff}
 #workRaw:focus,#incidentRaw:focus{outline:0;border-color:#0b6cb4;box-shadow:0 0 0 3px #dbeafe}
 .fs-action{width:100%;min-height:44px;border:1px solid #dbeafe;border-radius:12px;background:#eff6ff;color:#075985;font-size:13px;font-weight:800;padding:10px 12px}
-.fs-photo-box{border:1px dashed #94a3b8;border-radius:14px;padding:12px;background:#f8fafc}
-.fs-photo-pick{display:flex;align-items:center;justify-content:center;min-height:46px;padding:11px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#075985;font-size:13px;font-weight:800}
-.fs-photo-pick input{display:none}
-.fs-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
-.fs-thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+.fs-photo-box{border:1px solid #e2e8f0;border-radius:14px;padding:12px;background:#f8fafc}
+.ugc-camera-btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;padding:13px 16px;border:0;border-radius:14px;background:#0b6cb4;color:#fff;font-size:14px;font-weight:800;box-shadow:0 5px 14px rgba(11,108,180,.2)}
+.ugc-camera-btn:disabled{opacity:.55}
+.fs-photo-pick{display:flex;align-items:center;justify-content:center;min-height:48px;padding:11px;border:1px dashed #94a3b8;border-radius:12px;background:#fff;color:#185b91;font-size:14px;font-weight:750}
+.fs-photo-pick input{position:absolute;width:1px;height:1px;opacity:0}
+.fs-thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.cut-photo-card{position:relative;display:grid;gap:8px;min-width:0;overflow:hidden;border:1px solid #e2e8f0;border-radius:14px;background:#fff;padding:8px}
+.cut-photo-card img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.cut-photo-name{font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cut-photo-del{position:absolute;top:14px;right:14px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(15,23,42,.72);color:#fff;font-size:18px;font-weight:800}
+.cut-photo-cat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.cut-photo-cat button{min-width:0;padding:8px 2px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #e2e8f0;background:#fff;color:#475569}
+.cut-photo-cat button.active{background:#0b6cb4;border-color:#0b6cb4;color:#fff}
+.cut-photo-card input{width:100%;box-sizing:border-box;min-width:0;padding:10px;border:1px solid #e2e8f0;border-radius:12px;font-size:12px}
+@media(max-width:600px){.fs-thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.fs-status{gap:5px}.fs-status>div{padding:9px 3px}.fs-status b{font-size:14px}.fs-status span{font-size:9px}}
 </style>\n<link rel="stylesheet" href="assets/sipop-ui.css?v=1">\n</head>
 <body class="sipop-ops-page"><main class="max-w-4xl mx-auto p-3 sm:p-5 space-y-4">
@@ -44,7 +54,11 @@ Pekerjaan : ...
 Cut Over : 50%
 Start : 08.00 WIB
 End : 16.00 WIB"></textarea><button id="btnPasteCutover" type="button" class="fs-action mt-2">⌁ Tempel laporan dari clipboard</button></div>
-<div class="fs-photo-box space-y-2"><label class="fs-label">2. Foto dokumentasi <span>(opsional)</span></label><label class="fs-photo-pick"><input id="cutoverPhotoInput" type="file" accept="image/*" multiple>▧ Pilih foto dari galeri</label><small id="cutoverPhotoInfo" class="block text-xs text-slate-500">Belum ada foto dipilih. Tampilan antrean foto masih lokal; belum dihubungkan ke penyimpanan.</small><div id="cutoverPhotoThumbs" class="fs-thumbs"></div></div>
+<div class="fs-photo-box space-y-2"><label class="fs-label">2. Foto dokumentasi <span>(opsional)</span></label>
+<button id="cutoverOpenCamera" type="button" class="ugc-camera-btn">📷 Buka Kamera SIPOP <span class="text-sky-100 text-xs">+ Timestamp</span></button>
+<div id="cutoverCameraPanel" class="hidden fixed inset-0 z-[100] bg-slate-950 p-3 flex flex-col items-center justify-center gap-3"><div class="w-full max-w-xl flex items-center justify-between text-white"><strong>Kamera Dokumentasi SIPOP</strong><button id="cutoverCloseCamera" type="button" class="rounded-lg bg-slate-700 px-4 py-2 font-bold">Tutup</button></div><video id="cutoverCameraVideo" class="w-full max-w-xl max-h-[65vh] rounded-xl bg-black object-contain" autoplay playsinline muted></video><canvas id="cutoverCameraCanvas" class="hidden"></canvas><p id="cutoverCameraStatus" class="text-center text-xs text-slate-200">Arahkan kamera ke objek pekerjaan.</p><button id="cutoverCapturePhoto" type="button" class="w-full max-w-xl rounded-xl bg-sky-500 px-5 py-4 font-extrabold text-white">● Ambil Foto + Timestamp</button></div>
+<label class="fs-photo-pick"><input id="cutoverPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple>▧ Pilih foto dari galeri</label>
+<small id="cutoverPhotoInfo" class="block text-xs text-slate-500">Kamera SIPOP menempelkan tanggal, jam, project, teknisi, dan GPS jika diizinkan. Foto masih berada di antrean lokal untuk tahap desain.</small><div id="cutoverPhotoThumbs" class="fs-thumbs"></div></div>
 <div id="workPreview" class="hidden space-y-3 border-t border-slate-100 pt-3"><h3 class="font-extrabold">Periksa hasil pembacaan</h3><div id="workSummary" class="grid2"></div><div><b class="text-sm">Rincian titik dan aktivitas</b><div id="workObjects" class="space-y-2 mt-2"></div></div><div><b class="text-sm">Ringkasan progres</b><div id="workMetrics" class="space-y-1 text-sm mt-2"></div></div><button id="saveWork" type="button" class="btn bg-emerald-600 text-white w-full">Simpan Pelaksanaan Cut Over</button><p id="workSaveStatus" class="text-xs text-slate-600"></p></div>
 <button id="parseWork" type="button" class="btn bg-sky-800 text-white w-full">✨ Proses dengan AI</button><p id="workParseStatus" class="text-xs text-slate-500"></p>
 </section>
@@ -70,6 +84,41 @@ let sb=null;
 let id=null;const params=new URLSearchParams(location.search),requestedId=params.get('id'),editUpdateId=params.get('edit_update'),el=x=>document.getElementById(x);let rows=[],deletedIds=[],reports=[],user=null,role=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let parsedIncidents=[],savedIncidents=[];
+let cutoverCameraStream=null,cutoverPhotos=[];
+function closeCutoverCamera(){if(cutoverCameraStream){cutoverCameraStream.getTracks().forEach(t=>t.stop());cutoverCameraStream=null;}el('cutoverCameraVideo').srcObject=null;el('cutoverCameraPanel').classList.add('hidden');}
+function cutoverGps(){return new Promise(resolve=>{if(!navigator.geolocation)return resolve('Tidak tersedia');navigator.geolocation.getCurrentPosition(p=>resolve(p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6)),()=>resolve('Tidak tersedia'),{enableHighAccuracy:true,timeout:5000,maximumAge:30000});});}
+function renderCutoverPhotos(){
+ const box=el('cutoverPhotoThumbs');box.innerHTML='';
+ cutoverPhotos.forEach((item,index)=>{
+  const card=document.createElement('div');card.className='cut-photo-card';
+  if(item.previewUrl)URL.revokeObjectURL(item.previewUrl);item.previewUrl=URL.createObjectURL(item.file);
+  const img=document.createElement('img');img.src=item.previewUrl;img.alt='Dokumentasi cut over '+(index+1);
+  const del=document.createElement('button');del.type='button';del.className='cut-photo-del';del.textContent='×';del.setAttribute('aria-label','Hapus foto');del.onclick=()=>{URL.revokeObjectURL(item.previewUrl);cutoverPhotos.splice(index,1);renderCutoverPhotos();};
+  const name=document.createElement('div');name.className='cut-photo-name';name.textContent=item.file.name;
+  const cats=document.createElement('div');cats.className='cut-photo-cat';
+  ['Survey','Kerja','Cutover'].forEach(cat=>{const b=document.createElement('button');b.type='button';b.textContent=cat;b.classList.toggle('active',item.category===cat);b.onclick=()=>{item.category=cat;renderCutoverPhotos();};cats.appendChild(b);});
+  const caption=document.createElement('input');caption.placeholder='Keterangan foto';caption.value=item.caption||'';caption.addEventListener('input',()=>item.caption=caption.value);
+  card.append(img,del,name,cats,caption);box.appendChild(card);
+ });
+ el('cutoverPhotoInfo').textContent=cutoverPhotos.length?cutoverPhotos.length+' foto siap diperiksa (antrean lokal). Belum disimpan ke Supabase.':'Belum ada foto dipilih.';
+}
+el('cutoverOpenCamera').addEventListener('click',async()=>{
+ try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Gunakan Chrome terbaru melalui HTTPS.');el('cutoverCameraPanel').classList.remove('hidden');el('cutoverCameraStatus').textContent='Meminta izin kamera...';cutoverCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});el('cutoverCameraVideo').srcObject=cutoverCameraStream;await el('cutoverCameraVideo').play();el('cutoverCameraStatus').textContent='Kamera aktif. Arahkan ke objek pekerjaan.';}
+ catch(err){closeCutoverCamera();alert('Kamera SIPOP tidak dapat dibuka. Periksa izin kamera browser. '+(err.message||''));}
+});
+el('cutoverCloseCamera').addEventListener('click',closeCutoverCamera);
+el('cutoverCapturePhoto').addEventListener('click',async()=>{
+ const video=el('cutoverCameraVideo'),btn=el('cutoverCapturePhoto'),status=el('cutoverCameraStatus');if(!video.videoWidth){status.textContent='Kamera belum siap.';return;}
+ btn.disabled=true;btn.textContent='Memproses foto...';
+ try{const at=new Date(),gps=await cutoverGps(),canvas=el('cutoverCameraCanvas'),w=video.videoWidth,h=video.videoHeight;canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(video,0,0,w,h);
+ const date=at.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',year:'numeric'}),time=at.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}),project=el('project').textContent||'Project UGC',tech=user?.email||'Teknisi SIPOP',lines=['SIPOP • DOKUMENTASI CUT OVER',date+' '+time+' WIB','Project: '+project,'Teknisi: '+tech,'GPS: '+gps],pad=Math.max(14,Math.round(w*.018)),font=Math.max(18,Math.round(w*.023)),lh=Math.round(font*1.48);
+ ctx.font='600 '+font+'px Arial,sans-serif';const bh=pad*2+lh*lines.length;ctx.fillStyle='rgba(0,0,0,.76)';ctx.fillRect(0,h-bh,w,bh);ctx.fillStyle='#fff';ctx.textBaseline='top';lines.forEach((line,i)=>{let v=line;while(ctx.measureText(v).width>w-pad*2&&v.length>12)v=v.slice(0,-2)+'…';ctx.fillText(v,pad,h-bh+pad+i*lh);});
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));if(!blob)throw new Error('Gagal membuat foto timestamp.');const file=new File([blob],'SIPOP_CUTOVER_'+at.getTime()+'.jpg',{type:'image/jpeg',lastModified:at.getTime()});cutoverPhotos.push({file,category:'Cutover',caption:'',gps,capturedAt:at.getTime()});renderCutoverPhotos();status.textContent='Foto bertimestamp masuk antrean lokal.';el('cutoverPhotoInfo').textContent=cutoverPhotos.length+' foto siap diperiksa (antrean lokal). Belum disimpan ke Supabase.';
+ }catch(err){status.textContent='Gagal memproses foto: '+(err.message||err);}finally{btn.disabled=false;btn.textContent='● Ambil Foto + Timestamp';}
+});
+el('cutoverPhotoInput').addEventListener('change',e=>{for(const file of [...e.target.files||[]]){if(!/^image\\/(jpeg|png|webp)$/i.test(file.type))continue;if(file.size>10*1024*1024)continue;cutoverPhotos.push({file,category:'Cutover',caption:''});}e.target.value='';renderCutoverPhotos();});
+window.addEventListener('pagehide',closeCutoverCamera);
+
 
 const workMonths={januari:'01',februari:'02',maret:'03',april:'04',mei:'05',juni:'06',juli:'07',agustus:'08',september:'09',oktober:'10',november:'11',desember:'12'};
 let parsedWork=null,workParent=null;
