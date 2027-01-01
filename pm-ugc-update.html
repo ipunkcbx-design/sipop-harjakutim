@@ -524,7 +524,9 @@ $('captureUgcPhoto').addEventListener('click',async()=>{
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));
   if(!blob)throw new Error('Gagal membuat foto bertimestamp.');
   const file=new File([blob],'SIPOP_UGC_'+capturedAt.getTime()+'.jpg',{type:'image/jpeg',lastModified:capturedAt.getTime()});
-  selectedDailyPhotos.push({file,caption:'',autoCaption:true,capturedAt:capturedAt.getTime(),gps});
+  const photoItem={file,caption:'',autoCaption:true,capturedAt:capturedAt.getTime(),gps};
+  if(parsed)photoItem.caption=buildAiPhotoCaption(photoItem,parsed);
+  selectedDailyPhotos.push(photoItem);
   renderDailyPhotoQueue();
   status.textContent='Foto bertimestamp berhasil ditambahkan. Silakan ambil foto berikutnya atau tutup kamera.';
   $('timestampAppStatus').textContent='Foto berhasil diberi timestamp otomatis dan masuk antrean dokumentasi.';
