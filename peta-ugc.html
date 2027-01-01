@@ -73,7 +73,7 @@
 .pop-links a{font-size:13px;font-weight:700;color:#0b6cb4;text-decoration:none}
 .marker{border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);border-radius:8px}
 .coord{font-family:ui-monospace,monospace;font-size:12px;color:#64748b}
-.popup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.popup-actions button,.popup-actions a{min-width:0;display:flex;align-items:center;justify-content:center;padding:10px 8px;min-height:38px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;color:#0f4c81;font:600 13px system-ui;text-align:center;text-decoration:none;cursor:pointer;transition:.15s;line-height:1.2}.popup-actions button:active,.popup-actions a:active{transform:scale(.97)}.popup-actions .btn-primary{background:#0f6cbd!important;color:#fff!important;border:0!important}.popup-actions .btn-danger{background:#fff1f2!important;color:#be123c!important;border-color:#fecdd3!important}.popup hr{margin:6px 0!important}@media(max-width:520px){.leaflet-popup-content-wrapper{max-width:calc(100vw - 30px)}.leaflet-popup-content{max-width:calc(100vw - 58px);margin:9px 11px}.popup{width:min(260px,calc(100vw - 60px));font-size:11px}.popup>b{font-size:11px}.popup .sub{font-size:10px}.popup-actions button,.popup-actions a{min-height:38px;font-size:12px;padding:9px 7px}}
+.popup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.popup-actions button,.popup-actions a{min-width:0;display:flex;align-items:center;justify-content:center;padding:10px 8px;min-height:38px;border-radius:12px;border:1px solid #e2e8f0;background:#f8fafc;color:#0f4c81;font:600 13px system-ui;text-align:center;text-decoration:none;cursor:pointer;transition:.15s;line-height:1.2}.popup-actions button:active,.popup-actions a:active{transform:scale(.97)}.popup-actions .btn-primary{background:#0f6cbd!important;color:#fff!important;border:0!important}.popup-actions .btn-danger{background:#fff1f2!important;color:#be123c!important;border-color:#fecdd3!important}.popup-actions .has-open-findings{background:#fff1f2!important;color:#b91c1c!important;border:1.5px solid #fca5a5!important;font-weight:800!important;box-shadow:0 0 0 2px rgba(220,38,38,.08)}.popup hr{margin:6px 0!important}@media(max-width:520px){.leaflet-popup-content-wrapper{max-width:calc(100vw - 30px)}.leaflet-popup-content{max-width:calc(100vw - 58px);margin:9px 11px}.popup{width:min(260px,calc(100vw - 60px));font-size:11px}.popup>b{font-size:11px}.popup .sub{font-size:10px}.popup-actions button,.popup-actions a{min-height:38px;font-size:12px;padding:9px 7px}}
 .projectActionPicker{background:#e8f7f8;border:1px solid #9ed9dc;border-radius:14px;padding:12px;margin:12px 0 8px}.projectActionPicker label{display:block;font-size:11px;font-weight:900;letter-spacing:.06em;color:#16436f;margin-bottom:7px}.projectActionPicker input,.projectActionPicker select{width:100%;min-height:46px;border:2px solid #1d70ad;border-radius:11px;background:#fff;padding:10px 12px;font-size:14px;font-weight:700;color:#12333a;margin-bottom:7px}.projectActionPicker small{display:block;margin-top:6px;color:#45666a;font-size:11px}.workspaceActions .pdfAction{background:#17324d;color:#fff;border:1px solid #17324d}.workspaceActions .pdfAction:disabled{opacity:.42}
 .workspaceActions button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.5)}
 .workspaceActions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.workspaceActions button{border:1px solid #ffffff88;border-radius:10px;padding:10px 8px;background:#ffffff;color:#185b91;font-size:11px;font-weight:900;cursor:pointer}.workspaceActions button.primary{grid-column:1/-1;background:#fff}.workspaceActions button.gold{background:#ffe7a3;color:#5b4300;border-color:#f6d36b}
@@ -248,6 +248,17 @@ function issueState(o){
  if(!/nok|kendala|masalah|rusak|putus|gangguan|temuan/.test(raw))return '';
  return /selesai|resolved|closed|teratasi|verified|normal/.test(raw)?'resolved':'open';
 }
+function pointOpenFindingCount(p,o){
+ let total=0;
+ for(const d of (p.dailyUpdates||[])){
+  const rows=Array.isArray(d?.ringkasan?.objects)?d.ringkasan.objects:[];
+  for(const row of rows){
+   if(!historyPointMatch(row,o))continue;
+   total+=historyActivityItems(row).filter(item=>String(item.status||'').toUpperCase()==='NOK').length;
+  }
+ }
+ return total;
+}
 function validCoord(a,b){if(a==null||b==null||String(a).trim()===''||String(b).trim()==='')return null;let x=Number(a),y=Number(b);if(!Number.isFinite(x)||!Number.isFinite(y))return null;if(Math.abs(x)>90&&Math.abs(y)<=90){const t=x;x=y;y=t}return Math.abs(x)<=90&&Math.abs(y)<=180?[x,y]:null}
 function routeCoords(v){if(typeof v==='string'){try{v=JSON.parse(v)}catch(_){return []}}if(!Array.isArray(v))return [];return v.map(c=>Array.isArray(c)?validCoord(c[0],c[1]):validCoord(c.lat??c.latitude,c.lng??c.longitude)).filter(Boolean)}
 function initMap(){
@@ -401,8 +412,11 @@ function objectPopup(p,o,label,latlng,isEditable){
  const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
  const condition=o.status||o.kondisi||o.status_temuan||'Belum dicatat';
  const issue=issueState(o),issueLabel=issue==='open'?'Ada kendala':issue==='resolved'?'Kendala selesai':'Belum ada kendala';
+ const openFindings=pointOpenFindingCount(p,o);
+ const historyButtonClass=openFindings>0?'has-open-findings':'';
+ const historyButtonLabel=openFindings>0?'Event & Temuan · '+openFindings+' NOK':'Event & Temuan';
  const editAction=isEditable?'openObjectEdit(\''+esc(o.id)+'\',\''+esc(p.id)+'\')':'openUgcWorkspace(\'progress\',\''+esc(p.id)+'\',\''+esc(o.id||'')+'\')';
- return '<div class="pop object-pop"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+' · Status: '+esc(condition)+'</div><div class="coord">Koordinat: '+esc(coords)+'</div><div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="popup-actions"><a class="btn-primary" target="_blank" rel="noopener" href="'+maps+'">Google Maps</a><button onclick="openPointHistory(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Event & Temuan</button><button onclick="openPointEvidence(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Tambah Foto</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+'</div>';
+ return '<div class="pop object-pop"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+' · Status: '+esc(condition)+'</div><div class="coord">Koordinat: '+esc(coords)+'</div><div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="popup-actions"><a class="btn-primary" target="_blank" rel="noopener" href="'+maps+'">Google Maps</a><button class="'+historyButtonClass+'" onclick="openPointHistory(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">'+historyButtonLabel+'</button><button onclick="openPointEvidence(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Tambah Foto</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+'</div>';
 }
 function popup(p,label,latlng){
  const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
