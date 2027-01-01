@@ -24,6 +24,23 @@
 .core-digital-arrow{text-align:center;color:#0284c7;font-weight:900;font-size:18px;height:22px}
 .core-digital-text{font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#334155;background:#fff;border:1px dashed #cbd5e1;border-radius:9px;padding:9px}
 
+
+.verify-row{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #e2e8f0;border-radius:14px;font-size:13px;font-weight:700;color:#334155}
+.verify-row input{width:20px;height:20px;accent-color:#0f766e;flex:0 0 auto}
+.flow-chain{display:flex;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;padding:8px 2px 12px;margin-top:4px;scrollbar-width:thin}
+.flow-node{flex:0 0 auto;min-width:118px;max-width:160px;margin:0;text-align:center;border:1.5px solid #0b6cb4;background:#fff}
+.flow-node:before{display:none}
+.flow-node b{font-size:11px}
+.flow-node small{font-size:10px}
+.flow-arrow{height:auto;flex:0 0 auto;padding:0;color:#0b6cb4}
+.completion-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.completion-thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0}
+.completion-thumbs .thumb-meta{font-size:10px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:12px;text-align:center;color:#94a3b8;font-size:12px;border:1px dashed #cbd5e1;border-radius:12px}
+#coreResult{overflow-x:auto}
+#coreResult table{min-width:520px}
+.check-row{padding:11px 12px;border-radius:12px;font-size:13px;font-weight:700;background:#fef2f2;color:#b91c1c}
+.check-row.ok{background:#ecfdf5;color:#047857}
 </style>\n<link rel="stylesheet" href="assets/sipop-ui.css?v=1">\n</head>
 <body class="sipop-ops-page"><main class="page max-w-4xl mx-auto p-5 space-y-4">
 <div class="flex flex-wrap justify-between items-center gap-2"><a id="back" class="text-sm font-bold text-sky-800" href="#">← Kembali ke Detail Project</a><span id="status" class="text-xs font-semibold text-slate-600">Menyiapkan Tahap 4...</span></div>
@@ -32,21 +49,39 @@
  <div id="errorSummary" class="text-sm font-bold text-rose-900"></div><div id="errorStep" class="text-xs text-rose-800"></div><pre id="errorDetails" class="err text-xs text-rose-900"></pre>
 </section>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Tahap 4 • Penyelesaian</div><h1 class="text-2xl font-extrabold mt-1">As-Built & Mapping Core</h1><p id="projectName" class="text-sm text-sky-100 mt-2">Relokasi UGC Pondok Gede – Lubang Buaya</p></header>
-<section id="projectContextCard" class="card space-y-1"><b class="text-sm">Project otomatis dari titik Peta UGC</b><div class="text-xs text-slate-500" id="projectIdText"></div></section>
-<section class="card space-y-3"><h2 class="font-extrabold">Ringkasan Penyelesaian</h2><div class="grid2">
-<label><span class="label">Tanggal Penyelesaian</span><input id="finishDate" type="date" class="field"></label>
-<label class="col-span-full"><span class="label">Deskripsi Jalur As-Built Aktual</span><textarea id="route" rows="3" class="field" placeholder="Jelaskan jalur aktual setelah relokasi"></textarea></label>
- </div></section>
-<section class="card space-y-3"><div><h2 class="font-extrabold">Flow Before & After Relokasi</h2><p class="text-xs text-slate-500 mt-1">Jalur Before menggambarkan kondisi eksisting. Jalur After disusun dari titik JB/FAT hasil laporan harian.</p></div><div class="grid2"><div class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2"><b class="text-amber-900">BEFORE • Jalur Eksisting</b><label><span class="label">Deskripsi jalur lama</span><textarea id="beforeRoute" rows="3" class="field" placeholder="Jalur eksisting sebelum relokasi"></textarea></label><div id="beforeFlow" class="text-xs text-slate-700"></div><div id="beforeMap"></div></div><div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-emerald-900">AFTER • Jalur Relokasi</b><label><span class="label">Deskripsi jalur baru</span><textarea id="afterRoute" rows="3" class="field" placeholder="Jalur baru hasil relokasi"></textarea></label><div id="afterFlow" class="text-xs text-slate-700"></div><div id="afterMap"></div></div></div></section>
+<section id="projectContextCard" class="card space-y-1"><b class="text-sm">Project terpilih otomatis dari Peta UGC</b><div class="text-xs text-slate-500" id="projectIdText"></div></section>
 <section class="card space-y-3">
- <div class="flex flex-wrap items-center justify-between gap-2"><div><h2 class="font-extrabold">Mapping Core FO</h2><p class="text-xs text-slate-500 mt-1">Input mapping core lama ke core baru. Data tersimpan per project dan ditampilkan pada PDF Tahap 4.</p></div><button id="addCoreRow" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800">+ Tambah Mapping</button></div>
- <div id="coreMappingRows" class="space-y-3"><p class="text-sm text-slate-500">Memuat data mapping...</p></div>
- <div class="flex flex-wrap items-center gap-3"><button id="saveCoreMapping" type="button" class="btn bg-sky-800 text-white">Simpan Mapping Core</button><span id="coreMappingStatus" class="text-xs text-slate-500">Belum ada perubahan.</span></div>
- </section>
- <section class="card space-y-2"><h2 class="font-extrabold">Dokumentasi Data Core</h2><p class="text-sm text-slate-600">Foto Data Core dikelola per objek JB/MH/FAT/FDT pada Tahap 3. Buka Detail Project untuk melihat dokumentasi pada masing-masing objek.</p></section>
-<div class="flex flex-wrap gap-2"><button id="save" type="button" class="btn bg-emerald-700 text-white">Simpan Penyelesaian</button><button id="evidence" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800">Dokumentasi Foto Akhir</button><input id="evidenceFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><span id="evidenceUploadStatus" class="text-xs text-slate-500 self-center">Pilih beberapa foto sekaligus langsung dari perangkat.</span></div>
-<div id="saveFeedback" class="hidden rounded-xl border p-3 text-sm font-semibold" role="status" aria-live="polite"></div>
-<p class="text-xs text-slate-500">Data Tahap 1–3 tidak diubah. Tahap 4 menyimpan ringkasan penyelesaian, dokumentasi pekerjaan dan foto Data Core per objek Tahap 3.</p>
+ <div><h2 class="font-extrabold">Syarat project bisa ditutup</h2><p class="text-xs text-slate-500 mt-1">Semua syarat harus hijau. Jika masih merah, selesaikan bagian di bawah.</p></div>
+ <div id="completionChecklist" class="grid gap-2"><div class="rounded-xl bg-slate-100 p-3 text-sm">Memeriksa syarat project…</div></div>
+</section>
+<section class="card space-y-3">
+ <div><h2 class="font-extrabold">1. Periksa jalur kabel</h2><p class="text-xs text-slate-500">Periksa jalur lama dan jalur hasil relokasi. Geser ke samping untuk melihat semua titik.</p></div>
+ <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 space-y-2"><b class="text-xs font-extrabold text-amber-900">SEBELUM RELOKASI</b><label><span class="label">Keterangan jalur lama</span><textarea id="beforeRoute" rows="2" class="field" placeholder="Jalur eksisting sebelum relokasi"></textarea></label><div id="beforeFlow" class="text-xs text-slate-700"></div><div id="beforeMap"></div></div>
+ <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 space-y-2"><b class="text-xs font-extrabold text-emerald-900">SESUDAH RELOKASI</b><label><span class="label">Keterangan jalur baru aktual</span><textarea id="afterRoute" rows="2" class="field" placeholder="Jalur baru hasil relokasi"></textarea></label><div id="afterFlow" class="text-xs text-slate-700"></div><div id="afterMap"></div></div>
+ <label class="verify-row"><input type="checkbox" id="flowOk"><span>Urutan jalur sudah benar dan sesuai kondisi lapangan</span></label>
+</section>
+<section class="card space-y-3">
+ <div><h2 class="font-extrabold">2. Data core hasil Cut Over</h2><p class="text-xs text-slate-500">Tempel dari WhatsApp atau Excel. Satu baris untuk satu sambungan.</p><p class="text-xs font-bold text-slate-600">Format: JB, core lama, core baru, tujuan, status</p></div>
+ <textarea id="simpleCoreText" rows="4" class="field" placeholder="JB TJPJ20541, 1-4, 5-8, FAT Jl. Melati, Aktif&#10;JB TJPJ20541, 5-8, 9-12, FAT Jl. Kavling, Aktif"></textarea>
+ <button id="parseSimpleCore" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800 w-full">Baca & Simpan Data Core</button>
+ <div id="simpleCoreStatus" class="text-xs text-slate-500">Belum ada data core baru.</div><div id="coreResult"><div class="empty">Memuat data core project…</div></div>
+ <div id="coreMappingRows" class="hidden"></div><button id="addCoreRow" type="button" class="hidden"></button><button id="saveCoreMapping" type="button" class="hidden"></button>
+</section>
+<section class="card space-y-3">
+ <div><h2 class="font-extrabold">3. Foto akhir</h2><p class="text-xs text-slate-500">Ambil foto JB / MH setelah pekerjaan rapi sebagai bukti penyelesaian.</p></div>
+ <button id="evidence" type="button" class="btn bg-sky-700 text-white w-full">📷 Pilih Foto Akhir</button>
+ <input id="evidenceFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+ <div id="evidenceUploadStatus" class="text-xs text-slate-500">Belum ada foto akhir tersimpan.</div><div id="completionPhotoThumbs" class="completion-thumbs"></div>
+</section>
+<div class="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+ <label><span class="label">Tanggal penyelesaian</span><input id="finishDate" type="date" class="field"></label>
+ <label><span class="label">Catatan akhir (opsional)</span><textarea id="route" rows="2" class="field" placeholder="Catatan tambahan penyelesaian"></textarea></label>
+</div>
+<div class="sticky bottom-0 z-20 -mx-3 border-t border-slate-200 bg-white/95 p-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur">
+ <button id="save" type="button" class="btn bg-emerald-700 text-white w-full" disabled>Tutup Project</button>
+ <div id="saveFeedback" class="hidden mt-2 rounded-xl border p-3 text-sm font-semibold" role="status" aria-live="polite"></div>
+ <p id="closeProjectInfo" class="text-center text-xs text-slate-500 mt-2">Selesaikan syarat yang masih merah.</p>
+</div>
 </main>
 <script>
 'use strict';
@@ -108,6 +143,7 @@ $('evidenceFiles').addEventListener('change',async e=>{
    done++;
   }
   status.textContent=done+' foto berhasil diunggah ke galeri project.';
+  await loadCompletionPhotos();await loadCompletionChecklist();
   setStatus('Dokumentasi pekerjaan tersimpan.');
  }catch(err){status.textContent=done+' dari '+files.length+' foto tersimpan. Gagal: '+(err.message||err);showError('Upload dokumentasi gagal',err,'Dokumentasi Foto Akhir');}
  finally{btn.disabled=false;e.target.value='';}
@@ -210,6 +246,92 @@ $('saveCoreMapping').onclick=async()=>{
  finally{btn.disabled=false;}
 };
 
+let completionChecks={progress:false,cutover:false,incidents:false,services:false,flow:false,core:false,photos:false};
+let simpleCoreRows=[],completionPhotoRows=[];
+function renderCompletionChecklist(){
+ const items=[
+  ['progress','Progress tahapan 100%'],
+  ['cutover','Cut Over 100%'],
+  ['incidents','Incident ICRM sudah ditutup'],
+  ['services','Semua layanan sudah normal'],
+  ['flow','Jalur kabel sudah diperiksa'],
+  ['core','Data core sudah diisi'],
+  ['photos','Foto akhir sudah ada']
+ ];
+ $('completionChecklist').innerHTML=items.map(([key,label])=>'<div class="check-row '+(completionChecks[key]?'ok':'')+'">'+(completionChecks[key]?'✓':'✗')+' '+label+'</div>').join('');
+ const ok=items.every(([key])=>completionChecks[key]);
+ $('save').disabled=!ok;
+ $('closeProjectInfo').textContent=ok?'Semua syarat lengkap. Project siap ditutup.':'Selesaikan syarat yang masih merah.';
+}
+async function loadCompletionChecklist(){
+ const [p,inc,svc,core,photos]=await Promise.all([
+  timeout(sb.from('trx_pm_ugc_reports').select('progress_cek_tarikan,progress_kirim_kabel,progress_pendataan,progress_setting_jb,progress_cutover,status_cutover,status_verifikasi_asbuilt').eq('id',projectId).single(),'Status progress'),
+  timeout(sb.from('trx_pm_ugc_incident_impacts').select('status_tiket').eq('report_id',projectId),'Status incident'),
+  timeout(sb.from('trx_pm_ugc_service_impacts').select('status_layanan').eq('report_id',projectId),'Status layanan'),
+  timeout(sb.from('trx_pm_ugc_core_mappings').select('id').eq('report_id',projectId),'Data core'),
+  timeout(sb.from('trx_pm_ugc_completion_evidence').select('id').eq('report_id',projectId),'Foto akhir')
+ ]);
+ for(const r of [p,inc,svc,core,photos])if(r.error)throw r.error;
+ const d=p.data||{},vals=[d.progress_cek_tarikan,d.progress_kirim_kabel,d.progress_pendataan,d.progress_setting_jb];
+ completionChecks.progress=vals.every(v=>Number(v)>=100);
+ completionChecks.cutover=Number(d.progress_cutover)>=100||String(d.status_cutover||'').toLowerCase()==='selesai';
+ const closed=['closed','close','selesai','resolved','resolved/closed','normal'];
+ completionChecks.incidents=(inc.data||[]).every(x=>closed.includes(String(x.status_tiket||'').trim().toLowerCase()));
+ const normal=['normal','sudah normal','aktif','up','restore','restored'];
+ completionChecks.services=(svc.data||[]).length>0&&(svc.data||[]).every(x=>normal.includes(String(x.status_layanan||'').trim().toLowerCase()));
+ completionChecks.flow=String(d.status_verifikasi_asbuilt||'').toLowerCase()==='terverifikasi';
+ completionChecks.core=(core.data||[]).length>0;completionChecks.photos=(photos.data||[]).length>0;
+ $('flowOk').checked=completionChecks.flow;
+ renderCompletionChecklist();
+}
+function renderSimpleCore(){
+ const box=$('coreResult');
+ if(!simpleCoreRows.length){box.innerHTML='<div class="empty">Belum ada data core tersimpan.</div>';return;}
+ box.innerHTML='<table><thead><tr><th>JB</th><th>Core lama → baru</th><th>Tujuan</th><th>Status</th></tr></thead><tbody>'+simpleCoreRows.map(r=>'<tr><td>'+esc(r.jb)+'</td><td>'+esc(r.lama)+' → '+esc(r.baru)+'</td><td>'+esc(r.tujuan)+'</td><td>'+esc(r.status)+'</td></tr>').join('')+'</tbody></table>';
+}
+function parseSimpleCoreLine(line){
+ const parts=line.split(',').map(x=>x.trim());if(parts.length<4||parts.some(x=>!x))return null;
+ const m=parts[0].match(/^(JB|MH|FAT|FDT)\s+(.+)$/i);if(!m)return null;
+ return {jb:m[1].toUpperCase()+' '+m[2],type:m[1].toUpperCase(),code:m[2].trim(),lama:parts[1],baru:parts[2],tujuan:parts[3],status:parts[4]||'Aktif'};
+}
+$('parseSimpleCore').onclick=async()=>{
+ const btn=$('parseSimpleCore');btn.disabled=true;
+ try{
+  const lines=$('simpleCoreText').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const parsed=lines.map(parseSimpleCoreLine);
+  if(!lines.length||parsed.some(x=>!x))throw new Error('Format belum sesuai. Gunakan: JB, core lama, core baru, tujuan, status.');
+  const existing=await timeout(sb.from('trx_pm_ugc_core_mappings').select('*').eq('report_id',projectId).order('urutan',{ascending:true}),'Baca mapping core');
+  if(existing.error)throw existing.error;
+  const payload=parsed.map((x,i)=>{
+   const object=ugcObjectCatalog.find(o=>String(o.type||'').toUpperCase()===x.type&&String(o.code||'').toUpperCase()===x.code.toUpperCase());
+   const key=object?.key||[x.type,x.code,''].join('|');
+   const old=(existing.data||[]).find(r=>String(r.titik_objek||'')===key&&String(r.core_lama||'').toLowerCase()===x.lama.toLowerCase()&&String(r.core_baru||'').toLowerCase()===x.baru.toLowerCase());
+   return {id:old?.id||crypto.randomUUID(),report_id:projectId,urutan:i+1,titik_objek:key,jenis_kabel:'FO',kapasitas_core:null,core_lama:x.lama,tujuan_lama:null,core_baru:x.baru,tujuan_baru:x.tujuan,status_core:x.status,keterangan:null,sumber_data:'Input WhatsApp/Excel',created_by_email:user?.email||null,updated_at:new Date().toISOString()};
+  });
+  const up=await timeout(sb.from('trx_pm_ugc_core_mappings').upsert(payload,{onConflict:'id'}),'Simpan data core');
+  if(up.error)throw up.error;
+  simpleCoreRows=parsed;renderSimpleCore();$('simpleCoreStatus').textContent=payload.length+' sambungan core berhasil disimpan ke project.';
+  await loadCompletionChecklist();
+ }catch(err){$('simpleCoreStatus').textContent='Gagal membaca/menyimpan: '+(err.message||err);showError('Data core gagal disimpan',err,'Data core hasil Cut Over');}
+ finally{btn.disabled=false;}
+};
+async function loadCompletionPhotos(){
+ const q=await timeout(sb.from('trx_pm_ugc_completion_evidence').select('id,storage_path,caption,created_at').eq('report_id',projectId).order('created_at',{ascending:false}).limit(30),'Galeri foto akhir');
+ if(q.error)throw q.error;completionPhotoRows=q.data||[];
+ $('completionPhotoThumbs').innerHTML='';
+ for(const row of completionPhotoRows){
+  const signed=await timeout(sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(row.storage_path,3600),'Tautan foto akhir');
+  if(signed.error)continue;
+  const wrap=document.createElement('div'),img=document.createElement('img'),meta=document.createElement('div');
+  img.src=signed.data.signedUrl;img.alt=row.caption||'Foto akhir project';meta.className='thumb-meta';meta.textContent=row.caption||'Foto akhir';wrap.append(img,meta);$('completionPhotoThumbs').append(wrap);
+ }
+ $('evidenceUploadStatus').textContent=completionPhotoRows.length+' foto akhir tersimpan di Supabase.';
+}
+$('flowOk').addEventListener('change',async e=>{
+ completionChecks.flow=e.target.checked;renderCompletionChecklist();
+ try{const r=await timeout(sb.from('trx_pm_ugc_reports').update({status_verifikasi_asbuilt:e.target.checked?'Terverifikasi':'Belum Diverifikasi',catatan_verifikasi_asbuilt:e.target.checked?'Jalur Before/After sudah diperiksa teknisi.':null}).eq('id',projectId).select('id').maybeSingle(),'Simpan verifikasi jalur');if(r.error)throw r.error;if(!r.data)throw new Error('Verifikasi jalur tidak tersimpan.');}
+ catch(err){completionChecks.flow=!e.target.checked;e.target.checked=completionChecks.flow;renderCompletionChecklist();showError('Verifikasi jalur gagal disimpan',err,'Pemeriksaan jalur kabel');}
+});
 function n(v){return v===''||v==null?null:Number(v)}
 async function load(){
  step='Validasi project';if(!projectId)throw new Error('ID project tidak ditemukan pada URL.');
@@ -242,26 +364,29 @@ async function load(){
  const geo=objects.filter(o=>o.latitude!==''&&o.longitude!==''&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
  $('afterMap').innerHTML=geo.length>=2?'<a class="btn bg-emerald-800 text-white" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(geo[0].latitude+','+geo[0].longitude)+'&destination='+encodeURIComponent(geo[geo.length-1].latitude+','+geo[geo.length-1].longitude)+(geo.length>2?'&waypoints='+encodeURIComponent(geo.slice(1,-1).map(o=>o.latitude+','+o.longitude).join('|')):'')+'&travelmode=driving">Buka Peta After ('+geo.length+' titik) ↗</a>':'<span class="text-xs text-emerald-800">Minimal dua titik GPS diperlukan untuk garis rute After.</span>';
  await loadCoreMappings();
+ await loadCompletionPhotos();
+ await loadCompletionChecklist();
  $('errorPanel').classList.add('hidden');setStatus('Tahap 4 siap digunakan • '+objects.length+' objek dari laporan WhatsApp.');
 }
 $('save').onclick=async()=>{
- const btn=$('save');btn.disabled=true;step='Menyimpan Tahap 4';setStatus('Menyimpan data...');
+ const btn=$('save');btn.disabled=true;step='Menutup project UGC';setStatus('Memeriksa seluruh syarat…');
  try{
- if(!user){const a=await timeout(sb.auth.getSession(),'Sesi login');if(a.error)throw a.error;if(!a.data.session)throw new Error('Sesi login berakhir. Login ulang sebelum menyimpan.');user=a.data.session.user;}
- const summary={tanggal_penyelesaian:$('finishDate').value||null,jalur_baru:$('afterRoute').value||null,jalur_asbuilt:$('route').value||null,updated_at:new Date().toISOString()};
- const up=await timeout(sb.from('trx_pm_ugc_reports').update(summary).eq('id',projectId).select('id').maybeSingle(),'Simpan ringkasan');
- if(up.error)throw up.error;
- if(!up.data?.id)throw new Error('Data tidak berubah di database. Periksa izin UPDATE/RLS atau akses akun Anda.');
- $('saveFeedback').className='rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm font-bold text-emerald-900';
- $('saveFeedback').textContent='✓ Penyelesaian berhasil disimpan ke database pada '+new Date().toLocaleString('id-ID')+'.';
- $('saveFeedback').classList.remove('hidden');
- setStatus('Penyelesaian berhasil disimpan.');$('errorPanel').classList.add('hidden');
+  await loadCompletionChecklist();
+  if(Object.values(completionChecks).some(v=>!v))throw new Error('Masih ada syarat project yang belum lengkap. Periksa checklist merah.');
+  if(!user){const a=await timeout(sb.auth.getSession(),'Sesi login');if(a.error)throw a.error;if(!a.data.session)throw new Error('Sesi login berakhir. Login ulang sebelum menyimpan.');user=a.data.session.user;}
+  const finish=$('finishDate').value||new Date().toISOString().slice(0,10);
+  const summary={tanggal_penyelesaian:finish,jalur_lama:$('beforeRoute').value||null,jalur_baru:$('afterRoute').value||null,jalur_asbuilt:$('route').value||null,status_verifikasi_asbuilt:'Terverifikasi',status_penyelesaian:'Selesai',status_project:'Selesai',tahap_aktif:'Penyelesaian',updated_at:new Date().toISOString()};
+  const up=await timeout(sb.from('trx_pm_ugc_reports').update(summary).eq('id',projectId).select('id').maybeSingle(),'Tutup project');
+  if(up.error)throw up.error;if(!up.data?.id)throw new Error('Project tidak berhasil diperbarui. Periksa izin UPDATE/RLS.');
+  $('saveFeedback').className='rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm font-bold text-emerald-900';
+  $('saveFeedback').textContent='✓ Project berhasil ditutup dan disimpan ke SIPOP.';
+  $('saveFeedback').classList.remove('hidden');setStatus('Project selesai.');$('closeProjectInfo').textContent='Project sudah ditutup.';
+  btn.textContent='Project Selesai';$('errorPanel').classList.add('hidden');
  }catch(e){
- setStatus('Gagal menyimpan penyelesaian.');
- $('saveFeedback').className='rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm font-bold text-rose-900';
- $('saveFeedback').textContent='✕ Gagal menyimpan: '+(e.message||e);
- $('saveFeedback').classList.remove('hidden');
- showError('Gagal menyimpan data Tahap 4',e,step);
+  setStatus('Gagal menutup project.');
+  $('saveFeedback').className='rounded-xl border border-rose-300 bg-rose-50 p-3 text-sm font-bold text-rose-900';
+  $('saveFeedback').textContent='✕ Gagal menutup project: '+(e.message||e);$('saveFeedback').classList.remove('hidden');
+  showError('Gagal menutup project',e,step);
  }finally{btn.disabled=false;}
 };
 (async()=>{try{await load()}catch(e){setStatus('Tahap 4 gagal dimuat');showError('Tahap 4 tidak dapat dibuka',e,step);}})();
