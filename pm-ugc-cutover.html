@@ -1,7 +1,28 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SIPOP • Cut Over UGC</title><script src="https://cdn.tailwindcss.com"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:15px}.field{width:100%;min-height:44px;border:1px solid #d8e0eb;border-radius:11px;padding:10px 12px;background:white;font-size:14px}.label{display:block;font-size:11px;font-weight:700;color:#526176;margin-bottom:5px}.btn{border-radius:11px;padding:10px 14px;font-size:12px;font-weight:800}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.grid2{grid-template-columns:1fr}}</style>\n<link rel="stylesheet" href="assets/sipop-ui.css?v=1">\n</head>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font-family:Inter,system-ui,sans-serif}
+.card{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:15px}
+.field{width:100%;min-height:44px;border:1px solid #d8e0eb;border-radius:12px;padding:11px 12px;background:white;font-size:14px;line-height:1.5}
+.label,.fs-label{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:7px}
+.label span,.fs-label span{font-weight:500;color:#64748b}
+.btn{border-radius:12px;padding:11px 14px;font-size:12px;font-weight:800}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fs-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fs-status>div{min-width:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px 6px;text-align:center;display:grid;gap:3px}
+.fs-status b{font-size:16px;color:#084e86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-status span{font-size:10px;color:#64748b;font-weight:700}
+#workRaw,#incidentRaw{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #cbd5e1;border-radius:14px;font:inherit;font-size:14px;line-height:1.5;resize:vertical;background:#fff}
+#workRaw:focus,#incidentRaw:focus{outline:0;border-color:#0b6cb4;box-shadow:0 0 0 3px #dbeafe}
+.fs-action{width:100%;min-height:44px;border:1px solid #dbeafe;border-radius:12px;background:#eff6ff;color:#075985;font-size:13px;font-weight:800;padding:10px 12px}
+.fs-photo-box{border:1px dashed #94a3b8;border-radius:14px;padding:12px;background:#f8fafc}
+.fs-photo-pick{display:flex;align-items:center;justify-content:center;min-height:46px;padding:11px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#075985;font-size:13px;font-weight:800}
+.fs-photo-pick input{display:none}
+.fs-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.fs-thumbs img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px}
+@media(max-width:600px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}.fs-status{gap:5px}.fs-status>div{padding:9px 3px}.fs-status b{font-size:14px}.fs-status span{font-size:9px}}
+</style>\n<link rel="stylesheet" href="assets/sipop-ui.css?v=1">\n</head>
 <body class="sipop-ops-page"><main class="max-w-4xl mx-auto p-3 sm:p-5 space-y-4">
 <div class="flex justify-between items-center"><a id="back" href="index.html?view=pmugc" class="text-sm font-bold text-sky-800">← Kembali ke PM UGC</a><span id="status" class="text-xs text-slate-500">Memeriksa koneksi...</span></div>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Tahap 3 • UGC</div><h1 class="text-xl font-extrabold mt-1">Cut Over & Dampak Layanan</h1><p id="project" class="text-sm text-sky-100 mt-2">Pencatatan link/pelanggan terdampak dan pemulihan layanan.</p></header>
@@ -11,48 +32,27 @@
 <div id="parentDetail" class="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">Memuat identitas project...</div>
 <p id="connectionStatus" class="text-xs text-slate-500">Memeriksa sesi SIPOP...</p>
 </section>
-<section class="card space-y-3">
-<h2 class="font-extrabold">2. Import Pelaksanaan Pekerjaan dari WhatsApp</h2>
-<p class="text-xs text-slate-500">Gunakan format laporan lapangan yang sama seperti menu Proses Pekerjaan. Setelah disimpan, Flow Diagram, titik lokasi, peta, dan jalur Google Maps tampil pada Detail Project.</p>
-<div class="grid2">
-<label><span class="label">Tanggal update</span><input id="workDate" type="date" class="field"></label>
-<label><span class="label">Tim pelaksana</span><input id="workTeam" class="field" placeholder="Nama tim pelaksana"></label>
-</div>
-<textarea id="workRaw" class="field" rows="12" placeholder="UGC
-
+<section class="card space-y-4">
+<div class="flex items-start justify-between gap-3"><div><h2 class="font-extrabold text-lg">Update Cut Over</h2><p class="text-xs text-slate-500 mt-1">Tempel laporan lapangan dan periksa progres pemindahan layanan.</p></div><span class="shrink-0 rounded-full bg-sky-50 text-sky-800 px-3 py-1 text-[10px] font-extrabold">TAHAP 3</span></div>
+<div class="fs-status"><div><b id="cutoverProgress">0%</b><span>Cut Over saat ini</span></div><div><b id="cutoverIncidentCount">0</b><span>Incident terbuka</span></div><div><b id="cutoverStageStatus">Perencanaan</b><span>Status</span></div></div>
+<div class="grid2"><label><span class="label">Tanggal update</span><input id="workDate" type="date" class="field"></label><label><span class="label">Tim pelaksana</span><input id="workTeam" class="field" placeholder="Nama tim pelaksana"></label></div>
+<div><label class="fs-label" for="workRaw">1. Tempel laporan Cut Over dari WhatsApp</label><textarea id="workRaw" rows="7" placeholder="Contoh:
 Selasa, 15 Desember 2026
-
 Tim : ...
 Pekerjaan : ...
-
-1. JB ... -6.xxxxxx,106.xxxxxx :
-a. ...
-▪ ...
-
+1. JB ... -6.xxxxxx,106.xxxxxx
 Cut Over : 50%
 Start : 08.00 WIB
-End : 16.00 WIB"></textarea>
-<div class="flex flex-wrap gap-2">
-<button id="parseWork" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800">Proses & Periksa</button>
-</div>
-<div id="workPreview" class="hidden space-y-3 border-t border-slate-100 pt-3">
-<h3 class="font-extrabold">Periksa hasil pembacaan</h3>
-<div id="workSummary" class="grid2"></div>
-<div><b class="text-sm">Rincian titik dan aktivitas</b><div id="workObjects" class="space-y-2 mt-2"></div></div>
-<div><b class="text-sm">Ringkasan progres</b><div id="workMetrics" class="space-y-1 text-sm mt-2"></div></div>
-<button id="saveWork" type="button" class="btn bg-emerald-600 text-white w-full">Simpan Pelaksanaan Pekerjaan</button>
-<p id="workSaveStatus" class="text-xs text-slate-600"></p>
-</div>
-<p id="workParseStatus" class="text-xs text-slate-500"></p>
+End : 16.00 WIB"></textarea><button id="btnPasteCutover" type="button" class="fs-action mt-2">⌁ Tempel laporan dari clipboard</button></div>
+<div class="fs-photo-box space-y-2"><label class="fs-label">2. Foto dokumentasi <span>(opsional)</span></label><label class="fs-photo-pick"><input id="cutoverPhotoInput" type="file" accept="image/*" multiple>▧ Pilih foto dari galeri</label><small id="cutoverPhotoInfo" class="block text-xs text-slate-500">Belum ada foto dipilih. Tampilan antrean foto masih lokal; belum dihubungkan ke penyimpanan.</small><div id="cutoverPhotoThumbs" class="fs-thumbs"></div></div>
+<div id="workPreview" class="hidden space-y-3 border-t border-slate-100 pt-3"><h3 class="font-extrabold">Periksa hasil pembacaan</h3><div id="workSummary" class="grid2"></div><div><b class="text-sm">Rincian titik dan aktivitas</b><div id="workObjects" class="space-y-2 mt-2"></div></div><div><b class="text-sm">Ringkasan progres</b><div id="workMetrics" class="space-y-1 text-sm mt-2"></div></div><button id="saveWork" type="button" class="btn bg-emerald-600 text-white w-full">Simpan Pelaksanaan Cut Over</button><p id="workSaveStatus" class="text-xs text-slate-600"></p></div>
+<button id="parseWork" type="button" class="btn bg-sky-800 text-white w-full">✨ Proses dengan AI</button><p id="workParseStatus" class="text-xs text-slate-500"></p>
 </section>
 <section class="card space-y-3">
-<h2 class="font-extrabold">Import Incident Impact dari WhatsApp / ICRM</h2>
-<p class="text-xs text-slate-500">Tempel pesan ICRM. SIPOP membaca ID Incident dan deskripsi setiap tiket. Status awal otomatis Open; periksa hasil sebelum disimpan.</p>
-<textarea id="incidentRaw" class="field" rows="8" placeholder="Tempel pesan WhatsApp ICRM di sini..."></textarea>
-<div class="flex flex-wrap gap-2">
-<button id="parseIncidents" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800">Baca Pesan</button>
-<button id="saveIncidents" type="button" class="btn bg-sky-800 text-white" disabled>Simpan Incident</button>
-</div>
+<div><h2 class="font-extrabold">3. Incident ICRM <span class="text-xs font-medium text-slate-500">(kalau ada)</span></h2><p class="text-xs text-slate-500 mt-1">Tempel pesan ICRM. SIPOP membaca ID Incident dan deskripsi setiap tiket. Status awal otomatis Open.</p></div>
+<textarea id="incidentRaw" class="field" rows="5" placeholder="Tempel pesan ICRM di sini..."></textarea>
+<button id="btnPasteIncident" type="button" class="fs-action">⌁ Tempel pesan ICRM dari clipboard</button>
+<div class="flex flex-wrap gap-2"><button id="parseIncidents" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800">Baca Pesan</button><button id="saveIncidents" type="button" class="btn bg-sky-800 text-white" disabled>Simpan Incident</button></div>
 <div id="incidentPreview" class="space-y-2"></div>
 </section>
 <section class="card space-y-3">
@@ -129,6 +129,9 @@ function renderWorkPreview(data){
  el('workMetrics').innerHTML='';
  Object.entries(data.summary).filter(([k,v])=>v&&k!=='pekerjaan').forEach(([k,v])=>{const line=document.createElement('div');line.className='flex justify-between gap-3 border-b border-slate-100 py-1';const a=document.createElement('span');a.className='text-slate-500';a.textContent=k.replaceAll('_',' ');const b=document.createElement('span');b.className='text-right font-semibold';b.textContent=v;line.append(a,b);el('workMetrics').appendChild(line);});
 }
+el('btnPasteCutover').onclick=async()=>{try{el('workRaw').value=await navigator.clipboard.readText();el('parseWork').click();}catch(e){el('workRaw').focus();el('workParseStatus').textContent='Clipboard tidak dapat dibaca. Tekan lama kolom laporan lalu pilih Tempel.';}};
+el('btnPasteIncident').onclick=async()=>{try{el('incidentRaw').value=await navigator.clipboard.readText();el('parseIncidents').click();}catch(e){el('incidentRaw').focus();el('status').textContent='Clipboard tidak dapat dibaca. Tekan lama kolom ICRM lalu pilih Tempel.';}};
+let cutoverPhotoUrls=[];el('cutoverPhotoInput').addEventListener('change',e=>{cutoverPhotoUrls.forEach(url=>URL.revokeObjectURL(url));cutoverPhotoUrls=[];const files=[...(e.target.files||[])],box=el('cutoverPhotoThumbs');box.innerHTML='';files.forEach(file=>{if(!file.type.startsWith('image/'))return;const url=URL.createObjectURL(file);cutoverPhotoUrls.push(url);const img=document.createElement('img');img.src=url;img.alt=file.name;box.appendChild(img);});el('cutoverPhotoInfo').textContent=files.length?files.length+' foto dipilih untuk pratinjau. Belum diunggah ke Supabase.':'Belum ada foto dipilih.';});
 el('parseWork').onclick=()=>{
  try{
   if(!id)throw new Error('Pilih project induk terlebih dahulu sebelum memproses laporan.');
