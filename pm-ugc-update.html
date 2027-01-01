@@ -87,8 +87,16 @@
   </div>
  </div>
  <section class="card space-y-3">
-  <div class="flex items-center justify-between"><h2 class="font-extrabold">Riwayat update pekerjaan</h2><button id="refreshHistory" class="text-xs font-bold text-sky-800">Muat ulang</button></div>
-  <div id="historyList" class="space-y-2 text-sm muted">Pilih pekerjaan utama untuk melihat riwayat update.</div>
+  <details id="historyAccordion">
+   <summary class="flex items-center justify-between gap-3 cursor-pointer list-none font-extrabold text-slate-800">
+    <span>Riwayat update pekerjaan</span>
+    <span class="text-xs font-bold text-sky-800">Buka / Tutup　⌄</span>
+   </summary>
+   <div class="pt-3">
+    <div class="flex justify-end"><button id="refreshHistory" class="text-xs font-bold text-sky-800">Muat ulang</button></div>
+    <div id="historyList" class="space-y-2 text-sm muted mt-2">Pilih pekerjaan utama untuk melihat riwayat update.</div>
+   </div>
+  </details>
  </section>
  <p id="connectionStatus" class="text-xs muted text-center">Memeriksa sesi SIPOP...</p>
 </main>
