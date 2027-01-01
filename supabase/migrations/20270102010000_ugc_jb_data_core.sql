@@ -238,7 +238,7 @@ returns trigger
 language plpgsql
 set search_path = public
 as $
-declare
+  declare
   v_capacity_text text;
   v_capacity integer;
 begin
@@ -270,7 +270,7 @@ returns trigger
 language plpgsql
 set search_path = public
 as $
-declare v_object_type text;
+  declare v_object_type text;
 begin
   select jenis_objek into v_object_type
   from public.trx_pm_ugc_objects where id = new.object_id;
