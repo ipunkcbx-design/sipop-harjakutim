@@ -172,16 +172,19 @@ let activeEvidencePoint=null;
 function closePointEvidence(){$('pointEvidenceShade').classList.remove('open');activeEvidencePoint=null}
 async function openPointEvidence(projectId,objectId){
  const p=projects.find(x=>String(x.id)===String(projectId));
- const o=(p?.objects||[]).find(x=>String(x.id)===String(objectId));
- if(!p||!o){alert('Data titik tidak ditemukan.');return}
- activeEvidencePoint={projectId:String(projectId),objectId:String(objectId)};
- $('pointEvidenceTitle').textContent='Foto • '+(o.kode_objek||objectType(o));
+ const object=(p?.objects||[]).find(x=>String(x.id)===String(objectId));
+ const survey=(p?.survey||[]).find(x=>String(x.id)===String(objectId));
+ const o=object||survey,source=object?'object':'survey';
+ if(!p||!o){alert('Data titik tidak ditemukan pada project ini. Muat ulang peta lalu coba kembali.');return}
+ activeEvidencePoint={projectId:String(projectId),objectId:String(objectId),source};
+ $('pointEvidenceTitle').textContent='Foto • '+(o.kode_objek||o.kode_item||objectType(o));
  $('pointEvidenceSubtitle').textContent=code(p)+' · '+(o.lokasi||objectType(o));
  $('pointEvidenceStatus').textContent='Memuat riwayat foto…';
  $('pointEvidenceGallery').innerHTML='';$('pointEvidenceFile').value='';$('pointEvidenceCaption').value='';
  $('pointEvidenceShade').classList.add('open');
  try{
-  const {data,error}=await sb.from('trx_pm_ugc_evidence').select('id,kategori,storage_path,caption,mime_type,created_at').eq('object_id',objectId).order('created_at',{ascending:false}).limit(30);
+  const column=source==='object'?'object_id':'survey_item_id';
+  const {data,error}=await sb.from('trx_pm_ugc_evidence').select('id,kategori,storage_path,caption,mime_type,created_at').eq(column,objectId).order('created_at',{ascending:false}).limit(30);
   if(error)throw error;
   const rows=data||[];$('pointEvidenceStatus').textContent=rows.length+' foto tersimpan pada titik ini.';
   for(const row of rows){
@@ -211,7 +214,8 @@ $('pointEvidenceForm').addEventListener('submit',async e=>{
   path=activeEvidencePoint.projectId+'/'+activeEvidencePoint.objectId+'/'+crypto.randomUUID()+'.'+ext;
   const up=await sb.storage.from('pm-ugc-dokumentasi').upload(path,prepared,{contentType:prepared.type,cacheControl:'86400',upsert:false});
   if(up.error)throw up.error;
-  const saved=await sb.from('trx_pm_ugc_evidence').insert({object_id:activeEvidencePoint.objectId,kategori:$('pointEvidenceCategory').value,storage_path:path,caption:$('pointEvidenceCaption').value.trim()||null,mime_type:prepared.type,file_size_bytes:prepared.size,uploaded_by_email:user.email.toLowerCase()});
+  const pointRef=activeEvidencePoint.source==='survey'?{survey_item_id:activeEvidencePoint.objectId,object_id:null}:{object_id:activeEvidencePoint.objectId,survey_item_id:null};
+  const saved=await sb.from('trx_pm_ugc_evidence').insert({...pointRef,kategori:$('pointEvidenceCategory').value,storage_path:path,caption:$('pointEvidenceCaption').value.trim()||null,mime_type:prepared.type,file_size_bytes:prepared.size,uploaded_by_email:user.email.toLowerCase()});
   if(saved.error){await sb.storage.from('pm-ugc-dokumentasi').remove([path]);path=null;throw saved.error}
   $('pointEvidenceFile').value='';$('pointEvidenceCaption').value='';
   $('pointEvidenceStatus').textContent='Foto berhasil disimpan ke titik objek.';
