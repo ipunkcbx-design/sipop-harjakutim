@@ -86,7 +86,32 @@
 
 #loadStatus{position:fixed;z-index:750;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));background:#ffffffed;border-radius:999px;padding:8px 12px;font-size:12px;line-height:1.2;color:#475467;box-shadow:0 2px 8px #0f172a22;max-width:calc(100vw - 20px);width:max-content;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:640px){.drawer{left:0;top:0;bottom:0;width:100vw;height:100dvh;max-width:100vw;border-radius:0}.leaflet-control-zoom{display:none!important}.legend{left:auto;right:12px;bottom:64px;max-width:min(300px,calc(100vw - 24px));width:min(300px,calc(100vw - 24px));max-height:45vh;padding:14px 16px}.legend.collapsed{left:auto;right:12px;bottom:64px;width:auto;padding:7px 11px}.legendItem{font-size:11px}#loadStatus{left:12px;right:auto;bottom:28px;max-width:calc(100vw - 24px);width:max-content;overflow:hidden;text-overflow:ellipsis}}@media(max-width:520px){.counter{display:none}.mapLabel span{font-size:10px;padding:4px 8px}#loadStatus{max-width:calc(100vw - 270px);font-size:9px}}
-.progressShade{display:none;place-items:center;padding:12px;overflow-y:auto}.progressShade.open{display:grid}.modal-progress{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 18px 55px #0f172a55}.mp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px;background:#0b6cb4;color:#fff;flex:0 0 auto}.mp-head h3{margin:0;font-size:17px}.mp-head p{margin:3px 0 0;font-size:12px;opacity:.85}.mp-close{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:10px;background:#fff;color:#0b6cb4;font-size:20px;font-weight:800}.mp-body{padding:14px 16px;overflow-y:auto;display:grid;gap:14px;min-height:0}.mp-row{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px;font-weight:700;color:#1e293b;padding:4px 0}.mp-row b{text-align:right;color:#0b6cb4}.mp-row input[type=range]{width:100%;accent-color:#0f766e;height:28px;min-width:0}.mp-avg{background:#ecfeff;border-radius:14px;padding:12px;font-size:13px}.mp-avg .bar{margin-top:8px;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden}.mp-avg .bar i{display:block;height:100%;background:#0f766e;border-radius:999px}.mp-note{display:grid;gap:6px;font-size:12px;font-weight:800;color:#334155}.mp-body textarea{width:100%;min-height:64px;resize:vertical;padding:12px;border:1px solid #e2e8f0;border-radius:14px;font:inherit;font-size:13px}.mp-message{margin:0;font-size:11px;color:#475467}.mp-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e2e8f0;background:#fff;flex:0 0 auto}.mp-foot .btn-primary{width:100%;min-height:44px}@media(max-width:420px){.mp-row{grid-template-columns:78px minmax(0,1fr) 38px;gap:7px;font-size:12px}}</style>
+.progressShade{display:none;place-items:center;padding:12px;overflow-y:auto}.progressShade.open{display:grid}.modal-progress{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:auto;display:flex;flex-direction:column;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 18px 55px #0f172a55}.mp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px;background:#0b6cb4;color:#fff;flex:0 0 auto}.mp-head h3{margin:0;font-size:17px}.mp-head p{margin:3px 0 0;font-size:12px;opacity:.85}.mp-close{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:10px;background:#fff;color:#0b6cb4;font-size:20px;font-weight:800}.mp-body{padding:14px 16px;overflow-y:auto;display:grid;gap:14px;min-height:0}.mp-row{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px;font-weight:700;color:#1e293b;padding:4px 0}.mp-row b{text-align:right;color:#0b6cb4}.mp-row input[type=range]{width:100%;accent-color:#0f766e;height:28px;min-width:0}.mp-avg{background:#ecfeff;border-radius:14px;padding:12px;font-size:13px}.mp-avg .bar{margin-top:8px;height:7px;background:#e2e8f0;border-radius:999px;overflow:hidden}.mp-avg .bar i{display:block;height:100%;background:#0f766e;border-radius:999px}.mp-note{display:grid;gap:6px;font-size:12px;font-weight:800;color:#334155}.mp-body textarea{width:100%;min-height:64px;resize:vertical;padding:12px;border:1px solid #e2e8f0;border-radius:14px;font:inherit;font-size:13px}.mp-message{margin:0;font-size:11px;color:#475467}.mp-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e2e8f0;background:#fff;flex:0 0 auto}.mp-foot .btn-primary{width:100%;min-height:44px}@media(max-width:420px){.mp-row{grid-template-columns:78px minmax(0,1fr) 38px;gap:7px;font-size:12px}}
+/* Point evidence photo panel refresh */
+#pointEvidenceShade .point-photo-panel{left:auto;right:0;width:min(480px,100vw);height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;border-radius:18px 0 0 18px}
+#pointEvidenceShade .point-photo-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px;background:#0b6cb4;color:#fff;flex:none}
+#pointEvidenceShade .point-photo-head h2{margin:0;font-size:18px}#pointEvidenceShade .point-photo-head p{margin:4px 0 0;font-size:12px;opacity:.9}
+#pointEvidenceShade .point-photo-body{padding:16px;display:grid;gap:12px;overflow:auto;flex:1;min-height:0}
+#pointEvidenceShade .point-photo-label{font-size:12px;font-weight:800;color:#334155;display:block;margin-bottom:7px}
+#pointEvidenceShade .point-photo-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#pointEvidenceShade .point-photo-cats button{min-width:0;padding:10px 3px;border:1px solid #dbe3ea;border-radius:12px;background:#fff;color:#475569;font-size:12px;font-weight:800;white-space:nowrap}
+#pointEvidenceShade .point-photo-cats button.active{background:#0b6cb4;border-color:#0b6cb4;color:#fff}
+#pointEvidenceShade .point-photo-action{width:100%;padding:13px;border:1px solid #0b6cb4;border-radius:13px;background:#0b6cb4;color:white;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+#pointEvidenceShade .point-photo-action.alt{background:#fff;color:#0b6cb4;border-style:dashed}
+#pointEvidenceShade .point-photo-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pointEvidenceShade .point-photo-thumb{position:relative;min-width:0;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#f8fafc}
+#pointEvidenceShade .point-photo-thumb img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+#pointEvidenceShade .point-photo-thumb button{position:absolute;right:5px;top:5px;width:27px;height:27px;border:0;border-radius:50%;background:#0f172acc;color:white;font-size:17px;font-weight:800}
+#pointEvidenceShade #pointEvidenceCaption{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #cbd5e1;border-radius:14px;font:inherit;font-size:14px;resize:vertical}
+#pointEvidenceShade .point-photo-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e2e8f0;display:grid;gap:8px;background:#fff;flex:none}
+#pointEvidenceShade #pointEvidenceUpload:disabled{opacity:.45;pointer-events:none}
+#pointCameraOverlay{position:fixed;inset:0;z-index:2200;background:#020617;display:none;flex-direction:column;color:white}
+#pointCameraOverlay.open{display:flex}#pointCameraOverlay video{width:100%;height:100%;min-height:0;object-fit:cover}
+#pointCameraOverlay .point-camera-top{padding:14px;display:flex;justify-content:space-between;align-items:center}
+#pointCameraOverlay .point-camera-bottom{padding:16px 18px calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:24px}
+#pointCameraOverlay .point-camera-shutter{width:68px;height:68px;border:5px solid #fff;border-radius:50%;background:#0b6cb4;box-shadow:0 0 0 4px #ffffff55}
+@media(max-width:640px){#pointEvidenceShade .point-photo-panel{width:100vw;border-radius:0}#pointEvidenceShade .point-photo-thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 <div id="map"></div>
@@ -112,8 +137,7 @@
  <div class="legendNote">Garis utuh mengikuti KMZ / KML. Garis putus-putus hanya menghubungkan titik survey berurutan bila geometri KMZ belum tersedia; bukan jalur kabel terverifikasi. Klik jalur atau label project untuk detail dan Google Maps.</div>
 </aside>
 <div id="loadStatus">Menghubungkan database SIPOP…</div>
-<div id="pointEvidenceShade" class="drawerShade" style="z-index:1400"><section class="drawer" style="left:auto;right:0;width:min(440px,94vw);overflow:auto"><header class="drawerHead" style="background:#1d70ad"><h2 id="pointEvidenceTitle">Dokumentasi Foto Titik</h2><p id="pointEvidenceSubtitle">Foto tersimpan pada titik objek terpilih.</p><button type="button" onclick="closePointEvidence()" style="float:right">Tutup ✕</button></header><form id="pointEvidenceForm" style="padding:14px;display:grid;gap:10px"><label style="font-size:12px;font-weight:800">Kategori foto<select id="pointEvidenceCategory" class="search"><option value="Sebelum">Sebelum pekerjaan</option><option value="Proses">Proses pekerjaan</option><option value="Sesudah">Sesudah pekerjaan</option><option value="Kondisi titik">Kondisi titik</option><option value="Kendala">Kendala</option><option value="Lainnya">Lainnya</option></select></label><label style="font-size:12px;font-weight:800">Pilih foto (JPG, PNG, WEBP · Maks. 10 MB)<input id="pointEvidenceFile" type="file" accept="image/jpeg,image/png,image/webp" required class="search"></label><label style="font-size:12px;font-weight:800">Keterangan<textarea id="pointEvidenceCaption" class="search" rows="2" placeholder="Contoh: kondisi JB setelah pemasangan"></textarea></label><div id="pointEvidenceStatus" style="font-size:12px;color:#667085">Memuat riwayat foto titik…</div><div id="pointEvidenceGallery" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div><button id="pointEvidenceUpload" type="submit" class="menuBtn" style="border-radius:10px">Upload Foto Titik</button></form></section></div>
-<div id="pointHistoryShade" class="drawerShade" style="z-index:1600"><section class="drawer" style="left:auto;right:0;width:min(460px,95vw);overflow:auto"><header class="drawerHead"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2 id="pointHistoryTitle">Riwayat Event & Temuan</h2><p id="pointHistorySubtitle">Riwayat teknisi pada titik objek</p></div><button type="button" class="smallBtn" onclick="closePointHistory()">✕</button></div></header><div id="pointHistoryBody" style="padding:14px;display:grid;gap:10px"></div></section></div>
+<div id="pointEvidenceShade" class="drawerShade" style="z-index:1800"><section class="drawer point-photo-panel"><header class="point-photo-head"><div><h2 id="pointEvidenceTitle">Foto Titik</h2><p id="pointEvidenceSubtitle">Dokumentasi titik UGC</p></div><button type="button" class="mp-close" onclick="closePointEvidence()">×</button></header><form id="pointEvidenceForm" class="point-photo-body"><div><label class="point-photo-label">Kategori foto</label><div class="point-photo-cats" id="pointEvidenceCategories"><button type="button" class="active" data-category="Sebelum">Sebelum</button><button type="button" data-category="Proses">Proses</button><button type="button" data-category="Sesudah">Sesudah</button><button type="button" data-category="Kendala">Kendala</button></div></div><div style="display:grid;gap:8px"><button type="button" class="point-photo-action" id="pointCameraOpen">📷 Ambil foto timestamp SIPOP</button><label class="point-photo-action alt" style="position:relative;overflow:hidden"><input id="pointEvidenceFile" type="file" accept="image/jpeg,image/png,image/webp" multiple style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer">▧ Pilih foto dari galeri</label></div><div><div id="pointEvidenceStatus" style="font-size:12px;color:#64748b;font-weight:700">Belum ada foto dipilih</div><div id="pointEvidencePreview" class="point-photo-thumbs" style="margin-top:9px"></div></div><div><label class="point-photo-label" for="pointEvidenceCaption">Keterangan <span style="font-weight:500;color:#64748b">(opsional)</span></label><textarea id="pointEvidenceCaption" rows="2" placeholder="Contoh: kondisi MH sebelum dibuka"></textarea></div><div><div class="point-photo-label">Riwayat foto titik</div><div id="pointEvidenceGallery" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div></div></form><footer class="point-photo-foot"><button id="pointEvidenceUpload" type="submit" form="pointEvidenceForm" class="btn-primary" disabled>Upload Foto Titik</button></footer></section></div><div id="pointCameraOverlay"><div class="point-camera-top"><b>Kamera SIPOP · Timestamp</b><button type="button" class="mp-close" id="pointCameraClose">×</button></div><video id="pointCameraVideo" autoplay playsinline muted></video><div class="point-camera-bottom"><button type="button" class="point-camera-shutter" id="pointCameraCapture" aria-label="Ambil foto"></button></div><canvas id="pointCameraCanvas" style="display:none"></canvas></div><div id="pointHistoryShade" class="drawerShade" style="z-index:1600"><section class="drawer" style="left:auto;right:0;width:min(460px,95vw);overflow:auto"><header class="drawerHead"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2 id="pointHistoryTitle">Riwayat Event & Temuan</h2><p id="pointHistorySubtitle">Riwayat teknisi pada titik objek</p></div><button type="button" class="smallBtn" onclick="closePointHistory()">✕</button></div></header><div id="pointHistoryBody" style="padding:14px;display:grid;gap:10px"></div></section></div>
 <div id="stageProgressShade" class="drawerShade progressShade" style="z-index:1500"><section class="modal-progress"><header class="mp-head"><div><h3>Progress Project UGC</h3><p id="stageProgressProject">Project terpilih dari peta</p></div><button type="button" class="mp-close" onclick="closeStageProgress()">×</button></header><form id="stageProgressForm" style="display:flex;flex-direction:column;min-height:0;flex:1"><input type="hidden" id="stageProgressId"><div class="mp-body"><div id="stageProgressFields"></div><div class="mp-avg"><div><b id="stageProgressAverage">0%</b> progress rata-rata</div><div class="bar"><i id="stageProgressBar" style="width:0%"></i></div></div><label class="mp-note">Catatan progress (opsional)<textarea id="stageProgressNote" placeholder="Keterangan perkembangan pekerjaan…"></textarea></label><p id="stageProgressMessage" class="mp-message"></p></div><footer class="mp-foot"><button type="submit" id="stageProgressSave" class="btn-primary">Simpan Progress Project</button></footer></form></section></div><div id="editShade" class="drawerShade"><section class="drawer" style="left:auto;right:0;width:min(430px,94vw);overflow:auto"><header class="drawerHead"><h2 id="editTitle">Update Relokasi</h2><p id="editSubtitle">Perubahan langsung tersimpan ke project SIPOP.</p></header><form id="mapEditForm" style="padding:14px;overflow:auto;display:grid;gap:10px"><input type="hidden" id="editId"><input type="hidden" id="editKind"><label style="font-size:12px;font-weight:800">Tahap aktif<select id="editStage" class="search"><option>Perencanaan</option><option>Proses Pekerjaan</option><option>Cut Over</option><option>Penyelesaian</option></select></label><label style="font-size:12px;font-weight:800">Status tahap<select id="editStageStatus" class="search"><option>Belum Dimulai</option><option>Berjalan</option><option>Selesai</option><option>Pending</option></select></label><div id="objectFields" style="display:none;gap:9px"><label style="font-size:12px;font-weight:800">Jenis titik<select id="editType" class="search"><option value="HB">HB — Handhole Bersama</option><option value="JB">JB — Junction Box</option><option value="MH">MH — Manhole</option><option value="FAT">FAT</option><option value="FDT">FDT</option></select></label><label style="font-size:12px;font-weight:800">Kode titik<input id="editCode" class="search"></label><label style="font-size:12px;font-weight:800">Lokasi<input id="editLocation" class="search"></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:12px;font-weight:800">Latitude<input id="editLat" class="search" inputmode="decimal"></label><label style="font-size:12px;font-weight:800">Longitude<input id="editLng" class="search" inputmode="decimal"></label></div><label style="font-size:12px;font-weight:800">Status / kondisi<input id="editObjectStatus" class="search"></label></div><label style="font-size:12px;font-weight:800">Catatan update<textarea id="editNote" class="search" style="height:85px;padding:9px"></textarea></label><div style="display:flex;gap:8px"><button type="button" class="smallBtn" id="cancelEdit">Batal</button><button type="submit" class="menuBtn" id="saveMapEdit" style="flex:1">Simpan perubahan</button></div><p id="editMessage" style="font-size:11px;color:#475467"></p></form></section></div>
 <div class="drawerShade" id="drawerShade">
  <section class="drawer">
@@ -205,61 +229,59 @@ function initMap(){
  map.setView([-6.2,106.85],11);
  map.on('zoomend',syncZoomLayers);
 }
-let activeEvidencePoint=null;
-function closePointEvidence(){$('pointEvidenceShade').classList.remove('open');activeEvidencePoint=null}
-async function openPointEvidence(projectId,objectId){
- const p=projects.find(x=>String(x.id)===String(projectId));
- const object=(p?.objects||[]).find(x=>String(x.id)===String(objectId));
- const survey=(p?.survey||[]).find(x=>String(x.id)===String(objectId));
- const o=object||survey,source=object?'object':'survey';
- if(!p||!o){alert('Data titik tidak ditemukan pada project ini. Muat ulang peta lalu coba kembali.');return}
- activeEvidencePoint={projectId:String(projectId),objectId:String(objectId),source};
- $('pointEvidenceTitle').textContent='Foto • '+(o.kode_objek||o.kode_item||objectType(o));
- $('pointEvidenceSubtitle').textContent=code(p)+' · '+(o.lokasi||objectType(o));
- $('pointEvidenceStatus').textContent='Memuat riwayat foto…';
- $('pointEvidenceGallery').innerHTML='';$('pointEvidenceFile').value='';$('pointEvidenceCaption').value='';
- $('pointEvidenceShade').classList.add('open');
- try{
-  const column=source==='object'?'object_id':'survey_item_id';
-  const {data,error}=await sb.from('trx_pm_ugc_evidence').select('id,kategori,storage_path,caption,mime_type,created_at').eq(column,objectId).order('created_at',{ascending:false}).limit(30);
-  if(error)throw error;
-  const rows=data||[];$('pointEvidenceStatus').textContent=rows.length+' foto tersimpan pada titik ini.';
-  for(const row of rows){
-   const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(row.storage_path,3600);
-   if(signed.error)continue;
-   const card=document.createElement('div');card.style.cssText='border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff';
-   const img=document.createElement('img');img.src=signed.data.signedUrl;img.alt=row.caption||row.kategori;img.style.cssText='width:100%;height:100px;object-fit:cover';
-   const meta=document.createElement('div');meta.style.cssText='padding:6px;font-size:10px;color:#475467';
-   meta.textContent=(row.kategori||'Foto')+' · '+(row.caption||'Tanpa keterangan');
-   card.append(img,meta);$('pointEvidenceGallery').appendChild(card);
-  }
- }catch(err){$('pointEvidenceStatus').textContent='Gagal memuat foto: '+err.message}
+let activeEvidencePoint=null,pointEvidenceFiles=[],pointEvidenceCategory='Sebelum',pointCameraStream=null;
+function closePointCamera(){if(pointCameraStream){pointCameraStream.getTracks().forEach(t=>t.stop());pointCameraStream=null}$('pointCameraOverlay').classList.remove('open')}
+function closePointEvidence(){closePointCamera();$('pointEvidenceShade').classList.remove('open');activeEvidencePoint=null;pointEvidenceFiles.forEach(x=>x.preview&&URL.revokeObjectURL(x.preview));pointEvidenceFiles=[]}
+function renderPointEvidenceQueue(){
+ const box=$('pointEvidencePreview');box.innerHTML='';
+ pointEvidenceFiles.forEach((item,i)=>{const card=document.createElement('div');card.className='point-photo-thumb';const img=document.createElement('img');img.src=item.preview;const del=document.createElement('button');del.type='button';del.textContent='×';del.onclick=()=>{URL.revokeObjectURL(item.preview);pointEvidenceFiles.splice(i,1);renderPointEvidenceQueue()};card.append(img,del);box.appendChild(card)});
+ $('pointEvidenceStatus').textContent=pointEvidenceFiles.length?pointEvidenceFiles.length+' foto siap diupload · Kategori '+pointEvidenceCategory:'Belum ada foto dipilih';
+ $('pointEvidenceUpload').disabled=!pointEvidenceFiles.length;
 }
+function addPointEvidenceFiles(files){for(const file of files){if(!['image/jpeg','image/png','image/webp'].includes(file.type)){ $('pointEvidenceStatus').textContent='Format foto harus JPG, PNG, atau WEBP.';continue}if(file.size>10*1024*1024){$('pointEvidenceStatus').textContent=file.name+' melebihi 10 MB.';continue}pointEvidenceFiles.push({file,preview:URL.createObjectURL(file)})}renderPointEvidenceQueue()}
+$('pointEvidenceCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;pointEvidenceCategory=b.dataset.category;$('pointEvidenceCategories').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderPointEvidenceQueue()});
+$('pointEvidenceFile').addEventListener('change',e=>{addPointEvidenceFiles([...e.target.files]);e.target.value=''});
+async function openPointEvidence(projectId,objectId){
+ const p=projects.find(x=>String(x.id)===String(projectId)),object=(p?.objects||[]).find(x=>String(x.id)===String(objectId)),survey=(p?.survey||[]).find(x=>String(x.id)===String(objectId)),o=object||survey,source=object?'object':'survey';
+ if(!p||!o){alert('Data titik tidak ditemukan pada project ini. Muat ulang peta lalu coba kembali.');return}
+ closePointCamera();pointEvidenceFiles.forEach(x=>URL.revokeObjectURL(x.preview));pointEvidenceFiles=[];pointEvidenceCategory='Sebelum';
+ activeEvidencePoint={projectId:String(projectId),objectId:String(objectId),source};
+ $('pointEvidenceTitle').textContent='Foto Titik · '+(o.kode_objek||o.kode_item||objectType(o));
+ $('pointEvidenceSubtitle').textContent=code(p)+' · '+(o.lokasi||objectType(o));
+ $('pointEvidenceCaption').value='';$('pointEvidenceFile').value='';$('pointEvidenceCategories').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('active',i===0));renderPointEvidenceQueue();$('pointEvidenceStatus').textContent='Memuat riwayat foto…';$('pointEvidenceGallery').innerHTML='';$('pointEvidenceShade').classList.add('open');
+ try{const column=source==='object'?'object_id':'survey_item_id';const {data,error}=await sb.from('trx_pm_ugc_evidence').select('id,kategori,storage_path,caption,mime_type,created_at').eq(column,objectId).order('created_at',{ascending:false}).limit(30);if(error)throw error;const rows=data||[];$('pointEvidenceStatus').textContent=rows.length+' foto tersimpan pada titik ini.';for(const row of rows){const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(row.storage_path,3600);if(signed.error)continue;const card=document.createElement('div');card.style.cssText='border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff';const img=document.createElement('img');img.src=signed.data.signedUrl;img.alt=row.caption||row.kategori;img.style.cssText='width:100%;height:110px;object-fit:cover';const meta=document.createElement('div');meta.style.cssText='padding:7px;font-size:11px;color:#475467';meta.textContent=(row.kategori||'Foto')+' · '+(row.caption||'Tanpa keterangan');card.append(img,meta);$('pointEvidenceGallery').appendChild(card)}}
+ catch(err){$('pointEvidenceStatus').textContent='Gagal memuat foto: '+err.message}
+}
+async function openPointCamera(){
+ try{pointCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});$('pointCameraVideo').srcObject=pointCameraStream;$('pointCameraOverlay').classList.add('open');await $('pointCameraVideo').play()}catch(err){closePointCamera();$('pointEvidenceStatus').textContent='Kamera tidak dapat dibuka. Izinkan akses kamera atau gunakan galeri.'}
+}
+$('pointCameraOpen').onclick=openPointCamera;$('pointCameraClose').onclick=closePointCamera;
+$('pointCameraCapture').onclick=async()=>{
+ const video=$('pointCameraVideo'),canvas=$('pointCameraCanvas');if(!video.videoWidth)return;
+ canvas.width=video.videoWidth;canvas.height=video.videoHeight;const ctx=canvas.getContext('2d');ctx.drawImage(video,0,0);
+ const p=projects.find(x=>String(x.id)===activeEvidencePoint?.projectId),o=[...(p?.objects||[]),...(p?.survey||[])].find(x=>String(x.id)===activeEvidencePoint?.objectId);
+ const lines=[new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'medium'})+' WIB',code(p||{})+' · '+(o?.kode_objek||o?.kode_item||'Titik UGC')];
+ try{const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:5000,maximumAge:60000}));lines.push(pos.coords.latitude.toFixed(6)+', '+pos.coords.longitude.toFixed(6))}catch(e){lines.push('GPS tidak tersedia')}
+ const h=Math.max(62,Math.round(canvas.height*.09)),pad=Math.round(h*.18);ctx.fillStyle='rgba(2,15,30,.72)';ctx.fillRect(0,canvas.height-h,canvas.width,h);ctx.fillStyle='#fff';ctx.font='600 '+Math.round(h*.2)+'px system-ui,Arial';lines.forEach((line,i)=>ctx.fillText(line,pad,canvas.height-h+pad+(i+1)*Math.round(h*.25),canvas.width-pad*2));
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));if(!blob){$('pointEvidenceStatus').textContent='Gagal memproses foto kamera.';return}
+ const file=new File([blob],'SIPOP_TITIK_'+Date.now()+'.jpg',{type:'image/jpeg',lastModified:Date.now()});addPointEvidenceFiles([file]);closePointCamera();
+};
 $('pointEvidenceForm').addEventListener('submit',async e=>{
- e.preventDefault();if(!activeEvidencePoint)return;
- const file=$('pointEvidenceFile').files[0],btn=$('pointEvidenceUpload');
- if(!file){$('pointEvidenceStatus').textContent='Pilih foto terlebih dahulu.';return}
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)){ $('pointEvidenceStatus').textContent='Format foto harus JPG, PNG, atau WEBP.';return}
- if(file.size>10*1024*1024){$('pointEvidenceStatus').textContent='Ukuran foto maksimal 10 MB.';return}
- btn.disabled=true;$('pointEvidenceStatus').textContent='Mengunggah foto…';
- let path=null;
- try{
-  const {data:authData,error:authError}=await sb.auth.getUser();if(authError)throw authError;
-  const user=authData?.user;if(!user?.email)throw new Error('Sesi login tidak ditemukan. Silakan login ulang.');
-  const prepared=typeof optimizeUgcPhoto==='function'?await optimizeUgcPhoto(file):file;
-  const ext=prepared.type==='image/png'?'png':prepared.type==='image/webp'?'webp':'jpg';
-  path=activeEvidencePoint.projectId+'/'+activeEvidencePoint.objectId+'/'+crypto.randomUUID()+'.'+ext;
-  const up=await sb.storage.from('pm-ugc-dokumentasi').upload(path,prepared,{contentType:prepared.type,cacheControl:'86400',upsert:false});
-  if(up.error)throw up.error;
-  const pointRef=activeEvidencePoint.source==='survey'?{survey_item_id:activeEvidencePoint.objectId,object_id:null}:{object_id:activeEvidencePoint.objectId,survey_item_id:null};
-  const saved=await sb.from('trx_pm_ugc_evidence').insert({id:crypto.randomUUID(),...pointRef,kategori:$('pointEvidenceCategory').value,storage_path:path,caption:$('pointEvidenceCaption').value.trim()||null,mime_type:prepared.type,file_size_bytes:prepared.size,uploaded_by_email:user.email.toLowerCase()});
-  if(saved.error){await sb.storage.from('pm-ugc-dokumentasi').remove([path]);path=null;throw saved.error}
-  $('pointEvidenceFile').value='';$('pointEvidenceCaption').value='';
-  $('pointEvidenceStatus').textContent='Foto berhasil disimpan ke titik objek.';
-  await openPointEvidence(activeEvidencePoint.projectId,activeEvidencePoint.objectId);
- }catch(err){$('pointEvidenceStatus').textContent='Upload gagal: '+(err.message||err)}
- finally{btn.disabled=false}
+ e.preventDefault();if(!activeEvidencePoint||!pointEvidenceFiles.length)return;
+ const btn=$('pointEvidenceUpload');btn.disabled=true;let uploaded=0;
+ try{const {data:authData,error:authError}=await sb.auth.getUser();if(authError)throw authError;const user=authData?.user;if(!user?.email)throw new Error('Sesi login tidak ditemukan. Silakan login ulang.');
+ for(const item of [...pointEvidenceFiles]){const file=item.file,prepared=typeof optimizeUgcPhoto==='function'?await optimizeUgcPhoto(file):file,ext=prepared.type==='image/png'?'png':prepared.type==='image/webp'?'webp':'jpg',path=activeEvidencePoint.projectId+'/'+activeEvidencePoint.objectId+'/'+crypto.randomUUID()+'.'+ext;
+ $('pointEvidenceStatus').textContent='Mengunggah foto '+(uploaded+1)+' dari '+pointEvidenceFiles.length+'…';
+ const up=await sb.storage.from('pm-ugc-dokumentasi').upload(path,prepared,{contentType:prepared.type,cacheControl:'86400',upsert:false});if(up.error)throw up.error;
+ const pointRef=activeEvidencePoint.source==='survey'?{survey_item_id:activeEvidencePoint.objectId,object_id:null}:{object_id:activeEvidencePoint.objectId,survey_item_id:null};
+ const saved=await sb.from('trx_pm_ugc_evidence').insert({id:crypto.randomUUID(),...pointRef,kategori:pointEvidenceCategory,storage_path:path,caption:$('pointEvidenceCaption').value.trim()||null,mime_type:prepared.type,file_size_bytes:prepared.size,uploaded_by_email:user.email.toLowerCase()});
+ if(saved.error){await sb.storage.from('pm-ugc-dokumentasi').remove([path]);throw saved.error}uploaded++}
+ pointEvidenceFiles.forEach(x=>URL.revokeObjectURL(x.preview));pointEvidenceFiles=[];$('pointEvidenceCaption').value='';renderPointEvidenceQueue();$('pointEvidenceStatus').textContent=uploaded+' foto berhasil disimpan ke Supabase.';
+ await openPointEvidence(activeEvidencePoint.projectId,activeEvidencePoint.objectId);
+ }catch(err){$('pointEvidenceStatus').textContent='Upload gagal setelah '+uploaded+' foto: '+(err.message||err);renderPointEvidenceQueue()}
+ finally{btn.disabled=!pointEvidenceFiles.length}
 });
+window.addEventListener('pagehide',closePointCamera);
 function projectProgressDashboard(p){
  const stages=[['progress_cek_tarikan','Cek Tarikan'],['progress_kirim_kabel','Kirim Kabel'],['progress_pendataan','Pendataan'],['progress_setting_jb','Setting JB'],['progress_cutover','Cutover']];
  const avg=progressValue(p);
