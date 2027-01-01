@@ -16,8 +16,7 @@
 .menuBtn{border:0;border-radius:28px;background:#1d70ad;color:white;box-shadow:0 4px 14px #0f172a33;padding:12px 17px;font-size:14px;font-weight:850;cursor:pointer}
 .counter{border-radius:20px;background:#12365aeF;color:#fff;padding:9px 12px;font-size:11px;font-weight:800;box-shadow:0 3px 12px #0f172a22}
 .legend{position:fixed;z-index:700;right:10px;bottom:max(38px,env(safe-area-inset-bottom));width:min(300px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:#fffffff2;border:1px solid #dbe3e8;border-radius:18px;padding:14px 16px;box-shadow:0 5px 22px #0f172a2b;backdrop-filter:blur(8px);font-size:13px}
-.legendHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.legend h3{font-size:13px;margin:0 0 8px;font-weight:900;color:#1f2937}.legendHead button{border:0;border-radius:8px;padding:5px 8px;background:#eef2f6;color:#344054;font-size:10px;font-weight:800}.legend.collapsed{width:auto;padding:9px 11px}.legend.collapsed .legendGrid,.legend.collapsed .legendNote{display:none}.legend.collapsed h3{margin:0}.legendGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.legendItem{display:flex;align-items:center;gap:8px;font-size:11px;color:#344054;white-space:nowrap}
-.swatch{width:12px;height:12px;border-radius:50%;flex:0 0 12px}.ring{width:12px;height:12px;border-radius:50%;border:3px solid;flex:0 0 12px}
+.legendHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.legend h3{font-size:13px;margin:0 0 8px;font-weight:900;color:#1f2937}.legendHead button{border:0;border-radius:8px;padding:5px 8px;background:#eef2f6;color:#344054;font-size:10px;font-weight:800}.legend.collapsed{width:auto;padding:9px 11px}.legend.collapsed .legendGrid,.legend.collapsed .legendNote{display:none}.legend.collapsed h3{margin:0}.legendGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.legendItem{display:flex;align-items:center;gap:8px;font-size:11px;color:#344054;white-space:nowrap;min-width:0}.legendDot,.legendCode{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;font-size:10px;font-weight:800}.legendDot{border-radius:50%}.legendDot.ring{background:transparent!important;border:3px solid}.legendCode{border-radius:6px;background:#f1f5f9;line-height:1}
 .legendNote{font-size:10px;color:#667085;line-height:1.45;margin-top:9px}
 .drawerShade{display:none;position:fixed;inset:0;background:#0f172a66;z-index:900}.drawerShade.open{display:block}
 .drawer{position:absolute;left:0;top:0;bottom:0;width:min(370px,88vw);background:#fff;box-shadow:8px 0 30px #0f172a33;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}.drawerHead{flex:0 0 auto}.drawerTools,.filterChips{flex:0 0 auto}.projectList{flex:0 0 auto;max-height:32vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -50,20 +49,20 @@
 <aside class="legend" id="legendPanel">
  <div class="legendHead"><h3>Status relokasi</h3><button id="toggleLegend" type="button" aria-expanded="true">Sembunyikan</button></div>
  <div class="legendGrid">
-  <div class="legendItem"><i class="swatch" style="background:#9ca3af"></i>Belum Mulai</div>
-  <div class="legendItem"><i class="swatch" style="background:#dc2626"></i>Cek Tarikan</div>
-  <div class="legendItem"><i class="swatch" style="background:#ea580c"></i>Kirim Kabel</div>
-  <div class="legendItem"><i class="swatch" style="background:#f2b51b"></i>Pendataan</div>
-  <div class="legendItem"><i class="swatch" style="background:#168bd2"></i>Setting JB</div>
-  <div class="legendItem"><i class="swatch" style="background:#9333a8"></i>Cutover</div>
-  <div class="legendItem"><i class="swatch" style="background:#26964b"></i>Selesai</div>
-  <div class="legendItem"><i class="ring" style="border-color:#dc2626"></i>Ada kendala</div>
-  <div class="legendItem"><i class="ring" style="border-color:#166534"></i>Kendala selesai</div>
-  <div class="legendItem"><b style="color:#2563eb">JB</b> Junction Box</div>
-  <div class="legendItem"><b style="color:#7c3aed">MH</b> Manhole</div>
-  <div class="legendItem"><b style="color:#ea580c">FAT</b> FAT</div>
-  <div class="legendItem"><b style="color:#0891b2">FDT</b> FDT</div>
-  <div class="legendItem"><b style="color:#185b91">HB</b> Handhole Bersama</div>
+  <div class="legendItem"><i class="legendDot" style="background:#9ca3af"></i>Belum Mulai</div>
+  <div class="legendItem"><i class="legendDot" style="background:#dc2626"></i>Cek Tarikan</div>
+  <div class="legendItem"><i class="legendDot" style="background:#ea580c"></i>Kirim Kabel</div>
+  <div class="legendItem"><i class="legendDot" style="background:#f2b51b"></i>Pendataan</div>
+  <div class="legendItem"><i class="legendDot" style="background:#168bd2"></i>Setting JB</div>
+  <div class="legendItem"><i class="legendDot" style="background:#9333a8"></i>Cutover</div>
+  <div class="legendItem"><i class="legendDot" style="background:#26964b"></i>Selesai</div>
+  <div class="legendItem"><i class="legendDot ring" style="border-color:#dc2626"></i>Ada kendala</div>
+  <div class="legendItem"><i class="legendDot ring" style="border-color:#166534"></i>Kendala selesai</div>
+  <div class="legendItem"><span class="legendCode" style="color:#2563eb">JB</span> Junction Box</div>
+  <div class="legendItem"><span class="legendCode" style="color:#7c3aed">MH</span> Manhole</div>
+  <div class="legendItem"><span class="legendCode" style="color:#ea580c">FAT</span> FAT</div>
+  <div class="legendItem"><span class="legendCode" style="color:#0891b2">FDT</span> FDT</div>
+  <div class="legendItem"><span class="legendCode" style="color:#185b91">HB</span> Handhole Bersama</div>
  </div>
  <div class="legendNote">Garis utuh mengikuti KMZ / KML. Garis putus-putus hanya menghubungkan titik survey berurutan bila geometri KMZ belum tersedia; bukan jalur kabel terverifikasi. Klik jalur atau label project untuk detail dan Google Maps.</div>
 </aside>
