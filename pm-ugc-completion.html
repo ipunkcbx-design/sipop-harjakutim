@@ -278,11 +278,9 @@ async function loadCompletionChecklist(){
  completionChecks.cutover=Number(d.progress_cutover)>=100||String(d.status_cutover||'').toLowerCase()==='selesai';
  const closed=['closed','close','selesai','resolved','resolved/closed','normal'];
  completionChecks.incidents=(inc.data||[]).every(x=>closed.includes(String(x.status_tiket||'').trim().toLowerCase()));
- const normal=['normal','sudah normal','aktif','up','restore','restored'];
- const serviceRows=svc.data||[],incidentRows=inc.data||[];
- completionChecks.services=serviceRows.length>0
-  ? serviceRows.every(x=>normal.includes(String(x.status_layanan||'').trim().toLowerCase()))
-  : incidentRows.length>0&&incidentRows.every(x=>normal.includes(String(x.status_tiket||'').trim().toLowerCase()));
+ const normal=['normal','sudah normal','aktif','up','restore','restored','tidak terdampak'];
+ const serviceRows=svc.data||[];
+ completionChecks.services=serviceRows.length>0&&serviceRows.every(x=>normal.includes(String(x.status_layanan||'').trim().toLowerCase()));
  completionChecks.flow=String(d.status_verifikasi_asbuilt||'').toLowerCase()==='terverifikasi';
  completionChecks.core=(core.data||[]).length>0;completionChecks.photos=(photos.data||[]).length>0;
  $('flowOk').checked=completionChecks.flow;
