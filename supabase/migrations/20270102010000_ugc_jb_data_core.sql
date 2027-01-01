@@ -41,7 +41,7 @@ create table if not exists public.trx_pm_ugc_splitter_ports (
   port_type text not null check (port_type in ('INPUT','OUTPUT')),
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
-  unique (splitter_id, port_no),
+  unique (splitter_id, port_type, port_no),
   unique (id, port_type)
 );
 
