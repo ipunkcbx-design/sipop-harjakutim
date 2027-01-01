@@ -68,6 +68,7 @@
 .pop .btn-primary:active{transform:scale(.98)}
 .pop-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pop-grid button,.pop-grid .pop-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#084e86;font-weight:700;font-size:13px;text-decoration:none;text-align:center;cursor:pointer;font-family:inherit}.pop-grid button:active,.pop-grid .pop-btn:active{transform:scale(.98);background:#f0f9ff}
+.pop-grid .secondary{color:#475569;background:#f8fafc;border-color:#e2e8f0}
 .pop-links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
 .pop-links a{font-size:13px;font-weight:700;color:#0b6cb4;text-decoration:none}
 .marker{border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);border-radius:8px}
@@ -334,7 +335,7 @@ function popup(p,label,latlng){
  const isProjectLabel=label==='Project Relokasi UGC';
  const extra=isProjectLabel?'':'<div class="sub">'+esc(label||'Jalur relokasi')+'</div>';
  const location=isProjectLabel?'':'<div class="sub">'+(latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML')+'</div>';
- return '<div class="pop">'+projectProgressDashboard(p)+extra+location+'<div class="pop-grid"><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Pelaksanaan</button><button onclick="openUgcWorkspace(\'cutover\',\''+esc(p.id)+'\')">Cutover</button><button onclick="openProjectPdf(\''+esc(p.id)+'\')">Export PDF</button>'+(maps?'<a class="pop-btn" target="_blank" rel="noopener" href="'+maps+'">📍 Google Maps ↗</a>':'')+'</div></div>';
+ return '<div class="pop">'+projectProgressDashboard(p)+extra+location+'<div class="pop-grid"><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Pelaksanaan</button><button onclick="openUgcWorkspace(\'cutover\',\''+esc(p.id)+'\')">Cutover</button><button class="secondary" onclick="openProjectPdf(\''+esc(p.id)+'\')">Export PDF</button>'+(maps?'<a class="pop-btn secondary" target="_blank" rel="noopener" href="'+maps+'">📍 Google Maps ↗</a>':'')+'</div></div>';
 }
 const UGC_POPUP_OPTS={maxWidth:368,minWidth:300,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]};
 const OBJECT_MARKER_MIN_ZOOM=13;
