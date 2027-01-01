@@ -330,11 +330,11 @@ function syncZoomLayers(){
 }
 function buildProjectLayer(p){
  const st=status(p),group=L.featureGroup(),routeGroup=L.featureGroup(),objectGroup=L.featureGroup(),bounds=[];let lines=0,points=0,issues=0;
- (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:6,opacity:.96,lineCap:'round',lineJoin:'round'}).addTo(routeGroup).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]));bounds.push(...pts);lines++});
+ (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:6,opacity:.96,lineCap:'round',lineJoin:'round'}).addTo(routeGroup).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]),{maxWidth:340,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]});bounds.push(...pts);lines++});
  if(lines===0){
   const ordered=(p.survey||[]).filter(o=>validCoord(o.latitude,o.longitude)).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
   const chain=ordered.map(o=>validCoord(o.latitude,o.longitude));
-  if(chain.length>=2){L.polyline(chain,{color:st.color,weight:4,opacity:.9,dashArray:'7 8',lineCap:'round',lineJoin:'round'}).addTo(routeGroup).bindPopup(popup(p,'Urutan titik survey (garis indikatif, bukan geometri KMZ)',chain[0]));bounds.push(...chain)}
+  if(chain.length>=2){L.polyline(chain,{color:st.color,weight:4,opacity:.9,dashArray:'7 8',lineCap:'round',lineJoin:'round'}).addTo(routeGroup).bindPopup(popup(p,'Urutan titik survey (garis indikatif, bukan geometri KMZ)',chain[0]),{maxWidth:340,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]});bounds.push(...chain)}
  }
  const seen=new Set();
  [...(p.survey||[]),...(p.objects||[])].forEach(o=>{
@@ -349,7 +349,7 @@ function buildProjectLayer(p){
   const isEditable=Boolean(o.id&&(p.objects||[]).some(x=>String(x.id)===String(o.id)));L.marker(coord,{icon,pane:'ugcObjectPane',title:code(p)+' • '+type+' • '+label}).addTo(objectGroup).bindPopup(objectPopup(p,o,type+' • '+label,coord,isEditable));
   bounds.push(coord);points++;if(issue)issues++;
  });
- if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const projectCode=code(p);const labelAnchor=projectCode==='UGC-7'?[132,-30]:projectCode==='UGC-8'?[-40,-30]:[46,-30];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span class="project-label" style="--status-color:'+status(p).color+'"><i class="project-status-dot"></i>'+esc(projectCode)+'</span>',iconSize:null,iconAnchor:labelAnchor})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center))}
+ if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const projectCode=code(p);const labelAnchor=projectCode==='UGC-7'?[132,-30]:projectCode==='UGC-8'?[-40,-30]:[46,-30];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span class="project-label" style="--status-color:'+status(p).color+'"><i class="project-status-dot"></i>'+esc(projectCode)+'</span>',iconSize:null,iconAnchor:labelAnchor})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center),{maxWidth:340,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]})}
  return {group,routeGroup,objectGroup,bounds,lines,points,issues,visible:false};
 }
 function progressValue(p){
