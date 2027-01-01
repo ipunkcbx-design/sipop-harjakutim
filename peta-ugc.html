@@ -325,23 +325,7 @@ function projectProgressDashboard(p){
  return '<div class="pop-head"><div><h3>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</h3><p>'+esc(p.area||'Area belum dicatat')+' <span class="chip chip-proses">'+esc(status(p).name)+'</span></p></div><div class="pop-pct">'+avg+'%</div></div><div class="pop-progress">'+stages.map(([key,label])=>{const n=Math.max(0,Math.min(100,Number(p[key])||0));const done=n>=100;return '<div class="row '+(done?'done':n===0?'muted':'')+'"><span>'+label+'</span><div class="bar"><i style="width:'+n+'%"></i></div><b>'+(done?'✓':n+'%')+'</b></div>'}).join('')+'</div><button class="btn-primary" onclick="openStageProgress(\''+esc(p.id)+'\')">Update Persentase Tahapan</button>';
 }
 function closePointHistory(){$('pointHistoryShade').classList.remove('open')}
-async function editPointFinding(updateId,objectIndex,listName,itemIndex){
- const p=projects.find(x=>(x.dailyUpdates||[]).some(d=>String(d.id)===String(updateId)));
- const d=(p?.dailyUpdates||[]).find(x=>String(x.id)===String(updateId));
- if(!d)return;
- const ring=JSON.parse(JSON.stringify(d.ringkasan||{})),objects=Array.isArray(ring.objects)?ring.objects:[];
- const list=objects[objectIndex]?.[listName];
- if(!Array.isArray(list)||!list[itemIndex])return;
- const item=list[itemIndex],old=typeof item==='string'?item:String(item.text||item.status||'');
- const next=prompt('Edit temuan / event teknisi:',old);
- if(next===null||!next.trim())return;
- if(typeof item==='string')list[itemIndex]=next.trim();else item.text=next.trim();
- try{
-  const {data,error}=await sb.from('trx_pm_ugc_daily_updates').update({ringkasan:ring}).eq('id',updateId).select('id').maybeSingle();
-  if(error)throw error;if(!data)throw new Error('Tidak ada data diperbarui. Periksa hak akses.');
-  await load(true);openPointHistory(p.id,activeHistoryObjectId);
- }catch(e){alert('Gagal menyimpan perubahan: '+(e.message||e))}
-}
+async function editPointFinding(updateId,objectIndex,listName,itemIndex){const p=projects.find(x=>(x.dailyUpdates||[]).some(d=>String(d.id)===String(updateId)));const d=(p?.dailyUpdates||[]).find(x=>String(x.id)===String(updateId));if(!d)return;const ring=JSON.parse(JSON.stringify(d.ringkasan||{})),objects=Array.isArray(ring.objects)?ring.objects:[],list=objects[objectIndex]?.[listName];if(!Array.isArray(list)||itemIndex<0||itemIndex>=list.length)return;const item=list[itemIndex],oldText=typeof item==='string'?item:String(item.text||item.description||item.status||''),oldStatus=typeof item==='object'&&item.status?String(item.status).toUpperCase():(/\bNOK\b/i.test(oldText)?'NOK':/\bOK\b/i.test(oldText)?'OK':'NOK');const next=prompt('Ubah keterangan temuan:',oldText.replace(/\s*[·•-]?\s*\(?NOK\)?\s*$/i,'').replace(/\s*[·•-]?\s*\(?OK\)?\s*$/i,'').trim());if(next===null||!next.trim())return;const rawStatus=prompt('Ubah status temuan: ketik OK atau NOK',oldStatus);if(rawStatus===null)return;const statusValue=rawStatus.trim().toUpperCase();if(!['OK','NOK'].includes(statusValue)){alert('Status hanya boleh OK atau NOK.');return}list[itemIndex]={...(typeof item==='object'&&item?item:{}),text:next.trim(),status:statusValue};try{const {data,error}=await sb.from('trx_pm_ugc_daily_updates').update({ringkasan:ring}).eq('id',updateId).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('Tidak ada data diperbarui. Periksa hak akses.');await load(true);openPointHistory(p.id,activeHistoryObjectId)}catch(e){alert('Gagal menyimpan perubahan: '+(e.message||e))}}
 let activeHistoryObjectId=null,activeHistoryProjectId=null,activeHistoryScope='point';
 function pointNokFindings(p,o){const latest=new Map();const rows=(p.dailyUpdates||[]).slice().sort((a,b)=>String(a.tanggal_update||'').localeCompare(String(b.tanggal_update||'')));rows.forEach(d=>(Array.isArray(d.ringkasan?.objects)?d.ringkasan.objects:[]).filter(x=>historyPointMatch(x,o)).forEach(x=>historyActivityItems(x).forEach(v=>{const k=historyNorm(v.text);if(k&&v.status)latest.set(k,{text:v.text,status:v.status,date:d.tanggal_update,team:d.tim_pelaksana||''})})));const open=[...latest.values()].filter(x=>x.status.toLowerCase()==='nok');if(issueState(o)==='open'&&!open.length)open.push({text:o.kondisi||o.keterangan||o.catatan||'Kendala belum selesai',status:'NOK'});return open}
 function projectNokPoints(p){return [...(p.objects||[]),...(p.survey||[])].map(o=>({o,findings:pointNokFindings(p,o)})).filter(x=>x.findings.length)}
@@ -357,15 +341,7 @@ function historyPointMatch(row,o){
  const rowLoc=historyNorm(row.location||row.lokasi||row.name||''),pointLoc=historyNorm(o.lokasi||o.nama_lokasi||'');
  return !!rowLoc&&!!pointLoc&&rowLoc===pointLoc&&rowLoc.length>=9;
 }
-function historyActivityItems(row){
- const vals=Array.isArray(row.activity_items)&&row.activity_items.length?row.activity_items:(Array.isArray(row.activities)?row.activities:[]);
- return vals.map(v=>{
-  const raw=typeof v==='string'?v:String(v?.text||v?.description||v?.status||'');
-  const status=typeof v==='object'&&v?.status?String(v.status):(/\bNOK\b/i.test(raw)?'NOK':/\bOK\b/i.test(raw)?'OK':'');
-  const text=raw.replace(/\s*[·•-]?\s*\(?NOK\)?\s*$/i,'').replace(/\s*[·•-]?\s*\(?OK\)?\s*$/i,'').trim();
-  return {text:text||raw,status};
- }).filter(x=>x.text||x.status);
-}
+function historyActivityItems(row){const vals=Array.isArray(row.activity_items)&&row.activity_items.length?row.activity_items:(Array.isArray(row.activities)?row.activities:[]);return vals.map((v,index)=>{const raw=typeof v==='string'?v:String(v?.text||v?.description||v?.status||'');const status=typeof v==='object'&&v?.status?String(v.status):(/\bNOK\b/i.test(raw)?'NOK':/\bOK\b/i.test(raw)?'OK':'');const text=raw.replace(/\s*[·•-]?\s*\(?NOK\)?\s*$/i,'').replace(/\s*[·•-]?\s*\(?OK\)?\s*$/i,'').trim();return {text:text||raw,status,index}}).filter(x=>x.text||x.status)}
 function renderHistoryTimeline(entries,o,scope){
  const norm=historyNorm;
  return entries.map(d=>{
@@ -376,7 +352,7 @@ function renderHistoryTimeline(entries,o,scope){
    const vals=historyActivityItems(x);
    if(!vals.length)return '';
    const label=scope==='all'?[x.type,x.code||x.location].filter(Boolean).join(' · '):'';
-   return (label?'<div class="history-object-label">'+esc(label)+'</div>':'')+'<ul class="history-findings">'+vals.map((v,ii)=>'<li><span>'+esc(v.text)+'</span>'+(v.status?'<b class="history-badge '+(v.status.toLowerCase()==='ok'?'ok':'nok')+'">'+esc(v.status)+'</b>':'')+(scope==='point'?'<button type="button" class="history-edit" onclick="editPointFinding('+JSON.stringify(d.id)+','+oi+','+JSON.stringify(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+','+ii+')">Edit</button>':'')+'</li>').join('')+'</ul>';
+   return (label?'<div class="history-object-label">'+esc(label)+'</div>':'')+'<ul class="history-findings">'+vals.map((v,ii)=>'<li><span>'+esc(v.text)+'</span>'+(v.status?'<b class="history-badge '+(v.status.toLowerCase()==='ok'?'ok':'nok')+'">'+esc(v.status)+'</b>':'')+(scope==='point'?'<button type="button" class="history-edit" onclick="editPointFinding('+JSON.stringify(d.id)+','+oi+','+JSON.stringify(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+','+v.index+')">Edit</button>':'')+'</li>').join('')+'</ul>';
   }).join('');
   const raw=String(d.raw_whatsapp||'').trim();
   const generic=scope==='all'?(Array.isArray(s.aktivitas_harian)?s.aktivitas_harian:[]):[];
