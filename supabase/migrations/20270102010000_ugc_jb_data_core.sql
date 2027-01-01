@@ -232,6 +232,132 @@ create trigger trg_ugc_audit_core_connection
 after insert or update on public.trx_pm_ugc_core_connections
 for each row execute function public.ugc_audit_core_connection();
 
+-- Validate core numbering against the cable's declared capacity (e.g. 48C, 144 Core).
+create or replace function public.ugc_validate_core_unit()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+declare
+  v_capacity_text text;
+  v_capacity integer;
+begin
+  select kapasitas_core into v_capacity_text
+  from public.trx_pm_ugc_cables
+  where id = new.cable_id and is_active = true;
+  if not found then
+    raise exception 'Kabel tidak ditemukan atau tidak aktif';
+  end if;
+  v_capacity := nullif(substring(v_capacity_text from '[0-9]+'), '')::integer;
+  if v_capacity is null then
+    raise exception 'Kapasitas kabel belum valid; isi kapasitas numerik terlebih dahulu';
+  end if;
+  if new.core_no > v_capacity then
+    raise exception 'Nomor core % melebihi kapasitas kabel % core', new.core_no, v_capacity;
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists trg_ugc_validate_core_unit on public.trx_pm_ugc_core_units;
+create trigger trg_ugc_validate_core_unit
+before insert or update on public.trx_pm_ugc_core_units
+for each row execute function public.ugc_validate_core_unit();
+
+-- A splitter can only be registered on a JB; one JB may have many splitter records.
+create or replace function public.ugc_validate_splitter()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+declare v_object_type text;
+begin
+  select jenis_objek into v_object_type
+  from public.trx_pm_ugc_objects where id = new.object_id;
+  if v_object_type is distinct from 'JB' then
+    raise exception 'Splitter hanya dapat didaftarkan pada objek JB';
+  end if;
+  if new.ratio ~ '^[0-9]+:[0-9]+
+do $$
+declare t text;
+begin
+  foreach t in array array[
+    'trx_pm_ugc_core_units','trx_pm_ugc_splitters','trx_pm_ugc_splitter_ports',
+    'trx_pm_ugc_core_connections','trx_pm_ugc_closure','trx_pm_ugc_closure_trays'
+  ] loop
+    execute format('alter table public.%I enable row level security',t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated',t);
+    execute format('drop policy if exists %I on public.%I',t||'_read_active',t);
+    execute format('create policy %I on public.%I for select to authenticated using (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true))',t||'_read_active',t);
+    execute format('drop policy if exists %I on public.%I',t||'_insert_team',t);
+    execute format('create policy %I on public.%I for insert to authenticated with check (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician'')))',t||'_insert_team',t);
+    execute format('drop policy if exists %I on public.%I',t||'_update_team',t);
+    execute format('create policy %I on public.%I for update to authenticated using (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician''))) with check (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician'')))',t||'_update_team',t);
+    execute format('drop policy if exists %I on public.%I',t||'_delete_admin',t);
+    execute format('create policy %I on public.%I for delete to authenticated using (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role)=''admin''))',t||'_delete_admin',t);
+  end loop;
+end $$;
+
+alter table public.trx_pm_ugc_core_history enable row level security;
+grant select, insert on public.trx_pm_ugc_core_history to authenticated;
+drop policy if exists trx_pm_ugc_core_history_read_active on public.trx_pm_ugc_core_history;
+create policy trx_pm_ugc_core_history_read_active
+  on public.trx_pm_ugc_core_history for select to authenticated
+  using (exists (select 1 from public.sipop_user_access a
+    where lower(a.email)=lower(coalesce(auth.jwt()->>'email','')) and a.is_active=true));
+drop policy if exists trx_pm_ugc_core_history_insert_team on public.trx_pm_ugc_core_history;
+create policy trx_pm_ugc_core_history_insert_team
+  on public.trx_pm_ugc_core_history for insert to authenticated
+  with check (exists (select 1 from public.sipop_user_access a
+    where lower(a.email)=lower(coalesce(auth.jwt()->>'email','')) and a.is_active=true
+      and lower(a.role) in ('admin','technician')));
+
+commit;
+ then
+    if split_part(new.ratio,':',1)::integer <> new.input_capacity
+       or split_part(new.ratio,':',2)::integer <> new.output_capacity then
+      raise exception 'Rasio splitter harus sesuai kapasitas input dan output';
+    end if;
+  else
+    raise exception 'Format rasio splitter harus seperti 1:8 atau 1:16';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists trg_ugc_validate_splitter on public.trx_pm_ugc_splitters;
+create trigger trg_ugc_validate_splitter
+before insert or update on public.trx_pm_ugc_splitters
+for each row execute function public.ugc_validate_splitter();
+
+create or replace function public.ugc_validate_splitter_port()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+declare v_input integer; v_output integer; v_active boolean;
+begin
+  select input_capacity, output_capacity, is_active
+    into v_input, v_output, v_active
+  from public.trx_pm_ugc_splitters where id = new.splitter_id;
+  if not found or v_active is not true then
+    raise exception 'Splitter tidak ditemukan atau tidak aktif';
+  end if;
+  if new.port_type = 'INPUT' and new.port_no > v_input then
+    raise exception 'Nomor port input melebihi kapasitas splitter';
+  end if;
+  if new.port_type = 'OUTPUT' and new.port_no > v_output then
+    raise exception 'Nomor port output melebihi kapasitas splitter';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists trg_ugc_validate_splitter_port on public.trx_pm_ugc_splitter_ports;
+create trigger trg_ugc_validate_splitter_port
+before insert or update on public.trx_pm_ugc_splitter_ports
+for each row execute function public.ugc_validate_splitter_port();
+
 -- RLS: active accounts can read; Admin/Technician can write; only Admin can delete mutable master/transaction rows.
 do $$
 declare t text;
