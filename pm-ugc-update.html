@@ -25,6 +25,13 @@
   <h1 id="updatePageTitle" class="text-2xl font-extrabold mt-1">Update Harian</h1>
   <p class="text-sm text-sky-100 mt-2">Cukup tempel laporan WhatsApp dan lampirkan foto bila ada. AI akan membaca isi laporan; periksa hasilnya sebelum disimpan.</p>
  </section>
+ <!-- Elemen kompatibilitas tersembunyi: logika project lama dan pencocokan AI tetap memakai ID ini. -->
+ <div class="hidden" aria-hidden="true">
+  <select id="parentReport"><option value="">Pilih project...</option></select>
+  <div id="parentDetail"></div>
+  <a id="stageLink1"></a><a id="stageLink2"></a><a id="stageLink3"></a><a id="stageLink4"></a>
+  <span id="stageNavHint"></span>
+ </div>
  <section class="card space-y-4">
   <div><h2 class="font-extrabold text-lg">1. Tempel laporan WhatsApp</h2><p class="text-xs muted mt-1">Tidak perlu mengisi tanggal, tim, atau titik satu per satu. AI membaca dari teks laporan.</p></div>
   <textarea id="whatsappText" class="field" rows="12" placeholder="Tempel laporan WhatsApp pekerjaan UGC di sini..."></textarea>
