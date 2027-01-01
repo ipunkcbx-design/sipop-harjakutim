@@ -259,33 +259,35 @@ function openPointHistory(projectId,objectId){
  if(!p||!o){alert('Data titik tidak ditemukan. Muat ulang peta lalu coba lagi.');return}
  activeHistoryObjectId=String(objectId);
  const type=objectType(o),name=o.kode_objek||o.kode_item||o.lokasi||type;
- const norm=v=>String(v??'').toLowerCase().replace(/[^a-z0-9.-]+/g,' ').trim();
- const coordTokens=[o.latitude,o.longitude].filter(v=>v!==null&&v!==undefined).map(norm);
- const tokens=[name,o.lokasi,o.kode_objek,o.kode_item].map(norm).filter(x=>x.length>3);
- const matches=text=>{const z=norm(text);return (coordTokens.length===2&&coordTokens.every(t=>z.includes(t)))||tokens.some(t=>z.includes(t))};
+ const norm=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const lat=Number(o.latitude),lng=Number(o.longitude);
  const entries=(p.dailyUpdates||[]).slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')));
  $('pointHistoryTitle').textContent='Riwayat Event & Temuan';
  $('pointHistorySubtitle').textContent=code(p)+' · '+type+' '+name;
  const cards=entries.map(d=>{
-  const r=d.ringkasan||{},s=r.summary||{},objects=Array.isArray(r.objects)?r.objects:[];
-  const blocks=objects.map((x,oi)=>{
-   const lines=[];
-   ['activities','activity_items'].forEach(key=>(Array.isArray(x[key])?x[key]:[]).forEach((v,ii)=>{
-    const text=typeof v==='string'?v:String(v.text||v.status||'');
-    if(matches([x.type,x.code,x.location,x.latitude,x.longitude,text].join(' ')))lines.push({text,status:typeof v==='object'?v.status:'',key,index:ii});
-   }));
-   if(x.latitude!=null&&x.longitude!=null&&coordTokens.length===2&&coordTokens.every(t=>norm(x.latitude+' '+x.longitude).includes(t))&&!lines.length){
-    (x.activities||[]).forEach((text,ii)=>lines.push({text,key:'activities',index:ii}));
-   }
-   if(!lines.length)return '';
-   return '<div style="margin:7px 0;padding:8px;background:#f5f8fb;border-radius:8px"><b style="font-size:11px">'+esc([x.type,x.code||x.location].filter(Boolean).join(' · ')||'Temuan titik')+'</b>'+lines.map(v=>'<div style="display:flex;gap:6px;align-items:flex-start;justify-content:space-between;margin-top:6px;font-size:11px"><span style="flex:1">'+esc(v.text)+(v.status?' · '+esc(v.status):'')+'</span><button style="flex:0 0 auto;padding:4px 8px;border:1px solid #1d70ad;border-radius:7px;color:#1d70ad;font-size:10px;font-weight:800" onclick="editPointFinding(\''+esc(d.id)+'\','+oi+',\''+v.key+'\','+v.index+')">Edit</button></div>').join('')+'</div>';
-  }).filter(Boolean).join('');
-  const activities=Array.isArray(s.aktivitas_harian)?s.aktivitas_harian:[];
+  const r=d.ringkasan||{},s=r.summary||{},rows=Array.isArray(r.objects)?r.objects:[];
+  const matched=rows.map((x,oi)=>{
+   const names=[x.code,x.location,x.name].map(norm).filter(Boolean);
+   const nameMatch=names.some(n=>n.length>4&&(norm(name).includes(n)||n.includes(norm(name))||norm(o.lokasi||'').includes(n)));
+   const xlat=Number(x.latitude),xlng=Number(x.longitude);
+   const coordMatch=Number.isFinite(lat)&&Number.isFinite(lng)&&Number.isFinite(xlat)&&Number.isFinite(xlng)&&Math.abs(lat-xlat)<0.00005&&Math.abs(lng-xlng)<0.00005;
+   return {x,oi,ok:nameMatch||coordMatch};
+  }).filter(x=>x.ok);
+  const rendered=matched.map(({x,oi})=>{
+   const vals=Array.isArray(x.activity_items)&&x.activity_items.length?x.activity_items:(Array.isArray(x.activities)?x.activities:[]);
+   return '<div style="margin:7px 0;padding:9px;background:#f5f8fb;border-radius:9px"><b style="font-size:11px;color:#174d78">'+esc([x.type,x.code||x.location].filter(Boolean).join(' · ')||name)+'</b>'+vals.map((v,ii)=>{
+    const t=typeof v==='string'?v:String(v.text||v.status||'');
+    const st=typeof v==='object'&&v.status?'<b> · '+esc(v.status)+'</b>':'';
+    return '<div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-top:7px;font-size:11px"><span style="flex:1">'+esc(t)+st+'</span><button style="padding:4px 8px;border:1px solid #1d70ad;border-radius:7px;color:#1d70ad;font-size:10px;font-weight:800" onclick="editPointFinding(\\''+esc(d.id)+'\\','+oi+',\\''+(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+'\\','+ii+')">Edit</button></div>';
+   }).join('')+'</div>';
+  }).join('');
   const raw=String(d.raw_whatsapp||'').trim();
-  return '<article style="border:1px solid #dbe4ec;border-radius:12px;padding:11px;background:#fff"><b style="color:#174d78">'+esc(formatDate(d.tanggal_update))+'</b><div style="font-size:11px;color:#667085;margin:3px 0 7px">Tim: '+esc(d.tim_pelaksana||'Tidak dicatat')+'</div><div style="font-weight:800;font-size:12px;margin-bottom:6px">'+esc(r.job||s.pekerjaan||'Laporan pekerjaan')+'</div>'+(blocks||'<div style="font-size:11px;color:#667085">Belum ada event yang cocok dengan identitas atau koordinat titik ini.</div>')+(activities.length?'<details style="margin-top:7px"><summary style="font-size:11px;color:#1d70ad;font-weight:800">Aktivitas umum project</summary><ul style="padding-left:17px;margin:5px 0;font-size:11px">'+activities.map(t=>'<li style="margin:3px 0">'+esc(t)+'</li>').join('')+'</ul></details>':'')+(raw?'<details style="margin-top:7px"><summary style="font-size:11px;color:#1d70ad;font-weight:800">Lihat laporan WhatsApp asli</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 inherit;background:#f7f8fa;padding:8px;border-radius:8px">'+esc(raw)+'</pre></details>':'')+'</article>';
- }).join('');
+  const acts=Array.isArray(s.aktivitas_harian)?s.aktivitas_harian:[];
+  if(!rendered&&!raw&&!acts.length)return '';
+  return '<article style="border:1px solid #dbe4ec;border-radius:12px;padding:11px;background:#fff"><b style="color:#174d78">'+esc(formatDate(d.tanggal_update))+'</b><div style="font-size:11px;color:#667085;margin:3px 0 7px">Tim: '+esc(d.tim_pelaksana||'Tidak dicatat')+'</div><div style="font-weight:800;font-size:12px;margin-bottom:6px">'+esc(r.job||s.pekerjaan||'Laporan pekerjaan')+'</div>'+(rendered||'<div style="font-size:11px;color:#667085">Laporan ini tidak memiliki temuan terstruktur untuk titik ini.</div>')+(acts.length?'<details style="margin-top:7px"><summary style="font-size:11px;color:#1d70ad;font-weight:800">Aktivitas umum project</summary><ul style="padding-left:17px;margin:5px 0;font-size:11px">'+acts.map(t=>'<li style="margin:3px 0">'+esc(t)+'</li>').join('')+'</ul></details>':'')+(raw?'<details style="margin-top:7px"><summary style="font-size:11px;color:#1d70ad;font-weight:800">Lihat laporan WhatsApp asli</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 inherit;background:#f7f8fa;padding:8px;border-radius:8px">'+esc(raw)+'</pre></details>':'')+'</article>';
+ }).filter(Boolean).join('');
  const note=o.keterangan||o.catatan||o.status_temuan||'';
- $('pointHistoryBody').innerHTML='<div style="background:#eef6fb;border-radius:10px;padding:10px;font-size:12px"><b>'+esc(type+' · '+name)+'</b><div style="margin-top:4px;color:#475467">Status titik: '+esc(o.status||'Belum dicatat')+'</div>'+(note?'<div style="margin-top:5px">Keterangan: '+esc(note)+'</div>':'')+'</div><div style="font-size:12px;font-weight:850;color:#174d78">Event dan temuan terkait titik ('+entries.length+' laporan diperiksa)</div>'+(cards||'<div style="padding:18px;text-align:center;color:#667085">Belum ada laporan teknisi tersimpan.</div>');
+ $('pointHistoryBody').innerHTML='<div style="background:#eef6fb;border-radius:10px;padding:10px;font-size:12px"><b>'+esc(type+' · '+name)+'</b><div style="margin-top:4px;color:#475467">Status titik: '+esc(o.status||'Belum dicatat')+'</div>'+(note?'<div style="margin-top:5px">Keterangan: '+esc(note)+'</div>':'')+'</div><div style="font-size:12px;font-weight:850;color:#174d78">Riwayat event & temuan</div>'+(cards||'<div style="padding:18px;text-align:center;color:#667085">Belum ada event atau temuan teknisi yang cocok dengan titik ini.</div>');
  $('pointHistoryShade').classList.add('open');
 }
 function objectPopup(p,o,label,latlng,isEditable){
