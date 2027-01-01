@@ -352,7 +352,7 @@ function renderHistoryTimeline(entries,o,scope){
    const vals=historyActivityItems(x);
    if(!vals.length)return '';
    const label=scope==='all'?[x.type,x.code||x.location].filter(Boolean).join(' · '):'';
-   return (label?'<div class="history-object-label">'+esc(label)+'</div>':'')+'<ul class="history-findings">'+vals.map((v,ii)=>'<li><span>'+esc(v.text)+'</span>'+(v.status?'<b class="history-badge '+(v.status.toLowerCase()==='ok'?'ok':'nok')+'">'+esc(v.status)+'</b>':'')+(scope==='point'?'<button type="button" class="history-edit" onclick="editPointFinding('+JSON.stringify(d.id)+','+oi+','+JSON.stringify(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+','+v.index+')">Edit</button>':'')+'</li>').join('')+'</ul>';
+   return (label?'<div class="history-object-label">'+esc(label)+'</div>':'')+'<ul class="history-findings">'+vals.map((v,ii)=>'<li><span>'+esc(v.text)+'</span>'+(v.status?'<b class="history-badge '+(v.status.toLowerCase()==='ok'?'ok':'nok')+'">'+esc(v.status)+'</b>':'')+(scope==='point'?'<button type="button" class="history-edit" data-update-id="'+esc(d.id)+'" data-object-index="'+oi+'" data-list-name="'+(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+'" data-item-index="'+v.index+'">Edit</button>':'')+'</li>').join('')+'</ul>';
   }).join('');
   const raw=String(d.raw_whatsapp||'').trim();
   const generic=scope==='all'?(Array.isArray(s.aktivitas_harian)?s.aktivitas_harian:[]):[];
@@ -365,6 +365,7 @@ function setPointHistoryScope(scope){
  const p=projects.find(x=>String(x.id)===activeHistoryProjectId),o=[...(p?.objects||[]),...(p?.survey||[])].find(x=>String(x.id)===activeHistoryObjectId);
  if(p&&o)renderPointHistory(p,o);
 }
+$('pointHistoryBody').addEventListener('click',event=>{const btn=event.target.closest('.history-edit');if(!btn)return;event.preventDefault();editPointFinding(btn.dataset.updateId,Number(btn.dataset.objectIndex),btn.dataset.listName,Number(btn.dataset.itemIndex));});
 function renderPointHistory(p,o){
  const type=objectType(o),name=o.kode_objek||o.kode_item||o.lokasi||type;
  const entries=(p.dailyUpdates||[]).slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')));
