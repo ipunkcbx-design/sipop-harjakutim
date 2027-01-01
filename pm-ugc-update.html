@@ -21,54 +21,31 @@
   <span class="text-[10px] font-bold tracking-wider text-slate-400">SIPOP • UGC</span>
  </div>
  <section class="rounded-2xl bg-sky-950 text-white p-5">
-  <div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Input cepat dari WhatsApp</div>
-  <h1 id="updatePageTitle" class="text-2xl font-extrabold mt-1">Update Progres Harian UGC</h1>
-  <p class="text-sm text-sky-100 mt-2">Pilih pekerjaan induk, tempel laporan WhatsApp, periksa hasil pembacaan, lalu simpan sebagai histori tanggal baru. Jika upload foto terputus, pilih kembali foto yang sama dan tekan simpan untuk melanjutkan tanpa menggandakan data.</p>
+  <div class="text-xs uppercase tracking-wider text-sky-200 font-bold">SIPOP • AI UGC</div>
+  <h1 id="updatePageTitle" class="text-2xl font-extrabold mt-1">Update Harian</h1>
+  <p class="text-sm text-sky-100 mt-2">Cukup tempel laporan WhatsApp dan lampirkan foto bila ada. AI akan membaca isi laporan; periksa hasilnya sebelum disimpan.</p>
  </section>
- <section class="card space-y-3">
-  <div><h2 class="font-extrabold">1. Pilih Project Berjalan</h2><p class="text-xs muted mt-1">Pilih project induk yang sudah dibuat. Update tanggal baru akan masuk ke histori project ini, bukan membuat laporan induk baru.</p></div>
-  <select id="parentReport" class="field"><option value="">Memuat daftar pekerjaan...</option></select>
-  <div id="parentDetail" class="rounded-xl bg-slate-50 p-3 text-xs muted">Pilih pekerjaan untuk melihat objek yang sudah terdaftar.</div>
-  <div class="text-[11px] text-amber-800 bg-amber-50 rounded-xl p-3">Pastikan kode objek/lokasi cocok sebelum menyimpan. Sistem tidak menggabungkan laporan secara otomatis.</div>
- </section>
- <section class="card space-y-3">
-  <div><h2 class="font-extrabold">Tahapan Project UGC</h2><p class="text-xs muted mt-1">Pilih tahap pekerjaan pada project induk yang sama. Tahap 2 adalah update harian, Tahap 3 untuk Cut Over.</p></div>
-  <div class="grid grid-cols-2 gap-2">
-   <a id="stageLink1" class="btn border border-slate-200 bg-slate-50 text-slate-500 text-center opacity-50 pointer-events-none" href="#">Tahap 1 • Perencanaan</a>
-   <a id="stageLink2" class="btn border border-emerald-300 bg-emerald-50 text-emerald-800 text-center" href="#">Tahap 2 • Proses Pekerjaan ✓</a>
-   <a id="stageLink3" class="btn border border-violet-300 bg-violet-50 text-violet-800 text-center opacity-50 pointer-events-none" href="#">Tahap 3 • Cut Over</a>
-   <a id="stageLink4" class="btn border border-slate-200 bg-slate-50 text-slate-500 text-center opacity-50 pointer-events-none" href="#">Tahap 4 • Penyelesaian</a>
-  </div>
-  <p id="stageNavHint" class="text-xs muted">Pilih project induk terlebih dahulu untuk membuka tahapan.</p>
- </section>
- <section class="card space-y-3">
-  <div><h2 class="font-extrabold">2. Tempel laporan WhatsApp</h2><p class="text-xs muted mt-1">Format bebas mengikuti laporan lapangan yang biasa dikirim tim.</p></div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-   <label class="text-xs font-bold text-slate-600">Tanggal update <input id="updateDate" type="date" class="field mt-1"></label>
-   <label class="text-xs font-bold text-slate-600">Tim pelaksana <input id="updateTeam" class="field mt-1" placeholder="Nama tim pelaksana"></label>
-  </div>
-  <label class="block text-xs font-bold text-slate-600">Realisasi kabel tertarik (meter)
-   <input id="realizedCableMeters" type="number" min="0" step="0.1" inputmode="decimal" class="field mt-1" placeholder="Isi meter aktual yang sudah tertarik">
-   <span class="block mt-1 font-normal text-slate-500">Isi berdasarkan pengukuran lapangan. Jangan isi estimasi atau material yang baru dikirim.</span>
-  </label>
-  <textarea id="whatsappText" class="field" rows="13" placeholder="UGC
-
-Selasa, 15 Desember 2026
-
-Tim : ...
-Pekerjaan : ...
-
-1. JB ... -6.xxxxxx,106.xxxxxx :
-a. ...
- ...
-
-Cut Over : 50%
-Start : 08.00 WIB
-End : 16.00 WIB"></textarea>
+ <section class="card space-y-4">
+  <div><h2 class="font-extrabold text-lg">1. Tempel laporan WhatsApp</h2><p class="text-xs muted mt-1">Tidak perlu mengisi tanggal, tim, atau titik satu per satu. AI membaca dari teks laporan.</p></div>
+  <textarea id="whatsappText" class="field" rows="12" placeholder="Tempel laporan WhatsApp pekerjaan UGC di sini..."></textarea>
   <div class="flex flex-wrap items-center gap-2">
-   <button id="parseButton" class="btn bg-sky-800 text-white">Proses & Periksa</button>
+   <button id="pasteWhatsApp" type="button" class="btn border border-slate-300 bg-slate-50 text-slate-700">⌁ Tempel dari clipboard</button>
+   <span id="pasteStatus" class="text-xs muted"></span>
+  </div>
+  <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+   <div class="font-bold text-sm">Dokumentasi foto <span class="font-normal text-slate-500">(opsional)</span></div>
+   <p class="text-xs text-slate-500">Pilih foto lapangan sekarang. Foto akan ikut disimpan bersama update setelah Anda menekan Simpan.</p>
+   <input id="dailyPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple class="field w-full">
+   <div id="dailyPhotoList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
+   <p id="dailyPhotoStatus" class="text-xs text-slate-600">Belum ada foto dipilih.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+   <button id="parseButton" class="btn bg-sky-800 text-white flex-1">✨ Proses dengan AI</button>
    <span id="parseStatus" class="text-xs muted"></span>
   </div>
+  <input id="updateDate" type="hidden">
+  <input id="updateTeam" type="hidden">
+  <input id="realizedCableMeters" type="hidden">
  </section>
  <section id="previewCard" class="card space-y-3 hidden">
   <div class="flex items-center justify-between gap-2"><h2 class="font-extrabold">3. Periksa hasil pembacaan</h2><span class="text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 px-2.5 py-1">Preview</span></div>
@@ -76,13 +53,6 @@ End : 16.00 WIB"></textarea>
   <div><div class="text-sm font-bold mb-2">Rincian objek dan aktivitas</div><div id="previewObjects" class="space-y-2"></div></div>
   <div><div class="text-sm font-bold mb-2">Rincian material / volume pekerjaan</div><div id="previewMaterials" class="space-y-2"></div></div>
   <div><div class="text-sm font-bold mb-2">Ringkasan progres</div><div id="previewMetrics" class="space-y-1 text-sm"></div></div>
-  <div class="rounded-xl border border-sky-200 bg-sky-50 p-3 space-y-2">
-   <div class="font-bold text-sm text-slate-800">Dokumentasi foto pekerjaan ini</div>
-   <p class="text-xs text-slate-600">Pilih foto lapangan untuk update tanggal ini. Setiap foto dapat diberi keterangan. Foto akan disimpan bersama update harian.</p>
-   <input id="dailyPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple class="field w-full">
-   <div id="dailyPhotoList" class="space-y-2 text-sm"></div>
-   <p id="dailyPhotoStatus" class="text-xs text-slate-600">Belum ada foto dipilih.</p>
-  </div>
   <div class="border-t border-slate-100 pt-3 flex flex-col sm:flex-row gap-2">
    <button id="saveUpdate" class="btn bg-emerald-600 text-white flex-1">Simpan Update Harian</button>
    <button id="reparseButton" class="btn border border-slate-300 text-slate-700">Proses Ulang</button>
@@ -219,7 +189,7 @@ function renderPreview(data){
  }
  $('previewMetrics').innerHTML='';
  Object.entries(data.summary).filter(([k,v])=>v&&k!=='pekerjaan').forEach(([k,v])=>{const line=document.createElement('div');line.className='flex justify-between gap-3 border-b border-slate-100 py-1';const a=document.createElement('span');a.className='text-slate-500';a.textContent=k.replaceAll('_',' ');const b=document.createElement('span');b.className='text-right font-semibold text-slate-800';b.textContent=v;$('previewMetrics').append(line,a,b);});
- $('saveStatus').textContent='Periksa tanggal, project induk, tim, dan aktivitas. Update tanpa titik koordinat baru tetap bisa disimpan sebagai riwayat pekerjaan.';
+ $('saveStatus').textContent='Periksa hasil pembacaan AI. Data belum disimpan sampai tombol Simpan Update Harian ditekan.';
 }
 async function connect(){
  if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
@@ -327,7 +297,7 @@ $('parseButton').onclick=async()=>{
    return {r,score};
   }).sort((a,b)=>b.score-a.score);
   if(!ranked.length||ranked[0].score<3||(ranked[1]&&ranked[0].score===ranked[1].score)){
-   $('parseStatus').textContent='Project belum dapat dicocokkan secara yakin. Tambahkan nama jalan/area atau minta Admin memilih kandidat project.';return;
+   $('parseStatus').textContent='Project belum cocok dengan yakin. Pilih project yang benar di bagian pilihan project yang sekarang dibuka, lalu tekan Proses dengan AI lagi.';const ps=$('parentReport').closest('section');if(ps){ps.classList.remove('hidden');ps.scrollIntoView({behavior:'smooth',block:'center'});}return;
   }
   $('parentReport').value=ranked[0].r.id;renderParent();
   $('parentDetail').textContent='AI mencocokkan laporan ke: '+(ranked[0].r.nama_project||ranked[0].r.catatan_umum)+' • '+(ranked[0].r.area||'Area belum dicatat')+'. Periksa sebelum menyimpan.';
@@ -365,23 +335,24 @@ $('parseButton').onclick=async()=>{
    }
   }catch(_){}
   $('parseStatus').textContent='AI gagal: '+detail+'. Data belum disimpan.';
- }finally{button.disabled=false;button.textContent='Proses dengan AI Gemini';}
+ }finally{button.disabled=false;button.textContent='✨ Proses dengan AI';}
 };
 $('reparseButton').onclick=()=>$('parseButton').click();
+$('pasteWhatsApp').onclick=async()=>{try{if(!navigator.clipboard?.readText)throw new Error('Clipboard tidak didukung browser ini. Tekan lama pada kolom lalu pilih Tempel.');const value=await navigator.clipboard.readText();if(!value.trim())throw new Error('Clipboard masih kosong.');$('whatsappText').value=value;$('whatsappText').dispatchEvent(new Event('input',{bubbles:true}));$('pasteStatus').textContent='Laporan berhasil ditempel.';}catch(e){$('pasteStatus').textContent=e.message||'Tidak dapat membaca clipboard.';}};
 $('parentReport').onchange=renderParent;
 $('refreshHistory').onclick=()=>loadHistory().catch(e=>$('historyList').textContent='Gagal memuat histori: '+e.message);
 function renderDailyPhotoQueue(){
  $('dailyPhotoList').innerHTML='';
  selectedDailyPhotos.forEach((item,index)=>{
-  const row=document.createElement('div');row.className='rounded-lg bg-white border border-slate-200 p-2 flex gap-2 items-start';
-  const info=document.createElement('div');info.className='min-w-0 flex-1';
-  const name=document.createElement('div');name.className='text-xs font-bold truncate';name.textContent=item.file.name+' ('+(item.file.size/1024).toFixed(0)+' KB)';
-  const caption=document.createElement('input');caption.className='field mt-1 w-full';caption.placeholder='Keterangan foto, contoh: Penarikan kabel MH 01–05';caption.value=item.caption||'';caption.addEventListener('input',()=>item.caption=caption.value);
-  info.append(name,caption);
-  const remove=document.createElement('button');remove.type='button';remove.className='text-xs font-bold text-rose-700 px-2';remove.textContent='Hapus';remove.onclick=()=>{selectedDailyPhotos.splice(index,1);renderDailyPhotoQueue();};
-  row.append(info,remove);$('dailyPhotoList').appendChild(row);
+  const row=document.createElement('div');row.className='rounded-xl bg-white border border-slate-200 p-2 overflow-hidden';
+  const thumb=document.createElement('img');thumb.className='w-full h-24 object-cover rounded-lg bg-slate-100';thumb.alt='Pratinjau '+item.file.name;
+  if(item.previewUrl)URL.revokeObjectURL(item.previewUrl);item.previewUrl=URL.createObjectURL(item.file);thumb.src=item.previewUrl;
+  const name=document.createElement('div');name.className='text-[11px] font-bold truncate mt-2';name.textContent=item.file.name;
+  const caption=document.createElement('input');caption.className='field mt-1 w-full text-xs';caption.placeholder='Keterangan foto';caption.value=item.caption||'';caption.addEventListener('input',()=>item.caption=caption.value);
+  const remove=document.createElement('button');remove.type='button';remove.className='text-xs font-bold text-rose-700 mt-2';remove.textContent='Hapus';remove.onclick=()=>{if(item.previewUrl)URL.revokeObjectURL(item.previewUrl);selectedDailyPhotos.splice(index,1);renderDailyPhotoQueue();};
+  row.append(thumb,name,caption,remove);$('dailyPhotoList').appendChild(row);
  });
- $('dailyPhotoStatus').textContent=selectedDailyPhotos.length?selectedDailyPhotos.length+' foto siap diunggah setelah update disimpan.':'Belum ada foto dipilih.';
+ $('dailyPhotoStatus').textContent=selectedDailyPhotos.length?selectedDailyPhotos.length+' foto siap diproses dan diunggah setelah disimpan.':'Belum ada foto dipilih.';
 }
 $('dailyPhotoFiles').addEventListener('change',e=>{
  const files=[...e.target.files||[]];
@@ -538,7 +509,7 @@ $('updateTeam').addEventListener('input',()=>invalidateParsedPreview('tim pelaks
 $('parentReport').addEventListener('change',()=>invalidateParsedPreview('project induk'));
 const updateMode=new URLSearchParams(location.search).get('mode');if(updateMode==='cable'){document.getElementById('updatePageTitle').textContent='Update Tarikan Kabel UGC';const intro=document.querySelector('main section h1')?.parentElement?.querySelector('p');if(intro)intro.textContent='Catat realisasi tarikan kabel aktual, tim pelaksana, tanggal, dan lampirkan laporan WhatsApp lapangan pada project yang dipilih.';const meter=document.getElementById('realizedCableMeters');if(meter){meter.closest('label').style.border='2px solid #0e7490';meter.closest('label').style.borderRadius='12px';meter.closest('label').style.padding='12px';meter.closest('label').scrollIntoView({block:'center',behavior:'smooth'});meter.focus({preventScroll:true});}}
 const inboxMode=new URLSearchParams(location.search).get('mode')==='inbox';
-if(inboxMode){const parentSection=$('parentReport').closest('section');if(parentSection)parentSection.classList.add('hidden');document.getElementById('updatePageTitle').textContent='Input Laporan WhatsApp UGC';}
+if(inboxMode){const parentSection=$('parentReport').closest('section');if(parentSection)parentSection.classList.add('hidden');document.getElementById('updatePageTitle').textContent='Update Harian';}
 connect().catch(e=>{$('connectionStatus').textContent='Koneksi gagal: '+e.message;$('connectionStatus').className='text-xs text-rose-700 text-center';});
 </script>
 </body></html>
