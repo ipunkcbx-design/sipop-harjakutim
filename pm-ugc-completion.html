@@ -32,7 +32,7 @@
  <div id="errorSummary" class="text-sm font-bold text-rose-900"></div><div id="errorStep" class="text-xs text-rose-800"></div><pre id="errorDetails" class="err text-xs text-rose-900"></pre>
 </section>
 <header class="rounded-2xl bg-sky-950 text-white p-5"><div class="text-xs uppercase tracking-wider text-sky-200 font-bold">Tahap 4 • Penyelesaian</div><h1 class="text-2xl font-extrabold mt-1">As-Built & Mapping Core</h1><p id="projectName" class="text-sm text-sky-100 mt-2">Relokasi UGC Pondok Gede – Lubang Buaya</p></header>
-<section class="card space-y-2"><label for="projectPicker" class="label">Project Induk</label><select id="projectPicker" class="field"><option value="45ed1a32-2bca-4017-bf00-c389a6e8d71d">RELOKASI UGC JL. PONDOK GEDE - LUBANG BUAYA</option></select><div class="text-xs text-slate-500" id="projectIdText"></div></section>
+<section id="projectContextCard" class="card space-y-1"><b class="text-sm">Project otomatis dari titik Peta UGC</b><div class="text-xs text-slate-500" id="projectIdText"></div></section>
 <section class="card space-y-3"><h2 class="font-extrabold">Ringkasan Penyelesaian</h2><div class="grid2">
 <label><span class="label">Tanggal Penyelesaian</span><input id="finishDate" type="date" class="field"></label>
 <label class="col-span-full"><span class="label">Deskripsi Jalur As-Built Aktual</span><textarea id="route" rows="3" class="field" placeholder="Jelaskan jalur aktual setelah relokasi"></textarea></label>
@@ -58,6 +58,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const params=new URLSearchParams(location.search);
 const projectId=params.get('id')||params.get('report_id')||params.get('project_id')||PROJECT_ID;
+const objectId=params.get('object_id');
 let user=null,step='Inisialisasi';
 const timeout=(p,label,ms=15000)=>Promise.race([p,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' timeout ('+(ms/1000)+' detik). Periksa koneksi Chrome dan coba muat ulang.')),ms))]);
 function showError(title,e,at=step){
@@ -212,7 +213,7 @@ $('saveCoreMapping').onclick=async()=>{
 function n(v){return v===''||v==null?null:Number(v)}
 async function load(){
  step='Validasi project';if(!projectId)throw new Error('ID project tidak ditemukan pada URL.');
- $('projectIdText').textContent='ID Project: '+projectId;
+ $('projectIdText').textContent='Project terikat otomatis · ID: '+projectId+(objectId?' · Titik: '+objectId:'');
  $('back').href='index.html?view=pmugc';
  $('evidence').onclick=()=>{if(user)$('evidenceFiles').click();else setStatus('Sesi belum siap. Tunggu halaman selesai dimuat.');};
  step='Memeriksa sesi login';setStatus('Memeriksa sesi login...');
