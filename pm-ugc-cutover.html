@@ -73,7 +73,7 @@ End : 16.00 WIB"></textarea><button id="btnPasteCutover" type="button" class="fs
 <div class="flex items-center justify-between gap-2"><h2 class="font-extrabold">Daftar Incident Impact</h2><span id="incidentCount" class="text-xs text-slate-500">0 tiket</span></div>
 <div id="incidentList" class="space-y-2"><p class="text-xs text-slate-500">Belum ada incident yang diimpor.</p></div>
 </section>
-<section class="card space-y-3"><h2 class="font-extrabold">Catatan Cut Over</h2><p class="text-xs text-slate-500">Satu baris untuk setiap link atau layanan yang terdampak. Isi waktu aktual sesuai kejadian lapangan.</p><div id="rows" class="space-y-3"></div><div class="flex flex-wrap gap-2"><button id="add" class="btn border border-sky-200 bg-sky-50 text-sky-800">+ Tambah Link/Layanan</button><button id="save" class="btn bg-sky-800 text-white">Simpan Data Cut Over</button></div></section>
+<section class="card space-y-3"><div><h2 class="font-extrabold">Daftar SID / Layanan Terdampak</h2><p class="text-xs text-slate-500 mt-1">Catat SID yang terdampak selama Cut Over dan pastikan statusnya sudah Normal sebelum project ditutup.</p></div><label class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800"><input id="noServiceImpact" type="checkbox" class="mt-1 h-5 w-5 accent-emerald-700"><span>Tidak ada layanan / SID yang terdampak pada project ini</span></label><div id="rows" class="space-y-3"></div><div class="flex flex-wrap gap-2"><button id="add" type="button" class="btn border border-sky-200 bg-sky-50 text-sky-800">+ Tambah SID Terdampak</button><button id="save" type="button" class="btn bg-sky-800 text-white">Simpan Data Layanan</button></div><p id="serviceHelp" class="text-xs text-slate-500">Isi SID dan status setiap layanan. Jika tidak ada layanan terdampak, centang konfirmasi di atas.</p></section>
 <section class="card space-y-3 border border-emerald-200"><h2 class="font-extrabold text-emerald-900">Penutupan Tahap 3 • Cut Over</h2><p class="text-xs text-slate-600">Tutup Tahap 3 setelah progres Cut Over mencapai 100%, seluruh tiket ICRM sudah Normal/Closed, dan seluruh layanan terdampak Normal/Tidak Terdampak. Setelah ditutup, project berpindah ke Tahap 4 • As-Built & Mapping Core.</p><button id="closeCutover" type="button" class="btn bg-emerald-700 text-white w-full">Tandai Cut Over Selesai & Lanjut Tahap 4</button><p id="closeCutoverStatus" class="text-xs text-slate-600"></p></section>
  <p class="text-xs text-slate-500">Seluruh input Tahap 3 tersimpan pada project induk yang dipilih. Pastikan nama project di atas sudah benar sebelum menyimpan.</p>
 </main>
@@ -323,24 +323,28 @@ el('saveIncidents').addEventListener('click',async()=>{
  }catch(err){el('status').textContent='Gagal menyimpan incident: '+(err.message||err);}
  finally{btn.textContent='Simpan Incident';btn.disabled=parsedIncidents.length===0;}
 });
+let noServiceImpactConfirmed=false;
 function addRow(v={}){const key=crypto.randomUUID();rows.push({key,...v});render()}
-function render(){el('rows').innerHTML='';rows.forEach((r,i)=>{const d=document.createElement('div');d.className='rounded-xl border border-slate-200 p-3 space-y-3';d.dataset.key=r.key;d.innerHTML=`
-<div class="flex justify-between items-center"><b class="text-sm">Layanan Terdampak #${i+1}</b><button type="button" data-remove="${r.key}" class="text-xs font-bold text-rose-600">Hapus</button></div>
-<div class="grid2">
-<label><span class="label">ID Link / No. SID</span><input class="field" data-f="link_id" value="${esc(r.link_id)}" placeholder="ID link / SID"></label>
-<label><span class="label">Nama Pelanggan / Site</span><input class="field" data-f="nama_pelanggan" value="${esc(r.nama_pelanggan)}"></label>
-<label><span class="label">Lokasi Layanan</span><input class="field" data-f="lokasi_layanan" value="${esc(r.lokasi_layanan)}"></label>
-<label><span class="label">Jenis Dampak</span><select class="field" data-f="jenis_dampak">${['Terputus','Degradasi','Intermitten','Tidak Ada Dampak','Lainnya'].map(x=>'<option '+(r.jenis_dampak===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>
-<label><span class="label">Waktu Mulai Dampak</span><input class="field" type="datetime-local" data-f="waktu_mulai" value="${r.waktu_mulai?new Date(r.waktu_mulai).toISOString().slice(0,16):''}"></label>
-<label><span class="label">Waktu Selesai Dampak</span><input class="field" type="datetime-local" data-f="waktu_selesai" value="${r.waktu_selesai?new Date(r.waktu_selesai).toISOString().slice(0,16):''}"></label>
-<label><span class="label">Status Layanan</span><select class="field" data-f="status_layanan">${['Belum Normal','Normal','Perlu Monitoring','Tidak Terdampak'].map(x=>'<option '+(r.status_layanan===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>
-<label><span class="label">Waktu Layanan Normal</span><input class="field" type="datetime-local" data-f="waktu_normal" value="${r.waktu_normal?new Date(r.waktu_normal).toISOString().slice(0,16):''}"></label>
-<label class="col-span-full"><span class="label">Catatan / Koordinasi</span><textarea class="field" rows="2" data-f="catatan">${esc(r.catatan)}</textarea></label>
-</div>`;el('rows').appendChild(d)})}
+function render(){
+ el('rows').innerHTML='';
+ rows.forEach((r,i)=>{
+  const d=document.createElement('div');d.className='rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-3';d.dataset.key=r.key;
+  d.innerHTML=`
+   <div class="flex justify-between items-center"><b class="text-sm">SID terdampak #${i+1}</b><button type="button" data-remove="${r.key}" class="text-xs font-bold text-rose-600">Hapus</button></div>
+   <label class="block"><span class="label">Nomor SID / ID Link</span><input class="field" data-f="link_id" value="${esc(r.link_id)}" placeholder="Masukkan nomor SID atau ID Link"></label>
+   <label class="block"><span class="label">Nama Pelanggan / Site (opsional)</span><input class="field" data-f="nama_pelanggan" value="${esc(r.nama_pelanggan)}" placeholder="Nama pelanggan atau site"></label>
+   <label class="block"><span class="label">Status layanan</span><select class="field" data-f="status_layanan">${['Belum Normal','Normal','Perlu Monitoring'].map(x=>'<option '+(r.status_layanan===x?'selected':'')+'>'+x+'</option>').join('')}</select></label>
+   <label class="block"><span class="label">Catatan (opsional)</span><input class="field" data-f="catatan" value="${esc(r.catatan)}" placeholder="Keterangan pemulihan / koordinasi"></label>`;
+  el('rows').appendChild(d);
+ });
+ el('rows').classList.toggle('hidden',noServiceImpactConfirmed);
+ el('add').disabled=noServiceImpactConfirmed;
+}
 el('rows').addEventListener('input',e=>{const card=e.target.closest('[data-key]');if(!card)return;const r=rows.find(x=>x.key===card.dataset.key);if(r&&e.target.dataset.f)r[e.target.dataset.f]=e.target.value});
 el('rows').addEventListener('change',e=>{const card=e.target.closest('[data-key]');if(!card)return;const r=rows.find(x=>x.key===card.dataset.key);if(r&&e.target.dataset.f)r[e.target.dataset.f]=e.target.value});
-el('rows').addEventListener('click',e=>{const k=e.target.dataset.remove;if(k){{const gone=rows.find(x=>x.key===k);if(gone?.id)deletedIds.push(gone.id);rows=rows.filter(x=>x.key!==k);render()}}});
-el('add').type='button';el('add').onclick=()=>{addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});el('status').textContent='Baris layanan baru ditambahkan. Isi detail lalu tekan Simpan Data Cut Over.';el('status').className='text-xs text-sky-700';};
+el('rows').addEventListener('click',e=>{const k=e.target.dataset.remove;if(k){const gone=rows.find(x=>x.key===k);if(gone?.id)deletedIds.push(gone.id);rows=rows.filter(x=>x.key!==k);render();}});
+el('noServiceImpact').addEventListener('change',e=>{noServiceImpactConfirmed=e.target.checked;if(noServiceImpactConfirmed){rows.forEach(r=>{if(r.id)deletedIds.push(r.id)});rows=[];}render();el('serviceHelp').textContent=noServiceImpactConfirmed?'Konfirmasi tidak ada layanan terdampak akan disimpan sebagai status resmi project.':'Isi SID dan status setiap layanan terdampak.';});
+el('add').type='button';el('add').onclick=()=>{noServiceImpactConfirmed=false;el('noServiceImpact').checked=false;addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});el('status').textContent='Baris layanan baru ditambahkan. Isi detail lalu tekan Simpan Data Cut Over.';el('status').className='text-xs text-sky-700';};
 el('save').type='button';
 el('closeCutover').onclick=async()=>{
   const btn=el('closeCutover'),msg=el('closeCutoverStatus');btn.disabled=true;btn.textContent='Memeriksa syarat penutupan...';msg.textContent='';
@@ -380,8 +384,9 @@ el('save').onclick=async()=>{
   if(!id)throw Error('Pilih project induk terlebih dahulu sebelum menyimpan data cut over.');
   const {data:{session},error:se}=await sb.auth.getSession();if(se)throw se;if(!session)throw Error('Sesi login tidak aktif. Silakan login ulang.');
   const reportId=id;
-  const meaningfulRows=rows.filter(r=>[r.link_id,r.nama_pelanggan,r.lokasi_layanan,r.waktu_mulai,r.waktu_selesai,r.waktu_normal,r.catatan].some(v=>String(v??'').trim()!==''));
-  const payload=meaningfulRows.map((r,i)=>({...(r.id?{id:r.id}:{}),report_id:reportId,urutan:i+1,link_id:r.link_id||null,nama_pelanggan:r.nama_pelanggan||null,lokasi_layanan:r.lokasi_layanan||null,jenis_dampak:r.jenis_dampak||'Terputus',waktu_mulai:r.waktu_mulai?new Date(r.waktu_mulai).toISOString():null,waktu_selesai:r.waktu_selesai?new Date(r.waktu_selesai).toISOString():null,status_layanan:r.status_layanan||'Belum Normal',waktu_normal:r.waktu_normal?new Date(r.waktu_normal).toISOString():null,catatan:r.catatan||null,created_by_email:(session.user.email||'').toLowerCase(),updated_at:new Date().toISOString()}));
+  const meaningfulRows=noServiceImpactConfirmed?[]:rows.filter(r=>String(r.link_id||'').trim()!=='' );
+  const payload=meaningfulRows.map((r,i)=>({...(r.id?{id:r.id}:{}),report_id:reportId,urutan:i+1,link_id:r.link_id.trim(),nama_pelanggan:r.nama_pelanggan||null,lokasi_layanan:r.lokasi_layanan||null,jenis_dampak:r.jenis_dampak||'Terputus',waktu_mulai:r.waktu_mulai?new Date(r.waktu_mulai).toISOString():null,waktu_selesai:r.waktu_selesai?new Date(r.waktu_selesai).toISOString():null,status_layanan:r.status_layanan||'Belum Normal',waktu_normal:r.waktu_normal?new Date(r.waktu_normal).toISOString():null,catatan:r.catatan||null,created_by_email:(session.user.email||'').toLowerCase(),updated_at:new Date().toISOString()}));
+  if(noServiceImpactConfirmed)payload.push({report_id:reportId,urutan:1,link_id:null,nama_pelanggan:null,lokasi_layanan:null,jenis_dampak:'Tidak Ada Dampak',status_layanan:'Tidak Terdampak',catatan:'Konfirmasi: tidak ada layanan/SID terdampak.',created_by_email:(session.user.email||'').toLowerCase(),updated_at:new Date().toISOString()});
   if(deletedIds.length){const {error:de}=await sb.from('trx_pm_ugc_service_impacts').delete().in('id',deletedIds);if(de)throw de;}
   if(payload.length){const {error}=await sb.from('trx_pm_ugc_service_impacts').upsert(payload);if(error)throw error;}
   deletedIds=[];el('status').textContent='Data Cut Over berhasil disimpan.';el('status').className='text-xs font-semibold text-emerald-700';
@@ -407,7 +412,7 @@ async function loadProject(reportId){
  for(const item of cutoverPhotos){const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(item.storage_path,3600);item.remoteUrl=signed.data?.signedUrl||'';}
  renderCutoverPhotos();
  const {data,error}=await sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan');if(error)throw error;
- rows=(data||[]).filter(x=>[x.link_id,x.nama_pelanggan,x.lokasi_layanan,x.waktu_mulai,x.waktu_selesai,x.waktu_normal,x.catatan].some(v=>String(v??'').trim()!=='')).map(x=>({key:crypto.randomUUID(),...x,waktu_mulai:x.waktu_mulai||'',waktu_selesai:x.waktu_selesai||'',waktu_normal:x.waktu_normal||''}));
+ const serviceData=data||[];noServiceImpactConfirmed=serviceData.some(x=>String(x.status_layanan||'').toLowerCase()==='tidak terdampak');el('noServiceImpact').checked=noServiceImpactConfirmed;rows=serviceData.filter(x=>String(x.status_layanan||'').toLowerCase()!=='tidak terdampak'&&String(x.link_id||'').trim()!=='').map(x=>({key:crypto.randomUUID(),...x,waktu_mulai:x.waktu_mulai||'',waktu_selesai:x.waktu_selesai||'',waktu_normal:x.waktu_normal||''}));
  if(!rows.length)addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});else render();
  el('status').textContent='Project terhubung • '+rows.length+' catatan layanan';
  if(editUpdateId){const {data:u,error:ue}=await sb.from('trx_pm_ugc_daily_updates').select('*').eq('id',editUpdateId).eq('report_id',id).single();if(ue)throw ue;const p=u.ringkasan||{};el('workDate').value=u.tanggal_update||'';el('workTeam').value=u.tim_pelaksana||'';el('workRaw').value=u.raw_whatsapp||'';if(!el('workRaw').value&&p.objects?.length){el('workRaw').value=(p.job||'Pekerjaan Cut Over')+'\\n'+(p.objects||[]).map((o,i)=>(i+1)+'. '+[o.type,o.code,o.location].filter(Boolean).join(' ')+' '+o.latitude+','+o.longitude+' :\\n'+(o.activities||[]).map((a,j)=>String.fromCharCode(97+j)+'. '+a).join('\\n')).join('\\n');}el('saveWork').textContent='Simpan Perubahan Cut Over';if(el('workRaw').value){parsedWork=parseWorkWhatsApp(el('workRaw').value);parsedWork.objects=parsedWork.objects.map((o,i)=>({...o,data_core_photos:Array.isArray(p.objects?.[i]?.data_core_photos)?p.objects[i].data_core_photos:[]}));renderWorkPreview(parsedWork);parsedWork.objects.forEach(async(o,i)=>{const box=el('workObjects').querySelector('[data-core-existing="'+i+'"]');if(!box||!o.data_core_photos.length)return;const links=[];for(const ph of o.data_core_photos){const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(ph.storage_path,3600);if(signed.data?.signedUrl)links.push('<a class="underline mr-2" target="_blank" rel="noopener" href="'+signed.data.signedUrl+'">'+esc(ph.caption||'Lihat foto')+'</a>');}box.innerHTML='Foto tersimpan: '+links.join('');});}}
