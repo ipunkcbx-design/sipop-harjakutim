@@ -51,16 +51,16 @@
   <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
    <div class="font-bold text-sm">Dokumentasi foto <span class="font-normal text-slate-500">(opsional)</span></div>
    <p class="text-xs text-slate-500">Pilih foto lapangan sekarang. Foto akan ikut disimpan bersama update setelah Anda menekan Simpan.</p>
-   <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-    <button id="openTimestampCamera" type="button" class="fs-photo fs-photo-label">📷 Buka Timestamp Camera</button>
-    <button id="openTimestampCameraFree" type="button" class="fs-photo fs-photo-label">📷 Buka Timestamp Camera Free</button>
-    <label class="fs-photo sm:col-span-2">
+   <div class="space-y-2">
+    <button id="openTimestampCamera" type="button" class="fs-photo fs-photo-label w-full">📷 Buka Timestamp Camera Free</button>
+    <input id="dailyCameraFile" type="file" accept="image/*" capture="environment" class="hidden" aria-label="Ambil foto dengan kamera HP">
+    <label class="fs-photo">
      <input id="dailyPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Pilih foto bertimestamp dari galeri">
      <span class="fs-photo-label">▧ Pilih foto bertimestamp dari galeri</span>
     </label>
    </div>
-   <p class="text-[11px] text-slate-600">Ambil foto melalui Timestamp Camera agar tanggal dan jam pelaksanaan tercetak pada foto. Setelah kembali ke SIPOP, pilih hasil foto dari galeri untuk dilampirkan ke update project.</p>
-   <p id="timestampAppStatus" class="text-xs text-sky-800" aria-live="polite">Gunakan salah satu aplikasi Timestamp Camera yang sudah terpasang.</p>
+   <p class="text-[11px] text-slate-600">Prioritas: SIPOP membuka Timestamp Camera Free jika terpasang. Jika tidak tersedia, tombol yang sama berubah menjadi Ambil Foto dengan Kamera HP. Foto dari aplikasi Timestamp Camera dapat dipilih dari galeri.</p>
+   <p id="timestampAppStatus" class="text-xs text-sky-800" aria-live="polite">Prioritas aplikasi Timestamp Camera Free.</p>
    <div id="dailyPhotoList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
    <p id="dailyPhotoStatus" class="text-xs text-slate-600">Belum ada foto dipilih.</p>
   </div>
@@ -421,23 +421,51 @@ function renderDailyPhotoQueue(){
  });
  $('dailyPhotoStatus').textContent=selectedDailyPhotos.length?selectedDailyPhotos.length+' foto siap diproses dan diunggah setelah disimpan.':'Belum ada foto dipilih.';
 }
-function openTimestampCamera(packageName,playUrl,label){
- const status=$('timestampAppStatus');
- status.textContent='Mencoba membuka '+label+'...';
- const fallback=encodeURIComponent(playUrl);
- const intent='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+packageName+';S.browser_fallback_url='+fallback+';end';
- window.location.href=intent;
-}
-$('openTimestampCamera').addEventListener('click',()=>openTimestampCamera(
- 'com.jeyluta.timestampcamera',
- 'https://play.google.com/store/apps/details?id=com.jeyluta.timestampcamera',
- 'Timestamp Camera'
-));
-$('openTimestampCameraFree').addEventListener('click',()=>openTimestampCamera(
- 'com.jeyluta.timestampcamerafree',
- 'https://play.google.com/store/apps/details?id=com.jeyluta.timestampcamerafree',
- 'Timestamp Camera Free'
-));
+let timestampFallbackMode=false;
+let timestampLaunchAttempt=false;
+let timestampPageWasHidden=false;
+document.addEventListener('visibilitychange',()=>{
+ if(timestampLaunchAttempt&&document.visibilityState==='hidden')timestampPageWasHidden=true;
+});
+$('openTimestampCamera').addEventListener('click',()=>{
+ const button=$('openTimestampCamera'),status=$('timestampAppStatus');
+ if(timestampFallbackMode){
+  $('dailyCameraFile').click();
+  return;
+ }
+ timestampLaunchAttempt=true;
+ timestampPageWasHidden=false;
+ status.textContent='Membuka Timestamp Camera Free...';
+ const intent='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.jeyluta.timestampcamerafree;end';
+ // Buka intent pada tab terpisah agar form SIPOP yang sedang diisi tetap terbuka.
+ const launched=window.open(intent,'_blank');
+ if(!launched){
+  status.textContent='Browser memblokir pembukaan aplikasi. Tekan tombol sekali lagi untuk memakai kamera HP.';
+  timestampFallbackMode=true;
+  button.textContent='📷 Ambil Foto dengan Kamera HP';
+  return;
+ }
+ window.setTimeout(()=>{
+  if(timestampLaunchAttempt&&!timestampPageWasHidden&&document.visibilityState==='visible'){
+   timestampFallbackMode=true;
+   button.textContent='📷 Ambil Foto dengan Kamera HP';
+   status.textContent='Timestamp Camera Free tidak terbuka. Gunakan kamera HP melalui tombol ini.';
+  }else if(timestampPageWasHidden){
+   status.textContent='Kembali ke SIPOP setelah mengambil foto, lalu pilih hasilnya dari galeri.';
+  }
+  timestampLaunchAttempt=false;
+ },1800);
+});
+$('dailyCameraFile').addEventListener('change',e=>{
+ const files=[...e.target.files||[]];
+ for(const file of files){
+  if(!file.type.startsWith('image/')){$('dailyPhotoStatus').textContent='File kamera bukan gambar.';continue;}
+  if(file.size>20*1024*1024){$('dailyPhotoStatus').textContent='Foto kamera melebihi 20 MB.';continue;}
+  selectedDailyPhotos.push({file,caption:'Foto kamera HP • '+new Date(file.lastModified||Date.now()).toLocaleString('id-ID')});
+ }
+ renderDailyPhotoQueue();
+ e.target.value='';
+});
 $('dailyPhotoFiles').addEventListener('change',e=>{
  const files=[...e.target.files||[]];
  for(const file of files){
