@@ -113,6 +113,35 @@
 #pointCameraOverlay .point-camera-bottom{padding:16px 18px calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:24px}
 #pointCameraOverlay .point-camera-shutter{width:68px;height:68px;border:5px solid #fff;border-radius:50%;background:#0b6cb4;box-shadow:0 0 0 4px #ffffff55}
 @media(max-width:640px){#pointEvidenceShade .point-photo-panel{width:100vw;border-radius:0}#pointEvidenceShade .point-photo-thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Compact per-point history timeline */
+#pointHistoryShade .history-status{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:2px}
+#pointHistoryShade .history-chip{padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800}
+#pointHistoryShade .history-chip.survey{background:#e0f2fe;color:#075985}
+#pointHistoryShade .history-chip.nok{background:#fee2e2;color:#b91c1c}
+#pointHistoryShade .history-chip.ok{background:#dcfce7;color:#047857}
+#pointHistoryShade .history-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#f1f5f9;border-radius:13px}
+#pointHistoryShade .history-tabs button{border:0;border-radius:9px;background:transparent;padding:10px;color:#64748b;font-size:13px;font-weight:800}
+#pointHistoryShade .history-tabs button.active{background:#fff;color:#084e86;box-shadow:0 2px 7px #0f172a14}
+#pointHistoryShade .history-timeline{display:grid;gap:12px}
+#pointHistoryShade .history-tl-item{display:grid;grid-template-columns:12px minmax(0,1fr);gap:9px;align-items:start}
+#pointHistoryShade .history-tl-dot{width:11px;height:11px;border-radius:50%;margin-top:16px;background:#0f766e}
+#pointHistoryShade .history-tl-dot.nok{background:#dc2626}
+#pointHistoryShade .history-tl-card{min-width:0;border:1px solid #e2e8f0;border-radius:15px;padding:12px;display:grid;gap:8px}
+#pointHistoryShade .history-tl-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#pointHistoryShade .history-tl-head b{font-size:14px;color:#084e86}
+#pointHistoryShade .history-tl-head span{font-size:11px;color:#64748b;text-align:right}
+#pointHistoryShade .history-tl-title{margin:0;font-size:13px;font-weight:750}
+#pointHistoryShade .history-findings{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+#pointHistoryShade .history-findings li{display:flex;align-items:center;gap:8px;background:#f8fafc;border-radius:10px;padding:9px;font-size:13px}
+#pointHistoryShade .history-findings li span{flex:1;min-width:0}
+#pointHistoryShade .history-badge{font-size:10px;padding:3px 7px;border-radius:999px;background:#fee2e2;color:#b91c1c}
+#pointHistoryShade .history-badge.ok{background:#dcfce7;color:#047857}
+#pointHistoryShade .history-edit{border:1px solid #0b6cb4;border-radius:8px;background:#fff;color:#0b6cb4;padding:5px 8px;font-size:11px;font-weight:800}
+#pointHistoryShade .history-object-label{font-size:11px;color:#174d78;font-weight:800}
+#pointHistoryShade details{font-size:12px;color:#0b6cb4;font-weight:700}
+#pointHistoryShade details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 inherit;background:#f8fafc;padding:9px;border-radius:9px;color:#334155}
+#pointHistoryShade .history-empty{padding:20px;text-align:center;color:#64748b;font-size:13px;border:1px dashed #cbd5e1;border-radius:12px}
 </style>
 </head>
 <body>
@@ -313,43 +342,65 @@ async function editPointFinding(updateId,objectIndex,listName,itemIndex){
   await load(true);openPointHistory(p.id,activeHistoryObjectId);
  }catch(e){alert('Gagal menyimpan perubahan: '+(e.message||e))}
 }
-let activeHistoryObjectId=null;
+let activeHistoryObjectId=null,activeHistoryProjectId=null,activeHistoryScope='point';
+function historyNorm(v){return String(v??'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function historyPointMatch(row,o){
+ const rowCode=historyNorm(row.code||row.kode_objek||row.kode||'');
+ const pointCode=historyNorm(o.kode_objek||o.kode_item||'');
+ if(rowCode&&pointCode&&rowCode===pointCode)return true;
+ const lat=Number(o.latitude),lng=Number(o.longitude),xlat=Number(row.latitude),xlng=Number(row.longitude);
+ if([lat,lng,xlat,xlng].every(Number.isFinite)&&Math.abs(lat-xlat)<=0.00003&&Math.abs(lng-xlng)<=0.00003)return true;
+ const rowLoc=historyNorm(row.location||row.lokasi||row.name||''),pointLoc=historyNorm(o.lokasi||o.nama_lokasi||'');
+ return !!rowLoc&&!!pointLoc&&rowLoc===pointLoc&&rowLoc.length>=9;
+}
+function historyActivityItems(row){
+ const vals=Array.isArray(row.activity_items)&&row.activity_items.length?row.activity_items:(Array.isArray(row.activities)?row.activities:[]);
+ return vals.map(v=>{
+  const raw=typeof v==='string'?v:String(v?.text||v?.description||v?.status||'');
+  const status=typeof v==='object'&&v?.status?String(v.status):(/\\bNOK\\b/i.test(raw)?'NOK':/\\bOK\\b/i.test(raw)?'OK':'');
+  const text=raw.replace(/\\s*[·•-]?\\s*\\(?NOK\\)?\\s*$/i,'').replace(/\\s*[·•-]?\\s*\\(?OK\\)?\\s*$/i,'').trim();
+  return {text:text||raw,status};
+ }).filter(x=>x.text||x.status);
+}
+function renderHistoryTimeline(entries,o,scope){
+ const norm=historyNorm;
+ return entries.map(d=>{
+  const r=d.ringkasan||{},s=r.summary||{},rows=Array.isArray(r.objects)?r.objects:[];
+  const matches=scope==='all'?rows.map((x,oi)=>({x,oi})):rows.map((x,oi)=>({x,oi})).filter(z=>historyPointMatch(z.x,o));
+  if(scope==='point'&&!matches.length)return '';
+  const findings=matches.map(({x,oi})=>{
+   const vals=historyActivityItems(x);
+   if(!vals.length)return '';
+   const label=scope==='all'?[x.type,x.code||x.location].filter(Boolean).join(' · '):'';
+   return (label?'<div class="history-object-label">'+esc(label)+'</div>':'')+'<ul class="history-findings">'+vals.map((v,ii)=>'<li><span>'+esc(v.text)+'</span>'+(v.status?'<b class="history-badge '+(v.status.toLowerCase()==='ok'?'ok':'nok')+'">'+esc(v.status)+'</b>':'')+(scope==='point'?'<button type="button" class="history-edit" onclick="editPointFinding('+JSON.stringify(d.id)+','+oi+','+JSON.stringify(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+','+ii+')">Edit</button>':'')+'</li>').join('')+'</ul>';
+  }).join('');
+  const raw=String(d.raw_whatsapp||'').trim();
+  const generic=scope==='all'?(Array.isArray(s.aktivitas_harian)?s.aktivitas_harian:[]):[];
+  if(!findings&&!raw&&!generic.length)return '';
+  return '<article class="history-tl-item"><span class="history-tl-dot '+(matches.some(m=>historyActivityItems(m.x).some(v=>v.status.toLowerCase()==='nok'))?'nok':'ok')+'"></span><div class="history-tl-card"><div class="history-tl-head"><b>'+esc(formatDate(d.tanggal_update))+'</b><span>'+esc(d.tim_pelaksana||'Tim tidak dicatat')+'</span></div><p class="history-tl-title">'+esc(r.job||s.pekerjaan||'Laporan pekerjaan')+'</p>'+(findings||'')+(generic.length?'<details><summary>Aktivitas umum project</summary><ul>'+generic.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></details>':'')+(raw?'<details><summary>Laporan WhatsApp asli</summary><pre>'+esc(raw)+'</pre></details>':'')+'</div></article>';
+ }).filter(Boolean).join('');
+}
+function setPointHistoryScope(scope){
+ activeHistoryScope=scope;
+ const p=projects.find(x=>String(x.id)===activeHistoryProjectId),o=[...(p?.objects||[]),...(p?.survey||[])].find(x=>String(x.id)===activeHistoryObjectId);
+ if(p&&o)renderPointHistory(p,o);
+}
+function renderPointHistory(p,o){
+ const type=objectType(o),name=o.kode_objek||o.kode_item||o.lokasi||type;
+ const entries=(p.dailyUpdates||[]).slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')));
+ const issue=issueState(o),open=issue==='open';
+ const all=activeHistoryScope==='all';
+ const cards=renderHistoryTimeline(entries,o,activeHistoryScope);
+ $('pointHistoryTitle').textContent='Riwayat Titik';
+ $('pointHistorySubtitle').textContent=name+' · '+code(p);
+ $('pointHistoryBody').innerHTML='<div class="history-status"><span class="history-chip survey">'+esc(o.status||'Disurvey')+'</span>'+(open?'<span class="history-chip nok">Kendala perlu ditindaklanjuti</span>':issue==='resolved'?'<span class="history-chip ok">Kendala selesai</span>':'')+'</div><div class="history-tabs"><button type="button" class="'+(!all?'active':'')+'" onclick="setPointHistoryScope(\\'point\\')">Titik ini</button><button type="button" class="'+(all?'active':'')+'" onclick="setPointHistoryScope(\\'all\\')">Semua project</button></div><div class="history-timeline">'+(cards||'<div class="history-empty">'+(all?'Belum ada aktivitas project.':'Belum ada riwayat khusus untuk titik ini.')+'</div>')+'</div>';
+}
 function openPointHistory(projectId,objectId){
  const p=projects.find(x=>String(x.id)===String(projectId));
  const o=[...(p?.objects||[]),...(p?.survey||[])].find(x=>String(x.id)===String(objectId));
  if(!p||!o){alert('Data titik tidak ditemukan. Muat ulang peta lalu coba lagi.');return}
- activeHistoryObjectId=String(objectId);
- const type=objectType(o),name=o.kode_objek||o.kode_item||o.lokasi||type;
- const norm=v=>String(v??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
- const lat=Number(o.latitude),lng=Number(o.longitude);
- const entries=(p.dailyUpdates||[]).slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')));
- $('pointHistoryTitle').textContent='Riwayat Event & Temuan';
- $('pointHistorySubtitle').textContent=code(p)+' · '+type+' '+name;
- const cards=entries.map(d=>{
-  const r=d.ringkasan||{},s=r.summary||{},rows=Array.isArray(r.objects)?r.objects:[];
-  const matched=rows.map((x,oi)=>{
-   const names=[x.code,x.location,x.name].map(norm).filter(Boolean);
-   const nameMatch=names.some(n=>n.length>4&&(norm(name).includes(n)||n.includes(norm(name))||norm(o.lokasi||'').includes(n)));
-   const xlat=Number(x.latitude),xlng=Number(x.longitude);
-   const coordMatch=Number.isFinite(lat)&&Number.isFinite(lng)&&Number.isFinite(xlat)&&Number.isFinite(xlng)&&Math.abs(lat-xlat)<0.00005&&Math.abs(lng-xlng)<0.00005;
-   return {x,oi,ok:nameMatch||coordMatch};
-  }).filter(x=>x.ok);
-  const rendered=matched.map(({x,oi})=>{
-   const vals=Array.isArray(x.activity_items)&&x.activity_items.length?x.activity_items:(Array.isArray(x.activities)?x.activities:[]);
-   return '<div style="margin:7px 0;padding:9px;background:#f5f8fb;border-radius:9px"><b style="font-size:11px;color:#174d78">'+esc([x.type,x.code||x.location].filter(Boolean).join(' · ')||name)+'</b>'+vals.map((v,ii)=>{
-    const t=typeof v==='string'?v:String(v.text||v.status||'');
-    const st=typeof v==='object'&&v.status?'<b> · '+esc(v.status)+'</b>':'';
-    return '<div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-top:7px;font-size:11px"><span style="flex:1">'+esc(t)+st+'</span><button style="padding:4px 8px;border:1px solid #1d70ad;border-radius:7px;color:#1d70ad;font-size:10px;font-weight:800" onclick="editPointFinding('+JSON.stringify(d.id)+','+oi+','+JSON.stringify(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+','+ii+')">Edit</button></div>';
-   }).join('')+'</div>';
-  }).join('');
-  const raw=String(d.raw_whatsapp||'').trim();
-  const acts=Array.isArray(s.aktivitas_harian)?s.aktivitas_harian:[];
-  if(!rendered&&!raw&&!acts.length)return '';
-  return '<article style="border:1px solid #dbe4ec;border-radius:12px;padding:11px;background:#fff"><b style="color:#174d78">'+esc(formatDate(d.tanggal_update))+'</b><div style="font-size:11px;color:#667085;margin:3px 0 7px">Tim: '+esc(d.tim_pelaksana||'Tidak dicatat')+'</div><div style="font-weight:800;font-size:12px;margin-bottom:6px">'+esc(r.job||s.pekerjaan||'Laporan pekerjaan')+'</div>'+(rendered||'<div style="font-size:11px;color:#667085">Laporan ini tidak memiliki temuan terstruktur untuk titik ini.</div>')+(acts.length?'<details style="margin-top:7px"><summary style="font-size:11px;color:#1d70ad;font-weight:800">Aktivitas umum project</summary><ul style="padding-left:17px;margin:5px 0;font-size:11px">'+acts.map(t=>'<li style="margin:3px 0">'+esc(t)+'</li>').join('')+'</ul></details>':'')+(raw?'<details style="margin-top:7px"><summary style="font-size:11px;color:#1d70ad;font-weight:800">Lihat laporan WhatsApp asli</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 inherit;background:#f7f8fa;padding:8px;border-radius:8px">'+esc(raw)+'</pre></details>':'')+'</article>';
- }).filter(Boolean).join('');
- const note=o.keterangan||o.catatan||o.status_temuan||'';
- $('pointHistoryBody').innerHTML='<div style="background:#eef6fb;border-radius:10px;padding:10px;font-size:12px"><b>'+esc(type+' · '+name)+'</b><div style="margin-top:4px;color:#475467">Status titik: '+esc(o.status||'Belum dicatat')+'</div>'+(note?'<div style="margin-top:5px">Keterangan: '+esc(note)+'</div>':'')+'</div><div style="font-size:12px;font-weight:850;color:#174d78">Riwayat event & temuan</div>'+(cards||'<div style="padding:18px;text-align:center;color:#667085">Belum ada event atau temuan teknisi yang cocok dengan titik ini.</div>');
- $('pointHistoryShade').classList.add('open');
+ activeHistoryObjectId=String(objectId);activeHistoryProjectId=String(projectId);activeHistoryScope='point';
+ renderPointHistory(p,o);$('pointHistoryShade').classList.add('open');
 }
 function objectPopup(p,o,label,latlng,isEditable){
  const st=status(p),type=objectType(o),name=o.kode_objek||o.kode_item||o.lokasi||label||type;
