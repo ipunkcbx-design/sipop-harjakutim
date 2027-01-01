@@ -282,12 +282,12 @@ function openProjectPdf(id){
  $('workspaceIframe').src=url;
  $('workspaceShade').classList.add('open');
 }
-function openUgcWorkspace(kind,id){
+function openUgcWorkspace(kind,id,objectId){
  const chosenId=id||$('projectPicker')?.value;
  if(!chosenId){$('projectPicker')?.focus();$('projectPickerHint').textContent='⚠ Pilih project terlebih dahulu sebelum membuka form update.';return}
  const p=projects.find(x=>String(x.id)===String(chosenId));if(!p){alert('Project tidak ditemukan.');return}
  const routes={progress:['Update Progress Harian','pm-ugc-update.html?id='],cable:['Update Tarikan Kabel','pm-ugc-update.html?mode=cable&id='],resume:['Riwayat Progress Harian','pm-ugc-update.html?view=history&id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id=']};
- const item=routes[kind]||routes.progress;$('workspaceTitle').textContent=item[0]+' • '+code(p);$('workspaceIframe').src=item[1]+encodeURIComponent(p.id);$('workspaceShade').classList.add('open');
+ const item=routes[kind]||routes.progress;const context='&object_id='+encodeURIComponent(objectId||'');$('workspaceTitle').textContent=item[0]+' • '+code(p);$('workspaceIframe').src=item[1]+encodeURIComponent(p.id)+context;$('workspaceShade').classList.add('open');
 }
 function updateWorkspaceStats(){
  const done=projects.filter(p=>status(p).name==='Selesai').length,run=projects.filter(p=>status(p).name!=='Selesai'&&progressValue(p)>0).length,todo=Math.max(0,projects.length-done-run);
