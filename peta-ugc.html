@@ -143,7 +143,7 @@
 #pointHistoryShade details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 inherit;background:#f8fafc;padding:9px;border-radius:9px;color:#334155}
 #pointHistoryShade .history-empty{padding:20px;text-align:center;color:#64748b;font-size:13px;border:1px dashed #cbd5e1;border-radius:12px}
 .history-add{width:100%;padding:11px;border:1px dashed #0b6cb4;background:#eff6ff;color:#075985;border-radius:12px;font-weight:800}.badge-toggle{flex:0 0 auto;border:0;cursor:pointer;font-size:11px;font-weight:800;padding:7px 10px;border-radius:999px}.badge-toggle.nok{background:#fee2e2;color:#b91c1c}.badge-toggle.ok{background:#ccfbf1;color:#0f766e}.badge-toggle:active{transform:scale(.96)}.badge-toggle:disabled{opacity:.6;cursor:wait}
-.history-chip.nok{white-space:nowrap}.history-chip.ok{background:#ccfbf1;color:#0f766e}.finding-resolved{display:block;font-size:10px;color:#0f766e;text-align:right;margin-top:3px}</style>
+.history-chip.nok{white-space:nowrap}.history-chip.ok{background:#ccfbf1;color:#0f766e}.finding-resolved{display:block;font-size:10px;color:#0f766e;text-align:right;margin-top:3px}.finding-state{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.finding-resolved{font-size:10px;color:#0f766e;text-align:right;max-width:160px}</style>
 </head>
 <body>
 <div id="map"></div>
@@ -364,7 +364,7 @@ function renderHistoryTimeline(entries,o,scope){
    const vals=historyActivityItems(x);
    if(!vals.length)return '';
    const label=scope==='all'?[x.type,x.code||x.location].filter(Boolean).join(' · '):'';
-   return (label?'<div class="history-object-label">'+esc(label)+'</div>':'')+'<ul class="history-findings">'+vals.map((v,ii)=>'<li><span>'+esc(v.text)+'</span>'+(scope==='point'&&v.status?'<button type="button" class="badge-toggle '+(v.status.toLowerCase()==='ok'?'ok':'nok')+'" data-update-id="'+esc(d.id)+'" data-object-index="'+oi+'" data-list-name="'+(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+'" data-item-index="'+v.index+'" data-status="'+esc(v.status.toUpperCase())+'">'+esc(v.status.toUpperCase())+(v.status.toLowerCase()==='nok'?' · Tandai OK':' · Tandai NOK')+'</button>':(v.status?'<b class="history-badge '+(v.status.toLowerCase()==='ok'?'ok':'nok')+'">'+esc(v.status)+'</b>':''))+'</li>').join('')+'</ul>';
+   return (label?'<div class="history-object-label">'+esc(label)+'</div>':'')+'<ul class="history-findings">'+vals.map((v,ii)=>'<li><span>'+esc(v.text)+'</span>'+(scope==='point'&&v.status?'<span class="finding-state"><button type="button" class="badge-toggle '+(v.status.toLowerCase()==='ok'?'ok':'nok')+'" data-update-id="'+esc(d.id)+'" data-object-index="'+oi+'" data-list-name="'+(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+'" data-item-index="'+v.index+'" data-status="'+esc(v.status.toUpperCase())+'">'+esc(v.status.toUpperCase())+(v.status.toLowerCase()==='nok'?' · Tandai OK':' · Tandai NOK')+'</button>'+(v.resolved_at?'<small class="finding-resolved">Diselesaikan '+esc(new Date(v.resolved_at).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+' oleh '+esc(v.resolved_by||'Pengguna SIPOP')+'</small>':'')+'</span>':(v.status?'<b class="history-badge '+(v.status.toLowerCase()==='ok'?'ok':'nok')+'">'+esc(v.status)+'</b>':''))+'</li>').join('')+'</ul>';
   }).join('');
   const raw=String(d.raw_whatsapp||'').trim();
   const generic=scope==='all'?(Array.isArray(s.aktivitas_harian)?s.aktivitas_harian:[]):[];
