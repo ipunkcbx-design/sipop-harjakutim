@@ -279,7 +279,7 @@ function buildProjectLayer(p){
   const isEditable=Boolean(o.id&&(p.objects||[]).some(x=>String(x.id)===String(o.id)));L.marker(coord,{icon,pane:'ugcObjectPane',title:code(p)+' • '+type+' • '+label}).addTo(objectGroup).bindPopup(objectPopup(p,o,type+' • '+label,coord,isEditable));
   bounds.push(coord);points++;if(issue)issues++;
  });
- if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span>'+esc(code(p))+'</span>',iconSize:[92,28],iconAnchor:[46,14]})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center))}
+ if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span>'+esc(code(p))+'</span>',iconSize:[92,28],iconAnchor:[46,38]})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center))}
  return {group,objectGroup,bounds,lines,points,issues,visible:false};
 }
 function progressValue(p){
