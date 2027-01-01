@@ -478,7 +478,7 @@ $('saveUpdate').onclick=async()=>{
    const same=(x)=>lat!==null&&lng!==null&&Number(x.latitude)===lat&&Number(x.longitude)===lng&&
      (code?normalized(x.kode_objek)===normalized(code):normalized(x.jenis_objek)===normalized(type)&&normalized(x.lokasi)===normalized(location));
    const existing=(oldObjects||[]).find(same);
-   const row={report_id:reportId,jenis_objek:type,kode_objek:code||null,lokasi:location||null,latitude:lat,longitude:lng,status:o.status||'BELUM ADA STATUS'};
+   const row={id:crypto.randomUUID(),report_id:reportId,jenis_objek:type,kode_objek:code||null,lokasi:location||null,latitude:lat,longitude:lng,status:o.status||'BELUM ADA STATUS'};
    if(existing){const q=await sb.from('trx_pm_ugc_objects').update(row).eq('id',existing.id);if(q.error)throw q.error;}
    else if(lat!==null&&lng!==null)objectRows.push(row);
    const sameItem=x=>lat!==null&&lng!==null&&Number(x.latitude)===lat&&Number(x.longitude)===lng&&normalized(x.jenis_item)===normalized(type)&&normalized(x.kode_item)===normalized(code)&&normalized(x.lokasi)===normalized(location);
