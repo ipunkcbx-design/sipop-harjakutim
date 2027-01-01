@@ -225,8 +225,8 @@ function objectPopup(p,o,label,latlng,isEditable){
  const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
  const condition=o.status||o.kondisi||o.status_temuan||'Belum dicatat';
  const issue=issueState(o),issueLabel=issue==='open'?'Ada kendala':issue==='resolved'?'Kendala selesai':'Belum ada kendala';
- const editAction=isEditable?'openObjectEdit(\''+esc(o.id)+'\',\''+esc(p.id)+'\')':'openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')';
- return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+' · Status: '+esc(condition)+'</div><div class="sub">Koordinat: '+esc(coords)+'</div><div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="workspaceActions"><a class="primary" target="_blank" rel="noopener" href="'+maps+'">Google Maps</a><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Lapor (Form)</button><button class="gold" onclick="openUgcWorkspace(\'survey\',\''+esc(p.id)+'\')">Tambah KMZ</button><button onclick="openPointEvidence(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Tambah Foto</button><button style="border-color:#dc7777;color:#b42318" onclick="'+editAction+'">Lapor kendala</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+'</div>';
+ const editAction=isEditable?'openObjectEdit(\''+esc(o.id)+'\',\''+esc(p.id)+'\')':'openUgcWorkspace(\'progress\',\''+esc(p.id)+'\',\''+esc(o.id||'')+'\')';
+ return '<div class="popup"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+' · Status: '+esc(condition)+'</div><div class="sub">Koordinat: '+esc(coords)+'</div><div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="workspaceActions"><a class="primary" target="_blank" rel="noopener" href="'+maps+'">Google Maps</a><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Lapor (Form)</button><button class="gold" onclick="openUgcWorkspace(\'survey\',\''+esc(p.id)+'\',\''+esc(o.id||'')+'\')">Tambah KMZ</button><button onclick="openPointEvidence(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Tambah Foto</button><button style="border-color:#dc7777;color:#b42318" onclick="'+editAction+'">Lapor kendala</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+'</div>';
 }
 function popup(p,label,latlng){
  const st=status(p),loc=latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML';
@@ -282,12 +282,12 @@ function openProjectPdf(id){
  $('workspaceIframe').src=url;
  $('workspaceShade').classList.add('open');
 }
-function openUgcWorkspace(kind,id){
+function openUgcWorkspace(kind,id,objectId){
  const chosenId=id||$('projectPicker')?.value;
  if(!chosenId){$('projectPicker')?.focus();$('projectPickerHint').textContent='⚠ Pilih project terlebih dahulu sebelum membuka form update.';return}
  const p=projects.find(x=>String(x.id)===String(chosenId));if(!p){alert('Project tidak ditemukan.');return}
  const routes={progress:['Update Progress Harian','pm-ugc-update.html?id='],cable:['Update Tarikan Kabel','pm-ugc-update.html?mode=cable&id='],resume:['Riwayat Progress Harian','pm-ugc-update.html?view=history&id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id=']};
- const item=routes[kind]||routes.progress;$('workspaceTitle').textContent=item[0]+' • '+code(p);$('workspaceIframe').src=item[1]+encodeURIComponent(p.id);$('workspaceShade').classList.add('open');
+ const item=routes[kind]||routes.progress;const context='&object_id='+encodeURIComponent(objectId||'');$('workspaceTitle').textContent=item[0]+' • '+code(p);$('workspaceIframe').src=item[1]+encodeURIComponent(p.id)+context;$('workspaceShade').classList.add('open');
 }
 function updateWorkspaceStats(){
  const done=projects.filter(p=>status(p).name==='Selesai').length,run=projects.filter(p=>status(p).name!=='Selesai'&&progressValue(p)>0).length,todo=Math.max(0,projects.length-done-run);

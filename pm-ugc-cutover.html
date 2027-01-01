@@ -376,6 +376,7 @@ async function loadReports(){
   const option=document.createElement('option');option.value=r.id;option.textContent=(r.nama_project||r.catatan_umum||'Project UGC')+' • '+(r.area||'Area?')+' • '+(r.tanggal_pelaksanaan?new Date(r.tanggal_pelaksanaan+'T00:00:00').toLocaleDateString('id-ID'):'Tanggal?')+' • '+(r.status_project||'Status belum diatur')+' • '+(codes.join(', ')||'Belum ada kode');select.appendChild(option);
  });
  if(requestedId&&reports.some(r=>r.id===requestedId))select.value=requestedId;
+ if(requestedId){const section=select.closest('section');if(section){section.querySelector('h2').textContent='Project otomatis dari titik peta';const help=section.querySelector('p');if(help)help.textContent='Project sudah dipilih otomatis dari marker Peta UGC. Teknisi tidak perlu memilih project lagi.';select.disabled=true;}}
  else if(reports.length===1)select.value=reports[0].id;
  if(select.value)await loadProject(select.value);
  else{el('project').textContent='Pilih project UGC yang akan diperbarui.';el('parentDetail').textContent='Pilih pekerjaan untuk melihat objek yang sudah terdaftar.';el('status').textContent='Menunggu pemilihan project';}
