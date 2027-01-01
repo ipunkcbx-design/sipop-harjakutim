@@ -400,10 +400,11 @@ async function advancePointStatus(projectId,objectId){
  const p=projects.find(x=>String(x.id)===String(projectId)),o=(p?.objects||[]).find(x=>String(x.id)===String(objectId));
  if(!p||!o)return;
  if(status(p).name==='Selesai'){alert('Project sudah selesai. Status titik hanya bisa dilihat.');return}
- const steps=['Disurvey','Dikerjakan','Selesai'],current=String(o.status||'Disurvey'),index=steps.findIndex(x=>x.toLowerCase()===current.toLowerCase()),next=steps[Math.min(index<0?0:index+1,steps.length-1)];
- if(next===current)return;
- if(!confirm('Ubah status titik '+(o.kode_objek||o.lokasi||'ini')+' dari '+current+' menjadi '+next+'?'))return;
- try{const {data,error}=await sb.from('trx_pm_ugc_objects').update({status:next,updated_at:new Date().toISOString()}).eq('id',objectId).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('Tidak ada data diperbarui. Periksa hak akses.');await load(true)}catch(err){alert('Gagal mengubah status titik: '+(err.message||err))}
+ const steps=['Disurvey','Dikerjakan','Selesai'],raw=String(o.status||'Disurvey').toLowerCase();
+ const index=raw.includes('selesai')?2:raw.includes('kerja')?1:0,next=steps[Math.min(index+1,2)];
+ if(index>=2)return;
+ const btn=document.querySelector('.point-status-action');if(btn){btn.disabled=true;btn.textContent='Menyimpan…'}
+ try{const {data,error}=await sb.from('trx_pm_ugc_objects').update({status:next,updated_at:new Date().toISOString()}).eq('id',objectId).select('id').maybeSingle();if(error)throw error;if(!data)throw new Error('Tidak ada data diperbarui. Periksa hak akses.');await load(true)}catch(err){if(btn){btn.disabled=false;btn.textContent='Tandai '+next}alert('Gagal mengubah status titik: '+(err.message||err))}
 }
 function objectPopup(p,o,label,latlng,isEditable){
  const st=status(p),type=objectType(o),name=o.kode_objek||o.kode_item||o.lokasi||label||type;
@@ -412,7 +413,9 @@ function objectPopup(p,o,label,latlng,isEditable){
  const condition=o.status||o.kondisi||o.status_temuan||'Disurvey';
  const issue=issueState(o),issueLabel=issue==='open'?'Ada kendala':issue==='resolved'?'Kendala selesai':'Belum ada kendala';
  const openFindings=pointNokFindings(p,o).length,completed=status(p).name==='Selesai';
- const statusAction=isEditable&&!completed?'<button class="point-status-action" onclick="advancePointStatus(\\''+esc(p.id)+'\\',\\''+esc(o.id)+'\\')">Ubah status titik · '+esc(condition)+' →</button>':'<div class="point-status-readonly">Status titik: '+esc(condition)+(completed?' · Arsip':'')+'</div>';
+ const pointStage=String(condition).toLowerCase().includes('selesai')?'Selesai':String(condition).toLowerCase().includes('kerja')?'Dikerjakan':'Disurvey';
+ const nextStage=pointStage==='Disurvey'?'Dikerjakan':pointStage==='Dikerjakan'?'Selesai':'';
+ const statusAction=isEditable&&!completed&&nextStage?'<button class="point-status-action" onclick="advancePointStatus(\\''+esc(p.id)+'\\',\\''+esc(o.id)+'\\')">Tandai '+nextStage+' ✓</button>':'<div class="point-status-readonly">Status titik: '+esc(condition)+(completed?' · Arsip':'')+'</div>';
  const issueBanner=openFindings?'<button class="point-issue-banner" onclick="openPointHistory(\\''+esc(p.id)+'\\',\\''+esc(o.id)+'\\')">⚠ '+openFindings+' kendala belum beres · Lihat riwayat</button>':'';
  return '<div class="pop object-pop"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+'</div>'+statusAction+'<div class="coord">Koordinat: '+esc(coords)+'</div>'+issueBanner+'<div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="popup-actions"><a class="btn-primary" target="_blank" rel="noopener" href="'+maps+'">Google Maps</a><button onclick="openPointHistory(\\''+esc(p.id)+'\\',\\''+esc(o.id)+'\\')">Event & Temuan</button><button onclick="openPointEvidence(\\''+esc(p.id)+'\\',\\''+esc(o.id)+'\\')">Tambah Foto</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+(mapAdminMode&&isEditable?'<div class="sub admin-drag-hint">↕ Admin: geser marker untuk koreksi koordinat</div>':'')+'</div>';
 }
