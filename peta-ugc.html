@@ -22,6 +22,7 @@
 .drawerShade{display:none;position:fixed;inset:0;background:#0f172a66;z-index:900}.drawerShade.open{display:block}
 .drawer{position:absolute;left:0;top:0;bottom:0;width:min(370px,88vw);background:#fff;box-shadow:8px 0 30px #0f172a33;display:flex;flex-direction:column}
 .returnMainBtn{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:7px 10px;border-radius:9px;background:#fff;color:#185b91;text-decoration:none;font-size:11px;font-weight:900;white-space:nowrap;border:1px solid #c9eeee}.returnMainBtn:active{transform:scale(.98)}
+.drawerBrandRow{display:flex;align-items:center;gap:10px;min-width:0}.drawerBrandLogo{width:52px;height:38px;object-fit:contain;flex:0 0 auto;background:#fff;border-radius:9px;padding:4px}.drawerBrandText{min-width:0;flex:1}.drawerBrandText h2{font-size:16px;margin:0;font-weight:900;line-height:1.2}.drawerBrandText p{font-size:10px;margin:4px 0 0;color:#d9edfb}.drawerBrandActions{display:flex;align-items:center;gap:5px;flex:0 0 auto}.drawerBrandActions .returnMainBtn{font-size:10px;padding:6px 8px}.drawerHead .statGrid{margin-top:14px}.workspacePrimaryAction{margin-top:12px}.workspacePrimaryAction button{min-height:44px;font-size:12px}.projectMoreActions{margin-top:9px;border:1px solid #dbe5ef;border-radius:11px;background:#fff;overflow:hidden}.projectMoreActions summary{list-style:none;cursor:pointer;padding:11px 12px;font-size:12px;font-weight:850;color:#16436f;display:flex;justify-content:space-between;gap:8px;align-items:center}.projectMoreActions summary::-webkit-details-marker{display:none}.projectMoreActions summary:after{content:'＋';font-size:16px}.projectMoreActions[open] summary:after{content:'−'}.projectMoreActions summary span{font-size:9px;font-weight:650;color:#647789;text-align:right}.projectActionGroup{padding:8px 10px 10px;border-top:1px solid #e8eef5}.projectActionGroup>b{display:block;font-size:10px;color:#647789;margin:0 0 6px}.projectActionGroup .workspaceActions{margin:0;gap:6px}.projectActionGroup .workspaceActions button{min-height:36px;font-size:10px;padding:7px 6px}
 .drawerHead{padding:18px 16px 12px;background:linear-gradient(120deg,#12365a,#1d70ad);color:#fff}.drawerHead h2{font-size:17px;margin:0;font-weight:900}.drawerHead p{font-size:11px;margin:5px 0 0;color:#d9f5f5}
 .drawerTools{padding:11px 12px;border-bottom:1px solid #e5e7eb}.search{height:40px;width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:0 11px;font-size:13px}.drawerActions{display:flex;gap:7px;margin-top:8px}.smallBtn{border:1px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:800;color:#334155}
 .projectList{overflow:auto;padding:8px 10px;flex:1}.projectRow{display:flex;gap:9px;align-items:flex-start;padding:10px 7px;border-bottom:1px solid #eef2f6}.projectRow input{margin-top:4px;accent-color:#1d70ad}.projectText{min-width:0;flex:1}.projectText b{display:block;font-size:12px;color:#1f2937}.projectText span{display:block;font-size:10px;color:#667085;margin-top:3px}.focusBtn{border:0;background:#e6f5f5;color:#185b91;border-radius:8px;padding:7px;font-size:10px;font-weight:850}
@@ -70,7 +71,7 @@
 <div class="drawerShade" id="drawerShade">
  <section class="drawer">
   <header class="drawerHead">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><h2>Peta UGC Jakutim</h2><p>Workspace operasional Relokasi UGC • semua update dari satu peta</p></div><div style="display:flex;gap:6px;align-items:center"><a class="returnMainBtn" href="index.html" title="Tutup peta dan kembali ke SIPOP utama">↩ SIPOP Utama</a><button class="smallBtn" id="closeList" aria-label="Tutup menu operasional">✕</button></div></div>
+   <div class="drawerBrandRow"><img src="assets/sipop-logo.svg?v=2" alt="Logo SIPOP" class="drawerBrandLogo"><div class="drawerBrandText"><h2>Peta UGC Jakutim</h2><p>Workspace operasional Relokasi UGC</p></div><div class="drawerBrandActions"><a class="returnMainBtn" href="index.html" title="Tutup peta dan kembali ke SIPOP utama">↩ SIPOP Utama</a><button class="smallBtn" id="closeList" aria-label="Tutup menu operasional">✕</button></div></div>
    <div class="statGrid"><div class="statTile"><b id="statDone">0</b><span>Selesai</span></div><div class="statTile"><b id="statRun">0</b><span>Berjalan</span></div><div class="statTile"><b id="statTodo">0</b><span>Belum mulai</span></div></div>
    <div class="projectActionPicker">
     <label for="projectPickerSearch">CARI PROJECT, LALU PILIH DARI DAFTAR</label>
@@ -78,15 +79,23 @@
     <select id="projectPicker"><option value="">Pilih project UGC…</option></select>
     <small id="projectPickerHint">Pilih satu project. Semua tombol update di bawah akan diarahkan ke project tersebut.</small>
    </div>
-   <div class="workspaceActions">
-    <button class="primary" data-workspace="progress" disabled>Kirim laporan lapangan / Update Progress</button><button data-workspace="resume" disabled>Resume WA laporan terbaru</button>
-    <button data-workspace="survey" class="gold" disabled>Update / Tambah KMZ</button>
-    <button data-workspace="cable" disabled>Update Tarikan Kabel</button>
-    <button data-workspace="cutover" disabled>Update Cut Over</button>
-    <button data-workspace="completion" disabled>Penyelesaian / As-Built</button>
-    <button data-workspace="evidence" disabled>Tambah Foto / Evidence</button>
-    <button data-workspace="pdf" class="pdfAction" disabled>Export PDF Project</button>
+   <div class="workspaceActions workspacePrimaryAction">
+    <button class="primary" data-workspace="progress" disabled>✎ Update Progress Project</button>
    </div>
+   <details class="projectMoreActions">
+    <summary>Aksi project lainnya <span>KMZ · Tarikan · Cutover · Foto · PDF</span></summary>
+    <div class="projectActionGroup"><b>Pekerjaan</b><div class="workspaceActions">
+     <button data-workspace="survey" class="gold" disabled>Update / Tambah KMZ</button>
+     <button data-workspace="cable" disabled>Update Tarikan Kabel</button>
+     <button data-workspace="cutover" disabled>Update Cut Over</button>
+     <button data-workspace="completion" disabled>Penyelesaian / As-Built</button>
+    </div></div>
+    <div class="projectActionGroup"><b>Dokumentasi & laporan</b><div class="workspaceActions">
+     <button data-workspace="evidence" disabled>Tambah Foto / Evidence</button>
+     <button data-workspace="pdf" class="pdfAction" disabled>Export PDF Project</button>
+     <button data-workspace="resume" disabled>Resume WA laporan terbaru</button>
+    </div></div>
+   </details>
   </header>
   <div class="drawerTools"><input id="search" class="search" type="search" placeholder="Cari ID UGC / nama project / area / kode titik…"><div class="drawerActions"><button class="smallBtn" id="showAll">Tampilkan semua</button><button class="smallBtn" id="hideAll">Sembunyikan semua</button></div></div>
   <div class="filterChips" id="filterChips"></div>
