@@ -91,16 +91,35 @@ function renderCutoverPhotos(){
  const box=el('cutoverPhotoThumbs');box.innerHTML='';
  cutoverPhotos.forEach((item,index)=>{
   const card=document.createElement('div');card.className='cut-photo-card';
-  if(item.previewUrl)URL.revokeObjectURL(item.previewUrl);item.previewUrl=URL.createObjectURL(item.file);
-  const img=document.createElement('img');img.src=item.previewUrl;img.alt='Dokumentasi cut over '+(index+1);
-  const del=document.createElement('button');del.type='button';del.className='cut-photo-del';del.textContent='×';del.setAttribute('aria-label','Hapus foto');del.onclick=()=>{URL.revokeObjectURL(item.previewUrl);cutoverPhotos.splice(index,1);renderCutoverPhotos();};
-  const name=document.createElement('div');name.className='cut-photo-name';name.textContent=item.file.name;
+  if(item.file){if(item.previewUrl)URL.revokeObjectURL(item.previewUrl);item.previewUrl=URL.createObjectURL(item.file);}
+  const img=document.createElement('img');img.src=item.previewUrl||item.remoteUrl||'';img.alt='Dokumentasi cut over '+(index+1);
+  const del=document.createElement('button');del.type='button';del.className='cut-photo-del';del.textContent='×';del.setAttribute('aria-label','Hapus foto dari antrean');del.disabled=!item.file;del.style.display=item.file?'grid':'none';del.onclick=()=>{if(item.previewUrl)URL.revokeObjectURL(item.previewUrl);cutoverPhotos.splice(index,1);renderCutoverPhotos();};
+  const name=document.createElement('div');name.className='cut-photo-name';name.textContent=item.file?.name||item.storage_path?.split('/').pop()||'Foto tersimpan';
   const cats=document.createElement('div');cats.className='cut-photo-cat';
-  ['Survey','Kerja','Cutover'].forEach(cat=>{const b=document.createElement('button');b.type='button';b.textContent=cat;b.classList.toggle('active',item.category===cat);b.onclick=()=>{item.category=cat;renderCutoverPhotos();};cats.appendChild(b);});
-  const caption=document.createElement('input');caption.placeholder='Keterangan foto';caption.value=item.caption||'';caption.addEventListener('input',()=>item.caption=caption.value);
+  ['Survey','Kerja','Cutover'].forEach(cat=>{const b=document.createElement('button');b.type='button';b.textContent=cat;b.classList.toggle('active',item.category===cat);b.disabled=!item.file;b.onclick=()=>{item.category=cat;renderCutoverPhotos();};cats.appendChild(b);});
+  const caption=document.createElement('input');caption.placeholder='Keterangan foto';caption.value=item.caption||'';caption.disabled=!item.file;caption.addEventListener('input',()=>item.caption=caption.value);
   card.append(img,del,name,cats,caption);box.appendChild(card);
  });
- el('cutoverPhotoInfo').textContent=cutoverPhotos.length?cutoverPhotos.length+' foto siap diperiksa (antrean lokal). Belum disimpan ke Supabase.':'Belum ada foto dipilih.';
+ const pending=cutoverPhotos.filter(x=>x.file).length,saved=cutoverPhotos.length-pending;
+ el('cutoverPhotoInfo').textContent=cutoverPhotos.length?pending+' foto baru menunggu disimpan'+(saved?' • '+saved+' foto sudah tersimpan di Supabase':'')+'.':'Belum ada foto dipilih.';
+}
+async function uploadCutoverPhotos(reportId,session){
+ const pending=cutoverPhotos.filter(x=>x.file);
+ for(let i=0;i<pending.length;i++){
+  const item=pending[i],file=item.file;
+  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+  if(!item.storagePath)item.storagePath=reportId+'/cutover_'+crypto.randomUUID()+'.'+ext;
+  const path=item.storagePath;
+  const upload=await sb.storage.from('pm-ugc-dokumentasi').upload(path,file,{contentType:file.type,cacheControl:'86400',upsert:true});
+  if(upload.error)throw new Error('Upload foto '+file.name+' gagal: '+upload.error.message);
+  const row={report_id:reportId,kategori:item.category||'Cutover',storage_path:path,caption:item.caption||file.name,mime_type:file.type,file_size_bytes:file.size,uploaded_by_email:(session.user.email||'').toLowerCase()};
+  const saved=await sb.from('trx_pm_ugc_cutover_evidence').upsert(row,{onConflict:'storage_path'});
+  if(saved.error)throw new Error('Metadata foto '+file.name+' gagal disimpan: '+saved.error.message);
+  item.file=null;item.storage_path=path;item.previewUrl=null;
+  const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(path,3600);
+  item.remoteUrl=signed.data?.signedUrl||'';
+ }
+ renderCutoverPhotos();
 }
 el('cutoverOpenCamera').addEventListener('click',async()=>{
  try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Gunakan Chrome terbaru melalui HTTPS.');el('cutoverCameraPanel').classList.remove('hidden');el('cutoverCameraStatus').textContent='Meminta izin kamera...';cutoverCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});el('cutoverCameraVideo').srcObject=cutoverCameraStream;await el('cutoverCameraVideo').play();el('cutoverCameraStatus').textContent='Kamera aktif. Arahkan ke objek pekerjaan.';}
@@ -208,8 +227,9 @@ el('saveWork').onclick=async()=>{
   const {data:{session},error:sessionError}=await sb.auth.getSession();
   if(sessionError)throw sessionError;
   if(!session)throw new Error('Sesi SIPOP tidak aktif. Silakan login kembali.');
+  await uploadCutoverPhotos(reportId,session);
   const payload={tahap:'cutover',stage:'cutover',date:parsedWork.date,team:parsedWork.team,job:parsedWork.job,objects:parsedWork.objects,summary:parsedWork.summary};
-    const row={report_id:reportId,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:{...payload,objects:parsedWork.objects},raw_whatsapp:el('workRaw').value,created_by_email:(session.user.email||'').toLowerCase()};
+  const row={report_id:reportId,tanggal_update:parsedWork.date,tim_pelaksana:parsedWork.team,jam_mulai:parsedWork.start,jam_selesai:parsedWork.end,ringkasan:{...payload,objects:parsedWork.objects},raw_whatsapp:el('workRaw').value,created_by_email:(session.user.email||'').toLowerCase()};
   const result=editUpdateId?await sb.from('trx_pm_ugc_daily_updates').update(row).eq('id',editUpdateId).eq('report_id',reportId):await sb.from('trx_pm_ugc_daily_updates').insert(row);
   if(result.error)throw result.error;
   el('workSaveStatus').innerHTML=(editUpdateId?'Perubahan Cut Over berhasil diperbarui.':'Pelaksanaan Cut Over berhasil disimpan ke project induk.')+' <a class="font-bold text-sky-800 underline" href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(reportId)+'#stage-cutover">Lihat Flow Diagram & Jalur Google Maps ↗</a>';
@@ -381,6 +401,10 @@ async function loadProject(reportId){
  el('project').textContent=(p.nama_project||p.catatan_umum||p.area||'Project UGC')+' • '+(p.area||'Area belum diatur')+' • '+(p.tanggal_pelaksanaan||'');
  el('parentDetail').textContent=(p.nama_project||p.catatan_umum||'Project UGC')+' • '+(p.area||'Area belum diatur')+' • Pelaksana: '+(p.nama_pelaksana||'Belum dicatat')+' • Status: '+(p.status_project||p.status||'Belum diatur');
  el('back').href='pm-ugc-detail.html?v=5&id='+encodeURIComponent(id);
+ const evidence=await sb.from('trx_pm_ugc_cutover_evidence').select('*').eq('report_id',id).order('created_at',{ascending:true});if(evidence.error)throw evidence.error;
+ cutoverPhotos=(evidence.data||[]).map(item=>({file:null,storage_path:item.storage_path,category:item.kategori||'Cutover',caption:item.caption||'',remoteUrl:''}));
+ for(const item of cutoverPhotos){const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(item.storage_path,3600);item.remoteUrl=signed.data?.signedUrl||'';}
+ renderCutoverPhotos();
  const {data,error}=await sb.from('trx_pm_ugc_service_impacts').select('*').eq('report_id',id).order('urutan');if(error)throw error;
  rows=(data||[]).filter(x=>[x.link_id,x.nama_pelanggan,x.lokasi_layanan,x.waktu_mulai,x.waktu_selesai,x.waktu_normal,x.catatan].some(v=>String(v??'').trim()!=='')).map(x=>({key:crypto.randomUUID(),...x,waktu_mulai:x.waktu_mulai||'',waktu_selesai:x.waktu_selesai||'',waktu_normal:x.waktu_normal||''}));
  if(!rows.length)addRow({jenis_dampak:'Terputus',status_layanan:'Belum Normal'});else render();
