@@ -66,9 +66,20 @@
 .pop-progress .bar i{display:block;height:100%;background:#0f766e;border-radius:999px}
 .pop .btn-primary{padding:13px;border:0;border-radius:14px;background:#0b6cb4;color:#fff;font-weight:800;font-size:14px;width:100%}
 .pop .btn-primary:active{transform:scale(.98)}
-.pop-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pop-grid button,.pop-grid .pop-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border-radius:12px;border:1px solid #e2e8f0;background:#fff;color:#084e86;font-weight:700;font-size:13px;text-decoration:none;text-align:center;cursor:pointer;font-family:inherit}.pop-grid button:active,.pop-grid .pop-btn:active{transform:scale(.98);background:#f0f9ff}
-.pop-grid .secondary{color:#475569;background:#f8fafc;border-color:#e2e8f0}
+.pop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pop-grid button,.pop-grid .pop-btn{min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 8px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;color:#084e86;font:800 14px system-ui;text-decoration:none;text-align:center;cursor:pointer;line-height:1.2}
+.pop-grid button:active,.pop-grid .pop-btn:active{transform:scale(.98)}
+.pop-grid .secondary{color:#084e86;background:#fff;border-color:#e2e8f0}
+.pop-grid .temuan,.popup-actions .has-open-findings{background:#fef2f2!important;border-color:#fecaca!important;color:#b91c1c!important}
+.pop-grid .foto{grid-column:1/-1}
+.pop-grid .ikon{width:22px;height:22px;flex:0 0 auto}
+.pop-grid .badge-nok{background:#dc2626;color:#fff;font-size:10px;font-weight:800;padding:3px 7px;border-radius:999px;white-space:nowrap}
+.popup-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.popup-actions button,.popup-actions a{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;min-height:50px;border-radius:14px;border:1.5px solid #e2e8f0;background:#fff;color:#084e86;font:800 14px system-ui;text-align:center;text-decoration:none;cursor:pointer;transition:.15s;line-height:1.2}
+.popup-actions button:active,.popup-actions a:active{transform:scale(.98)}
+.popup-actions .btn-primary{background:#0b6cb4!important;color:#fff!important;border:1.5px solid #0b6cb4!important}
+.popup-actions .has-open-findings{background:#fef2f2!important;color:#b91c1c!important;border-color:#fecaca!important}
+.popup-actions button:last-child{grid-column:1/-1}
 .pop-links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
 .pop-links a{font-size:13px;font-weight:700;color:#0b6cb4;text-decoration:none}
 .marker{border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);border-radius:8px}
@@ -416,14 +427,14 @@ function objectPopup(p,o,label,latlng,isEditable){
  const historyButtonClass=openFindings>0?'has-open-findings':'';
  const historyButtonLabel=openFindings>0?'Event & Temuan · '+openFindings+' NOK':'Event & Temuan';
  const editAction=isEditable?'openObjectEdit(\''+esc(o.id)+'\',\''+esc(p.id)+'\')':'openUgcWorkspace(\'progress\',\''+esc(p.id)+'\',\''+esc(o.id||'')+'\')';
- return '<div class="pop object-pop"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+' · Status: '+esc(condition)+'</div><div class="coord">Koordinat: '+esc(coords)+'</div><div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="popup-actions"><a class="btn-primary" target="_blank" rel="noopener" href="'+maps+'">Google Maps</a><button class="'+historyButtonClass+'" onclick="openPointHistory(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">'+historyButtonLabel+'</button><button onclick="openPointEvidence(\''+esc(p.id)+'\',\''+esc(o.id)+'\')">Tambah Foto</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+'</div>';
+ return '<div class="pop object-pop"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project Relokasi UGC')+'</b><div class="sub">'+esc(p.area||'Area belum dicatat')+' • '+esc(st.name)+'</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div style="font-weight:900;color:#0f5262">'+esc(type)+' • '+esc(name)+'</div><div class="sub">Jenis titik: '+esc(type)+' · Status: '+esc(condition)+'</div><div class="coord">Koordinat: '+esc(coords)+'</div><div class="sub">Kondisi: '+esc(issueLabel)+'</div><div class="popup-actions"><a class="pop-btn btn-primary" target="_blank" rel="noopener" href="'+maps+'"><span class="ikon">📍</span>Google Maps</a><button class="pop-btn '+historyButtonClass+'" onclick="openPointHistory(\''+esc(p.id)+'\',\''+esc(o.id)+'\')"><span class="ikon">⚠</span>Event & Temuan '+(openFindings>0?'<span class="badge-nok">'+openFindings+' NOK</span>':'')+'</button><button class="pop-btn foto" onclick="openPointEvidence(\''+esc(p.id)+'\',\''+esc(o.id)+'\')"><span class="ikon">📷</span>Tambah Foto</button></div>'+(isEditable?'<a href="#" class="ugc-edit-point" data-object-id="'+esc(o.id)+'" data-project-id="'+esc(p.id)+'">Edit detail titik ✎</a>':'<div class="sub">Titik survey: perubahan detail dilakukan melalui form project.</div>')+'</div>';
 }
 function popup(p,label,latlng){
  const maps=latlng?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(latlng[0]+','+latlng[1]):'';
  const isProjectLabel=label==='Project Relokasi UGC';
  const extra=isProjectLabel?'':'<div class="sub">'+esc(label||'Jalur relokasi')+'</div>';
  const location=isProjectLabel?'':'<div class="sub">'+(latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML')+'</div>';
- return '<div class="pop">'+projectProgressDashboard(p)+extra+location+'<div class="pop-grid"><button class="secondary" onclick="openProjectPdf(\''+esc(p.id)+'\')">Export PDF</button>'+(maps?'<a class="pop-btn secondary" target="_blank" rel="noopener" href="'+maps+'">📍 Google Maps ↗</a>':'')+'</div></div>';
+ return '<div class="pop">'+projectProgressDashboard(p)+extra+location+'<div class="pop-grid"><button class="pop-btn secondary" onclick="openProjectPdf(\''+esc(p.id)+'\')"><span class="ikon">📄</span>Export PDF</button>'+(maps?'<a class="pop-btn secondary" target="_blank" rel="noopener" href="'+maps+'"><span class="ikon">📍</span>Google Maps</a>':'')+'</div></div>';
 }
 const UGC_POPUP_OPTS={maxWidth:368,minWidth:300,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]};
 const OBJECT_MARKER_MIN_ZOOM=13;
