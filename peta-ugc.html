@@ -215,7 +215,7 @@ $('pointEvidenceForm').addEventListener('submit',async e=>{
   const up=await sb.storage.from('pm-ugc-dokumentasi').upload(path,prepared,{contentType:prepared.type,cacheControl:'86400',upsert:false});
   if(up.error)throw up.error;
   const pointRef=activeEvidencePoint.source==='survey'?{survey_item_id:activeEvidencePoint.objectId,object_id:null}:{object_id:activeEvidencePoint.objectId,survey_item_id:null};
-  const saved=await sb.from('trx_pm_ugc_evidence').insert({...pointRef,kategori:$('pointEvidenceCategory').value,storage_path:path,caption:$('pointEvidenceCaption').value.trim()||null,mime_type:prepared.type,file_size_bytes:prepared.size,uploaded_by_email:user.email.toLowerCase()});
+  const saved=await sb.from('trx_pm_ugc_evidence').insert({id:crypto.randomUUID(),...pointRef,kategori:$('pointEvidenceCategory').value,storage_path:path,caption:$('pointEvidenceCaption').value.trim()||null,mime_type:prepared.type,file_size_bytes:prepared.size,uploaded_by_email:user.email.toLowerCase()});
   if(saved.error){await sb.storage.from('pm-ugc-dokumentasi').remove([path]);path=null;throw saved.error}
   $('pointEvidenceFile').value='';$('pointEvidenceCaption').value='';
   $('pointEvidenceStatus').textContent='Foto berhasil disimpan ke titik objek.';
