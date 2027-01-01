@@ -277,43 +277,8 @@ begin
   if v_object_type is distinct from 'JB' then
     raise exception 'Splitter hanya dapat didaftarkan pada objek JB';
   end if;
-  if new.ratio ~ '^[0-9]+:[0-9]+
-do $$
-declare t text;
-begin
-  foreach t in array array[
-    'trx_pm_ugc_core_units','trx_pm_ugc_splitters','trx_pm_ugc_splitter_ports',
-    'trx_pm_ugc_core_connections','trx_pm_ugc_closure','trx_pm_ugc_closure_trays'
-  ] loop
-    execute format('alter table public.%I enable row level security',t);
-    execute format('grant select, insert, update, delete on public.%I to authenticated',t);
-    execute format('drop policy if exists %I on public.%I',t||'_read_active',t);
-    execute format('create policy %I on public.%I for select to authenticated using (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true))',t||'_read_active',t);
-    execute format('drop policy if exists %I on public.%I',t||'_insert_team',t);
-    execute format('create policy %I on public.%I for insert to authenticated with check (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician'')))',t||'_insert_team',t);
-    execute format('drop policy if exists %I on public.%I',t||'_update_team',t);
-    execute format('create policy %I on public.%I for update to authenticated using (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician''))) with check (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role) in (''admin'',''technician'')))',t||'_update_team',t);
-    execute format('drop policy if exists %I on public.%I',t||'_delete_admin',t);
-    execute format('create policy %I on public.%I for delete to authenticated using (exists (select 1 from public.sipop_user_access a where lower(a.email)=lower(coalesce(auth.jwt()->>''email'','''')) and a.is_active=true and lower(a.role)=''admin''))',t||'_delete_admin',t);
-  end loop;
-end $$;
 
-alter table public.trx_pm_ugc_core_history enable row level security;
-grant select, insert on public.trx_pm_ugc_core_history to authenticated;
-drop policy if exists trx_pm_ugc_core_history_read_active on public.trx_pm_ugc_core_history;
-create policy trx_pm_ugc_core_history_read_active
-  on public.trx_pm_ugc_core_history for select to authenticated
-  using (exists (select 1 from public.sipop_user_access a
-    where lower(a.email)=lower(coalesce(auth.jwt()->>'email','')) and a.is_active=true));
-drop policy if exists trx_pm_ugc_core_history_insert_team on public.trx_pm_ugc_core_history;
-create policy trx_pm_ugc_core_history_insert_team
-  on public.trx_pm_ugc_core_history for insert to authenticated
-  with check (exists (select 1 from public.sipop_user_access a
-    where lower(a.email)=lower(coalesce(auth.jwt()->>'email','')) and a.is_active=true
-      and lower(a.role) in ('admin','technician')));
-
-commit;
- then
+  if new.ratio ~ '^[0-9]+:[0-9]+$' then
     if split_part(new.ratio,':',1)::integer <> new.input_capacity
        or split_part(new.ratio,':',2)::integer <> new.output_capacity then
       raise exception 'Rasio splitter harus sesuai kapasitas input dan output';
@@ -323,7 +288,7 @@ commit;
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists trg_ugc_validate_splitter on public.trx_pm_ugc_splitters;
 create trigger trg_ugc_validate_splitter
@@ -334,7 +299,7 @@ create or replace function public.ugc_validate_splitter_port()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
 declare v_input integer; v_output integer; v_active boolean;
 begin
   select input_capacity, output_capacity, is_active
@@ -351,14 +316,14 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists trg_ugc_validate_splitter_port on public.trx_pm_ugc_splitter_ports;
 create trigger trg_ugc_validate_splitter_port
 before insert or update on public.trx_pm_ugc_splitter_ports
 for each row execute function public.ugc_validate_splitter_port();
 
--- RLS: active accounts can read; Admin/Technician can write; only Admin can delete mutable master/transaction rows.
+-- RLS: active accounts can read; Admin/Technician can write; only Admin can delete mutable rows.
 do $$
 declare t text;
 begin
