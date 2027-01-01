@@ -278,7 +278,7 @@ function openPointHistory(projectId,objectId){
    return '<div style="margin:7px 0;padding:9px;background:#f5f8fb;border-radius:9px"><b style="font-size:11px;color:#174d78">'+esc([x.type,x.code||x.location].filter(Boolean).join(' · ')||name)+'</b>'+vals.map((v,ii)=>{
     const t=typeof v==='string'?v:String(v.text||v.status||'');
     const st=typeof v==='object'&&v.status?'<b> · '+esc(v.status)+'</b>':'';
-    return '<div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-top:7px;font-size:11px"><span style="flex:1">'+esc(t)+st+'</span><button style="padding:4px 8px;border:1px solid #1d70ad;border-radius:7px;color:#1d70ad;font-size:10px;font-weight:800" onclick="editPointFinding(\\''+esc(d.id)+'\\','+oi+',\\''+(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+'\\','+ii+')">Edit</button></div>';
+    return '<div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;margin-top:7px;font-size:11px"><span style="flex:1">'+esc(t)+st+'</span><button style="padding:4px 8px;border:1px solid #1d70ad;border-radius:7px;color:#1d70ad;font-size:10px;font-weight:800" onclick="editPointFinding('+JSON.stringify(d.id)+','+oi+','+JSON.stringify(Array.isArray(x.activity_items)&&x.activity_items.length?'activity_items':'activities')+','+ii+')">Edit</button></div>';
    }).join('')+'</div>';
   }).join('');
   const raw=String(d.raw_whatsapp||'').trim();
