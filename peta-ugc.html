@@ -278,7 +278,7 @@ $('pointEvidenceForm').addEventListener('submit',async e=>{
  if(saved.error){await sb.storage.from('pm-ugc-dokumentasi').remove([path]);throw saved.error}uploaded++}
  pointEvidenceFiles.forEach(x=>URL.revokeObjectURL(x.preview));pointEvidenceFiles=[];$('pointEvidenceCaption').value='';renderPointEvidenceQueue();$('pointEvidenceStatus').textContent=uploaded+' foto berhasil disimpan ke Supabase.';
  await openPointEvidence(activeEvidencePoint.projectId,activeEvidencePoint.objectId);
- }catch(err){$('pointEvidenceStatus').textContent='Upload gagal setelah '+uploaded+' foto: '+(err.message||err);renderPointEvidenceQueue()}
+ }catch(err){renderPointEvidenceQueue();$('pointEvidenceStatus').textContent='Upload gagal setelah '+uploaded+' foto: '+(err.message||err)}
  finally{btn.disabled=!pointEvidenceFiles.length}
 });
 window.addEventListener('pagehide',closePointCamera);
