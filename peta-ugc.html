@@ -15,6 +15,8 @@
 .sipopMapLogo{width:44px;height:44px;min-width:44px;flex:0 0 44px;object-fit:contain;background:rgba(255,255,255,.94);border:1px solid #dce5ed;border-radius:12px;padding:4px;box-shadow:0 4px 16px rgba(15,23,42,.15)}.topbar{position:fixed;z-index:800;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:8px;align-items:center;padding:8px;box-sizing:border-box;max-width:calc(100vw - 28px)}.topbar button,.topbar a{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);background:rgba(255,255,255,.9);box-shadow:0 4px 16px rgba(15,23,42,.15);border:0;border-radius:999px;padding:10px 16px;font-weight:700}.topbar .menuBtn{background:rgba(255,255,255,.9);color:#0f4c81;box-shadow:0 4px 16px rgba(15,23,42,.15);font-size:14px;white-space:nowrap}.topbar .returnMainBtn{color:#0f4c81;white-space:nowrap}.topbar .counter{margin-left:auto;flex:0 0 auto}@media(max-width:520px){.topbar{left:8px;right:8px;max-width:calc(100vw - 16px);gap:6px;padding:6px}.sipopMapLogo{width:40px;height:40px;min-width:40px;flex-basis:40px}.topbar button,.topbar a{padding:10px 11px}.topbar .menuBtn{font-size:12px}.topbar .returnMainBtn{font-size:11px}.topbar .counter{display:none}}
 .menuBtn{border:0;border-radius:28px;background:#1d70ad;color:white;box-shadow:0 4px 14px #0f172a33;padding:12px 17px;font-size:14px;font-weight:850;cursor:pointer}
 .counter{border-radius:20px;background:#12365aeF;color:#fff;padding:9px 12px;font-size:11px;font-weight:800;box-shadow:0 3px 12px #0f172a22}
+.leaflet-top.leaflet-right .leaflet-control-layers{border:0;border-radius:12px;box-shadow:0 4px 16px rgba(15,23,42,.18);overflow:hidden}.leaflet-top.leaflet-right .leaflet-control-layers-toggle{width:44px;height:44px;background-size:22px 22px;background-position:center;border-radius:12px}.leaflet-top.leaflet-right .leaflet-control-layers-expanded{padding:8px 10px}
+#map .leaflet-ugc-project-label-pane{display:none}
 .legend{position:fixed;z-index:700;right:10px;bottom:max(38px,env(safe-area-inset-bottom));width:min(300px,calc(100vw - 24px));max-height:45vh;overflow:auto;background:#fffffff2;border:1px solid #dbe3e8;border-radius:18px;padding:14px 16px;box-shadow:0 5px 22px #0f172a2b;backdrop-filter:blur(8px);font-size:13px}
 .legendHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.legend h3{font-size:13px;margin:0 0 8px;font-weight:900;color:#1f2937}.legendHead button{border:0;border-radius:8px;padding:5px 8px;background:#eef2f6;color:#344054;font-size:10px;font-weight:800}.legend.collapsed{width:auto;padding:9px 11px}.legend.collapsed .legendGrid,.legend.collapsed .legendNote{display:none}.legend.collapsed h3{margin:0}.legendGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}.legendItem{display:flex;align-items:center;gap:8px;font-size:11px;color:#344054;white-space:nowrap;min-width:0}.legendDot,.legendCode{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;font-size:10px;font-weight:800}.legendDot{border-radius:50%}.legendDot.ring{background:transparent!important;border:3px solid}.legendCode{border-radius:6px;background:#f1f5f9;line-height:1}
 .legendNote{font-size:10px;color:#667085;line-height:1.45;margin-top:9px}
@@ -315,6 +317,7 @@ function setProjectVisibility(item,visible){
 }
 function syncZoomLayers(){
  if(!map)return;const showObjects=map.getZoom()>=OBJECT_MARKER_MIN_ZOOM;
+ const labelPane=map.getPane('ugcProjectLabelPane');if(labelPane)labelPane.style.display=showObjects?'':'none';
  projectLayers.forEach(item=>{if(!item.visible)return;if(showObjects){item.objectGroup.addTo(map)}else{map.removeLayer(item.objectGroup)}});
 }
 function buildProjectLayer(p){
@@ -456,7 +459,7 @@ $('workspaceShade').addEventListener('click',e=>{if(e.target===$('workspaceShade
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.data?.type!=='sipop-ugc-daily-update-saved')return;load(true)});
 $('drawerShade').addEventListener('click',e=>{if(e.target===$('drawerShade'))$('drawerShade').classList.remove('open')});
 $('search').addEventListener('input',renderList);
-if(window.matchMedia('(max-width:640px)').matches){$('legendPanel').classList.add('collapsed');$('toggleLegend').textContent='Legenda';$('toggleLegend').setAttribute('aria-expanded','false')}else{$('toggleLegend').textContent='Sembunyikan'}$('toggleLegend').onclick=()=>{const panel=$('legendPanel'),collapsed=panel.classList.toggle('collapsed');$('toggleLegend').textContent=collapsed?'Legenda':'Tutup';$('toggleLegend').setAttribute('aria-expanded',String(!collapsed));};
+$('legendPanel').classList.add('collapsed');$('toggleLegend').textContent='Legenda';$('toggleLegend').setAttribute('aria-expanded','false');$('toggleLegend').onclick=()=>{const panel=$('legendPanel'),collapsed=panel.classList.toggle('collapsed');$('toggleLegend').textContent=collapsed?'Legenda':'Tutup';$('toggleLegend').setAttribute('aria-expanded',String(!collapsed));};
 $('showAll').onclick=()=>{projectLayers.forEach(x=>setProjectVisibility(x,true));syncZoomLayers();renderList()};
 $('hideAll').onclick=()=>{projectLayers.forEach(x=>setProjectVisibility(x,false));renderList()};
 async function startRelokasiMap(){
