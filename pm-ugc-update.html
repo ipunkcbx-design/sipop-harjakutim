@@ -52,15 +52,21 @@
    <div class="font-bold text-sm">Dokumentasi foto <span class="font-normal text-slate-500">(opsional)</span></div>
    <p class="text-xs text-slate-500">Pilih foto lapangan sekarang. Foto akan ikut disimpan bersama update setelah Anda menekan Simpan.</p>
    <div class="space-y-2">
-    <button id="openTimestampCamera" type="button" class="fs-photo fs-photo-label w-full">📷 Buka Timestamp Camera Free</button>
-    <input id="dailyCameraFile" type="file" accept="image/*" capture="environment" class="hidden" aria-label="Ambil foto dengan kamera HP">
+    <button id="openTimestampCamera" type="button" class="fs-photo fs-photo-label w-full">📷 Buka Kamera SIPOP + Timestamp</button>
+    <div id="ugcCameraPanel" class="hidden fixed inset-0 z-[100] bg-slate-950 p-3 flex flex-col items-center justify-center gap-3">
+     <div class="w-full max-w-xl flex items-center justify-between text-white"><strong>Kamera Dokumentasi SIPOP</strong><button id="closeUgcCamera" type="button" class="rounded-lg bg-slate-700 px-4 py-2 font-bold">Tutup</button></div>
+     <video id="ugcCameraVideo" class="w-full max-w-xl max-h-[65vh] rounded-xl bg-black object-contain" autoplay playsinline muted></video>
+     <canvas id="ugcCameraCanvas" class="hidden"></canvas>
+     <p id="ugcCameraStatus" class="text-center text-xs text-slate-200">Arahkan kamera ke objek pekerjaan.</p>
+     <button id="captureUgcPhoto" type="button" class="w-full max-w-xl rounded-xl bg-sky-500 px-5 py-4 font-extrabold text-white">● Ambil Foto + Timestamp</button>
+    </div>
     <label class="fs-photo">
      <input id="dailyPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Pilih foto bertimestamp dari galeri">
      <span class="fs-photo-label">▧ Pilih foto bertimestamp dari galeri</span>
     </label>
    </div>
-   <p class="text-[11px] text-slate-600">Prioritas: SIPOP membuka Timestamp Camera Free jika terpasang. Jika tidak tersedia, tombol yang sama berubah menjadi Ambil Foto dengan Kamera HP. Foto dari aplikasi Timestamp Camera dapat dipilih dari galeri.</p>
-   <p id="timestampAppStatus" class="text-xs text-sky-800" aria-live="polite">Prioritas aplikasi Timestamp Camera Free.</p>
+   <p class="text-[11px] text-slate-600">Kamera dibuka langsung di SIPOP. Tanggal, jam, project, teknisi, dan koordinat (jika diizinkan) ditempel otomatis pada foto sebelum masuk antrean dokumentasi.</p>
+   <p id="timestampAppStatus" class="text-xs text-sky-800" aria-live="polite">Kamera internal SIPOP siap digunakan.</p>
    <div id="dailyPhotoList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
    <p id="dailyPhotoStatus" class="text-xs text-slate-600">Belum ada foto dipilih.</p>
   </div>
@@ -421,51 +427,72 @@ function renderDailyPhotoQueue(){
  });
  $('dailyPhotoStatus').textContent=selectedDailyPhotos.length?selectedDailyPhotos.length+' foto siap diproses dan diunggah setelah disimpan.':'Belum ada foto dipilih.';
 }
-let timestampFallbackMode=false;
-let timestampLaunchAttempt=false;
-let timestampPageWasHidden=false;
-document.addEventListener('visibilitychange',()=>{
- if(timestampLaunchAttempt&&document.visibilityState==='hidden')timestampPageWasHidden=true;
-});
-$('openTimestampCamera').addEventListener('click',()=>{
- const button=$('openTimestampCamera'),status=$('timestampAppStatus');
- if(timestampFallbackMode){
-  $('dailyCameraFile').click();
-  return;
+let ugcCameraStream=null;
+async function closeUgcCamera(){
+ if(ugcCameraStream){ugcCameraStream.getTracks().forEach(track=>track.stop());ugcCameraStream=null;}
+ $('ugcCameraVideo').srcObject=null;$('ugcCameraPanel').classList.add('hidden');
+}
+$('closeUgcCamera').addEventListener('click',closeUgcCamera);
+$('openTimestampCamera').addEventListener('click',async()=>{
+ const panel=$('ugcCameraPanel'),video=$('ugcCameraVideo'),status=$('ugcCameraStatus');
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Browser tidak mendukung kamera langsung. Buka SIPOP melalui Chrome terbaru dan pastikan menggunakan HTTPS.');
+  if(ugcCameraStream)await closeUgcCamera();
+  panel.classList.remove('hidden');
+  status.textContent='Meminta izin kamera...';
+  ugcCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+  video.srcObject=ugcCameraStream;
+  await video.play();
+  status.textContent='Kamera aktif. Pastikan objek terlihat, lalu tekan Ambil Foto + Timestamp.';
+ }catch(error){
+  await closeUgcCamera();
+  $('timestampAppStatus').textContent='Kamera tidak dapat dibuka: '+(error.message||'Periksa izin kamera browser dan coba lagi.');
+  alert('Kamera SIPOP tidak dapat dibuka. Izinkan akses kamera untuk browser, lalu coba kembali. '+(error.message||''));
  }
- timestampLaunchAttempt=true;
- timestampPageWasHidden=false;
- status.textContent='Membuka Timestamp Camera Free...';
- const intent='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.jeyluta.timestampcamerafree;end';
- // Buka intent pada tab terpisah agar form SIPOP yang sedang diisi tetap terbuka.
- const launched=window.open(intent,'_blank');
- if(!launched){
-  status.textContent='Browser memblokir pembukaan aplikasi. Tekan tombol sekali lagi untuk memakai kamera HP.';
-  timestampFallbackMode=true;
-  button.textContent='📷 Ambil Foto dengan Kamera HP';
-  return;
- }
- window.setTimeout(()=>{
-  if(timestampLaunchAttempt&&!timestampPageWasHidden&&document.visibilityState==='visible'){
-   timestampFallbackMode=true;
-   button.textContent='📷 Ambil Foto dengan Kamera HP';
-   status.textContent='Timestamp Camera Free tidak terbuka. Gunakan kamera HP melalui tombol ini.';
-  }else if(timestampPageWasHidden){
-   status.textContent='Kembali ke SIPOP setelah mengambil foto, lalu pilih hasilnya dari galeri.';
-  }
-  timestampLaunchAttempt=false;
- },1800);
 });
-$('dailyCameraFile').addEventListener('change',e=>{
- const files=[...e.target.files||[]];
- for(const file of files){
-  if(!file.type.startsWith('image/')){$('dailyPhotoStatus').textContent='File kamera bukan gambar.';continue;}
-  if(file.size>20*1024*1024){$('dailyPhotoStatus').textContent='Foto kamera melebihi 20 MB.';continue;}
-  selectedDailyPhotos.push({file,caption:'Foto kamera HP • '+new Date(file.lastModified||Date.now()).toLocaleString('id-ID')});
- }
- renderDailyPhotoQueue();
- e.target.value='';
+function getUgcGps(){
+ return new Promise(resolve=>{
+  if(!navigator.geolocation)return resolve('');
+  navigator.geolocation.getCurrentPosition(
+   p=>resolve(p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6)),
+   ()=>resolve('Tidak tersedia'),
+   {enableHighAccuracy:true,timeout:5000,maximumAge:30000}
+  );
+ });
+}
+$('captureUgcPhoto').addEventListener('click',async()=>{
+ const video=$('ugcCameraVideo'),button=$('captureUgcPhoto'),status=$('ugcCameraStatus');
+ if(!video.videoWidth||!video.videoHeight){status.textContent='Kamera belum siap. Tunggu sebentar.';return;}
+ button.disabled=true;button.textContent='Memproses foto...';
+ try{
+  const capturedAt=new Date(),gps=await getUgcGps();
+  const canvas=$('ugcCameraCanvas'),w=video.videoWidth,h=video.videoHeight;
+  canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d',{alpha:false});
+  ctx.drawImage(video,0,0,w,h);
+  const project=reports.find(r=>r.id===$('parentReport').value);
+  const projectName=project?.nama_project||project?.catatan_umum||'Project Relokasi UGC';
+  const technician=user?.email||'Teknisi SIPOP';
+  const dateText=capturedAt.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',year:'numeric'});
+  const timeText=capturedAt.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const lines=['SIPOP • DOKUMENTASI RELOKASI UGC',dateText+'  '+timeText+' WIB','Project: '+projectName,'Teknisi: '+technician,'GPS: '+gps];
+  const pad=Math.max(14,Math.round(w*.018)),font=Math.max(18,Math.round(w*.023)),lineH=Math.round(font*1.48);
+  ctx.font='600 '+font+'px Arial, sans-serif';
+  const bandH=pad*2+lineH*lines.length;
+  ctx.fillStyle='rgba(0,0,0,.76)';ctx.fillRect(0,h-bandH,w,bandH);
+  ctx.fillStyle='#fff';ctx.textBaseline='top';
+  lines.forEach((line,i)=>{let value=line;while(ctx.measureText(value).width>w-pad*2&&value.length>12)value=value.slice(0,-2)+'…';ctx.fillText(value,pad,h-bandH+pad+i*lineH);});
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));
+  if(!blob)throw new Error('Gagal membuat foto bertimestamp.');
+  const file=new File([blob],'SIPOP_UGC_'+capturedAt.getTime()+'.jpg',{type:'image/jpeg',lastModified:capturedAt.getTime()});
+  selectedDailyPhotos.push({file,caption:'Dokumentasi SIPOP • '+dateText+' '+timeText+' WIB • '+projectName+' • '+technician+' • GPS: '+gps});
+  renderDailyPhotoQueue();
+  status.textContent='Foto bertimestamp berhasil ditambahkan. Silakan ambil foto berikutnya atau tutup kamera.';
+  $('timestampAppStatus').textContent='Foto berhasil diberi timestamp otomatis dan masuk antrean dokumentasi.';
+ }catch(error){status.textContent='Gagal memproses foto: '+(error.message||error);}
+ finally{button.disabled=false;button.textContent='● Ambil Foto + Timestamp';}
 });
+window.addEventListener('pagehide',()=>{if(ugcCameraStream)ugcCameraStream.getTracks().forEach(track=>track.stop());});
 $('dailyPhotoFiles').addEventListener('change',e=>{
  const files=[...e.target.files||[]];
  for(const file of files){
