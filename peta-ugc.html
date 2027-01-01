@@ -104,7 +104,9 @@
 #pointEvidenceShade .point-photo-thumb button{position:absolute;right:5px;top:5px;width:27px;height:27px;border:0;border-radius:50%;background:#0f172acc;color:white;font-size:17px;font-weight:800}
 #pointEvidenceShade #pointEvidenceCaption{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #cbd5e1;border-radius:14px;font:inherit;font-size:14px;resize:vertical}
 #pointEvidenceShade .point-photo-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #e2e8f0;display:grid;gap:8px;background:#fff;flex:none}
-#pointEvidenceShade #pointEvidenceUpload:disabled{opacity:.45;pointer-events:none}
+#pointEvidenceShade #pointEvidenceUpload{width:100%;min-height:50px;padding:14px;border:0;border-radius:14px;background:#0b6cb4;color:#fff;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 3px 8px rgba(11,108,180,.18)}
+#pointEvidenceShade #pointEvidenceUpload:disabled{opacity:.45;pointer-events:none;cursor:not-allowed;box-shadow:none}
+#pointEvidenceShade #pointEvidenceUpload:not(:disabled){background:#0b6cb4;color:#fff}
 #pointCameraOverlay{position:fixed;inset:0;z-index:2200;background:#020617;display:none;flex-direction:column;color:white}
 #pointCameraOverlay.open{display:flex}#pointCameraOverlay video{width:100%;height:100%;min-height:0;object-fit:cover}
 #pointCameraOverlay .point-camera-top{padding:14px;display:flex;justify-content:space-between;align-items:center}
@@ -229,14 +231,20 @@ function initMap(){
  map.setView([-6.2,106.85],11);
  map.on('zoomend',syncZoomLayers);
 }
-let activeEvidencePoint=null,pointEvidenceFiles=[],pointEvidenceCategory='Sebelum',pointCameraStream=null;
+let activeEvidencePoint=null,pointEvidenceFiles=[],pointEvidenceCategory='Sebelum',pointCameraStream=null,pointEvidenceUploading=false;
 function closePointCamera(){if(pointCameraStream){pointCameraStream.getTracks().forEach(t=>t.stop());pointCameraStream=null}$('pointCameraOverlay').classList.remove('open')}
 function closePointEvidence(){closePointCamera();$('pointEvidenceShade').classList.remove('open');activeEvidencePoint=null;pointEvidenceFiles.forEach(x=>x.preview&&URL.revokeObjectURL(x.preview));pointEvidenceFiles=[]}
+function syncPointEvidenceUploadButton(){
+ const btn=$('pointEvidenceUpload');if(!btn)return;
+ const ready=pointEvidenceFiles.length>0&&!pointEvidenceUploading;
+ btn.disabled=!ready;btn.setAttribute('aria-disabled',String(!ready));
+ btn.textContent=pointEvidenceUploading?'Mengunggah foto…':'Upload Foto Titik'+(pointEvidenceFiles.length?' ('+pointEvidenceFiles.length+')':'');
+}
 function renderPointEvidenceQueue(){
  const box=$('pointEvidencePreview');box.innerHTML='';
  pointEvidenceFiles.forEach((item,i)=>{const card=document.createElement('div');card.className='point-photo-thumb';const img=document.createElement('img');img.src=item.preview;const del=document.createElement('button');del.type='button';del.textContent='×';del.onclick=()=>{URL.revokeObjectURL(item.preview);pointEvidenceFiles.splice(i,1);renderPointEvidenceQueue()};card.append(img,del);box.appendChild(card)});
  $('pointEvidenceStatus').textContent=pointEvidenceFiles.length?pointEvidenceFiles.length+' foto siap diupload · Kategori '+pointEvidenceCategory:'Belum ada foto dipilih';
- $('pointEvidenceUpload').disabled=!pointEvidenceFiles.length;
+ syncPointEvidenceUploadButton();
 }
 function addPointEvidenceFiles(files){for(const file of files){if(!['image/jpeg','image/png','image/webp'].includes(file.type)){ $('pointEvidenceStatus').textContent='Format foto harus JPG, PNG, atau WEBP.';continue}if(file.size>10*1024*1024){$('pointEvidenceStatus').textContent=file.name+' melebihi 10 MB.';continue}pointEvidenceFiles.push({file,preview:URL.createObjectURL(file)})}renderPointEvidenceQueue()}
 $('pointEvidenceCategories').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(!b)return;pointEvidenceCategory=b.dataset.category;$('pointEvidenceCategories').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderPointEvidenceQueue()});
@@ -268,7 +276,7 @@ $('pointCameraCapture').onclick=async()=>{
 };
 $('pointEvidenceForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!activeEvidencePoint||!pointEvidenceFiles.length)return;
- const btn=$('pointEvidenceUpload');btn.disabled=true;let uploaded=0;
+ const btn=$('pointEvidenceUpload');if(pointEvidenceUploading)return;pointEvidenceUploading=true;syncPointEvidenceUploadButton();let uploaded=0;
  try{const {data:authData,error:authError}=await sb.auth.getUser();if(authError)throw authError;const user=authData?.user;if(!user?.email)throw new Error('Sesi login tidak ditemukan. Silakan login ulang.');
  for(const item of [...pointEvidenceFiles]){const file=item.file,prepared=typeof optimizeUgcPhoto==='function'?await optimizeUgcPhoto(file):file,ext=prepared.type==='image/png'?'png':prepared.type==='image/webp'?'webp':'jpg',path=activeEvidencePoint.projectId+'/'+activeEvidencePoint.objectId+'/'+crypto.randomUUID()+'.'+ext;
  $('pointEvidenceStatus').textContent='Mengunggah foto '+(uploaded+1)+' dari '+pointEvidenceFiles.length+'…';
@@ -279,7 +287,7 @@ $('pointEvidenceForm').addEventListener('submit',async e=>{
  pointEvidenceFiles.forEach(x=>URL.revokeObjectURL(x.preview));pointEvidenceFiles=[];$('pointEvidenceCaption').value='';renderPointEvidenceQueue();$('pointEvidenceStatus').textContent=uploaded+' foto berhasil disimpan ke Supabase.';
  await openPointEvidence(activeEvidencePoint.projectId,activeEvidencePoint.objectId);
  }catch(err){renderPointEvidenceQueue();$('pointEvidenceStatus').textContent='Upload gagal setelah '+uploaded+' foto: '+(err.message||err)}
- finally{btn.disabled=!pointEvidenceFiles.length}
+ finally{pointEvidenceUploading=false;syncPointEvidenceUploadButton()}
 });
 window.addEventListener('pagehide',closePointCamera);
 function projectProgressDashboard(p){
