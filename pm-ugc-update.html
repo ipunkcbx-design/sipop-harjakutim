@@ -52,16 +52,15 @@
    <div class="font-bold text-sm">Dokumentasi foto <span class="font-normal text-slate-500">(opsional)</span></div>
    <p class="text-xs text-slate-500">Pilih foto lapangan sekarang. Foto akan ikut disimpan bersama update setelah Anda menekan Simpan.</p>
    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-    <label class="fs-photo">
-     <input id="dailyCameraFile" type="file" accept="image/*" capture="environment" aria-label="Ambil foto dengan kamera">
-     <span class="fs-photo-label">📷 Ambil foto + timestamp</span>
-    </label>
-    <label class="fs-photo">
-     <input id="dailyPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Pilih foto dari galeri">
-     <span class="fs-photo-label">▧ Pilih dari galeri</span>
+    <button id="openTimestampCamera" type="button" class="fs-photo fs-photo-label">📷 Buka Timestamp Camera</button>
+    <button id="openTimestampCameraFree" type="button" class="fs-photo fs-photo-label">📷 Buka Timestamp Camera Free</button>
+    <label class="fs-photo sm:col-span-2">
+     <input id="dailyPhotoFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="Pilih foto bertimestamp dari galeri">
+     <span class="fs-photo-label">▧ Pilih foto bertimestamp dari galeri</span>
     </label>
    </div>
-   <p class="text-[11px] text-slate-500">Foto kamera diberi tanggal dan jam pengambilan pada bagian bawah gambar. Foto galeri tetap asli.</p>
+   <p class="text-[11px] text-slate-600">Ambil foto melalui Timestamp Camera agar tanggal dan jam pelaksanaan tercetak pada foto. Setelah kembali ke SIPOP, pilih hasil foto dari galeri untuk dilampirkan ke update project.</p>
+   <p id="timestampAppStatus" class="text-xs text-sky-800" aria-live="polite">Gunakan salah satu aplikasi Timestamp Camera yang sudah terpasang.</p>
    <div id="dailyPhotoList" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm"></div>
    <p id="dailyPhotoStatus" class="text-xs text-slate-600">Belum ada foto dipilih.</p>
   </div>
@@ -422,37 +421,23 @@ function renderDailyPhotoQueue(){
  });
  $('dailyPhotoStatus').textContent=selectedDailyPhotos.length?selectedDailyPhotos.length+' foto siap diproses dan diunggah setelah disimpan.':'Belum ada foto dipilih.';
 }
-async function stampCameraPhoto(file){
- const capturedAt=new Date();
- const stamp=capturedAt.toLocaleString('id-ID',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})+' WIB';
- let bitmap;
- try{
-  bitmap=await createImageBitmap(file);
-  const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
-  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas kamera tidak tersedia.');
-  ctx.drawImage(bitmap,0,0);
-  const scale=Math.max(1,canvas.width/1000),font=Math.max(18,Math.round(canvas.width*0.026));
-  const pad=Math.round(font*.65),barH=font+pad*2,x=0,y=canvas.height-barH;
-  ctx.fillStyle='rgba(0,0,0,.68)';ctx.fillRect(x,y,canvas.width,barH);
-  ctx.font='bold '+font+'px system-ui, sans-serif';ctx.textBaseline='middle';ctx.fillStyle='#fff';
-  ctx.fillText('SIPOP • '+stamp,pad,y+barH/2);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));
-  if(!blob)throw new Error('Timestamp foto gagal dibuat.');
-  return new File([blob],(file.name||'kamera-ugc').replace(/\.[^.]+$/,'')+'_timestamp.jpg',{type:'image/jpeg',lastModified:capturedAt.getTime()});
- }finally{bitmap?.close?.();}
+function openTimestampCamera(packageName,playUrl,label){
+ const status=$('timestampAppStatus');
+ status.textContent='Mencoba membuka '+label+'...';
+ const fallback=encodeURIComponent(playUrl);
+ const intent='intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+packageName+';S.browser_fallback_url='+fallback+';end';
+ window.location.href=intent;
 }
-$('dailyCameraFile').addEventListener('change',async e=>{
- const file=e.target.files?.[0];if(!file)return;
- const input=e.target;$('dailyPhotoStatus').textContent='Menambahkan timestamp kamera...';
- try{
-  if(!file.type.startsWith('image/'))throw new Error('File kamera bukan gambar.');
-  if(file.size>20*1024*1024)throw new Error('Foto kamera melebihi 20 MB.');
-  const stamped=await stampCameraPhoto(file);
-  selectedDailyPhotos.push({file:stamped,caption:'Foto kamera • timestamp '+new Date(stamped.lastModified).toLocaleString('id-ID')});
-  renderDailyPhotoQueue();
- }catch(err){$('dailyPhotoStatus').textContent='Gagal memproses foto kamera: '+err.message;}
- finally{input.value='';}
-});
+$('openTimestampCamera').addEventListener('click',()=>openTimestampCamera(
+ 'com.jeyluta.timestampcamera',
+ 'https://play.google.com/store/apps/details?id=com.jeyluta.timestampcamera',
+ 'Timestamp Camera'
+));
+$('openTimestampCameraFree').addEventListener('click',()=>openTimestampCamera(
+ 'com.jeyluta.timestampcamerafree',
+ 'https://play.google.com/store/apps/details?id=com.jeyluta.timestampcamerafree',
+ 'Timestamp Camera Free'
+));
 $('dailyPhotoFiles').addEventListener('change',e=>{
  const files=[...e.target.files||[]];
  for(const file of files){
