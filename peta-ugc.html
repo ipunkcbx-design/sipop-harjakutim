@@ -334,7 +334,7 @@ function popup(p,label,latlng){
  const isProjectLabel=label==='Project Relokasi UGC';
  const extra=isProjectLabel?'':'<div class="sub">'+esc(label||'Jalur relokasi')+'</div>';
  const location=isProjectLabel?'':'<div class="sub">'+(latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML')+'</div>';
- return '<div class="pop">'+projectProgressDashboard(p)+extra+location+'<div class="pop-grid"><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Pelaksanaan</button><button onclick="openUgcWorkspace(\'cutover\',\''+esc(p.id)+'\')">Cutover</button><button onclick="openUgcWorkspace(\'evidence\',\''+esc(p.id)+'\')">Foto / Evidence</button><button onclick="openProjectPdf(\''+esc(p.id)+'\')">Export PDF</button></div><div class="pop-links"><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'</div></div>';
+ return '<div class="pop">'+projectProgressDashboard(p)+extra+location+'<div class="pop-grid"><button onclick="openUgcWorkspace(\'progress\',\''+esc(p.id)+'\')">Pelaksanaan</button><button onclick="openUgcWorkspace(\'cutover\',\''+esc(p.id)+'\')">Cutover</button><button onclick="openProjectPdf(\''+esc(p.id)+'\')">Export PDF</button></div><div class="pop-links"><a href="pm-ugc-detail.html?v=5&id='+encodeURIComponent(p.id)+'">Detail project ↗</a>'+(maps?'<a target="_blank" rel="noopener" href="'+maps+'">Google Maps ↗</a>':'')+'</div></div>';
 }
 const UGC_POPUP_OPTS={maxWidth:368,minWidth:300,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]};
 const OBJECT_MARKER_MIN_ZOOM=13;
