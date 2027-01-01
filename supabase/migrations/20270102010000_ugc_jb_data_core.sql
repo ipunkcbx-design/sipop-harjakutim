@@ -237,7 +237,7 @@ create or replace function public.ugc_validate_core_unit()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
   declare
   v_capacity_text text;
   v_capacity integer;
@@ -257,7 +257,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists trg_ugc_validate_core_unit on public.trx_pm_ugc_core_units;
 create trigger trg_ugc_validate_core_unit
@@ -269,7 +269,7 @@ create or replace function public.ugc_validate_splitter()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
   declare v_object_type text;
 begin
   select jenis_objek into v_object_type
