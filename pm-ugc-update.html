@@ -59,6 +59,13 @@
   </div>
   <p id="saveStatus" class="text-xs muted"></p>
  </section>
+ <div id="chipEditor" class="hidden fixed inset-0 z-50 bg-slate-950/50 p-4 flex items-center justify-center">
+  <div class="w-full max-w-sm rounded-2xl bg-white p-4 shadow-xl space-y-3">
+   <div class="font-extrabold" id="chipEditorTitle">Koreksi hasil AI</div>
+   <input id="chipEditorValue" class="field" autocomplete="off">
+   <div class="flex gap-2"><button id="chipEditorCancel" type="button" class="btn border border-slate-300 flex-1">Batal</button><button id="chipEditorSave" type="button" class="btn bg-sky-800 text-white flex-1">Terapkan</button></div>
+  </div>
+ </div>
  <section class="card space-y-3">
   <div class="flex items-center justify-between"><h2 class="font-extrabold">Riwayat update pekerjaan</h2><button id="refreshHistory" class="text-xs font-bold text-sky-800">Muat ulang</button></div>
   <div id="historyList" class="space-y-2 text-sm muted">Pilih pekerjaan utama untuk melihat riwayat update.</div>
@@ -150,11 +157,25 @@ function parseWhatsApp(raw){
  };
  return {date,team,job,start,end,objects,summary};
 }
+let chipEditKey=null;
+function openChipEditor(label,key){
+ if(!parsed)return;chipEditKey=key;$('chipEditorTitle').textContent='Koreksi '+label;
+ $('chipEditorValue').type=key==='date'?'date':'text';$('chipEditorValue').value=key==='date'?parsed.date:(parsed.team||'');
+ $('chipEditor').classList.remove('hidden');$('chipEditorValue').focus();
+}
+$('chipEditorCancel').onclick=()=>{$('chipEditor').classList.add('hidden');chipEditKey=null;};
+$('chipEditorSave').onclick=()=>{
+ if(!parsed||!chipEditKey)return;const value=$('chipEditorValue').value.trim();
+ if(!value){$('chipEditorValue').focus();return;}
+ if(chipEditKey==='date')parsed.date=value;else parsed.team=value;
+ $('updateDate').value=parsed.date;$('updateTeam').value=parsed.team;
+ $('chipEditor').classList.add('hidden');chipEditKey=null;renderPreview(parsed);
+};
 function renderPreview(data){
  $('previewCard').classList.remove('hidden');
  $('previewSummary').innerHTML='';
  const summaryItems=[['Tanggal',formatDate(data.date)],['Tim',data.team||'Belum terbaca'],['Mulai',data.start||'-'],['Selesai',data.end||'-']];
- summaryItems.forEach(([k,v])=>{const d=document.createElement('div');d.className='rounded-xl bg-slate-50 p-3';const a=document.createElement('div');a.className='text-[10px] uppercase font-bold text-slate-400';a.textContent=k;const b=document.createElement('div');b.className='text-sm font-bold text-slate-800 mt-1';b.textContent=v;$('previewSummary').appendChild(d);d.append(a,b);});
+ summaryItems.forEach(([k,v])=>{const d=document.createElement('button');d.type='button';d.className='rounded-full border border-sky-200 bg-sky-50 px-3 py-2 text-left text-xs font-bold text-sky-900';d.textContent=k+': '+v+' ✎';d.onclick=()=>openChipEditor(k,k==='Tanggal'?'date':'team');$('previewSummary').appendChild(d);});
  $('previewObjects').innerHTML='';
  data.objects.forEach((o,i)=>{
   const card=document.createElement('div');card.className='rounded-xl border border-slate-200 p-3';
@@ -300,7 +321,7 @@ $('parseButton').onclick=async()=>{
    $('parseStatus').textContent='Project belum cocok dengan yakin. Pilih project yang benar di bagian pilihan project yang sekarang dibuka, lalu tekan Proses dengan AI lagi.';const ps=$('parentReport').closest('section');if(ps){ps.classList.remove('hidden');ps.scrollIntoView({behavior:'smooth',block:'center'});}return;
   }
   $('parentReport').value=ranked[0].r.id;renderParent();
-  $('parentDetail').textContent='AI mencocokkan laporan ke: '+(ranked[0].r.nama_project||ranked[0].r.catatan_umum)+' • '+(ranked[0].r.area||'Area belum dicatat')+'. Periksa sebelum menyimpan.';
+  $('parentDetail').textContent='Project terdeteksi: '+(ranked[0].r.nama_project||ranked[0].r.catatan_umum)+' • '+(ranked[0].r.area||'Area belum dicatat')+'. Pastikan project ini benar sebelum menyimpan.';
  }
  const button=$('parseButton');button.disabled=true;button.textContent='AI sedang membaca...';$('parseStatus').textContent='Gemini sedang mengenali titik JB/MH/FAT/FDT, koordinat, aktivitas, dan progres...';
  try{
