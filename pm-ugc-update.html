@@ -212,18 +212,25 @@ function renderPreview(data){
  Object.entries(data.summary).filter(([k,v])=>v&&k!=='pekerjaan').forEach(([k,v])=>{const line=document.createElement('div');line.className='flex justify-between gap-3 border-b border-slate-100 py-1';const a=document.createElement('span');a.className='text-slate-500';a.textContent=k.replaceAll('_',' ');const b=document.createElement('span');b.className='text-right font-semibold text-slate-800';b.textContent=v;$('previewMetrics').append(line,a,b);});
  $('saveStatus').textContent='Periksa hasil pembacaan AI. Data belum disimpan sampai tombol Simpan Update Harian ditekan.';
 }
+function withTimeout(promise,ms,label){
+ return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' melewati batas waktu '+Math.round(ms/1000)+' detik. Periksa koneksi internet/Supabase lalu muat ulang halaman.')),ms))]);
+}
 async function connect(){
- if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat.');
+ $('connectionStatus').textContent='Menghubungkan sesi SIPOP...';
+ if(!window.supabase?.createClient)throw new Error('Library Supabase belum termuat. Muat ulang halaman.');
  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- const {data,error}=await sb.auth.getSession();if(error)throw error;
- if(!data.session)throw new Error('Sesi SIPOP tidak ditemukan. Login melalui website utama terlebih dahulu.');
+ $('connectionStatus').textContent='Memeriksa sesi login...';
+ const {data,error}=await withTimeout(sb.auth.getSession(),12000,'Pemeriksaan sesi login');if(error)throw error;
+ if(!data.session)throw new Error('Sesi SIPOP tidak ditemukan. Login melalui website utama, lalu buka kembali form ini.');
  user=data.session.user;
- const {data:access,error:ae}=await sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(user.email||'').toLowerCase()).eq('is_active',true).maybeSingle();if(ae)throw ae;
+ $('connectionStatus').textContent='Memverifikasi hak akses SIPOP...';
+ const {data:access,error:ae}=await withTimeout(sb.from('sipop_user_access').select('email,role,is_active').ilike('email',(user.email||'').toLowerCase()).eq('is_active',true).maybeSingle(),15000,'Verifikasi hak akses');if(ae)throw ae;
  if(!access||!['admin','technician'].includes(String(access.role||'').toLowerCase()))throw new Error('Akun tidak aktif atau bukan Admin/Teknisi SIPOP.');
  role=String(access.role).toLowerCase();
+ $('connectionStatus').textContent='Login terverifikasi. Memuat daftar project UGC...';
+ await withTimeout(loadReports(),25000,'Memuat project dan histori UGC');
+ if(editUpdateId)await withTimeout(loadEditUpdate(),15000,'Memuat laporan untuk diedit');
  $('connectionStatus').textContent='Terhubung sebagai '+role+' • '+user.email;
- await loadReports();
- if(editUpdateId)await loadEditUpdate();
  if(new URLSearchParams(location.search).get('view')==='history'){
   const history=$('historyList')?.closest('section');
   if(history){history.classList.add('ring-2','ring-sky-300');setTimeout(()=>history.scrollIntoView({behavior:'smooth',block:'start'}),250);}
@@ -531,6 +538,6 @@ $('parentReport').addEventListener('change',()=>invalidateParsedPreview('project
 const updateMode=new URLSearchParams(location.search).get('mode');if(updateMode==='cable'){document.getElementById('updatePageTitle').textContent='Update Tarikan Kabel UGC';const intro=document.querySelector('main section h1')?.parentElement?.querySelector('p');if(intro)intro.textContent='Catat realisasi tarikan kabel aktual, tim pelaksana, tanggal, dan lampirkan laporan WhatsApp lapangan pada project yang dipilih.';const meter=document.getElementById('realizedCableMeters');if(meter){meter.closest('label').style.border='2px solid #0e7490';meter.closest('label').style.borderRadius='12px';meter.closest('label').style.padding='12px';meter.closest('label').scrollIntoView({block:'center',behavior:'smooth'});meter.focus({preventScroll:true});}}
 const inboxMode=new URLSearchParams(location.search).get('mode')==='inbox';
 if(inboxMode){const parentSection=$('parentReport').closest('section');if(parentSection)parentSection.classList.add('hidden');document.getElementById('updatePageTitle').textContent='Update Harian';}
-connect().catch(e=>{$('connectionStatus').textContent='Koneksi gagal: '+e.message;$('connectionStatus').className='text-xs text-rose-700 text-center';});
+connect().catch(e=>{$('connectionStatus').textContent='Koneksi SIPOP gagal: '+(e?.message||'Kesalahan tidak diketahui');$('connectionStatus').className='text-xs text-rose-700 text-center';$('parseButton').disabled=true;$('parseStatus').textContent='AI belum dapat dijalankan karena sesi SIPOP belum siap. Muat ulang setelah koneksi pulih.';});
 </script>
 </body></html>
