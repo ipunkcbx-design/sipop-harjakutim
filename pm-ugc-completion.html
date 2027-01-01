@@ -284,6 +284,17 @@ async function loadCompletionChecklist(){
  $('flowOk').checked=completionChecks.flow;
  renderCompletionChecklist();
 }
+async function loadSimpleCoreExisting(){
+ const q=await timeout(sb.from('trx_pm_ugc_core_mappings').select('titik_objek,core_lama,core_baru,tujuan_baru,status_core').eq('report_id',projectId).order('urutan',{ascending:true}),'Muat ringkasan core tersimpan');
+ if(q.error)throw q.error;
+ simpleCoreRows=(q.data||[]).map(r=>{
+  const bits=String(r.titik_objek||'').split('|');
+  const type=bits[0]||'JB',code=bits[1]||'Titik';
+  return {jb:type+' '+code,type,code,lama:r.core_lama||'-',baru:r.core_baru||'-',tujuan:r.tujuan_baru||'-',status:r.status_core||'Aktif'};
+ });
+ renderSimpleCore();
+ $('simpleCoreStatus').textContent=simpleCoreRows.length+' sambungan core sudah tersimpan.';
+}
 function renderSimpleCore(){
  const box=$('coreResult');
  if(!simpleCoreRows.length){box.innerHTML='<div class="empty">Belum ada data core tersimpan.</div>';return;}
@@ -364,6 +375,7 @@ async function load(){
  const geo=objects.filter(o=>o.latitude!==''&&o.longitude!==''&&Number.isFinite(Number(o.latitude))&&Number.isFinite(Number(o.longitude)));
  $('afterMap').innerHTML=geo.length>=2?'<a class="btn bg-emerald-800 text-white" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(geo[0].latitude+','+geo[0].longitude)+'&destination='+encodeURIComponent(geo[geo.length-1].latitude+','+geo[geo.length-1].longitude)+(geo.length>2?'&waypoints='+encodeURIComponent(geo.slice(1,-1).map(o=>o.latitude+','+o.longitude).join('|')):'')+'&travelmode=driving">Buka Peta After ('+geo.length+' titik) ↗</a>':'<span class="text-xs text-emerald-800">Minimal dua titik GPS diperlukan untuk garis rute After.</span>';
  await loadCoreMappings();
+ await loadSimpleCoreExisting();
  await loadCompletionPhotos();
  await loadCompletionChecklist();
  $('errorPanel').classList.add('hidden');setStatus('Tahap 4 siap digunakan • '+objects.length+' objek dari laporan WhatsApp.');
