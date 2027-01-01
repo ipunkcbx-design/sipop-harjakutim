@@ -113,8 +113,9 @@ async function uploadCutoverPhotos(reportId,session){
   const upload=await sb.storage.from('pm-ugc-dokumentasi').upload(path,file,{contentType:file.type,cacheControl:'86400',upsert:true});
   if(upload.error)throw new Error('Upload foto '+file.name+' gagal: '+upload.error.message);
   const row={report_id:reportId,kategori:item.category||'Cutover',storage_path:path,caption:item.caption||file.name,mime_type:file.type,file_size_bytes:file.size,uploaded_by_email:(session.user.email||'').toLowerCase()};
-  const saved=await sb.from('trx_pm_ugc_cutover_evidence').upsert(row,{onConflict:'storage_path'});
-  if(saved.error)throw new Error('Metadata foto '+file.name+' gagal disimpan: '+saved.error.message);
+  const existing=await sb.from('trx_pm_ugc_cutover_evidence').select('id').eq('storage_path',path).maybeSingle();
+  if(existing.error)throw new Error('Pemeriksaan metadata foto '+file.name+' gagal: '+existing.error.message);
+  if(!existing.data){const saved=await sb.from('trx_pm_ugc_cutover_evidence').insert(row);if(saved.error)throw new Error('Metadata foto '+file.name+' gagal disimpan: '+saved.error.message);}
   item.file=null;item.storage_path=path;item.previewUrl=null;
   const signed=await sb.storage.from('pm-ugc-dokumentasi').createSignedUrl(path,3600);
   item.remoteUrl=signed.data?.signedUrl||'';
