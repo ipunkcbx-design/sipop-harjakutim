@@ -647,6 +647,10 @@ async function load(force=false){
   ]),25000,'Pengambilan data project UGC dari Supabase tidak merespons');
   for(const x of [pr,ob,su,ro,du])if(x.error)throw x.error;
   projects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id),dailyUpdates:(du.data||[]).filter(u=>u.report_id===p.id)}));
+  // Bersihkan seluruh layer project lama sebelum rebuild agar label/titik tidak menumpuk saat load(true).
+  projectLayers.forEach(item=>{
+   [item.group,item.routeGroup,item.objectGroup].forEach(layer=>{if(layer&&map.hasLayer(layer))map.removeLayer(layer)});
+  });
   projectLayers.clear();
   projects.forEach(p=>{const item=buildProjectLayer(p);item.visible=true;item.group.addTo(map);if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM){item.routeGroup.addTo(map);item.objectGroup.addTo(map)}projectLayers.set(p.id,item)});
   const allBounds=[...projectLayers.values()].flatMap(x=>x.bounds);
