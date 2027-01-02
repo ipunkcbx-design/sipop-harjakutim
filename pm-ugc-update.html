@@ -641,18 +641,29 @@ $('saveUpdate').onclick=async()=>{
   const {data:oldItems,error:oldItemError}=await sb.from('trx_pm_ugc_survey_items').select('id,jenis_item,kode_item,lokasi,latitude,longitude').eq('report_id',reportId);
   if(oldItemError)throw oldItemError;
   const objectRows=[],surveyRows=[];
+  const canonicalType=value=>{
+   const raw=String(value||'').trim(),v=raw.toUpperCase();
+   if(/\\bJB\\b/.test(v))return 'JB';
+   if(/\\bMH\\b|MANHOLE/.test(v))return 'MH';
+   if(/\\bFAT\\b/.test(v))return 'FAT';
+   if(/\\bFDT\\b/.test(v))return 'FDT';
+   if(/KABEL|CABLE|CORE|FO\\b|FIBER|FIBRE/.test(v))return 'Kabel UGC';
+   return 'Lainnya';
+  };
+  const objectStatus=value=>value==='OK'?'Done':value==='NOK'?'Pending':'On Progress';
+  const surveyStatus=value=>value==='OK'?'Disetujui':value==='NOK'?'Direvisi':'Rencana';
   for(let i=0;i<parsed.objects.length;i++){
    const o=parsed.objects[i],lat=validCoord(o)?Number(o.latitude):null,lng=validCoord(o)?Number(o.longitude):null;
-   const type=String(o.type||'Objek UGC').trim(),code=String(o.code||'').trim(),location=String(o.location||'').trim();
+   const type=canonicalType(o.type),code=String(o.code||'').trim(),location=String(o.location||'').trim();
    const same=(x)=>lat!==null&&lng!==null&&Number(x.latitude)===lat&&Number(x.longitude)===lng&&
      (code?normalized(x.kode_objek)===normalized(code):normalized(x.jenis_objek)===normalized(type)&&normalized(x.lokasi)===normalized(location));
    const existing=(oldObjects||[]).find(same);
-   const row={report_id:reportId,jenis_objek:type,kode_objek:code||null,lokasi:location||null,latitude:lat,longitude:lng,status:o.status||'BELUM ADA STATUS'};
+   const row={report_id:reportId,jenis_objek:type,kode_objek:code||null,lokasi:location||null,latitude:lat,longitude:lng,status:objectStatus(o.status)};
    if(existing){const q=await sb.from('trx_pm_ugc_objects').update(row).eq('id',existing.id);if(q.error)throw q.error;}
    else if(lat!==null&&lng!==null)objectRows.push({...row,id:crypto.randomUUID()});
    const sameItem=x=>lat!==null&&lng!==null&&Number(x.latitude)===lat&&Number(x.longitude)===lng&&normalized(x.jenis_item)===normalized(type)&&normalized(x.kode_item)===normalized(code)&&normalized(x.lokasi)===normalized(location);
    const oldItem=(oldItems||[]).find(sameItem);
-   const itemRow={report_id:reportId,urutan:Number(o.number)||i+1,jenis_item:type,kode_item:code||null,lokasi:location||null,latitude:lat,longitude:lng,status:o.status||'BELUM ADA STATUS',keterangan:(o.activities||[]).join(' • ')||null,created_by_email:(user.email||'').toLowerCase()};
+   const itemRow={report_id:reportId,urutan:Number(o.number)||i+1,jenis_item:type,kode_item:code||null,lokasi:location||null,latitude:lat,longitude:lng,status:surveyStatus(o.status),keterangan:(o.activities||[]).join(' • ')||null,created_by_email:(user.email||'').toLowerCase()};
    if(oldItem){const q=await sb.from('trx_pm_ugc_survey_items').update(itemRow).eq('id',oldItem.id);if(q.error)throw q.error;}
    else if(lat!==null&&lng!==null)surveyRows.push(itemRow);
   }
