@@ -522,8 +522,26 @@ function updateWorkspaceStats(){
 let activeFilter='Semua status';
 function renderList(){
  $('openNokMonitor').onclick=()=>{activeFilter='Kendala NOK';$('search').value='';renderList();$('drawerShade').classList.add('open')};
- const q=$('search').value.trim().toLowerCase();const rows=projects.filter(p=>{const objects=[...(p.objects||[]),...(p.survey||[])].map(o=>[o.kode_item,o.kode_objek,o.jenis_item,o.jenis_objek,o.lokasi,o.nama_objek].filter(Boolean).join(' ')).join(' ');const stageKey=PROJECT_PROGRESS_STAGES.find(x=>x[1]===activeFilter)?.[0];const matches=activeFilter==='Semua status'||(activeFilter==='Kendala NOK'?projectNokPoints(p).length>0:(stageKey?Number(p[stageKey]||0)>0&&Number(p[stageKey]||0)<100:status(p).name===activeFilter));return matches&&(code(p)+' '+(p.nama_project||'')+' '+(p.area||'')+' '+objects).toLowerCase().includes(q)});
+ const q=$('search').value.trim().toLowerCase();const rows=projects.filter(p=>{const objects=[...(p.objects||[]),...(p.survey||[])].map(o=>[o.kode_item,o.kode_objek,o.jenis_item,o.jenis_objek,o.lokasi,o.nama_objek].filter(Boolean).join(' ')).join(' ');const stageKey=PROJECT_PROGRESS_STAGES.find(x=>x[1]===activeFilter)?.[0];const matches=q?true:(activeFilter==='Semua status'||(activeFilter==='Kendala NOK'?projectNokPoints(p).length>0:(stageKey?Number(p[stageKey]||0)>0&&Number(p[stageKey]||0)<100:status(p).name===activeFilter)));return matches&&(code(p)+' '+(p.nama_project||'')+' '+(p.area||'')+' '+objects).toLowerCase().includes(q)});
  $('projectList').innerHTML=rows.length?rows.map(p=>{const st=status(p),state=projectVisible(p);const pct=progressValue(p);const stageBars=PROJECT_PROGRESS_STAGES.map(([key,label])=>{const n=Math.max(0,Math.min(100,Number(p[key])||0));return '<div style="display:grid;grid-template-columns:78px 1fr 30px;gap:5px;align-items:center;margin-top:4px;font-size:9px;color:#667085"><span>'+label+'</span><div class="progressTrack" style="height:5px;background:#f1f5f9"><div class="progressFill" style="width:'+n+'%;'+(n===0?'background:#e9eef3':'')+'"></div></div><b style="text-align:right">'+n+'%</b></div>'}).join('');return '<div class="projectRow project-card"><input type="checkbox" data-toggle="'+esc(p.id)+'" '+(state?'checked':'')+'><div class="projectText"><b>'+esc(code(p))+' • '+esc(p.nama_project||'Project UGC')+'</b><span>'+esc(p.area||'Area belum dicatat')+' · '+esc(st.name)+' · '+pct+'% rata-rata</span><div style="margin:7px 0 4px">'+stageBars+'</div><span class="dailyProgressMeta">'+projectNokPoints(p).reduce((n,x)=>n+x.findings.length,0)+' kendala NOK · '+(p.dailyUpdates?.length||0)+' update harian'+(p.dailyUpdates?.[0]?' · terakhir '+esc(formatDate(p.dailyUpdates[0].tanggal_update)):' · belum ada laporan')+'</span>'+(p.dailyUpdates?.[0]?'<span class="dailyProgressJob">'+esc(p.dailyUpdates[0].ringkasan?.job||p.dailyUpdates[0].ringkasan?.summary?.pekerjaan||p.dailyUpdates[0].ringkasan?.tahap||'Update lapangan')+' · '+esc(p.dailyUpdates[0].tim_pelaksana||'Tim belum dicatat')+'</span>':'')+'<div class="ugcStageLabel">AKSI UNTUK PROJECT INI</div><div class="ugcStageAccordion"><details name="ugc-stage-'+esc(p.id)+'" open><summary>1. Pelaksanaan</summary><div class="ugcStageActions"><button class="focusBtn" data-focus="'+esc(p.id)+'">Fokus peta</button><button class="focusBtn" data-stage-progress="'+esc(p.id)+'">Input % Tahapan</button><button class="focusBtn" data-action="progress" data-id="'+esc(p.id)+'">Update Pelaksanaan</button></div></details><details name="ugc-stage-'+esc(p.id)+'"><summary>2. Cutover</summary><div class="ugcStageActions"><button class="focusBtn" data-action="cutover" data-id="'+esc(p.id)+'">'+(status(p).name==='Selesai'?'Edit Cutover':'Input Cutover')+'</button></div></details><details name="ugc-stage-'+esc(p.id)+'"><summary>3. Penyelesaian</summary><div class="ugcStageActions"><button class="focusBtn" data-action="completion" data-id="'+esc(p.id)+'">As-Built</button><button class="focusBtn" data-action="pdf" data-id="'+esc(p.id)+'">PDF</button></div></details></div></div></div>'}).join(''):'<div style="padding:15px;font-size:12px;color:#667085">Project tidak ditemukan.</div>';
+ if(q){
+  const hits=[];
+  projects.forEach(p=>{
+   const seen=new Set();
+   [...(p.objects||[]),...(p.survey||[])].forEach(o=>{
+    const key=String(o.id||'')+'|'+String(o.kode_objek||o.kode_item||'');
+    if(seen.has(key))return;seen.add(key);
+    const type=objectType(o),name=o.kode_objek||o.kode_item||o.lokasi||type;
+    const hay=[name,type,o.jenis_objek,o.jenis_item,o.lokasi,o.keterangan,code(p),p.nama_project].filter(Boolean).join(' ').toLowerCase();
+    if(hay.includes(q))hits.push({p,o,type,name});
+   });
+  });
+  const resultHtml=hits.map((h,i)=>{const c=validCoord(h.o.latitude,h.o.longitude);return '<button type="button" class="object-search-hit" data-object-hit="'+i+'" style="display:block;width:100%;text-align:left;border:1px solid #dbe5ef;border-radius:10px;background:#f8fbff;padding:10px;margin:5px 0;color:#12365a"><b>'+esc(h.name)+'</b><span style="display:block;font-size:10px;color:#64748b;margin-top:3px">'+esc(h.type)+' · '+esc(code(h.p))+' · '+esc(h.p.nama_project||'Project UGC')+'</span><small style="display:block;color:#64748b">'+esc(h.o.lokasi||'Lokasi belum dicatat')+(c?'':' · Koordinat belum tersedia')+'</small></button>'}).join('');
+  const box=document.createElement('section');box.id='objectSearchResults';box.style.cssText='padding:10px 12px;border-bottom:1px solid #e5e7eb;background:#fff';
+  box.innerHTML='<b style="font-size:12px;color:#12365a">Hasil objek ('+hits.length+')</b>'+ (resultHtml||'<p style="font-size:11px;color:#64748b">Tidak ada objek yang cocok.</p>');
+  $('projectList').prepend(box);
+  $('projectList').querySelectorAll('[data-object-hit]').forEach(btn=>btn.onclick=()=>{const h=hits[Number(btn.dataset.objectHit)];if(!h)return;const item=projectLayers.get(h.p.id);if(item&&!item.visible)setProjectVisibility(item,true);const c=validCoord(h.o.latitude,h.o.longitude);if(c){map.setView(c,18,{animate:true});setTimeout(()=>{if(item)item.objectGroup.eachLayer(layer=>{const ll=layer.getLatLng?.();if(ll&&map.distance(ll,c)<2)layer.openPopup?.()})},350)}else alert('Objek ini belum memiliki koordinat. Kode dan data objek tetap ditemukan, tetapi belum bisa difokuskan pada peta.');$('drawerShade').classList.remove('open')});
+ }
  $('projectList').querySelectorAll('[data-toggle]').forEach(x=>x.onchange=()=>{const item=projectLayers.get(x.dataset.toggle);setProjectVisibility(item,x.checked)});
  $('projectList').querySelectorAll('[data-focus]').forEach(x=>x.onclick=()=>{const item=projectLayers.get(x.dataset.focus);if(!item)return;if(!item.visible)setProjectVisibility(item,true);if(item.bounds.length)map.fitBounds(item.bounds,{padding:[35,35],maxZoom:16});$('drawerShade').classList.remove('open')});
  $('projectList').querySelectorAll('[data-stage-progress]').forEach(x=>x.onclick=()=>openStageProgress(x.dataset.stageProgress));
@@ -531,6 +549,7 @@ function renderList(){
  updateWorkspaceStats();
  $('counter').textContent=projects.length+' project • '+[...projectLayers.values()].reduce((n,x)=>n+x.lines,0)+' jalur • '+[...projectLayers.values()].reduce((n,x)=>n+x.points,0)+' titik • '+projects.reduce((n,p)=>n+(p.dailyUpdates?.length||0),0)+' update harian';
 }
+async function fetchAllRows(query,pageSize=1000){let all=[],from=0;while(true){const {data,error}=await query.range(from,from+pageSize-1);if(error)throw error;const rows=data||[];all=all.concat(rows);if(rows.length<pageSize)break;from+=pageSize}return {data:all,error:null}}
 async function load(force=false){
  if(ugcMapLoading)return;
  if(ugcMapLoaded&&!force)return;
@@ -546,8 +565,8 @@ async function load(force=false){
   $('loadStatus').textContent='Memuat data relokasi…';
   const [pr,ob,su,ro,du]=await withTimeout(Promise.all([
    sb.from('trx_pm_ugc_reports').select('*').order('tanggal_pelaksanaan',{ascending:false}).limit(1000),
-   sb.from('trx_pm_ugc_objects').select('*').order('created_at',{ascending:true}).limit(5000),
-   sb.from('trx_pm_ugc_survey_items').select('*').order('urutan',{ascending:true}).limit(10000),
+   fetchAllRows(sb.from('trx_pm_ugc_objects').select('*').order('created_at',{ascending:true})),
+   fetchAllRows(sb.from('trx_pm_ugc_survey_items').select('*').order('urutan',{ascending:true})),
    sb.from('trx_pm_ugc_survey_routes').select('*').order('urutan',{ascending:true}).limit(3000),
    sb.from('trx_pm_ugc_daily_updates').select('id,report_id,tanggal_update,tim_pelaksana,ringkasan,raw_whatsapp,created_at').order('tanggal_update',{ascending:false}).limit(3000)
   ]),25000,'Pengambilan data project UGC dari Supabase tidak merespons');
