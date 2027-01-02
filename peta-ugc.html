@@ -171,7 +171,7 @@
 #pointHistoryShade details pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 inherit;background:#f8fafc;padding:9px;border-radius:9px;color:#334155}
 #pointHistoryShade .history-empty{padding:20px;text-align:center;color:#64748b;font-size:13px;border:1px dashed #cbd5e1;border-radius:12px}
 .history-add{width:100%;padding:11px;border:1px dashed #0b6cb4;background:#eff6ff;color:#075985;border-radius:12px;font-weight:800}.badge-toggle{flex:0 0 auto;border:0;cursor:pointer;font-size:11px;font-weight:800;padding:7px 10px;border-radius:999px}.badge-toggle.nok{background:#fee2e2;color:#b91c1c}.badge-toggle.ok{background:#ccfbf1;color:#0f766e}.badge-toggle:active{transform:scale(.96)}.badge-toggle:disabled{opacity:.6;cursor:wait}
-.history-chip.nok{white-space:nowrap}.history-chip.ok{background:#ccfbf1;color:#0f766e}.finding-resolved{display:block;font-size:10px;color:#0f766e;text-align:right;margin-top:3px}.finding-state{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.finding-resolved{font-size:10px;color:#0f766e;text-align:right;max-width:160px}.project-update-picker{margin:10px 0;padding:10px;border:1px solid #dbe5ef;border-radius:12px;background:#f8fbff}.project-update-picker label{display:block;font-size:11px;font-weight:850;color:#16436f;margin-bottom:6px}.project-update-picker select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-size:12px}.project-daily-update{margin-top:8px;font-size:11px;color:#475569;line-height:1.45}.project-daily-update strong,.project-daily-update small{display:block;margin:4px 0}.daily-stage-list{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}.daily-stage-list div{display:flex;justify-content:space-between;gap:5px;padding:5px 7px;border-radius:7px;background:#fff}.daily-stage-list b{color:#0b6cb4}</style>
+.history-chip.nok{white-space:nowrap}.history-chip.ok{background:#ccfbf1;color:#0f766e}.finding-resolved{display:block;font-size:10px;color:#0f766e;text-align:right;margin-top:3px}.finding-state{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.finding-resolved{font-size:10px;color:#0f766e;text-align:right;max-width:160px}.project-update-picker{margin:10px 0;padding:10px;border:1px solid #dbe5ef;border-radius:12px;background:#f8fbff}.project-update-picker label{display:block;font-size:11px;font-weight:850;color:#16436f;margin-bottom:6px}.project-update-picker select{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font-size:12px}.project-daily-update{margin-top:8px;font-size:11px;color:#475569;line-height:1.45}.project-daily-update strong,.project-daily-update small{display:block;margin:4px 0}.daily-stage-list{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}.daily-stage-list div{display:flex;justify-content:space-between;gap:5px;padding:5px 7px;border-radius:7px;background:#fff}.daily-stage-list b{color:#0b6cb4}.daily-map-action{width:100%;margin-top:8px;background:#0b6cb4!important;color:#fff!important;border-color:#0b6cb4!important;justify-content:center}.daily-map-reset{width:100%;margin-top:6px;justify-content:center}.daily-map-status{font-size:11px;color:#0b5c91;margin-top:5px;line-height:1.35}</style>
 <style>
 /* Peta UGC — four compact statistic tiles */
 .drawerHead .statGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -474,7 +474,7 @@ function popup(p,label,latlng){
  const extra=isProjectLabel?'':'<div class="sub">'+esc(label||'Jalur relokasi')+'</div>';
  const location=isProjectLabel?'':'<div class="sub">'+(latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML')+'</div>';
  const updates=(p.dailyUpdates||[]).slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')));
- const updatePicker=isProjectLabel?'<div class="project-update-picker"><label>Pilih update pekerjaan</label><select data-project-id="'+esc(p.id)+'" onchange="setProjectUpdateDate(this)"><option value="">Pilih tanggal update</option>'+updates.map(d=>'<option value="'+esc(d.id)+'">'+esc(formatDate(d.tanggal_update))+' · '+esc(d.ringkasan?.job||d.ringkasan?.summary?.pekerjaan||'Update pekerjaan')+'</option>').join('')+'</select><div class="project-daily-update">Pilih tanggal untuk melihat progres dan ringkasan pekerjaan harian.</div></div>':'';
+ const updatePicker=isProjectLabel?'<div class="project-update-picker"><label>Pilih update pekerjaan</label><select data-project-id="'+esc(p.id)+'" onchange="setProjectUpdateDate(this)"><option value="">Pilih tanggal update</option>'+updates.map(d=>'<option value="'+esc(d.id)+'">'+esc(formatDate(d.tanggal_update))+' · '+esc(d.ringkasan?.job||d.ringkasan?.summary?.pekerjaan||'Update pekerjaan')+'</option>').join('')+'</select><div class="project-daily-update">Pilih tanggal untuk melihat progres dan ringkasan pekerjaan harian.</div><button type="button" class="pop-btn daily-map-action" data-project-id="'+esc(p.id)+'" onclick="showDailyUpdateOnMap(this.dataset.projectId,this.closest(\'.project-update-picker\').querySelector(\'select\').value)">📍 Tampilkan Titik Update</button><button type="button" class="pop-btn secondary daily-map-reset" onclick="showProjectAllObjects(\''+esc(p.id)+'\')">Tampilkan Semua Objek Project</button><div class="daily-map-status" aria-live="polite"></div></div>':'';
  return '<div class="pop">'+projectProgressDashboard(p)+updatePicker+extra+location+'<div class="pop-grid"><button class="pop-btn secondary" onclick="openProjectPdf(\''+esc(p.id)+'\')"><span class="ikon">📄</span>Export PDF</button>'+(maps?'<a class="pop-btn secondary" target="_blank" rel="noopener" href="'+maps+'"><span class="ikon">📍</span>Google Maps</a>':'')+'</div></div>';
 }
 function setProjectUpdateDate(select){
@@ -498,6 +498,47 @@ function setProjectUpdateDate(select){
  const nums=stages.map(([key])=>parse(summary[key])).filter(n=>n!==null);
  if(head&&nums.length)head.querySelector('.pop-pct').textContent=Math.round(nums.reduce((a,b)=>a+b,0)/nums.length)+'%';
 }
+function dailyPointPopup(p,d,o,type,coord){
+ const activities=Array.isArray(o.activities)?o.activities:[];
+ const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coord[0]+','+coord[1]);
+ return '<div class="object-pop"><b>'+esc(code(p)+' • '+(o.code||type||'Objek Update'))+'</b><div class="sub">'+esc(formatDate(d.tanggal_update))+' · '+esc(o.location||'Lokasi tidak dicatat')+'</div><div class="sub">'+coord[0].toFixed(6)+', '+coord[1].toFixed(6)+'</div><b>Aktivitas pekerjaan</b>'+(activities.length?'<ul>'+activities.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul>':'<div class="sub">Tidak ada aktivitas dicatat.</div>')+'<a class="pop-btn secondary" target="_blank" rel="noopener" href="'+maps+'">📍 Google Maps</a></div>';
+}
+function showDailyUpdateOnMap(projectId,updateId){
+ const p=projects.find(x=>String(x.id)===String(projectId)),item=projectLayers.get(projectId);
+ if(!p||!item)return;
+ const d=(p.dailyUpdates||[]).find(x=>String(x.id)===String(updateId));
+ const picker=document.querySelector('.project-update-picker select[data-project-id="'+projectId+'"]');
+ const statusEl=picker?.closest('.project-update-picker')?.querySelector('.daily-map-status');
+ if(!d){if(statusEl)statusEl.textContent='Pilih tanggal update terlebih dahulu.';return}
+ const rows=Array.isArray(d.ringkasan?.objects)?d.ringkasan.objects:[];
+ item.dailyGroup.clearLayers();
+ const bounds=[];
+ rows.forEach((o,i)=>{
+  const coord=validCoord(o.latitude,o.longitude);if(!coord)return;
+  const raw=String(o.type||'Lainnya').toUpperCase();
+  const type=/\\bJB\\b/.test(raw)?'JB':/\\bMH\\b|MANHOLE/.test(raw)?'MH':/\\bFAT\\b/.test(raw)?'FAT':/\\bFDT\\b/.test(raw)?'FDT':/HB|HANDHOLE/.test(raw)?'HB':'KBL';
+  const colors={JB:'#2563eb',MH:'#7c3aed',FAT:'#ea580c',FDT:'#0891b2',HB:'#185b91',KBL:'#0f766e'};
+  const icon=L.divIcon({className:'mapObjectIcon dailyUpdateIcon',html:'<span class="marker" style="display:flex;align-items:center;justify-content:center;min-width:27px;height:27px;padding:0 4px;background:'+colors[type]+';color:#fff;font-size:9px;font-weight:950;line-height:1">'+type+'</span>',iconSize:[33,33],iconAnchor:[16,16]});
+  L.marker(coord,{icon,pane:'ugcObjectPane',title:code(p)+' • '+(o.code||type)}).bindPopup(dailyPointPopup(p,d,o,type,coord),UGC_POPUP_OPTS).addTo(item.dailyGroup);
+  bounds.push(coord);
+ });
+ item.dailyActive=true;
+ if(map.hasLayer(item.objectGroup))map.removeLayer(item.objectGroup);
+ if(map.hasLayer(item.dailyGroup))map.removeLayer(item.dailyGroup);
+ if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM)item.dailyGroup.addTo(map);
+ if(bounds.length)map.fitBounds(bounds,{padding:[55,100],maxZoom:17});
+ if(statusEl)statusEl.textContent=bounds.length+' titik dari update '+formatDate(d.tanggal_update)+' ditampilkan. Objek project lainnya disembunyikan sementara.';
+}
+function showProjectAllObjects(projectId){
+ const item=projectLayers.get(projectId),picker=document.querySelector('.project-update-picker select[data-project-id="'+projectId+'"]');
+ if(!item)return;
+ item.dailyActive=false;
+ if(map.hasLayer(item.dailyGroup))map.removeLayer(item.dailyGroup);
+ item.dailyGroup.clearLayers();
+ if(item.visible&&map.getZoom()>=OBJECT_MARKER_MIN_ZOOM)item.objectGroup.addTo(map);
+ const statusEl=picker?.closest('.project-update-picker')?.querySelector('.daily-map-status');
+ if(statusEl)statusEl.textContent='Semua objek project ditampilkan kembali.';
+}
 const UGC_POPUP_OPTS={maxWidth:368,minWidth:300,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]};
 const OBJECT_MARKER_MIN_ZOOM=13;
 const ROUTE_MIN_ZOOM=15;
@@ -506,16 +547,16 @@ function setProjectVisibility(item,visible){
  if(!item)return;item.visible=visible;
  if(visible){
   item.group.addTo(map);
-  if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM)item.objectGroup.addTo(map);else map.removeLayer(item.objectGroup);
+  if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM){if(item.dailyActive)item.dailyGroup.addTo(map);else item.objectGroup.addTo(map)}else{map.removeLayer(item.objectGroup);map.removeLayer(item.dailyGroup)}
   if(map.getZoom()>=ROUTE_MIN_ZOOM)item.routeGroup.addTo(map);else map.removeLayer(item.routeGroup);
  }else{map.removeLayer(item.group);map.removeLayer(item.routeGroup);map.removeLayer(item.objectGroup)}
 }
 function syncZoomLayers(){
  if(!map)return;const showObjects=map.getZoom()>=OBJECT_MARKER_MIN_ZOOM,showRoutes=map.getZoom()>=ROUTE_MIN_ZOOM;
- projectLayers.forEach(item=>{if(!item.visible)return;if(showObjects)item.objectGroup.addTo(map);else map.removeLayer(item.objectGroup);if(showRoutes)item.routeGroup.addTo(map);else map.removeLayer(item.routeGroup)});
+ projectLayers.forEach(item=>{if(!item.visible)return;if(showObjects){if(item.dailyActive){map.removeLayer(item.objectGroup);item.dailyGroup.addTo(map)}else item.objectGroup.addTo(map)}else{map.removeLayer(item.objectGroup);map.removeLayer(item.dailyGroup)}if(showRoutes)item.routeGroup.addTo(map);else map.removeLayer(item.routeGroup)});
 }
 function buildProjectLayer(p){
- const st=status(p),group=L.featureGroup(),routeGroup=L.featureGroup(),objectGroup=L.featureGroup(),bounds=[];let lines=0,points=0,issues=0;
+ const st=status(p),group=L.featureGroup(),routeGroup=L.featureGroup(),objectGroup=L.featureGroup(),dailyGroup=L.featureGroup(),bounds=[];let lines=0,points=0,issues=0;
  (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:6,opacity:.96,lineCap:'round',lineJoin:'round'}).addTo(routeGroup).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]),UGC_POPUP_OPTS);bounds.push(...pts);lines++});
  if(lines===0){
   const ordered=(p.survey||[]).filter(o=>validCoord(o.latitude,o.longitude)).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
@@ -536,7 +577,7 @@ function buildProjectLayer(p){
   bounds.push(coord);points++;if(issue)issues++;
  });
  if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const projectCode=code(p);const labelAnchor=projectCode==='UGC-7'?[132,-30]:projectCode==='UGC-8'?[-40,-30]:[46,-30];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span class="project-label" style="--status-color:'+status(p).color+'"><i class="project-status-dot"></i>'+esc(projectCode)+'</span>',iconSize:null,iconAnchor:labelAnchor})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center),{maxWidth:340,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]})}
- return {group,routeGroup,objectGroup,bounds,lines,points,issues,visible:false};
+ return {group,routeGroup,objectGroup,dailyGroup,dailyActive:false,bounds,lines,points,issues,visible:false};
 }
 function progressValue(p){
  const keys=['progress_cek_tarikan','progress_kirim_kabel','progress_pendataan','progress_setting_jb','progress_cutover'];
@@ -649,7 +690,7 @@ async function load(force=false){
   projects=(pr.data||[]).map(p=>({...p,objects:(ob.data||[]).filter(o=>o.report_id===p.id),survey:(su.data||[]).filter(o=>o.report_id===p.id),routes:(ro.data||[]).filter(o=>o.report_id===p.id),dailyUpdates:(du.data||[]).filter(u=>u.report_id===p.id)}));
   // Bersihkan seluruh layer project lama sebelum rebuild agar label/titik tidak menumpuk saat load(true).
   projectLayers.forEach(item=>{
-   [item.group,item.routeGroup,item.objectGroup].forEach(layer=>{if(layer&&map.hasLayer(layer))map.removeLayer(layer)});
+   [item.group,item.routeGroup,item.objectGroup,item.dailyGroup].forEach(layer=>{if(layer&&map.hasLayer(layer))map.removeLayer(layer)});
   });
   projectLayers.clear();
   projects.forEach(p=>{const item=buildProjectLayer(p);item.visible=true;item.group.addTo(map);if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM){item.routeGroup.addTo(map);item.objectGroup.addTo(map)}projectLayers.set(p.id,item)});
