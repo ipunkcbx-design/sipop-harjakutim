@@ -165,6 +165,15 @@
 .drawerHead .statTile.nokStatTile b{color:#fecaca}
 .drawerHead .statTile.nokStatTile span{color:#fee2e2;font-weight:700}
 @media(max-width:420px){.drawerHead .statGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.drawerHead .statTile{padding:9px 6px;border-radius:12px}.drawerHead .statTile b{font-size:20px}.drawerHead .statTile span{font-size:10px}}
+</style><style>
+/* Kendala NOK — high-contrast alert tile */
+.drawerHead .statTile.nokStatTile{
+  background:linear-gradient(135deg,#dc2626,#b91c1c);
+  border-color:transparent;
+  box-shadow:0 4px 14px rgba(220,38,38,.35);
+}
+.drawerHead .statTile.nokStatTile b{color:#fff}
+.drawerHead .statTile.nokStatTile span{color:rgba(255,255,255,.85);font-weight:700}
 </style></head>
 <body>
 <div id="map"></div>
