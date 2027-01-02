@@ -468,11 +468,12 @@ function setProjectUpdateDate(select){
  const stages=[['cek_tarikan','Cek Tarikan'],['kirim_kabel','Kirim Kabel'],['pendataan','Pendataan'],['setting_jb','Setting JB'],['cut_over','Cutover']];
  const parse=(v)=>{const m=String(v??'').match(/(\d{1,3})\s*%/);return m?Math.max(0,Math.min(100,Number(m[1]))):null};
  const display=(v)=>{const n=parse(v);return n===null?(v?String(v):'Belum dilaporkan'):n+'%'};
- const rows=stages.map(([key,name])=>'<div><span>'+name+'</span><b>'+esc(display(summary[key]))+'</b></div>').join('');
+ const stageValue=(key)=>summary[key]||(key==='kirim_kabel'?summary.penarikan_kabel:'');
+ const rows=stages.map(([key,name])=>'<div><span>'+name+'</span><b>'+esc(display(stageValue(key)))+'</b></div>').join('');
  const objects=Array.isArray(d.ringkasan?.objects)?d.ringkasan.objects:[];
  panel.innerHTML='<strong>'+esc(d.ringkasan?.job||summary.pekerjaan||'Update pekerjaan')+'</strong><small>'+esc(d.tim_pelaksana||'Tim tidak dicatat')+'</small><div class="daily-stage-list">'+rows+'</div><small>'+objects.length+' objek/titik tercatat pada laporan tanggal ini.</small>';
  if(head){head.querySelector('.pop-pct').textContent=(d.tanggal_update?formatDate(d.tanggal_update):'Update') ;const chip=head.querySelector('.chip');if(chip)chip.textContent='Progres harian'}
- if(progress){progress.querySelectorAll('.row').forEach((row,i)=>{const raw=summary[stages[i][0]],n=parse(raw),bar=row.querySelector('.bar i'),label=row.querySelector('b');bar.style.width=(n===null?0:n)+'%';label.textContent=display(raw);row.classList.toggle('muted',n===null||n===0);row.classList.toggle('done',n===100)})}
+ if(progress){progress.querySelectorAll('.row').forEach((row,i)=>{const raw=stageValue(stages[i][0]),n=parse(raw),bar=row.querySelector('.bar i'),label=row.querySelector('b');bar.style.width=(n===null?0:n)+'%';label.textContent=display(raw);row.classList.toggle('muted',n===null||n===0);row.classList.toggle('done',n===100)})}
  const nums=stages.map(([key])=>parse(summary[key])).filter(n=>n!==null);
  if(head&&nums.length)head.querySelector('.pop-pct').textContent=Math.round(nums.reduce((a,b)=>a+b,0)/nums.length)+'%';
 }
