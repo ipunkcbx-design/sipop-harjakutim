@@ -500,7 +500,7 @@ function openUgcWorkspace(kind,id,objectId){
  const chosenId=id||$('projectPicker')?.value;
  if(!chosenId){return}
  const p=projects.find(x=>String(x.id)===String(chosenId));if(!p){alert('Project tidak ditemukan.');return}
- const routes={progress:['Update Progress Harian','pm-ugc-update.html?id='],cable:['Update Tarikan Kabel','pm-ugc-update.html?mode=cable&id='],resume:['Riwayat Progress Harian','pm-ugc-update.html?view=history&id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id='],core:['Data Core JB','pm-ugc-jb-core.html?v=20270102e&id=']};
+ const routes={progress:['Update Progress Harian','pm-ugc-update.html?id='],cable:['Update Tarikan Kabel','pm-ugc-update.html?mode=cable&id='],resume:['Riwayat Progress Harian','pm-ugc-update.html?view=history&id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id='],core:['Data Core JB','pm-ugc-jb-core-v2.html?v=1&id=']};
  const item=routes[kind]||routes.progress;const context='&object_id='+encodeURIComponent(objectId||'');const frame=$('workspaceIframe');$('workspaceTitle').textContent=item[0]+' • '+code(p);
  if(window.__sipopCoreReadyHandler){window.removeEventListener('message',window.__sipopCoreReadyHandler);window.__sipopCoreReadyHandler=null}
  if(kind==='core'){
