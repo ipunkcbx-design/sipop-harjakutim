@@ -501,7 +501,11 @@ function openUgcWorkspace(kind,id,objectId){
  if(!chosenId){return}
  const p=projects.find(x=>String(x.id)===String(chosenId));if(!p){alert('Project tidak ditemukan.');return}
  const routes={progress:['Update Progress Harian','pm-ugc-update.html?id='],cable:['Update Tarikan Kabel','pm-ugc-update.html?mode=cable&id='],resume:['Riwayat Progress Harian','pm-ugc-update.html?view=history&id='],survey:['Update Survey / Jalur KMZ','pm-ugc-survey.html?v=20&id='],cutover:['Update Cut Over','pm-ugc-cutover.html?id='],completion:['Penyelesaian / As-Built','pm-ugc-completion.html?id='],evidence:['Foto / Evidence','pm-ugc-completion-evidence.html?id='],core:['Data Core JB','pm-ugc-jb-core.html?v=20270102d&id=']};
- const item=routes[kind]||routes.progress;const context='&object_id='+encodeURIComponent(objectId||'');$('workspaceTitle').textContent=item[0]+' • '+code(p);$('workspaceIframe').src=item[1]+encodeURIComponent(p.id)+context;$('workspaceShade').classList.add('open');
+ const item=routes[kind]||routes.progress;const context='&object_id='+encodeURIComponent(objectId||'');const frame=$('workspaceIframe');$('workspaceTitle').textContent=item[0]+' • '+code(p);
+ if(kind==='core'){
+  frame.onload=async()=>{try{const result=await withTimeout(sb.auth.getSession(),10000,'Sesi induk tidak merespons');if(result.error)throw result.error;const session=result.data?.session;if(!session)throw new Error('Sesi login induk tidak tersedia');frame.contentWindow.postMessage({type:'SIPOP_PARENT_SESSION',access_token:session.access_token,refresh_token:session.refresh_token},location.origin)}catch(e){console.error('Gagal mengirim sesi ke Data Core JB',e)}};
+ }else{frame.onload=null}
+ frame.src=item[1]+encodeURIComponent(p.id)+context;$('workspaceShade').classList.add('open');
 }
 function projectLifecycleCounts(){
  const done=projects.filter(p=>status(p).name==='Selesai').length;
