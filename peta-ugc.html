@@ -31,16 +31,33 @@
 *{box-sizing:border-box}
 *{box-sizing:border-box}
 .leaflet-popup-content{
- margin:14px;
+ margin:0!important;
  width:auto!important;
  min-width:min(280px,calc(100vw - 64px));
  max-width:none;
+ max-height:calc(100vh - 120px);
+ max-height:calc(100dvh - 120px);
+ overflow-y:auto;
+ overflow-x:hidden;
+ overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+ touch-action:pan-y;
  line-height:1.5;
  font-family:system-ui;
 }
 .leaflet-popup-content-wrapper{
  border-radius:20px;
  overflow:hidden;
+ max-height:calc(100vh - 120px);
+ max-height:calc(100dvh - 120px);
+}
+.leaflet-popup{
+ max-width:calc(100vw - 24px);
+}
+.leaflet-popup-tip-container{pointer-events:none}
+@media(max-width:520px){
+ .leaflet-popup-content{max-width:calc(100vw - 48px);min-width:0}
+ .leaflet-popup-content-wrapper{max-width:calc(100vw - 24px)}
 }
 .pop{
  width:100%;
@@ -293,6 +310,10 @@ function validCoord(a,b){if(a==null||b==null||String(a).trim()===''||String(b).t
 function routeCoords(v){if(typeof v==='string'){try{v=JSON.parse(v)}catch(_){return []}}if(!Array.isArray(v))return [];return v.map(c=>Array.isArray(c)?validCoord(c[0],c[1]):validCoord(c.lat??c.latitude,c.lng??c.longitude)).filter(Boolean)}
 function initMap(){
  map=L.map('map',{zoomControl:false,scrollWheelZoom:true});
+ map.on('popupopen',event=>{
+  const el=event.popup?.getElement?.();
+  if(el){L.DomEvent.disableScrollPropagation(el);L.DomEvent.disableClickPropagation(el);}
+ });
  L.control.zoom({position:'bottomright'}).addTo(map);
  const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'});
  const imagery=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'});
