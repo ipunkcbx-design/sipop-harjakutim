@@ -452,8 +452,30 @@ function popup(p,label,latlng){
  const isProjectLabel=label==='Project Relokasi UGC';
  const extra=isProjectLabel?'':'<div class="sub">'+esc(label||'Jalur relokasi')+'</div>';
  const location=isProjectLabel?'':'<div class="sub">'+(latlng?latlng[0].toFixed(6)+', '+latlng[1].toFixed(6):'Jalur KMZ / KML')+'</div>';
- return '<div class="pop">'+projectProgressDashboard(p)+extra+location+'<div class="pop-grid"><button class="pop-btn secondary" onclick="openProjectPdf(\''+esc(p.id)+'\')"><span class="ikon">📄</span>Export PDF</button>'+(maps?'<a class="pop-btn secondary" target="_blank" rel="noopener" href="'+maps+'"><span class="ikon">📍</span>Google Maps</a>':'')+'</div></div>';
+ const updates=(p.dailyUpdates||[]).slice().sort((a,b)=>String(b.tanggal_update||'').localeCompare(String(a.tanggal_update||'')));
+ const updatePicker=isProjectLabel?'<div style="margin:10px 0;padding:10px;border:1px solid #dbe5ef;border-radius:12px;background:#f8fbff"><label style="display:block;font-size:11px;font-weight:850;color:#16436f;margin-bottom:6px">Pilih update tanggal pekerjaan</label><select onchange="setProjectUpdateFilter(\\''+esc(p.id)+'\\',this.value)" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:white;font-size:12px"><option value="all">Semua objek project</option>'+updates.map(d=>'<option value="'+esc(d.tanggal_update||'')+'">'+esc(formatDate(d.tanggal_update))+' · '+esc(d.ringkasan?.job||d.ringkasan?.summary?.pekerjaan||'Update pekerjaan')+'</option>').join('')+'</select><small style="display:block;margin-top:6px;color:#64748b">Pilih tanggal untuk menampilkan titik yang dilaporkan pada update tersebut.</small></div>':'';
+ return '<div class="pop">'+projectProgressDashboard(p)+updatePicker+extra+location+'<div class="pop-grid"><button class="pop-btn secondary" onclick="openProjectPdf(\\''+esc(p.id)+'\\')"><span class="ikon">📄</span>Export PDF</button>'+(maps?'<a class="pop-btn secondary" target="_blank" rel="noopener" href="'+maps+'"><span class="ikon">📍</span>Google Maps</a>':'')+'</div></div>';
 }
+function setProjectUpdateFilter(projectId,date){
+ const p=projects.find(x=>String(x.id)===String(projectId)),item=projectLayers.get(projectId);if(!p||!item)return;
+ item.objectGroup.clearLayers();item.dailyGroup.clearLayers();
+ if(date==='all'){(item.baseObjects||[]).forEach(x=>x.addTo(item.objectGroup));if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM&&item.visible)item.objectGroup.addTo(map);map.removeLayer(item.dailyGroup);return}
+ const d=(p.dailyUpdates||[]).find(x=>String(x.tanggal_update||'')===String(date));
+ const rows=Array.isArray(d?.ringkasan?.objects)?d.ringkasan.objects:[];
+ rows.forEach((o,index)=>{
+  const coord=validCoord(o.latitude,o.longitude);if(!coord)return;
+  const type=String(o.type||o.jenis_objek||'UGC').toUpperCase(),label=o.code||o.kode_objek||o.location||o.lokasi||type;
+  const color=type.includes('JB')?'#2563eb':type==='MH'?'#7c3aed':type==='FAT'?'#ea580c':type==='FDT'?'#0891b2':'#185b91';
+  const icon=L.divIcon({className:'mapObjectIcon',html:'<span class="marker" style="display:flex;align-items:center;justify-content:center;min-width:27px;height:27px;padding:0 4px;background:'+color+';color:#fff;font-size:8px;font-weight:950;line-height:1">'+esc(type.slice(0,5))+'</span>',iconSize:[33,33],iconAnchor:[16,16]});
+  const activities=Array.isArray(o.activity_items)&&o.activity_items.length?o.activity_items:o.activities||[];
+  const activityHtml=activities.map(a=>'<li>'+esc(typeof a==='string'?a:a.text||a.description||'')+(typeof a==='object'&&a.status?' · '+esc(a.status):'')+'</li>').join('');
+  const body='<div class="pop object-pop"><b>'+esc(code(p))+' · Update '+esc(formatDate(d.tanggal_update))+'</b><div style="font-weight:900;color:#0f5262">'+esc(type)+' · '+esc(label)+'</div><div class="coord">'+esc(coord[0].toFixed(6)+', '+coord[1].toFixed(6))+'</div>'+(activityHtml?'<ul>'+activityHtml+'</ul>':'')+'<div class="sub">'+esc(d.tim_pelaksana||'Tim tidak dicatat')+'</div></div>';
+  L.marker(coord,{icon,pane:'ugcObjectPane',title:label}).addTo(item.dailyGroup).bindPopup(body,UGC_POPUP_OPTS);
+ });
+ map.removeLayer(item.objectGroup);
+ if(item.visible&&map.getZoom()>=OBJECT_MARKER_MIN_ZOOM)item.dailyGroup.addTo(map);
+}
+
 const UGC_POPUP_OPTS={maxWidth:368,minWidth:300,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]};
 const OBJECT_MARKER_MIN_ZOOM=13;
 const ROUTE_MIN_ZOOM=15;
@@ -462,16 +484,16 @@ function setProjectVisibility(item,visible){
  if(!item)return;item.visible=visible;
  if(visible){
   item.group.addTo(map);
-  if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM)item.objectGroup.addTo(map);else map.removeLayer(item.objectGroup);
+  if(map.getZoom()>=OBJECT_MARKER_MIN_ZOOM){item.objectGroup.addTo(map);map.removeLayer(item.dailyGroup)}else{map.removeLayer(item.objectGroup);map.removeLayer(item.dailyGroup)}
   if(map.getZoom()>=ROUTE_MIN_ZOOM)item.routeGroup.addTo(map);else map.removeLayer(item.routeGroup);
  }else{map.removeLayer(item.group);map.removeLayer(item.routeGroup);map.removeLayer(item.objectGroup)}
 }
 function syncZoomLayers(){
  if(!map)return;const showObjects=map.getZoom()>=OBJECT_MARKER_MIN_ZOOM,showRoutes=map.getZoom()>=ROUTE_MIN_ZOOM;
- projectLayers.forEach(item=>{if(!item.visible)return;if(showObjects)item.objectGroup.addTo(map);else map.removeLayer(item.objectGroup);if(showRoutes)item.routeGroup.addTo(map);else map.removeLayer(item.routeGroup)});
+ projectLayers.forEach(item=>{if(!item.visible)return;if(showObjects){if(item.dailyGroup.getLayers().length)item.dailyGroup.addTo(map);else item.objectGroup.addTo(map)}else{map.removeLayer(item.objectGroup);map.removeLayer(item.dailyGroup)}if(showRoutes)item.routeGroup.addTo(map);else map.removeLayer(item.routeGroup)});
 }
 function buildProjectLayer(p){
- const st=status(p),group=L.featureGroup(),routeGroup=L.featureGroup(),objectGroup=L.featureGroup(),bounds=[];let lines=0,points=0,issues=0;
+ const st=status(p),group=L.featureGroup(),routeGroup=L.featureGroup(),objectGroup=L.featureGroup(),dailyGroup=L.featureGroup(),bounds=[];let lines=0,points=0,issues=0;const baseObjects=[];
  (p.routes||[]).forEach(r=>{const pts=routeCoords(r.coordinates);if(pts.length<2)return;L.polyline(pts,{color:st.color,weight:6,opacity:.96,lineCap:'round',lineJoin:'round'}).addTo(routeGroup).bindPopup(popup(p,r.nama_jalur||'Jalur KMZ / KML',pts[0]),UGC_POPUP_OPTS);bounds.push(...pts);lines++});
  if(lines===0){
   const ordered=(p.survey||[]).filter(o=>validCoord(o.latitude,o.longitude)).slice().sort((a,b)=>(Number(a.urutan)||0)-(Number(b.urutan)||0));
@@ -488,11 +510,11 @@ function buildProjectLayer(p){
   const border=issue==='open'?'#dc2626':issue==='resolved'?'#166534':'#fff';
   const icon=L.divIcon({className:'mapObjectIcon',html:'<span class="marker" style="display:flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 4px;background:'+typeColor+';color:#fff;font-size:9px;font-weight:950;line-height:1">'+type+'</span>',iconSize:[31,31],iconAnchor:[15,15]});
   const label=o.kode_item||o.kode_objek||o.lokasi||o.jenis_item||o.jenis_objek||type;
-  const isEditable=Boolean(o.id&&(p.objects||[]).some(x=>String(x.id)===String(o.id)));L.marker(coord,{icon,pane:'ugcObjectPane',title:code(p)+' • '+type+' • '+label}).addTo(objectGroup).bindPopup(objectPopup(p,o,type+' • '+label,coord,isEditable),UGC_POPUP_OPTS);
+  const isEditable=Boolean(o.id&&(p.objects||[]).some(x=>String(x.id)===String(o.id)));const marker=L.marker(coord,{icon,pane:'ugcObjectPane',title:code(p)+' • '+type+' • '+label}).addTo(objectGroup).bindPopup(objectPopup(p,o,type+' • '+label,coord,isEditable),UGC_POPUP_OPTS);baseObjects.push(marker);
   bounds.push(coord);points++;if(issue)issues++;
  });
  if(bounds.length){const center=bounds[Math.floor(bounds.length/2)];const projectCode=code(p);const labelAnchor=projectCode==='UGC-7'?[132,-30]:projectCode==='UGC-8'?[-40,-30]:[46,-30];L.marker(center,{interactive:true,pane:'ugcProjectLabelPane',zIndexOffset:10000,icon:L.divIcon({className:'mapLabel',html:'<span class="project-label" style="--status-color:'+status(p).color+'"><i class="project-status-dot"></i>'+esc(projectCode)+'</span>',iconSize:null,iconAnchor:labelAnchor})}).addTo(group).bindPopup(popup(p,'Project Relokasi UGC',center),{maxWidth:340,autoPan:true,autoPanPaddingTopLeft:[12,96],autoPanPaddingBottomRight:[12,80],offset:[0,-8]})}
- return {group,routeGroup,objectGroup,bounds,lines,points,issues,visible:false};
+ return {group,routeGroup,objectGroup,dailyGroup,baseObjects,bounds,lines,points,issues,visible:false};
 }
 function progressValue(p){
  const keys=['progress_cek_tarikan','progress_kirim_kabel','progress_pendataan','progress_setting_jb','progress_cutover'];
