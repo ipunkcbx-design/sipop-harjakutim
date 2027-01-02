@@ -465,7 +465,7 @@ function setProjectUpdateDate(select){
  const reset=()=>{if(head){head.querySelector('.pop-pct').textContent=progressValue(p)+'%';const chip=head.querySelector('.chip');if(chip)chip.textContent=status(p).name}if(progress)progress.querySelectorAll('.row').forEach((row,i)=>{const n=Math.max(0,Math.min(100,Number(p[['progress_cek_tarikan','progress_kirim_kabel','progress_pendataan','progress_setting_jb','progress_cutover'][i]])||0));row.querySelector('.bar i').style.width=n+'%';row.querySelector('b').textContent=n>=100?'✓':n+'%';row.classList.toggle('muted',n===0);row.classList.toggle('done',n>=100)})};
  if(!d){panel.textContent='Pilih tanggal untuk melihat progres dan ringkasan pekerjaan harian.';reset();return}
  const summary=d.ringkasan?.summary||{};
- const stages=[['penarikan_kabel','Cek Tarikan'],['penarikan_kabel','Kirim Kabel'],['pendataan','Pendataan'],['setting_jb','Setting JB'],['cut_over','Cutover']];
+ const stages=[['cek_tarikan','Cek Tarikan'],['kirim_kabel','Kirim Kabel'],['pendataan','Pendataan'],['setting_jb','Setting JB'],['cut_over','Cutover']];
  const parse=(v)=>{const m=String(v??'').match(/(\d{1,3})\s*%/);return m?Math.max(0,Math.min(100,Number(m[1]))):null};
  const display=(v)=>{const n=parse(v);return n===null?(v?String(v):'Belum dilaporkan'):n+'%'};
  const rows=stages.map(([key,name])=>'<div><span>'+name+'</span><b>'+esc(display(summary[key]))+'</b></div>').join('');
